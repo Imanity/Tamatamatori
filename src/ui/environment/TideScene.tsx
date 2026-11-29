@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { useEffect, useMemo, useState } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { localClockTime, localDateTime } from "../../domain/core/plan";
@@ -79,7 +80,7 @@ function TideChart({ series, span, instant, zone }: { series: TideSeries; span: 
   }
   const extremes = tideExtremes(series, from, to), at = x(Date.parse(instant));
   return <svg className="tide-chart" viewBox="0 0 100 60" preserveAspectRatio="none" role="img"
-    aria-label={`时间轴时段内的潮位：${extremes.map((entry) => `${entry.kind === "high" ? "高潮" : "低潮"} ${localClockTime(new Date(entry.time).toISOString(), zone).slice(0, 5)} ${tideHeight(entry.height)}`).join("，") || "无高低潮"}`}>
+    aria-label={message("时间轴时段内的潮位：{0}", [t(extremes.map((entry) => `${entry.kind === "high" ? "高潮" : "低潮"} ${localClockTime(new Date(entry.time).toISOString(), zone).slice(0, 5)} ${tideHeight(entry.height)}`).join("，") || "无高低潮")])}>
     <line className="tide-msl" x1="0" x2="100" y1={y(0)} y2={y(0)} />
     <path className="tide-curve" d={path} vectorEffect="non-scaling-stroke" />
     {extremes.map((entry) => <circle key={entry.time} className={`tide-extreme tide-${entry.kind}`} cx={x(entry.time)} cy={y(entry.height)} r="1.6" />)}
@@ -88,10 +89,10 @@ function TideChart({ series, span, instant, zone }: { series: TideSeries; span: 
 }
 
 export function TideReadout({ plan, feed }: { plan: ShootingPlan; feed: TideFeed }) {
-  if (!plan.layers.tides) return <p className="info-empty">潮汐已关闭</p>;
-  if (feed.phase === "loading" || feed.phase === "off") return <p className="tide-status" role="status">正在读取潮位…</p>;
-  if (feed.phase === "error") return <p className="tide-status" role="status">{feed.message}<button type="button" onClick={feed.retry}>重试潮位</button></p>;
-  if (feed.phase === "range" || feed.phase === "nosea") return <p className="tide-status" role="status">{feed.message}</p>;
+  if (!plan.layers.tides) return <p className="info-empty">{t("潮汐已关闭")}</p>;
+  if (feed.phase === "loading" || feed.phase === "off") return <p className="tide-status" role="status">{t("正在读取潮位…")}</p>;
+  if (feed.phase === "error") return <p className="tide-status" role="status">{t(feed.message)}<button type="button" onClick={feed.retry}>{t("重试潮位")}</button></p>;
+  if (feed.phase === "range" || feed.phase === "nosea") return <p className="tide-status" role="status">{t(feed.message)}</p>;
   const series = feed.series!, zone = plan.timeZone, now = tideNow(series, plan.instant);
   const when = (time: number) => {
     const instant = new Date(time).toISOString();
@@ -99,20 +100,19 @@ export function TideReadout({ plan, feed }: { plan: ShootingPlan; feed: TideFeed
     return `${sameDay ? "" : `${localDateTime(instant, zone).slice(5, 10).replace("-", "/")} `}${localClockTime(instant, zone).slice(0, 5)}`;
   };
   const covered = tideCovers(series, Date.parse(feed.span.start), Date.parse(feed.span.end));
-  return <div className="tide-readout" aria-label="潮汐">
+  return <div className="tide-readout" aria-label={t("潮汐")}>
     {now ? <>
-      <p className="tide-now"><strong>{tideHeight(now.height)}</strong> · {now.rising ? "涨潮中" : "落潮中"}</p>
+      <p className="tide-now"><strong>{t(tideHeight(now.height))}</strong> · {t(now.rising ? "涨潮中" : "落潮中")}</p>
       <p className="tide-next">
         {[now.nextHigh, now.nextLow].filter((entry) => !!entry).sort((a, b) => a!.time - b!.time).map((entry) =>
-          <span key={entry!.kind}>下次{entry!.kind === "high" ? "高潮" : "低潮"} {when(entry!.time)} {tideHeight(entry!.height)}</span>)}
+          <span key={entry!.kind}>{t("下次")}{t(entry!.kind === "high" ? "高潮" : "低潮")} {t(when(entry!.time))} {t(tideHeight(entry!.height))}</span>)}
       </p>
-    </> : <p className="tide-status" role="status">拍摄时刻超出潮位预报（约 10 天内）</p>}
+    </> : <p className="tide-status" role="status">{t("拍摄时刻超出潮位预报（约 10 天内）")}</p>}
     <TideChart series={series} span={feed.span} instant={plan.instant} zone={zone} />
-    <p className="tide-note">高低潮时刻常与验潮站预报差半小时以上，近岸以当地潮汐表为准</p>
-    {!covered && now && <p className="tide-note">时段内部分时间没有潮位预报</p>}
-    <p className="tide-note">
-      潮位格点距机位约 {series.cell.distance < 1 ? "1" : Math.round(series.cell.distance)} km{series.cell.distance > TIDE_FAR_KM ? "，与机位岸边可能差异较大" : ""}
-      <Detail>格点 {series.cell.latitude.toFixed(3)}°, {series.cell.longitude.toFixed(3)}° · 相对全球平均海平面，不是海图基准面；含天文潮、气压与海面高度变化；约 8 km 网格，海湾与河口可能不准，不可用于航行 · Copernicus Marine SMOC（经 Open-Meteo）</Detail>
+    <p className="tide-note">{t("高低潮时刻常与验潮站预报差半小时以上，近岸以当地潮汐表为准")}</p>
+    {!covered && now && <p className="tide-note">{t("时段内部分时间没有潮位预报")}</p>}
+    <p className="tide-note">{t("潮位格点距机位约 ")}{t(series.cell.distance < 1 ? "1" : Math.round(series.cell.distance))} km{t(series.cell.distance > TIDE_FAR_KM ? "，与机位岸边可能差异较大" : "")}
+      <Detail>{t("格点 ")}{t(series.cell.latitude.toFixed(3))}°, {t(series.cell.longitude.toFixed(3))}{t("° · 相对全球平均海平面，不是海图基准面；含天文潮、气压与海面高度变化；约 8 km 网格，海湾与河口可能不准，不可用于航行 · Copernicus Marine SMOC（经 Open-Meteo）")}</Detail>
     </p>
   </div>;
 }

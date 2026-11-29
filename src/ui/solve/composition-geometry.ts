@@ -3,6 +3,7 @@
 import { groundDistance, MIN_DISTANCE, travel } from "../../domain/solve/position-alignment";
 import type { CompositionState } from "./useComposition";
 import { clock, dayWords, localDay } from "./composition-format";
+import { message } from "../../domain/i18n/locale";
 
 const circle = (centre: { latitude: number; longitude: number }, radius: number) =>
   Array.from({ length: 73 }, (_, index) => {
@@ -39,7 +40,7 @@ export function compositionGeometry(state: CompositionState | null, timeZone: st
     if (outline.length > 2) features.push({ type: "Feature", properties: { kind: "area", selected }, geometry: { type: "Polygon", coordinates: [[...outline, outline[0]]] } });
     const at = [item.camera.longitude, item.camera.latitude];
     features.push({ type: "Feature", properties: { kind: "dot", selected }, geometry: { type: "Point", coordinates: at } });
-    features.push({ type: "Feature", properties: { kind: "label", label: `机位 ${index + 1}` }, geometry: { type: "Point", coordinates: at } });
+    features.push({ type: "Feature", properties: { kind: "label", label: message("机位 {0}", [index + 1]) }, geometry: { type: "Point", coordinates: at } });
   });
   const lines = run.items.filter((item) => item.points);
   const single = run.composition.time.mode === "instant" || (run.composition.time.mode === "range" && run.composition.time.days === 1);

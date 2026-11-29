@@ -1,3 +1,4 @@
+import { t } from "../../domain/i18n/locale";
 // The "光照与环境" group: lighting phase and moonlight, the light pollution and
 // weather settings with their readouts, and the framing values.
 import type { ShootingPlan } from "../../domain/core/plan";
@@ -24,22 +25,21 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
   return (
     <>
       <section className="info-section">
-        <p className="preview-lighting" aria-label="预览光照状态">
-          <strong>{phase}</strong>
+        <p className="preview-lighting" aria-label={t("预览光照状态")}>
+          <strong>{t(phase)}</strong>
           {skyNote && (
             <span className="sky-appearance" role="status">
-              {" · "}{skyNote}
+              {t(" · ")}{t(skyNote)}
             </span>
           )}
-          <Detail>太阳高度 {sunElevation.toFixed(1)}°</Detail>
+          <Detail>{t("太阳高度 ")}{t(sunElevation.toFixed(1))}°</Detail>
           {sunElevation < -6 && moon && (
             <span className="preview-moonlight">
-              {moon.elevation > 0
+              {t(moon.elevation > 0
                 ? `月亮在地平线上，亮面 ${(moon.illuminatedFraction * 100).toFixed(0)}%`
-                : "月亮在地平线下，无月光"}
-              <Detail>
-                月亮亮面 {(moon.illuminatedFraction * 100).toFixed(0)}% · 高度{" "}
-                {moon.elevation.toFixed(1)}°
+                : "月亮在地平线下，无月光")}
+              <Detail>{t("月亮亮面 ")}{t((moon.illuminatedFraction * 100).toFixed(0))}{t("% · 高度")}{t(" ")}
+                {t(moon.elevation.toFixed(1))}°
               </Detail>
             </span>
           )}
@@ -47,47 +47,41 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
       </section>
       <section className="info-section environment-section">
         <EnvironmentSettings plan={plan} update={update} autoSource={weatherFeed.autoSource}>
-          {{
+          {t({
             pollution: (
-              <div className="pollution-readout" aria-label="当地光污染数据">
+              <div className="pollution-readout" aria-label={t("当地光污染数据")}>
                 <p>
-                  {pollution.phase === "off"
+                  {t(pollution.phase === "off"
                     ? "当地光污染已关闭"
                     : pollution.phase === "ready"
                       ? <>
-                          {pollutionLevel(artificialMcd!)}
-                          <Detail>{pollution.year} 天顶人工亮度 ≈ {artificialMcd!.toFixed(3)} mcd/m²</Detail>
+                          {t(pollutionLevel(artificialMcd!))}
+                          <Detail>{t(pollution.year)}{t(" 天顶人工亮度 ≈ ")}{t(artificialMcd!.toFixed(3))} mcd/m²</Detail>
                         </>
                       : pollution.phase === "loading"
                         ? "正在读取当地光污染，效果待应用"
-                        : pollution.message}
+                        : pollution.message)}
                 </p>
                 {pollution.phase === "error" && (
-                  <button type="button" onClick={pollution.retry}>
-                    重试光污染数据
-                  </button>
+                  <button type="button" onClick={pollution.retry}>{t("重试光污染数据")}</button>
                 )}
               </div>
             ),
             weather: <WeatherReadout feed={weatherFeed} update={update} />,
-          }}
+          })}
         </EnvironmentSettings>
         <OpenMeteoUsage active={!!plan.weather || !!plan.layers.tides} />
       </section>
       <section className="info-section info-detail-section">
-        <h3>取景参数</h3>
+        <h3>{t("取景参数")}</h3>
         <div className="preview-readout info-detail">
-          <span>
-            方位 <strong>{view.azimuth.toFixed(1)}°</strong>
+          <span>{t("方位 ")}<strong>{t(view.azimuth.toFixed(1))}°</strong>
           </span>
-          <span>
-            俯仰 <strong>{view.pitch.toFixed(1)}°</strong>
+          <span>{t("俯仰 ")}<strong>{t(view.pitch.toFixed(1))}°</strong>
           </span>
-          <span>
-            水平视场 <strong>{fov.horizontal.toFixed(1)}°</strong>
+          <span>{t("水平视场 ")}<strong>{t(fov.horizontal.toFixed(1))}°</strong>
           </span>
-          <span>
-            垂直视场 <strong>{fov.vertical.toFixed(1)}°</strong>
+          <span>{t("垂直视场 ")}<strong>{t(fov.vertical.toFixed(1))}°</strong>
           </span>
         </div>
       </section>

@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { aspectRatios, customSensorLimits, focalPresets, focalSlider, sensorSize, sensors } from "../../domain/core/plan";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { NumberField } from "../common/NumberField";
@@ -14,10 +15,10 @@ export function CameraBar({
   update: (patch: Partial<ShootingPlan>) => void;
 }) {
   return (
-    <div className="camera-bar" role="group" aria-label="相机与镜头">
+    <div className="camera-bar" role="group" aria-label={t("相机与镜头")}>
       <NumberField
         className="focal-field"
-        label="焦距"
+        label={t("焦距")}
         value={plan.focalLength}
         min={8}
         max={1000}
@@ -28,18 +29,18 @@ export function CameraBar({
       <div className="focal-scale">
         <input
           className="focal-slider"
-          aria-label="焦距滑块"
+          aria-label={t("焦距滑块")}
           type="range"
           min={0}
           max={focalSlider.max}
           step={1}
           value={focalSlider.toPosition(plan.focalLength)}
-          aria-valuetext={`${plan.focalLength} mm`}
+          aria-valuetext={message("{0} mm", [t(plan.focalLength)])}
           onChange={(event) =>
             update({ focalLength: focalSlider.fromPosition(Number(event.target.value)) })
           }
         />
-        <div className="focal-presets" role="group" aria-label="常用焦距">
+        <div className="focal-presets" role="group" aria-label={t("常用焦距")}>
           {focalPresets.map((focalLength) => (
             <button
               key={focalLength}
@@ -49,7 +50,7 @@ export function CameraBar({
               style={{ left: `${(focalSlider.toPosition(focalLength) / focalSlider.max) * 100}%` }}
               onClick={() => update({ focalLength })}
             >
-              {focalLength}
+              {t(focalLength)}
               <span className="sr-only"> mm</span>
             </button>
           ))}
@@ -57,8 +58,8 @@ export function CameraBar({
       </div>
       <div className="camera-format">
         <select
-          aria-label="传感器"
-          title="传感器"
+          aria-label={t("传感器")}
+          title={t("传感器")}
           value={plan.sensor}
           onChange={(event) => {
             const sensor = event.target.value as ShootingPlan["sensor"];
@@ -69,19 +70,19 @@ export function CameraBar({
           }}
         >
           {Object.entries(sensors).map(([key, sensor]) => (
-            <option key={key} value={key} title={sensor.label}>
-              {sensor.label.split(" · ")[0]}
+            <option key={key} value={key} title={t(sensor.label)}>
+              {t(sensor.label.split(" · ")[0])}
             </option>
           ))}
-          <option value="custom">自定义</option>
+          <option value="custom">{t("自定义")}</option>
         </select>
         {plan.sensor === "custom" && (
-          <span className="custom-sensor" role="group" aria-label="自定义传感器尺寸">
+          <span className="custom-sensor" role="group" aria-label={t("自定义传感器尺寸")}>
             {(["width", "height"] as const).map((side) => (
               <NumberField
                 key={side}
                 className="sensor-field"
-                label={side === "width" ? "传感器宽" : "传感器高"}
+                label={t(side === "width" ? "传感器宽" : "传感器高")}
                 value={sensorSize(plan)[side]}
                 min={customSensorLimits[0]}
                 max={customSensorLimits[1]}
@@ -93,8 +94,8 @@ export function CameraBar({
           </span>
         )}
         <select
-          aria-label="画幅比例"
-          title="画幅比例"
+          aria-label={t("画幅比例")}
+          title={t("画幅比例")}
           value={plan.aspectRatio}
           onChange={(event) =>
             update({
@@ -104,13 +105,13 @@ export function CameraBar({
         >
           {Object.keys(aspectRatios).map((ratio) => (
             <option key={ratio} value={ratio}>
-              {ratio}
+              {t(ratio)}
             </option>
           ))}
         </select>
         <select
-          aria-label="拍摄画幅方向"
-          title="画幅方向"
+          aria-label={t("拍摄画幅方向")}
+          title={t("画幅方向")}
           value={plan.orientation}
           onChange={(event) =>
             update({
@@ -118,8 +119,8 @@ export function CameraBar({
             })
           }
         >
-          <option value="landscape">横幅</option>
-          <option value="portrait">竖幅</option>
+          <option value="landscape">{t("横幅")}</option>
+          <option value="portrait">{t("竖幅")}</option>
         </select>
       </div>
     </div>

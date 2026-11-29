@@ -1,3 +1,4 @@
+import { t, message, getLocale } from "../../domain/i18n/locale";
 import { useMemo } from "react";
 import { Detail, where } from "../common/readout";
 import { Temporal } from "@js-temporal/polyfill";
@@ -21,7 +22,7 @@ export interface MeteorPollution {
 }
 
 const count = (value: number) => (value >= 10 ? Math.round(value).toString() : value.toFixed(1));
-const shortName = (name: string) => name.replace(/流星雨$/, "");
+const shortName = (name: string) => getLocale() === "zh-CN" ? name.replace(/流星雨$/, "") : t(name);
 /** Showers contributing at least half a meteor, the rest summed. */
 function breakdown(items: { name: string; expected: number }[]) {
   const major = items.filter((item) => item.expected >= 0.5), rest = items.reduce((sum, item) => sum + (item.expected >= 0.5 ? 0 : item.expected), 0);
@@ -79,7 +80,7 @@ export function MeteorLabels({ plan, scene, visibility }: { plan: ShootingPlan; 
     return (
       <span key={active.shower.code} className="sky-label meteor-label" data-meteor-label={active.shower.code}
         style={{ left: `${(state.pixel.x + 1) * 50}%`, top: `calc(${(state.pixel.y + 1) * 50}% - 12px)` }}>
-        {shortName(active.shower.name)}<small>辐射点</small>
+        {t(shortName(active.shower.name))}<small>{t("辐射点")}</small>
       </span>
     );
   });
@@ -98,48 +99,47 @@ export function MeteorReadout({ plan, scene, visibility, update }: {
   const estimate = scene.estimate;
   const estimable = scene.actives.some((active) => active.zhr !== null && active.zhr > 0);
   return (
-    <div className="meteor-readout" aria-label="流星雨信息">
+    <div className="meteor-readout" aria-label={t("流星雨信息")}>
       <label className="subsetting-toggle layer-toggle">
-        <span>预估密度</span>
-        <input type="checkbox" role="switch" aria-label="显示流星雨预估密度" checked={scene.density} disabled={!scene.on}
+        <span>{t("预估密度")}</span>
+        <input type="checkbox" role="switch" aria-label={t("显示流星雨预估密度")} checked={scene.density} disabled={!scene.on}
           onChange={() => update({ layers: { ...plan.layers, meteorDensity: !scene.density } })} />
       </label>
-      {scene.on && !scene.load.module && <ModuleStatus load={scene.load} name="流星雨目录" />}
+      {scene.on && !scene.load.module && <ModuleStatus load={scene.load} name={t("流星雨目录")} />}
       {scene.density && scene.load.module && (
         <div className="meteor-estimate" data-meteor-estimate role="status">
-          {!estimable ? <p>拍摄日期没有可估算的流星雨</p>
-            : !estimate ? <p>流星密度估算失败</p>
-            : !estimate.dark ? <p>拍摄时刻所在的夜晚太阳始终高于 −18°，不计流星</p>
+          {!estimable ? <p>{t("拍摄日期没有可估算的流星雨")}</p>
+            : !estimate ? <p>{t("流星密度估算失败")}</p>
+            : !estimate.dark ? <p>{t("拍摄时刻所在的夜晚太阳始终高于 −18°，不计流星")}</p>
             : <>
-              <p><strong>整晚画面内约 {count(estimate.expected)} 颗</strong></p>
-              <p data-meteor-night>暗夜 {darkRange(estimate.dark, plan.timeZone)} · {hours(estimate.darkHours)} 小时</p>
-              {estimate.byShower.length > 0 && <p>{breakdown(estimate.byShower)}</p>}
-              <p className="meteor-basis info-detail">
-                亮于约 +{scene.load.module.meteorModel.cameraLimit} 等 · 固定机位整晚连拍，按拍摄时刻星空对齐叠加 · 已计月光 · {scene.pollution.note}
-                {estimate.thinning < 1 ? ` · 示意轨迹按 ${Math.round(estimate.thinning * 100)}% 抽样` : ""}
+              <p><strong>{t("整晚画面内约 ")}{t(count(estimate.expected))}{t(" 颗")}</strong></p>
+              <p data-meteor-night>{t("暗夜 ")}{t(darkRange(estimate.dark, plan.timeZone))} · {t(hours(estimate.darkHours))}{t(" 小时")}</p>
+              {estimate.byShower.length > 0 && <p>{t(breakdown(estimate.byShower))}</p>}
+              <p className="meteor-basis info-detail">{t("亮于约 +")}{t(scene.load.module.meteorModel.cameraLimit)}{t(" 等 · 固定机位整晚连拍，按拍摄时刻星空对齐叠加 · 已计月光 · ")}{t(scene.pollution.note)}
+                {t(estimate.thinning < 1 ? ` · 示意轨迹按 ${Math.round(estimate.thinning * 100)}% 抽样` : "")}
               </p>
             </>}
         </div>
       )}
-      {!scene.on && <p className="info-empty">流星雨已关闭</p>}
-      {scene.error && <p className="celestial-error" role="status">{scene.error}</p>}
-      {scene.on && scene.load.module && !scene.error && !scene.actives.length && <p className="info-empty">拍摄日期没有工作表中的流星雨处于活动期</p>}
+      {!scene.on && <p className="info-empty">{t("流星雨已关闭")}</p>}
+      {scene.error && <p className="celestial-error" role="status">{t(scene.error)}</p>}
+      {scene.on && scene.load.module && !scene.error && !scene.actives.length && <p className="info-empty">{t("拍摄日期没有工作表中的流星雨处于活动期")}</p>}
       {scene.actives.map((active) => {
         const state = radiantState(plan, visibility, active);
         const elevation = apparentElevation(active.point.elevation, plan.refraction);
         const days = active.daysFromMaximum;
         return (
           <div key={active.shower.code} className="celestial-row meteor-row" data-meteor-status={active.shower.code}>
-            <span className="celestial-name">{shortName(active.shower.name)} <small>{active.shower.code}</small></span>
-            <span className="celestial-state">{state.state === "画面内" ? occlusionText(state.occlusion, plan) : state.state}</span>
-            <span className="celestial-coordinates">辐射点 {where(active.point.azimuth, elevation)}<Detail>辐射点 {active.point.azimuth.toFixed(1)}° / 视 {elevation.toFixed(1)}°</Detail></span>
+            <span className="celestial-name">{t(shortName(active.shower.name))} <small>{t(active.shower.code)}</small></span>
+            <span className="celestial-state">{t(state.state === "画面内" ? occlusionText(state.occlusion, plan) : state.state)}</span>
+            <span className="celestial-coordinates">{t("辐射点 ")}{t(where(active.point.azimuth, elevation))}<Detail>{t("辐射点 ")}{t(active.point.azimuth.toFixed(1))}{t("° / 视 ")}{t(elevation.toFixed(1))}°</Detail></span>
             <span>
-              {active.zhr === null ? "ZHR 不定，不估算"
-                : `ZHR 约 ${count(active.zhr)}${active.shower.zhr !== null && days !== null ? `（峰值 ${active.shower.zhr}，${Math.abs(days) < 0.5 ? "极大前后" : days < 0 ? `极大前 ${Math.round(-days)} 天` : `极大后 ${Math.round(days)} 天`}）` : ""}`}
-              <Detail>{" · "}{active.shower.velocity}{" "}km/s</Detail>
+              {t(active.zhr === null ? "ZHR 不定，不估算"
+                : `ZHR 约 ${count(active.zhr)}${active.shower.zhr !== null && days !== null ? `（峰值 ${active.shower.zhr}，${Math.abs(days) < 0.5 ? "极大前后" : days < 0 ? `极大前 ${Math.round(-days)} 天` : `极大后 ${Math.round(days)} 天`}）` : ""}`)}
+              <Detail>{t(" · ")}{t(active.shower.velocity)}{t(" ")}km/s</Detail>
             </span>
-            <button aria-label={`朝向${active.shower.name}辐射点`} disabled={state.state === "地平线下"}
-              onClick={() => update({ azimuth: active.point.azimuth, pitch: elevation })}>朝向</button>
+            <button aria-label={message("朝向{0}辐射点", [t(active.shower.name)])} disabled={state.state === "地平线下"}
+              onClick={() => update({ azimuth: active.point.azimuth, pitch: elevation })}>{t("朝向")}</button>
           </div>
         );
       })}

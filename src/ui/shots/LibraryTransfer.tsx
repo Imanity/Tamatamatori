@@ -1,3 +1,4 @@
+import { t } from "../../domain/i18n/locale";
 import { useRef, useState } from "react";
 import { readLibrary } from "../../domain/shots/shot-library";
 import type { useShotLibrary } from "./useShotLibrary";
@@ -14,9 +15,9 @@ export function LibraryTransfer({ store }: { store: ReturnType<typeof useShotLib
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <>
-    <button type="button" disabled={!store.writable} onClick={exportLibrary}>导出机位库</button>
-    <button type="button" disabled={!store.writable} onClick={() => file.current?.click()}>导入机位库</button>
-    <input ref={file} type="file" accept="application/json,.json" hidden aria-label="机位库文件" onChange={async (event) => {
+    <button type="button" disabled={!store.writable} onClick={exportLibrary}>{t("导出机位库")}</button>
+    <button type="button" disabled={!store.writable} onClick={() => file.current?.click()}>{t("导入机位库")}</button>
+    <input ref={file} type="file" accept="application/json,.json" hidden aria-label={t("机位库文件")} onChange={async (event) => {
       const selected = event.target.files?.[0]; event.target.value = "";
       if (!selected) return;
       try {
@@ -32,11 +33,11 @@ export function LibraryTransfer({ store }: { store: ReturnType<typeof useShotLib
         dialog.current?.showModal();
       } catch (cause) { setError((cause as Error).message); }
     }} />
-    {error && <p role="alert">{error}</p>}
-    <dialog ref={dialog} className="shot-dialog" aria-label="导入机位库">
-      <header className="about-header"><h2>导入机位库</h2><button type="button" onClick={() => dialog.current?.close()}>关闭</button></header>
-      <div className="about-body"><p>{summary}</p><p>导入会合并到当前机位库，不覆盖已有的相同 id。</p>{store.error && <p role="alert">{store.error}</p>}</div>
-      <footer className="shot-dialog-footer"><button type="button" disabled={!store.writable} onClick={async () => { if (await store.importLibrary(text)) dialog.current?.close(); }}>合并导入</button></footer>
+    {error && <p role="alert">{t(error)}</p>}
+    <dialog ref={dialog} className="shot-dialog" aria-label={t("导入机位库")}>
+      <header className="about-header"><h2>{t("导入机位库")}</h2><button type="button" onClick={() => dialog.current?.close()}>{t("关闭")}</button></header>
+      <div className="about-body"><p>{t(summary)}</p><p>{t("导入会合并到当前机位库，不覆盖已有的相同 id。")}</p>{store.error && <p role="alert">{t(store.error)}</p>}</div>
+      <footer className="shot-dialog-footer"><button type="button" disabled={!store.writable} onClick={async () => { if (await store.importLibrary(text)) dialog.current?.close(); }}>{t("合并导入")}</button></footer>
     </dialog>
   </>;
 }

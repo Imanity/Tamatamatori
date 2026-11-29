@@ -1,3 +1,5 @@
+import { targetLabel } from "./composition-format";
+import { t, message } from "../../domain/i18n/locale";
 import { useRef } from "react";
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, RefObject } from "react";
 import { bodyRadius } from "../../domain/solve/alignment";
@@ -53,8 +55,8 @@ function Handle({ spot, frame, label, title, onMove, onSelect, className = "", v
       type="button"
       className={`alignment-handle ${className}`}
       style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }}
-      aria-label={label}
-      title={title}
+      aria-label={t(label)}
+      title={t(title)}
       onFocus={onSelect}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
@@ -108,7 +110,7 @@ function Mark({ target, state, frame, tx, ty, aspect }: {
 }) {
   const at = ndc(target.frame);
   const selected = state.selected === target.id;
-  const name = targetName(target);
+  const name = targetLabel(target, targetName(target));
   const kind = target.kind === "ground" ? "ground" : bodyKind(target.body);
   const size = target.kind === "sky" ? Math.tan((bodyRadius(target.body) * Math.PI) / 180) : 0;
   // The tolerance as a circle: a share of the frame height, the same on screen in both directions.
@@ -124,18 +126,18 @@ function Mark({ target, state, frame, tx, ty, aspect }: {
       </svg>
       <Handle spot={target.frame} frame={frame} onSelect={() => state.setSelected(target.id)}
         className={target.kind === "ground" ? "composition-ground-handle" : ""}
-        label={`${name}在画面中的位置：${spotWords(target.frame)}。拖动或用方向键微调`}
-        title={`拖动或用方向键微调${name}在画面中的位置（Shift 加大步长）`}
+        label={message("{0}在画面中的位置：{1}。拖动或用方向键微调", [name, t(spotWords(target.frame))])}
+        title={message("拖动或用方向键微调{0}在画面中的位置（Shift 加大步长）", [name])}
         onMove={(spot) => state.moveTarget(target.id, spot)}>
         <span>{name}</span>
       </Handle>
       {target.kind === "ground" && target.base !== null && (
         <Handle spot={{ x: target.frame.x, y: target.base }} frame={frame} vertical onSelect={() => state.setSelected(target.id)}
           className="composition-foot-handle"
-          label={`${name}底部在画面中的位置：自上 ${Math.round(target.base * 100)}%。上下拖动或用方向键微调`}
-          title="上下拖动底部，决定主体在画面中的大小"
+          label={message("{0}底部在画面中的位置：自上 {1}%。上下拖动或用方向键微调", [name, t(Math.round(target.base * 100))])}
+          title={t("上下拖动底部，决定主体在画面中的大小")}
           onMove={(spot) => state.updateTarget(target.id, { base: Math.min(1, Math.max(target.frame.y + 0.02, spot.y)) })}>
-          <span>底部</span>
+          <span>{t("底部")}</span>
         </Handle>
       )}
     </div>

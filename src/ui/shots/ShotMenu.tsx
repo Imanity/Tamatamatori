@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Icon } from "../common/Icon";
@@ -32,7 +33,7 @@ function place(p: { latitude: number; longitude: number }) {
     .map((target) => ({ target, distance: landmarkDistance(p, target) }))
     .filter((item) => item.distance <= 10000)
     .sort((a, b) => a.distance - b.distance)[0];
-  return nearest ? `${nearest.target.name}附近` : coordinates(p);
+  return nearest ? message("{0}附近", [t(nearest.target.name)]) : coordinates(p);
 }
 const localTime = shotTimeText;
 const lens = shotLensText;
@@ -189,39 +190,37 @@ export function ShotMenu({
         className={`shot-button ${open ? "is-open" : ""}`}
         aria-expanded={open}
         aria-controls="shot-panel"
-        aria-label={`机位：${label}${modified ? "（已修改）" : ""}`}
-        title="保存、切换与分享机位"
+        aria-label={message("机位：{0}{1}", [active ? label : t(label), t(modified ? "（已修改）" : "")])}
+        title={t("保存、切换与分享机位")}
         onClick={() => (open ? close() : setOpen(true))}
       >
         <Icon name="bookmark" size={15} />
-        <span className="shot-button-label">{label}</span>
+        <span className="shot-button-label">{active ? label : t(label)}</span>
         {modified && <span className="shot-modified" aria-hidden="true" />}
         <Icon name="chevron" size={13} />
       </button>
       {open && (
-        <div className="shot-panel" id="shot-panel" role="dialog" aria-label="机位" tabIndex={-1} ref={panel}>
-          <section className="shot-current" aria-label="当前机位">
-            <span className="eyebrow">当前</span>
-            <strong>{label}</strong>
-            <small>{!active ? "当前画面尚未保存为机位" : modified ? "已修改，尚未保存" : "已保存"}</small>
+        <div className="shot-panel" id="shot-panel" role="dialog" aria-label={t("机位")} tabIndex={-1} ref={panel}>
+          <section className="shot-current" aria-label={t("当前机位")}>
+            <span className="eyebrow">{t("当前")}</span>
+            <strong>{active ? label : t(label)}</strong>
+            <small>{t(!active ? "当前画面尚未保存为机位" : modified ? "已修改，尚未保存" : "已保存")}</small>
             {saving ? (
               <form className="shot-name-form" onSubmit={save}>
                 <input
-                  aria-label="机位名称"
+                  aria-label={t("机位名称")}
                   value={draft}
                   maxLength={SHOT_NAME_LIMIT}
                   autoFocus
                   onChange={(event) => setDraft(event.target.value)}
                 />
-                <button type="submit" className="shot-primary">保存</button>
-                <button type="button" onClick={() => setSaving(false)}>取消</button>
+                <button type="submit" className="shot-primary">{t("保存")}</button>
+                <button type="button" onClick={() => setSaving(false)}>{t("取消")}</button>
               </form>
             ) : (
               <div className="shot-actions">
                 {modified && (
-                  <button type="button" className="shot-primary" disabled={!writable} onClick={saveChanges}>
-                    保存修改
-                  </button>
+                  <button type="button" className="shot-primary" disabled={!writable} onClick={saveChanges}>{t("保存修改")}</button>
                 )}
                 <button
                   type="button"
@@ -233,37 +232,30 @@ export function ShotMenu({
                     setSaving(true);
                   }}
                 >
-                  {active ? "另存为新机位" : "保存为机位"}
+                  {t(active ? "另存为新机位" : "保存为机位")}
                 </button>
-                <button type="button" onClick={() => share(current())}>
-                  分享
-                </button>
+                <button type="button" onClick={() => share(current())}>{t("分享")}</button>
               </div>
             )}
           </section>
-          {shots.loading && <p role="status">正在读取本地机位库…</p>}
-          {shots.local && <button type="button" onClick={shots.refresh}>重新读取机位库</button>}
+          {shots.loading && <p role="status">{t("正在读取本地机位库…")}</p>}
+          {shots.local && <button type="button" onClick={shots.refresh}>{t("重新读取机位库")}</button>}
           {!shots.local && library.phase === "unavailable" && (
-            <p className="shot-warning">此浏览器无法使用本地存储，机位不能保存；仍可通过分享码导入与分享。</p>
+            <p className="shot-warning">{t("此浏览器无法使用本地存储，机位不能保存；仍可通过分享码导入与分享。")}</p>
           )}
           {library.phase === "corrupt" && (
-            <p className="shot-warning">
-              本地机位数据无法读取，为避免覆盖已暂停保存。
-              <button type="button" onClick={() => window.confirm("清空本地保存的全部机位？此操作无法撤销。") && shots.reset()}>
-                清空本地机位
-              </button>
+            <p className="shot-warning">{t("本地机位数据无法读取，为避免覆盖已暂停保存。")}<button type="button" onClick={() => window.confirm("清空本地保存的全部机位？此操作无法撤销。") && shots.reset()}>{t("清空本地机位")}</button>
             </p>
           )}
-          {shots.error && <p className="shot-warning" role="alert">{shots.error}</p>}
+          {shots.error && <p className="shot-warning" role="alert">{t(shots.error)}</p>}
           {notice && (
             <p className="shot-notice" role="status">
-              {notice.text}
-              {notice.undo && <button type="button" onClick={notice.undo}>撤销</button>}
+              {t(notice.text)}
+              {notice.undo && <button type="button" onClick={notice.undo}>{t("撤销")}</button>}
             </p>
           )}
           <section className="shot-saved" aria-labelledby="shot-saved-title">
-            <h3 id="shot-saved-title">
-              已保存的机位 <small>{library.shots.length}</small>
+            <h3 id="shot-saved-title">{t("已保存的机位 ")}<small>{t(library.shots.length)}</small>
             </h3>
             {library.shots.length ? (
               <ul className="shot-list">
@@ -275,16 +267,16 @@ export function ShotMenu({
                         <button type="button" className="shot-apply" onClick={() => apply(entry)}>
                           <strong>
                             {entry.shot.name}
-                            {isCurrent && <em>当前</em>}
+                            {isCurrent && <em>{t("当前")}</em>}
                           </strong>
-                          <small>{place(entry.shot.position)} · {localTime(entry.shot)}</small>
-                          <small>{lens(entry.shot)}</small>
+                          <small>{t(place(entry.shot.position))} · {t(localTime(entry.shot))}</small>
+                          <small>{t(lens(entry.shot))}</small>
                         </button>
                         <button
                           type="button"
                           className="shot-more"
                           aria-expanded={more}
-                          aria-label={`${entry.shot.name}的操作`}
+                          aria-label={message("{0}的操作", [entry.shot.name])}
                           onClick={() => {
                             setExpanded(more ? null : entry.id);
                             setRenaming(null);
@@ -296,15 +288,15 @@ export function ShotMenu({
                       {more &&
                         (renaming === entry.id ? (
                           <form className="shot-name-form" onSubmit={(event) => rename(event, entry)}>
-                            <input name="name" aria-label="新名称" defaultValue={entry.shot.name} maxLength={SHOT_NAME_LIMIT} autoFocus />
-                            <button type="submit" className="shot-primary">确定</button>
-                            <button type="button" onClick={() => setRenaming(null)}>取消</button>
+                            <input name="name" aria-label={t("新名称")} defaultValue={entry.shot.name} maxLength={SHOT_NAME_LIMIT} autoFocus />
+                            <button type="submit" className="shot-primary">{t("确定")}</button>
+                            <button type="button" onClick={() => setRenaming(null)}>{t("取消")}</button>
                           </form>
                         ) : (
                           <div className="shot-item-actions">
-                            <button type="button" disabled={!writable} onClick={() => setRenaming(entry.id)}>重命名</button>
-                            <button type="button" onClick={() => share(entry.shot)}>分享</button>
-                            <button type="button" className="shot-danger" disabled={!writable} onClick={() => remove(entry)}>删除</button>
+                            <button type="button" disabled={!writable} onClick={() => setRenaming(entry.id)}>{t("重命名")}</button>
+                            <button type="button" onClick={() => share(entry.shot)}>{t("分享")}</button>
+                            <button type="button" className="shot-danger" disabled={!writable} onClick={() => remove(entry)}>{t("删除")}</button>
                           </div>
                         ))}
                     </li>
@@ -312,12 +304,11 @@ export function ShotMenu({
                 })}
               </ul>
             ) : (
-              <p className="shot-empty">还没有保存的机位。保存后可随时切回同样的位置、方向、镜头、时间与图层。</p>
+              <p className="shot-empty">{t("还没有保存的机位。保存后可随时切回同样的位置、方向、镜头、时间与图层。")}</p>
             )}
             {library.broken.map((entry) => (
-              <p className="shot-warning" key={entry.id}>
-                1 个机位无法读取（{entry.reason}）
-                <button type="button" onClick={() => shots.removeBroken(entry.id)}>删除</button>
+              <p className="shot-warning" key={entry.id}>{t("1 个机位无法读取（")}{t(entry.reason)}）
+                <button type="button" onClick={() => shots.removeBroken(entry.id)}>{t("删除")}</button>
               </p>
             ))}
           </section>
@@ -330,10 +321,8 @@ export function ShotMenu({
                 setImporting(true);
                 close(false);
               }}
-            >
-              导入机位
-            </button>
-            <small>{shots.local ? "机位保存在本机文件库" : "机位只保存在此浏览器"}</small>
+            >{t("导入机位")}</button>
+            <small>{t(shots.local ? "机位保存在本机文件库" : "机位只保存在此浏览器")}</small>
           </footer>
         </div>
       )}
@@ -353,16 +342,16 @@ function ShotSummary({ shot }: { shot: Shot }) {
   const enabled = (Object.keys(layerNames) as (keyof Shot["layers"])[]).filter((key) => shot.layers[key]);
   return (
     <dl className="shot-summary">
-      <dt>地点</dt>
-      <dd>{place(shot.position)} · 离地 {shot.position.heightAboveGround} m</dd>
-      <dt>时间</dt>
-      <dd>{localTime(shot)}</dd>
-      <dt>方向</dt>
-      <dd>方位 {shot.view.azimuth.toFixed(1)}° · 俯仰 {shot.view.pitch.toFixed(1)}°</dd>
-      <dt>镜头</dt>
-      <dd>{lens(shot)}</dd>
-      <dt>图层</dt>
-      <dd>{enabled.length ? enabled.map((key) => layerNames[key]).join("、") : "全部关闭"}</dd>
+      <dt>{t("地点")}</dt>
+      <dd>{t(place(shot.position))}{t(" · 离地 ")}{t(shot.position.heightAboveGround)} m</dd>
+      <dt>{t("时间")}</dt>
+      <dd>{t(localTime(shot))}</dd>
+      <dt>{t("方向")}</dt>
+      <dd>{t("方位 ")}{t(shot.view.azimuth.toFixed(1))}{t("° · 俯仰 ")}{t(shot.view.pitch.toFixed(1))}°</dd>
+      <dt>{t("镜头")}</dt>
+      <dd>{t(lens(shot))}</dd>
+      <dt>{t("图层")}</dt>
+      <dd>{t(enabled.length ? enabled.map((key) => layerNames[key]).join("、") : "全部关闭")}</dd>
     </dl>
   );
 }
@@ -404,19 +393,17 @@ function ImportDialog({
     <dialog ref={dialog} className="shot-dialog" aria-labelledby="shot-import-title" onClose={onClose}>
       <header className="about-header">
         <div>
-          <span className="eyebrow">机位</span>
-          <h2 id="shot-import-title">导入机位</h2>
+          <span className="eyebrow">{t("机位")}</span>
+          <h2 id="shot-import-title">{t("导入机位")}</h2>
         </div>
-        <button className="reset-button" type="button" onClick={() => dialog.current?.close()}>
-          关闭
-        </button>
+        <button className="reset-button" type="button" onClick={() => dialog.current?.close()}>{t("关闭")}</button>
       </header>
       <div className="about-body shot-dialog-body">
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{t(error)}</p>}
         <label className="field">
-          <span className="field-label">粘贴分享码</span>
+          <span className="field-label">{t("粘贴分享码")}</span>
           <textarea
-            aria-label="分享码或机位 JSON"
+            aria-label={t("分享码或机位 JSON")}
             value={text}
             rows={5}
             spellCheck={false}
@@ -426,17 +413,15 @@ function ImportDialog({
         </label>
         {parsed && !parsed.ok && (
           <div className="shot-errors" role="alert">
-            <p>无法导入，共 {parsed.errors.length} 处问题：</p>
+            <p>{t("无法导入，共 ")}{t(parsed.errors.length)}{t(" 处问题：")}</p>
             <ul>
               {parsed.errors.map((error) => (
-                <li key={error}>{error}</li>
+                <li key={error}>{t(error)}</li>
               ))}
             </ul>
             <textarea ref={errors} className="shot-copy-source" readOnly value={parsed.errors.join("\n")} aria-hidden="true" tabIndex={-1} />
-            <button type="button" onClick={async () => setCopied(await copyText(parsed.errors.join("\n"), errors.current))}>
-              复制问题列表
-            </button>
-            <span role="status">{copied}</span>
+            <button type="button" onClick={async () => setCopied(await copyText(parsed.errors.join("\n"), errors.current))}>{t("复制问题列表")}</button>
+            <span role="status">{t(copied)}</span>
           </div>
         )}
         {parsed?.ok && (
@@ -444,24 +429,20 @@ function ImportDialog({
             <ShotSummary shot={parsed.shot} />
             {parsed.defaults.length > 0 && (
               <details className="shot-defaults">
-                <summary>{parsed.defaults.length} 项未提供，已用默认值</summary>
-                {parsed.defaults.join("、")}
+                <summary>{t(parsed.defaults.length)}{t(" 项未提供，已用默认值")}</summary>
+                {t(parsed.defaults.join("、"))}
               </details>
             )}
             <label className="field">
-              <span className="field-label">名称</span>
-              <input aria-label="导入机位名称" value={name} maxLength={SHOT_NAME_LIMIT} onChange={(event) => setName(event.target.value)} />
+              <span className="field-label">{t("名称")}</span>
+              <input aria-label={t("导入机位名称")} value={name} maxLength={SHOT_NAME_LIMIT} onChange={(event) => setName(event.target.value)} />
             </label>
           </div>
         )}
       </div>
       <footer className="shot-dialog-footer">
-        <button type="button" disabled={!parsed?.ok} onClick={() => run(false)}>
-          仅应用
-        </button>
-        <button type="button" className="shot-primary" disabled={!parsed?.ok || !canSave} onClick={() => run(true)}>
-          保存并应用
-        </button>
+        <button type="button" disabled={!parsed?.ok} onClick={() => run(false)}>{t("仅应用")}</button>
+        <button type="button" className="shot-primary" disabled={!parsed?.ok || !canSave} onClick={() => run(true)}>{t("保存并应用")}</button>
       </footer>
     </dialog>
   );
@@ -484,38 +465,30 @@ function ShareDialog({ shot, onClose }: { shot: Shot | null; onClose: () => void
     <dialog ref={dialog} className="shot-dialog" aria-labelledby="shot-share-title" onClose={onClose}>
       <header className="about-header">
         <div>
-          <span className="eyebrow">机位</span>
-          <h2 id="shot-share-title">分享「{shot?.name}」</h2>
+          <span className="eyebrow">{t("机位")}</span>
+          <h2 id="shot-share-title">{message("分享「{0}」", [shot?.name])}</h2>
         </div>
-        <button className="reset-button" type="button" autoFocus onClick={() => dialog.current?.close()}>
-          关闭
-        </button>
+        <button className="reset-button" type="button" autoFocus onClick={() => dialog.current?.close()}>{t("关闭")}</button>
       </header>
       <div className="about-body shot-dialog-body">
-        <p>把链接发给对方，打开后先预览、确认才会应用。也可以复制分享码，在“机位 → 导入机位”中粘贴。</p>
+        <p>{t("把链接发给对方，打开后先预览、确认才会应用。也可以复制分享码，在“机位 → 导入机位”中粘贴。")}</p>
         <label className="field">
-          <span className="field-label">分享链接</span>
-          <textarea ref={linkField} aria-label="分享链接" readOnly value={link} rows={3} spellCheck={false} />
+          <span className="field-label">{t("分享链接")}</span>
+          <textarea ref={linkField} aria-label={t("分享链接")} readOnly value={link} rows={3} spellCheck={false} />
         </label>
         <div className="shot-copy-row">
-          <button type="button" className="shot-primary" onClick={async () => setCopied(await copyText(link, linkField.current))}>
-            复制链接
-          </button>
-          <button type="button" onClick={async () => setCopied(await copyText(code, codeField.current))}>
-            复制分享码
-          </button>
-          <span role="status">{copied}</span>
+          <button type="button" className="shot-primary" onClick={async () => setCopied(await copyText(link, linkField.current))}>{t("复制链接")}</button>
+          <button type="button" onClick={async () => setCopied(await copyText(code, codeField.current))}>{t("复制分享码")}</button>
+          <span role="status">{t(copied)}</span>
         </div>
         <label className="field">
-          <span className="field-label">分享码</span>
-          <textarea ref={codeField} aria-label="分享码" readOnly value={code} rows={3} spellCheck={false} />
+          <span className="field-label">{t("分享码")}</span>
+          <textarea ref={codeField} aria-label={t("分享码")} readOnly value={code} rows={3} spellCheck={false} />
         </label>
         <details className="shot-json">
-          <summary>JSON 格式</summary>
-          <textarea ref={jsonField} aria-label="机位 JSON" readOnly value={json} rows={12} spellCheck={false} />
-          <button type="button" onClick={async () => setCopied(await copyText(json, jsonField.current))}>
-            复制 JSON
-          </button>
+          <summary>{t("JSON 格式")}</summary>
+          <textarea ref={jsonField} aria-label={t("机位 JSON")} readOnly value={json} rows={12} spellCheck={false} />
+          <button type="button" onClick={async () => setCopied(await copyText(json, jsonField.current))}>{t("复制 JSON")}</button>
         </details>
       </div>
     </dialog>
@@ -541,13 +514,11 @@ export function ShotToast({ text, onUndo, onClose }: { text: string; onUndo?: ()
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <span>{text}</span>
+      <span>{t(text)}</span>
       {onUndo && (
-        <button type="button" onClick={onUndo}>
-          撤销
-        </button>
+        <button type="button" onClick={onUndo}>{t("撤销")}</button>
       )}
-      <button type="button" aria-label="关闭提示" onClick={onClose}>
+      <button type="button" aria-label={t("关闭提示")} onClick={onClose}>
         ×
       </button>
     </div>

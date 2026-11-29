@@ -1,0 +1,227 @@
+{
+  "UTC": {
+    "zh": "协调世界时",
+    "en": "UTC",
+    "ja": "UTC"
+  },
+  "Asia/Shanghai": {
+    "zh": "北京",
+    "en": "Shanghai",
+    "ja": "北京"
+  },
+  "Asia/Hong_Kong": {
+    "zh": "香港",
+    "en": "Hong Kong",
+    "ja": "香港"
+  },
+  "Asia/Taipei": {
+    "zh": "台北",
+    "en": "Taipei",
+    "ja": "台北"
+  },
+  "Asia/Macau": {
+    "zh": "澳门",
+    "en": "Macau",
+    "ja": "マカオ"
+  },
+  "Asia/Urumqi": {
+    "zh": "乌鲁木齐",
+    "en": "Urumqi",
+    "ja": "ウルムチ"
+  },
+  "Asia/Tokyo": {
+    "zh": "东京",
+    "en": "Tokyo",
+    "ja": "東京"
+  },
+  "Asia/Seoul": {
+    "zh": "首尔",
+    "en": "Seoul",
+    "ja": "ソウル"
+  },
+  "Asia/Singapore": {
+    "zh": "新加坡",
+    "en": "Singapore",
+    "ja": "シンガポール"
+  },
+  "Asia/Bangkok": {
+    "zh": "曼谷",
+    "en": "Bangkok",
+    "ja": "バンコク"
+  },
+  "Asia/Ho_Chi_Minh": {
+    "zh": "胡志明市",
+    "en": "Ho Chi Minh",
+    "ja": "ホーチミン"
+  },
+  "Asia/Kolkata": {
+    "zh": "新德里",
+    "en": "Kolkata",
+    "ja": "ニューデリー"
+  },
+  "Asia/Kathmandu": {
+    "zh": "加德满都",
+    "en": "Kathmandu",
+    "ja": "カトマンズ"
+  },
+  "Asia/Dubai": {
+    "zh": "迪拜",
+    "en": "Dubai",
+    "ja": "ドバイ"
+  },
+  "Asia/Ulaanbaatar": {
+    "zh": "乌兰巴托",
+    "en": "Ulaanbaatar",
+    "ja": "ウランバートル"
+  },
+  "Asia/Jakarta": {
+    "zh": "雅加达",
+    "en": "Jakarta",
+    "ja": "ジャカルタ"
+  },
+  "Asia/Manila": {
+    "zh": "马尼拉",
+    "en": "Manila",
+    "ja": "マニラ"
+  },
+  "Europe/London": {
+    "zh": "伦敦",
+    "en": "London",
+    "ja": "ロンドン"
+  },
+  "Europe/Paris": {
+    "zh": "巴黎",
+    "en": "Paris",
+    "ja": "パリ"
+  },
+  "Europe/Berlin": {
+    "zh": "柏林",
+    "en": "Berlin",
+    "ja": "ベルリン"
+  },
+  "Europe/Rome": {
+    "zh": "罗马",
+    "en": "Rome",
+    "ja": "ローマ"
+  },
+  "Europe/Madrid": {
+    "zh": "马德里",
+    "en": "Madrid",
+    "ja": "マドリード"
+  },
+  "Europe/Zurich": {
+    "zh": "苏黎世",
+    "en": "Zurich",
+    "ja": "チューリッヒ"
+  },
+  "Europe/Moscow": {
+    "zh": "莫斯科",
+    "en": "Moscow",
+    "ja": "モスクワ"
+  },
+  "Europe/Istanbul": {
+    "zh": "伊斯坦布尔",
+    "en": "Istanbul",
+    "ja": "イスタンブール"
+  },
+  "Atlantic/Reykjavik": {
+    "zh": "雷克雅未克",
+    "en": "Reykjavik",
+    "ja": "レイキャビク"
+  },
+  "Africa/Cairo": {
+    "zh": "开罗",
+    "en": "Cairo",
+    "ja": "カイロ"
+  },
+  "Africa/Johannesburg": {
+    "zh": "约翰内斯堡",
+    "en": "Johannesburg",
+    "ja": "ヨハネスブルグ"
+  },
+  "Africa/Nairobi": {
+    "zh": "内罗毕",
+    "en": "Nairobi",
+    "ja": "ナイロビ"
+  },
+  "America/New_York": {
+    "zh": "纽约",
+    "en": "New York",
+    "ja": "ニューヨーク"
+  },
+  "America/Chicago": {
+    "zh": "芝加哥",
+    "en": "Chicago",
+    "ja": "シカゴ"
+  },
+  "America/Denver": {
+    "zh": "丹佛",
+    "en": "Denver",
+    "ja": "デンバー"
+  },
+  "America/Phoenix": {
+    "zh": "凤凰城",
+    "en": "Phoenix",
+    "ja": "フェニックス"
+  },
+  "America/Los_Angeles": {
+    "zh": "洛杉矶",
+    "en": "Los Angeles",
+    "ja": "ロサンゼルス"
+  },
+  "America/Anchorage": {
+    "zh": "安克雷奇",
+    "en": "Anchorage",
+    "ja": "アンカレッジ"
+  },
+  "Pacific/Honolulu": {
+    "zh": "檀香山",
+    "en": "Honolulu",
+    "ja": "ホノルル"
+  },
+  "America/Toronto": {
+    "zh": "多伦多",
+    "en": "Toronto",
+    "ja": "トロント"
+  },
+  "America/Vancouver": {
+    "zh": "温哥华",
+    "en": "Vancouver",
+    "ja": "バンクーバー"
+  },
+  "America/Mexico_City": {
+    "zh": "墨西哥城",
+    "en": "Mexico City",
+    "ja": "メキシコシティ"
+  },
+  "America/Sao_Paulo": {
+    "zh": "圣保罗",
+    "en": "Sao Paulo",
+    "ja": "サンパウロ"
+  },
+  "America/Argentina/Buenos_Aires": {
+    "zh": "布宜诺斯艾利斯",
+    "en": "Buenos Aires",
+    "ja": "ブエノスアイレス"
+  },
+  "America/Santiago": {
+    "zh": "圣地亚哥",
+    "en": "Santiago",
+    "ja": "サンティアゴ"
+  },
+  "Australia/Sydney": {
+    "zh": "悉尼",
+    "en": "Sydney",
+    "ja": "シドニー"
+  },
+  "Australia/Perth": {
+    "zh": "珀斯",
+    "en": "Perth",
+    "ja": "パース"
+  },
+  "Pacific/Auckland": {
+    "zh": "奥克兰",
+    "en": "Auckland",
+    "ja": "オークランド"
+  }
+}

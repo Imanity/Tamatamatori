@@ -1,3 +1,4 @@
+import { t } from "../../domain/i18n/locale";
 import { useEffect, useId, useState } from "react";
 import type { ClipboardEvent } from "react";
 
@@ -36,8 +37,8 @@ export function NumberField({
     setError("");
   }, [value]);
   return (
-    <label className={`field ${className}`} htmlFor={id} title={title}>
-      <span className="field-label">{label}</span>
+    <label className={`field ${className}`} htmlFor={id} title={t(title)}>
+      <span className="field-label">{t(label)}</span>
       <span className={`number-wrap ${error ? "has-error" : ""}`}>
         <input
           id={id}
@@ -66,11 +67,11 @@ export function NumberField({
             }
           }}
         />
-        {unit && <span className="input-unit">{unit}</span>}
+        {unit && <span className="input-unit">{t(unit)}</span>}
       </span>
       {error && (
         <span className="field-error" id={`${id}-error`}>
-          {error}
+          {t(error)}
         </span>
       )}
     </label>

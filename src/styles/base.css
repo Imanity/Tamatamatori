@@ -18,6 +18,7 @@
   --line: #e5e8df;
   --accent: #c7754d;
 }
+html[lang="ja"] { font-family: "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; }
 * {
   box-sizing: border-box;
 }
@@ -109,6 +110,9 @@ p {
   gap: 12px;
   min-width: 0;
 }
+.language-control { position: relative; flex-shrink: 0; }
+.language-control select { max-width: 100px; min-height: 34px; border: 1px solid #dce4d5; border-radius: 5px; background: #f7f9f2; color: var(--green); padding: 5px; font-size: 11px; }
+.language-error { position: absolute; top: 100%; right: 0; z-index: 30; width: 220px; padding: 8px; background: #fff; border: 1px solid #c7754d; border-radius: 5px; }
 .about-button {
   display: inline-flex;
   align-items: center;

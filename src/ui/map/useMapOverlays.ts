@@ -2,6 +2,7 @@
 // body azimuth lines, a central eclipse band, aurora and tide marks, and the
 // 推算 targets and results.
 import { useMemo } from "react";
+import { useLocale } from "../common/Language";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { bodyLines } from "../../domain/sun-moon/body-lines";
 import type { BodyLine } from "../../domain/sun-moon/body-lines";
@@ -15,6 +16,7 @@ import { emptyFeatures } from "./map-overlays";
 import type { EclipseMap } from "./map-overlays";
 
 export function useMapOverlays(plan: ShootingPlan, tides: TideFeed | undefined, aurora: AuroraFeed | undefined, alignment: CompositionState | null | undefined) {
+  const locale = useLocale();
   const layers = plan.layers;
   // Sun, Moon and Milky Way core directions for the shooting instant and their
   // rises and sets in the timeline's span; each follows its layer.
@@ -68,7 +70,7 @@ export function useMapOverlays(plan: ShootingPlan, tides: TideFeed | undefined, 
   const placingTarget = !!solve?.placing;
   const alignmentFeatures = useMemo(
     () => (solve ? solve.module.compositionGeometry(solve, plan.timeZone) : emptyFeatures),
-    [solve, solve?.composition.targets, solve?.run, solve?.current, plan.timeZone],
+    [solve, solve?.composition.targets, solve?.run, solve?.current, plan.timeZone, locale],
   );
   const alignmentBody = solve?.run?.basis.bodies[0] ?? solve?.composition.targets.find((target) => target.kind === "sky")?.body ?? "sun";
   const alignmentKind = solve ? solve.module.bodyKind(alignmentBody) : "sun";

@@ -1,4 +1,5 @@
 import { validTimeZone } from "../shots/shot.ts";
+import cities from "../../data/locales/cities.json" with { type: "json" };
 
 /** Chinese city names for common zones; the first name is shown, all are searchable. */
 const zoneCities: Record<string, string> = {
@@ -99,16 +100,19 @@ export function zoneOffsetMinutes(zone: string, instant: string) {
   return (match[1] === "−" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3] ?? 0));
 }
 /** Localised generic name such as "日本时间"; empty when ICU only has an offset. */
-export function zoneGenericName(zone: string, instant: string) {
-  let format = genericFormats.get(zone);
+export function zoneGenericName(zone: string, instant: string, locale = "zh-CN") {
+  const key = `${locale}/${zone}`;
+  let format = genericFormats.get(key);
   if (!format) {
-    format = new Intl.DateTimeFormat("zh-CN", { timeZone: zone, timeZoneName: "longGeneric" });
-    genericFormats.set(zone, format);
+    format = new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: "longGeneric" });
+    genericFormats.set(key, format);
   }
   const name = part(format, new Date(instant));
   return /^(GMT|UTC)/.test(name) ? "" : name;
 }
-export function zoneCity(zone: string) {
+export function zoneCity(zone: string, locale = "zh-CN") {
+  const city = (cities as Record<string, { en: string; ja: string }>)[zone];
+  if (city && (locale === "en" || locale === "ja")) return city[locale];
   return zoneCities[zone]?.split(" ")[0] ?? zone.split("/").at(-1)!.replace(/_/g, " ");
 }
 
@@ -123,7 +127,8 @@ export function searchTimeZones(query: string, instant: string, zones = allTimeZ
     const city = zoneCity(zone).toLowerCase(), names = (zoneCities[zone] ?? "").toLowerCase();
     const id = zone.toLowerCase(), spaced = id.replace(/_/g, " ");
     const offset = zoneOffset(zone, instant).toLowerCase();
-    const haystack = `${id} ${spaced} ${names} ${zoneGenericName(zone, instant).toLowerCase()} ${offset}`;
+    const localNames = (cities as Record<string, { en: string; ja: string }>)[zone];
+    const haystack = `${id} ${spaced} ${names} ${localNames?.en ?? ""} ${localNames?.ja ?? ""} ${zoneGenericName(zone, instant).toLowerCase()} ${offset}`.toLowerCase();
     let score = -1;
     if (city.startsWith(needle) || names.split(" ").some((name) => name.startsWith(needle))) score = 0;
     else if (spaced.split("/").some((segment) => segment.startsWith(needle))) score = 1;

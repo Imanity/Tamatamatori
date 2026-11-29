@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 // Workspace layout pieces: the map and preview panels, the divider between
 // them, and the narrow-layout switch.
 import { useEffect, useState } from "react";
@@ -58,12 +59,12 @@ export function Divider({
       className={`divider divider-${axis}`}
       role="separator"
       tabIndex={0}
-      aria-label={axis === "x" ? "调整地图与预览宽度" : "调整面板高度"}
+      aria-label={t(axis === "x" ? "调整地图与预览宽度" : "调整面板高度")}
       aria-orientation={axis === "x" ? "vertical" : "horizontal"}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={Math.round(value)}
-      aria-valuetext={`${Math.round(value)}%`}
+      aria-valuetext={message("{0}%", [t(Math.round(value))])}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
         event.preventDefault();
@@ -125,19 +126,19 @@ export function Panel({
 }) {
   const info = panelInfo[id];
   return (
-    <section className={`panel panel-${id}`} aria-label={info.title}>
+    <section className={`panel panel-${id}`} aria-label={t(info.title)}>
       <header className="panel-header">
         <div className="panel-title">
-          <Icon name={info.icon} size={17} />
-          <h2>{info.title}</h2>
-          <span className="panel-tag">{info.tag}</span>
+          <Icon name={t(info.icon)} size={17} />
+          <h2>{t(info.title)}</h2>
+          <span className="panel-tag">{t(info.tag)}</span>
         </div>
         <div className="panel-controls">
           <button
             type="button"
             className="icon-button panel-swap"
-            aria-label="对调地图与预览位置"
-            title="对调地图与预览位置"
+            aria-label={t("对调地图与预览位置")}
+            title={t("对调地图与预览位置")}
             onClick={onSwap}
           >
             <Icon name="swap" size={16} />

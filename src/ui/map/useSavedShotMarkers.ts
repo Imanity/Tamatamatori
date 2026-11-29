@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import type { Marker } from "maplibre-gl";
 import type { SavedShot } from "../../domain/shots/shot-library";
 import { isMapPosition } from "../../domain/core/map";
+import { message, t } from "../../domain/i18n/locale";
+import { useLocale } from "../common/Language";
 
 /** Adds a marker with the given element to the current map. */
 export type MarkerFactory = (element: HTMLElement) => Marker;
@@ -17,6 +19,7 @@ export function useSavedShotMarkers(
   activeId: string | null,
   onOpen: (id: string) => void,
 ) {
+  const locale = useLocale();
   const markers = useRef(new Map<string, Marker>());
   const open = useRef(onOpen);
   open.current = onOpen;
@@ -51,13 +54,13 @@ export function useSavedShotMarkers(
         placed.set(entry.id, marker);
       }
       const element = marker.getElement();
-      const name = entry.shot.name || "未命名机位";
+      const name = entry.shot.name || t("未命名机位");
       const active = entry.id === activeId;
       element.dataset.shotId = entry.id;
       element.classList.toggle("is-active", active);
       element.lastElementChild!.textContent = name;
-      element.title = `${name}${active ? "（当前机位）" : ""} · 单击查看`;
-      element.setAttribute("aria-label", `已保存机位：${name}${active ? "，当前机位" : ""}`);
+      element.title = message("{0}{1} · 单击查看", [name, t(active ? "（当前机位）" : "")]);
+      element.setAttribute("aria-label", message("已保存机位：{0}{1}", [name, t(active ? "，当前机位" : "")]));
       marker.setLngLat([longitude, latitude]);
     }
     for (const [id, marker] of placed)
@@ -65,5 +68,5 @@ export function useSavedShotMarkers(
         marker.remove();
         placed.delete(id);
       }
-  }, [factory, shots, activeId]);
+  }, [factory, shots, activeId, locale]);
 }

@@ -1,3 +1,4 @@
+import { t } from "../../domain/i18n/locale";
 // The 推算 panel in the right rail. Its state is useComposition.ts; the
 // sections are CompositionEditors.tsx and CompositionResults.tsx.
 import { templates } from "../../domain/solve/composition";
@@ -20,23 +21,23 @@ export function CompositionPanel({ state, plan, occlusion, saving }: {
   const check = useFeasibility(state.checkTargets, plan.cameraHeight);
   const { solvability } = state;
   return (
-    <section className="alignment-panel composition-panel" aria-label="推算">
+    <section className="alignment-panel composition-panel" aria-label={t("推算")}>
       <header className="alignment-header">
-        <div className="composition-templates" role="group" aria-label="模板">
-          <span>模板：</span>
-          {templates.map((template) => <button key={template.id} type="button" title={template.hint} onClick={() => state.applyTemplate(template.id)}>{template.name}</button>)}
+        <div className="composition-templates" role="group" aria-label={t("模板")}>
+          <span>{t("模板：")}</span>
+          {templates.map((template) => <button key={template.id} type="button" title={t(template.hint)} onClick={() => state.applyTemplate(template.id)}>{t(template.name)}</button>)}
         </div>
       </header>
       <TargetsSection state={state} />
       <RangeSection state={state} plan={plan} />
       <FiltersSection state={state} />
       <div className="alignment-section composition-search">
-        <p className={`composition-solvability ${solvability.strategy ? "" : "is-warning"}`} role="status">{solvability.message}</p>
+        <p className={`composition-solvability ${solvability.strategy ? "" : "is-warning"}`} role="status">{t(solvability.message)}</p>
         <div className="alignment-actions">
-          <button type="button" className="composition-search-button" disabled={!solvability.strategy || state.running} onClick={state.search}>{state.run?.phase === "done" && !state.stale ? "重新搜索" : "搜索"}</button>
-          {state.running && <button type="button" onClick={state.cancel}>取消</button>}
+          <button type="button" className="composition-search-button" disabled={!solvability.strategy || state.running} onClick={state.search}>{t(state.run?.phase === "done" && !state.stale ? "重新搜索" : "搜索")}</button>
+          {state.running && <button type="button" onClick={state.cancel}>{t("取消")}</button>}
         </div>
-        {state.stale && state.run?.phase === "done" && <p className="alignment-hint is-warning" role="status">条件已改，请重新搜索。</p>}
+        {state.stale && state.run?.phase === "done" && <p className="alignment-hint is-warning" role="status">{t("条件已改，请重新搜索。")}</p>}
       </div>
       <ResultsSection state={state} plan={plan} occlusion={occlusion} check={check} />
       <SolveExport state={state} plan={plan} saving={saving} />

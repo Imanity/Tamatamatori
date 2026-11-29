@@ -1,3 +1,5 @@
+import { t, message, getLocale } from "../../domain/i18n/locale";
+import { useLocale } from "../common/Language";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Icon } from "../common/Icon";
@@ -47,13 +49,14 @@ export function TimeZoneField({
   localZone?: string | null;
   onFollow?: () => void;
 }) {
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const id = useId();
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), list = useRef<HTMLUListElement>(null);
   const detail = (item: string) => {
-    const generic = zoneGenericName(item, instant);
+    const generic = zoneGenericName(item, instant, locale);
     return [item, generic, zoneOffset(item, instant)].filter(Boolean).join(" · ");
   };
   const { rows, options, hidden } = useMemo(() => {
@@ -85,7 +88,7 @@ export function TimeZoneField({
       hidden = Math.max(0, found.length - RESULT_LIMIT);
     }
     return { rows, options, hidden };
-  }, [open, query, zone, instant, localZone, onFollow]);
+  }, [open, query, zone, instant, localZone, onFollow, locale]);
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
@@ -131,7 +134,7 @@ export function TimeZoneField({
   const listId = `${id}-zones`;
   return (
     <div className="field timezone-field" ref={root}>
-      <span className="field-label" id={`${id}-label`}>显示时区</span>
+      <span className="field-label" id={`${id}-label`}>{t("显示时区")}</span>
       <button
         ref={trigger}
         type="button"
@@ -139,13 +142,13 @@ export function TimeZoneField({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-labelledby={`${id}-label ${id}-value`}
-        title={`${follow ? "当地时区，随机位变化 · " : ""}${detail(zone)}`}
+        title={message("{0}{1}", [t(follow ? "当地时区，随机位变化 · " : ""), t(detail(zone))])}
         onClick={() => (open ? setOpen(false) : show())}
       >
         <span id={`${id}-value`}>
-          {follow && <small className="timezone-local">当地</small>}
-          <strong>{zoneCity(zone)}</strong>
-          <small>{zoneOffset(zone, instant)}</small>
+          {follow && <small className="timezone-local">{t("当地")}</small>}
+          <strong>{zoneCity(zone, getLocale())}</strong>
+          <small>{t(zoneOffset(zone, instant))}</small>
         </span>
         <Icon name="chevron" size={13} />
       </button>
@@ -153,12 +156,12 @@ export function TimeZoneField({
         <div className="timezone-picker">
           <input
             role="combobox"
-            aria-label="搜索时区"
+            aria-label={t("搜索时区")}
             aria-expanded="true"
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={options.length ? `${id}-option-${active}` : undefined}
-            placeholder="城市、时区或 UTC+8"
+            placeholder={t("城市、时区或 UTC+8")}
             value={query}
             autoFocus
             onChange={(event) => {
@@ -167,11 +170,11 @@ export function TimeZoneField({
             }}
             onKeyDown={keys}
           />
-          <ul className="timezone-list" role="listbox" id={listId} aria-label="时区" ref={list}>
+          <ul className="timezone-list" role="listbox" id={listId} aria-label={t("时区")} ref={list}>
             {rows.map((row, index) =>
               row.kind === "group" ? (
                 <li key={`group-${index}`} role="presentation" className="timezone-group">
-                  {row.label}
+                  {t(row.label)}
                 </li>
               ) : row.kind === "divider" ? (
                 <li key={`divider-${index}`} role="presentation" className="timezone-divider" />
@@ -188,14 +191,14 @@ export function TimeZoneField({
                   onPointerMove={() => setActive(row.index)}
                   onClick={() => choose(row.zone)}
                 >
-                  <strong>{row.zone === LOCAL ? "当地时区" : zoneCity(row.zone)}</strong>
-                  <small>{row.detail}</small>
+                  <strong>{row.zone === LOCAL ? t("当地时区") : zoneCity(row.zone, locale)}</strong>
+                  <small>{t(row.detail)}</small>
                 </li>
               ),
             )}
           </ul>
-          {!options.length && <p className="timezone-note">没有匹配的时区，可输入城市英文名、IANA 时区或 UTC 偏移。</p>}
-          {hidden > 0 && <p className="timezone-note">另有 {hidden} 个匹配，继续输入以缩小范围。</p>}
+          {!options.length && <p className="timezone-note">{t("没有匹配的时区，可输入城市英文名、IANA 时区或 UTC 偏移。")}</p>}
+          {hidden > 0 && <p className="timezone-note">{t("另有 ")}{t(hidden)}{t(" 个匹配，继续输入以缩小范围。")}</p>}
         </div>
       )}
     </div>

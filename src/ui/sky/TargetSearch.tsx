@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { useMemo } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { skyPointView } from "../../domain/sky/sky-frame";
@@ -52,20 +53,20 @@ export function TargetSearchResults({
   const key = celestialPlanKey(plan);
   if (!catalogs || !result)
     return (
-      <section className="target-search-results" aria-label="目标搜索结果">
-        <ModuleStatus load={load} name="星表" />
+      <section className="target-search-results" aria-label={t("目标搜索结果")}>
+        <ModuleStatus load={load} name={t("星表")} />
       </section>
     );
   return (
-    <section className="target-search-results" aria-label="目标搜索结果">
+    <section className="target-search-results" aria-label={t("目标搜索结果")}>
       <p className="search-result-count" role="status">
-        {result.error ||
+        {t(result.error ||
           (!(result.targets.length + additionalCount)
             ? "没有找到匹配目标"
-            : `找到 ${result.targets.length + additionalCount} 个目标`)}
+            : `找到 ${result.targets.length + additionalCount} 个目标`))}
       </p>
       {!result.error && !result.targets.length && !additionalCount && (
-        <p className="info-empty">试试“织女星”“Vega”或“Ori”。</p>
+        <p className="info-empty">{t("试试“织女星”“Vega”或“Ori”。")}</p>
       )}
       {result.targets.map((target) => {
         const deepEntry = target.deep?.entry;
@@ -142,19 +143,19 @@ export function TargetSearchResults({
             key={target.id}
           >
             <span>
-              {target.name}
+              {t(target.name)}
               <small>
-                {target.kind}
-                {structureLabel && ` · ${structureLabel}`}
-                {deepEntry && catalogs.deepSkySourceNote(deepEntry.catalogId) && ` · ${catalogs.deepSkySourceNote(deepEntry.catalogId)}`}
+                {t(target.kind)}
+                {t(structureLabel && ` · ${structureLabel}`)}
+                {t(deepEntry && catalogs.deepSkySourceNote(deepEntry.catalogId) && ` · ${catalogs.deepSkySourceNote(deepEntry.catalogId)}`)}
               </small>
             </span>
-            <span>{status}</span>
+            <span>{t(status)}</span>
             <span>
-              {target.azimuth.toFixed(1)}° / 几何 {target.elevation.toFixed(1)}°
+              {t(target.azimuth.toFixed(1))}{t("° / 几何 ")}{t(target.elevation.toFixed(1))}°
             </span>
             <button
-              aria-label={`${action}${target.name}`}
+              aria-label={message("{0}{1}", [t(action), t(target.name)])}
               disabled={enabled && below}
               onClick={() => {
                 const layers = { ...plan.layers, [target.layer]: true };
@@ -174,7 +175,7 @@ export function TargetSearchResults({
                 });
               }}
             >
-              {action}
+              {t(action)}
             </button>
           </div>
         );

@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { useMemo } from "react";
 import type { BuildingStatus } from "../../domain/buildings/buildings";
 import { BUILDING_FAR_MIN_HEIGHT, BUILDING_NEAR_RADIUS, BUILDING_RADIUS } from "../../domain/buildings/buildings";
@@ -32,39 +33,39 @@ export function BuildingReadout({ status, retry, plan, update, eyeAltitude, came
       pitch: round((Math.atan2(up, Math.hypot(east, north)) * 180) / Math.PI),
     });
   };
-  return <div className="building-readout" aria-label="建筑数据状态" data-building-phase={phase}>
+  return <div className="building-readout" aria-label={t("建筑数据状态")} data-building-phase={phase}>
     <p role="status" className="building-phase">
-      {phase === "off" ? "建筑已关闭" : phase === "loading" ? `正在加载建筑${progress ? ` · ${stages[progress.stage]} ${Math.round(progress.done / Math.max(1, progress.total) * 100)}%` : "…"}` :
-        phase === "error" ? `建筑未应用 · ${status.message}` : phase === "empty" ? "附近没有可用的建筑数据" : "建筑已加载"}
+      {t(phase === "off" ? "建筑已关闭" : phase === "loading" ? `正在加载建筑${progress ? ` · ${stages[progress.stage]} ${Math.round(progress.done / Math.max(1, progress.total) * 100)}%` : "…"}` :
+        phase === "error" ? `建筑未应用 · ${status.message}` : phase === "empty" ? "附近没有可用的建筑数据" : "建筑已加载")}
     </p>
-    {phase === "loading" && <progress className="building-progress" aria-label="建筑加载进度"
+    {phase === "loading" && <progress className="building-progress" aria-label={t("建筑加载进度")}
       max={progress?.total || 1} value={progress ? progress.done : undefined} />}
-    {phase === "error" && <p>建筑遮挡未知，地形预览继续显示。</p>}
-    {enabled && phase !== "loading" && <button type="button" onClick={retry}>重新读取建筑</button>}
+    {phase === "error" && <p>{t("建筑遮挡未知，地形预览继续显示。")}</p>}
+    {enabled && phase !== "loading" && <button type="button" onClick={retry}>{t("重新读取建筑")}</button>}
 
-    {(phase === "ready" || phase === "empty") && <section className="building-section" aria-label="加载范围">
-      <h3>加载范围</h3>
-      <p>OSM 粗模：约 {km(coverage)} 内{coverage < BUILDING_RADIUS ? "（已达瓦片数量上限）" : ""}，{BUILDING_NEAR_RADIUS / 1000} km 外只显示 {BUILDING_FAR_MIN_HEIGHT} m 以上的建筑</p>
-      <p>地标精模：约 {LANDMARK_RADIUS / 1000} km 内</p>
-      {omitted > 0 && <p role="status">此处建筑较密，已省略 {omitted.toLocaleString()} 个较小或较远的建筑。</p>}
+    {(phase === "ready" || phase === "empty") && <section className="building-section" aria-label={t("加载范围")}>
+      <h3>{t("加载范围")}</h3>
+      <p>{t("OSM 粗模：约 ")}{t(km(coverage))}{t(" 内")}{t(coverage < BUILDING_RADIUS ? "（已达瓦片数量上限）" : "")}，{t(BUILDING_NEAR_RADIUS / 1000)}{t(" km 外只显示 ")}{t(BUILDING_FAR_MIN_HEIGHT)}{t(" m 以上的建筑")}</p>
+      <p>{t("地标精模：约 ")}{t(LANDMARK_RADIUS / 1000)}{t(" km 内")}</p>
+      {omitted > 0 && <p role="status">{t("此处建筑较密，已省略 ")}{t(omitted.toLocaleString())}{t(" 个较小或较远的建筑。")}</p>}
     </section>}
 
-    {enabled && <section className="building-section" aria-label="地标精模">
-      <h3>地标精模{status.landmarks && nearby.length > 0 && ` · 已加载 ${status.landmarks.filter(item => item.phase === "applied").length} / ${nearby.length}`}</h3>
-      {!nearby.length ? <p>{LANDMARK_RADIUS / 1000} km 内暂无已接入的地标精模。</p> : <>
+    {enabled && <section className="building-section" aria-label={t("地标精模")}>
+      <h3>{t("地标精模")}{t(status.landmarks && nearby.length > 0 && ` · 已加载 ${status.landmarks.filter(item => item.phase === "applied").length} / ${nearby.length}`)}</h3>
+      {!nearby.length ? <p>{t(LANDMARK_RADIUS / 1000)}{t(" km 内暂无已接入的地标精模。")}</p> : <>
         {nearby.map(({ target, distance }) => {
           const item = phase === "ready" || phase === "empty" ? status.landmarks?.find(entry => entry.id === target.id) : undefined;
           const state = phase === "loading" ? "加载中" : phase === "error" ? "未加载" : !item ? "未加载" :
             item.phase === "applied" ? `已加载${target.validation.visual === "pending" ? " · 画面待验证" : ""}` : reasons[item.reason ?? "failed"];
           return <div className="building-landmark" key={target.id} data-landmark-id={target.id} data-landmark-phase={item?.phase ?? phase}>
-            <span><strong>{target.name}</strong><small>{km(distance)} · {state}</small></span>
-            <button type="button" aria-label={`朝向${target.name}`} onClick={() => aim(target, item?.ground)}>朝向</button>
+            <span><strong>{t(target.name)}</strong><small>{t(km(distance))} · {t(state)}</small></span>
+            <button type="button" aria-label={message("朝向{0}", [t(target.name)])} onClick={() => aim(target, item?.ground)}>{t("朝向")}</button>
           </div>;
         })}
-        <p className="building-note info-detail">精模为无纹理外观，位置与朝向为近似。</p>
+        <p className="building-note info-detail">{t("精模为无纹理外观，位置与朝向为近似。")}</p>
       </>}
     </section>}
 
-    {enabled && <p className="building-note info-detail">建筑来自 OpenStreetMap，部分地区缺失，高度可能为估算，屋顶简化为平顶。</p>}
+    {enabled && <p className="building-note info-detail">{t("建筑来自 OpenStreetMap，部分地区缺失，高度可能为估算，屋顶简化为平顶。")}</p>}
   </div>;
 }

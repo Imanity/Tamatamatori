@@ -25,13 +25,13 @@ export interface SolveRow {
 }
 
 const cell = (value: string) => value.replace(/\|/g, "\\|").replace(/\n/g, " ");
-function table(header: string[], rows: string[][]) {
+function table(header: string[], rows: string[][], localize = (value: string) => value) {
   const shown = rows.slice(0, REPORT_ROWS);
   return [
-    `| ${header.map(cell).join(" | ")} |`,
+    `| ${header.map(value => cell(localize(value))).join(" | ")} |`,
     `| ${header.map(() => "---").join(" | ")} |`,
-    ...shown.map((row) => `| ${row.map(cell).join(" | ")} |`),
-    ...(rows.length > shown.length ? ["", `另有 ${rows.length - shown.length} 条未列出。`] : []),
+    ...shown.map((row) => `| ${row.map(value => cell(localize(value))).join(" | ")} |`),
+    ...(rows.length > shown.length ? ["", localize(`另有 ${rows.length - shown.length} 条未列出。`)] : []),
   ].join("\n");
 }
 
@@ -48,6 +48,7 @@ export interface SolveReportInput {
   rows: string[][];
   /** Where the numbers came from: "在浏览器中本地计算" unless given. */
   computedBy?: string;
+  localize?: (value: string) => string;
 }
 
 /** A finished search as the Markdown that "复制结果" and the command line give. */
@@ -59,6 +60,7 @@ export function outcomeReport(input: {
   strategy: Pick<Strategy, "kind">;
   outcome: { items: readonly ResultItem[]; blocked: number; filtered: number; note: string };
   computedBy?: string;
+  localize?: (value: string) => string;
 }) {
   const { plan, outcome } = input;
   const basis = `机位离地 ${plan.cameraHeight} m，按${plan.refraction === "standard" ? "标准折射" : "无折射"}与海平面地平计算。`;
@@ -69,22 +71,34 @@ export function outcomeReport(input: {
     outcome.filtered && `${outcome.filtered} ${input.strategy.kind === "line" ? "分钟" : "次"}不满足筛选`,
   ].filter(Boolean).join("，");
   const status = outcome.items.length ? `${span}${outcome.items.length} ${places ? "个机位" : "段"}${hidden ? `；${hidden}` : ""}。` : outcome.note || "没有结果。";
-  return solveReport({ request: input.request, link: input.link, timeZone: plan.timeZone, basis, status, ...resultRows(outcome.items, plan.timeZone), computedBy: input.computedBy });
+  return solveReport({ request: input.request, link: input.link, timeZone: plan.timeZone, basis, status, ...resultRows(outcome.items, plan.timeZone), computedBy: input.computedBy, localize: input.localize });
+}
+
+/** Keep user-provided request/ground names opaque while translating generated facts. */
+export function displaySolveValue(row: SolveRow, request: SolveRequest2, localize: (value: string) => string) {
+  if (row.label === "名称") return row.value;
+  const index = /^目标 (\d+)$/.exec(row.label);
+  if (index && request.targets[Number(index[1]) - 1]?.type === "ground") {
+    const [name, ...facts] = row.value.split(" · ");
+    return [name, ...facts.map(localize)].join(" · ");
+  }
+  return localize(row.value);
 }
 
 /** Markdown: request rows, link, status, results table and the limits that always apply. */
 export function solveReport(input: SolveReportInput) {
+  const localize = input.localize ?? ((value: string) => value);
   return [
-    "## Tamatamatori 推算结果",
+    localize("## Tamatamatori 推算结果"),
     "",
-    ...describeSolve2(input.request).map((row) => `- ${row.label}：${row.value}`),
-    `- 推算请求：${input.link}`,
+    ...describeSolve2(input.request).map((row) => `- ${localize(row.label)}：${displaySolveValue(row, input.request, localize)}`),
+    `- ${localize("推算请求")}：${input.link}`,
     "",
-    input.status,
+    localize(input.status),
     "",
-    ...(input.rows.length ? [table(input.header, input.rows), ""] : []),
-    `时刻按 ${input.timeZone}。${input.basis}`,
-    `数值由 Tamatamatori ${input.computedBy ?? "在浏览器中本地计算"}，是基于地理与天文数据的构图模拟，不含天气；遮挡只看地形起伏，不含建筑与树木，不代表实景一定可见。`,
+    ...(input.rows.length ? [table(input.header, input.rows, localize), ""] : []),
+    localize(`时刻按 ${input.timeZone}。${input.basis}`),
+    localize(`数值由 Tamatamatori ${input.computedBy ?? "在浏览器中本地计算"}，是基于地理与天文数据的构图模拟，不含天气；遮挡只看地形起伏，不含建筑与树木，不代表实景一定可见。`),
     "",
   ].join("\n");
 }

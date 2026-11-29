@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { where } from "../common/readout";
 import type { StationScene } from "../../domain/stations/stations";
@@ -39,7 +40,7 @@ export function StationLabels({ plan, scene, visibility, weather }: { plan: Shoo
     return (
       <span key={point.id} className="sky-label station-label" data-station-label={point.noradId}
         style={{ opacity, left: `${(view.pixel.x + 1) * 50}%`, top: `${(view.pixel.y + 1) * 50}%` }}>
-        {point.name}<small>位置参考</small>
+        {t(point.name)}<small>{t("位置参考")}</small>
       </span>
     );
   });
@@ -60,27 +61,26 @@ export function StationReadout({ plan, scene, visibility, feed, query, update, l
   const source = feed.snapshot;
   const sourceOld = source?.fetchedAt && feed.clock - Date.parse(source.fetchedAt) > 6 * 3_600_000;
   return (
-    <section className="info-section station-readout" aria-label="空间站与轨道数据">
-      <h3>空间站与轨道</h3>
+    <section className="info-section station-readout" aria-label={t("空间站与轨道数据")}>
+      <h3>{t("空间站与轨道")}</h3>
       <div className="station-feed-status" role="status">
-        {feed.phase === "loading" && <p>正在检查轨道数据…</p>}
-        {feed.error && <p className="station-warning">{feed.error}{source && "，暂用已保存的轨道数据"}</p>}
-        {source?.error && <p className="station-warning">{source.error}</p>}
-        {source?.status === "seed" && <p>使用网页附带的轨道数据</p>}
-        {sourceOld && <p className="station-warning">轨道数据超过 6 小时未更新</p>}
-        {source?.fetchedAt && <p>轨道数据更新于 {utc(source.fetchedAt)}</p>}
+        {feed.phase === "loading" && <p>{t("正在检查轨道数据…")}</p>}
+        {feed.error && <p className="station-warning">{t(feed.error)}{t(source && "，暂用已保存的轨道数据")}</p>}
+        {source?.error && <p className="station-warning">{t(source.error)}</p>}
+        {source?.status === "seed" && <p>{t("使用网页附带的轨道数据")}</p>}
+        {sourceOld && <p className="station-warning">{t("轨道数据超过 6 小时未更新")}</p>}
+        {source?.fetchedAt && <p>{t("轨道数据更新于 ")}{t(utc(source.fetchedAt))}</p>}
       </div>
       <div className="station-actions">
-        <button type="button" disabled={!feed.canRefresh || feed.phase === "loading"} onClick={feed.refresh}>检查轨道更新</button>
-        <button type="button" onClick={() => update({ instant: new Date(Math.floor(Date.now() / 1000) * 1000).toISOString() })}>使用当前时刻</button>
+        <button type="button" disabled={!feed.canRefresh || feed.phase === "loading"} onClick={feed.refresh}>{t("检查轨道更新")}</button>
+        <button type="button" onClick={() => update({ instant: new Date(Math.floor(Date.now() / 1000) * 1000).toISOString() })}>{t("使用当前时刻")}</button>
       </div>
-      <p className="station-instant">拍摄时刻 {utc(plan.instant)}</p>
-      {load && (load.phase === "loading" || load.phase === "failed") && <ModuleStatus load={load} name="轨道计算" />}
-      <div className="station-actions" aria-label="空间站时间微调">
+      <p className="station-instant">{t("拍摄时刻 ")}{t(utc(plan.instant))}</p>
+      {load && (load.phase === "loading" || load.phase === "failed") && <ModuleStatus load={load} name={t("轨道计算")} />}
+      <div className="station-actions" aria-label={t("空间站时间微调")}>
         {[-10, -1, 1, 10].map((seconds) => (
           <button key={seconds} type="button" onClick={() => update({ instant: new Date(Date.parse(plan.instant) + seconds * 1000).toISOString() })}>
-            {seconds > 0 ? "+" : "−"}{Math.abs(seconds)} 秒
-          </button>
+            {t(seconds > 0 ? "+" : "−")}{t(Math.abs(seconds))}{t(" 秒")}</button>
         ))}
       </div>
       {rows.map((row) => {
@@ -90,21 +90,21 @@ export function StationReadout({ plan, scene, visibility, feed, query, update, l
         const action = point && point.elevation > 0 ? (plan.layers.stations ? "朝向" : "开启并朝向") : "开启图层";
         return (
           <div className="station-row" data-station-status={row.id} key={row.id}>
-            <strong>{row.name}</strong>
-            {row.message && <p className="station-warning">{row.message}</p>}
+            <strong>{t(row.name)}</strong>
+            {row.message && <p className="station-warning">{t(row.message)}</p>}
             {point && <>
-              <p>{!plan.layers.stations && "图层已关闭 · "}{state}</p>
-              <p>{where(point.azimuth, point.elevation)}</p>
-              <p className="info-detail">方位 {point.azimuth.toFixed(1)}° · 几何高度 {point.elevation.toFixed(1)}° · 距离 {point.rangeKm.toFixed(0)} km</p>
-              <p>{point.shadow > 0.99 ? "地影中" : point.shadow > 0.01 ? "地球半影中" : "太阳照明中"}</p>
+              <p>{t(!plan.layers.stations && "图层已关闭 · ")}{t(state)}</p>
+              <p>{t(where(point.azimuth, point.elevation))}</p>
+              <p className="info-detail">{t("方位 ")}{t(point.azimuth.toFixed(1))}{t("° · 几何高度 ")}{t(point.elevation.toFixed(1))}{t("° · 距离 ")}{t(point.rangeKm.toFixed(0))} km</p>
+              <p>{t(point.shadow > 0.99 ? "地影中" : point.shadow > 0.01 ? "地球半影中" : "太阳照明中")}</p>
             </>}
-            <button type="button" aria-label={`${action}${row.name}`}
+            <button type="button" aria-label={message("{0}{1}", [t(action), t(row.name)])}
               disabled={!!plan.layers.stations && (!point || point.elevation <= 0)}
               onClick={() => update(point && point.elevation > 0 ? {
                 layers: { ...plan.layers, stations: true }, azimuth: point.azimuth,
                 pitch: apparentElevation(point.elevation, plan.refraction),
               } : { layers: { ...plan.layers, stations: true } })}>
-              {action}
+              {t(action)}
             </button>
           </div>
         );

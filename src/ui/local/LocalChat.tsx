@@ -1,3 +1,4 @@
+import { t } from "../../domain/i18n/locale";
 import { useEffect, useRef, useState } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { parseShot, shotFromPlan } from "../../domain/shots/shot";
@@ -68,36 +69,36 @@ export default function LocalChat({ plan, onApply, onSave, onSaveMany, onOpen }:
     finally { controller.current = null; setRunning(false); setStatus(""); void refresh(); }
   };
   return <>
-    <button type="button" className="solve-button" onClick={() => { dialog.current?.showModal(); void refresh(); }}>对话</button>
+    <button type="button" className="solve-button" onClick={() => { dialog.current?.showModal(); void refresh(); }}>{t("对话")}</button>
     <dialog ref={dialog} className="local-chat" aria-labelledby="local-chat-title">
-      <header className="about-header"><h2 id="local-chat-title">摄影助手</h2><button type="button" onClick={() => dialog.current?.close()}>关闭</button></header>
+      <header className="about-header"><h2 id="local-chat-title">{t("摄影助手")}</h2><button type="button" onClick={() => dialog.current?.close()}>{t("关闭")}</button></header>
       <div className="local-chat-toolbar">
-        <label>Agent <select aria-label="聊天 Agent" disabled={running} value={provider} onChange={(event) => { setProvider(event.target.value); setId(""); setMessages([]); }}><option value="codex">Codex（ChatGPT）</option><option value="claude">Claude Code</option></select></label>
-        <select aria-label="本地对话记录" value={id} disabled={running} onChange={async (event) => {
+        <label>Agent <select aria-label={t("聊天 Agent")} disabled={running} value={provider} onChange={(event) => { setProvider(event.target.value); setId(""); setMessages([]); }}><option value="codex">Codex（ChatGPT）</option><option value="claude">Claude Code</option></select></label>
+        <select aria-label={t("本地对话记录")} value={id} disabled={running} onChange={async (event) => {
           const next = event.target.value; setId(next); setError("");
           if (!next) { setMessages([]); return; }
           try { const chat = await localJson<Chat>(`/api/chats/${next}`); setProvider(chat.provider); setMessages(chat.messages ?? []); }
           catch (cause) { setError((cause as Error).message); }
-        }}><option value="">新对话</option>{chats.map((chat) => <option key={chat.id} value={chat.id}>{chat.title}</option>)}</select>
-        <button type="button" disabled={running} onClick={() => { setId(""); setMessages([]); setError(""); }}>新对话</button>
+        }}><option value="">{t("新对话")}</option>{chats.map((chat) => <option key={chat.id} value={chat.id}>{chat.title}</option>)}</select>
+        <button type="button" disabled={running} onClick={() => { setId(""); setMessages([]); setError(""); }}>{t("新对话")}</button>
       </div>
-      <p className="local-chat-note">{available ? `${available.version || ""} · ${available.message}` : "正在检查本机 Agent…"} <button type="button" disabled={running} onClick={() => void refresh()}>重新检查</button></p>
-      <p className="local-chat-note">对话与必要机位会发送给所选 Agent 的模型服务。用量按其登录方式计算；发送会消耗相应额度。</p>
+      <p className="local-chat-note">{available ? <>{available.version || ""} · {t(available.message)}</> : t("正在检查本机 Agent…")} <button type="button" disabled={running} onClick={() => void refresh()}>{t("重新检查")}</button></p>
+      <p className="local-chat-note">{t("对话与必要机位会发送给所选 Agent 的模型服务。用量按其登录方式计算；发送会消耗相应额度。")}</p>
       <div className="local-chat-messages" aria-live="polite">
-        {!messages.length && <p>描述想拍的构图，例如“找接下来一个月月亮落在晴空塔尖的机位”。当前镜头和机位会作为参考。</p>}
-        {messages.map((message, index) => <article key={index} className={`local-message ${message.role}`}><strong>{message.role === "user" ? "你" : "助手"}</strong><p>{message.text}</p>
-          {message.error && <p role="alert">{message.error}</p>}
+        {!messages.length && <p>{t("描述想拍的构图，例如“找接下来一个月月亮落在晴空塔尖的机位”。当前镜头和机位会作为参考。")}</p>}
+        {messages.map((message, index) => <article key={index} className={`local-message ${message.role}`}><strong>{t(message.role === "user" ? "你" : "助手")}</strong><p>{message.text}</p>
+          {message.error && <p role="alert">{t(message.error)}</p>}
           {[...(message.proposals?.length ? [{ kind: "shots" as const, id: "legacy", shots: message.proposals, total: message.proposals.length }] : []), ...(message.results ?? []).filter(isChatResult)].map(result =>
             <ChatResults key={result.id} result={result} onApply={shot => { onApply(shot); dialog.current?.close(); }} onSave={onSave} onSaveMany={onSaveMany}
               onOpen={onOpen ? result => { onOpen(result); dialog.current?.close(); } : undefined} />)}
         </article>)}<div ref={messagesEnd} />
       </div>
-      {status && <p role="status" className="local-chat-note">{status}</p>}
-      {error && <p role="alert" className="local-chat-error">{error}</p>}
+      {status && <p role="status" className="local-chat-note">{t(status)}</p>}
+      {error && <p role="alert" className="local-chat-error">{t(error)}</p>}
       <form className="local-chat-compose" onSubmit={(event) => { event.preventDefault(); void send(); }}>
-        <textarea aria-label="摄影需求" value={draft} maxLength={20000} disabled={running} onChange={(event) => setDraft(event.target.value)} placeholder="描述构图、日期和地点…" />
-        {running ? <button type="button" onClick={() => { if (id) void localJson("/api/stop", { method: "POST", body: JSON.stringify({ id }) }).catch(() => {}); controller.current?.abort(); }}>停止</button>
-          : <button type="submit" disabled={!draft.trim() || !available?.available || !available.loggedIn}>发送</button>}
+        <textarea aria-label={t("摄影需求")} value={draft} maxLength={20000} disabled={running} onChange={(event) => setDraft(event.target.value)} placeholder={t("描述构图、日期和地点…")} />
+        {running ? <button type="button" onClick={() => { if (id) void localJson("/api/stop", { method: "POST", body: JSON.stringify({ id }) }).catch(() => {}); controller.current?.abort(); }}>{t("停止")}</button>
+          : <button type="submit" disabled={!draft.trim() || !available?.available || !available.loggedIn}>{t("发送")}</button>}
       </form>
     </dialog>
   </>;

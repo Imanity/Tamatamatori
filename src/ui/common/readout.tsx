@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { compassDirection } from "../../domain/core/plan";
+import { t, message } from "../../domain/i18n/locale";
 
 /** Spoken direction and height, e.g. "西南 · 高 37°", the conclusion before exact numbers. */
 export function where(azimuth: number, elevation: number) {
-  return `${compassDirection(azimuth)} · 高 ${Math.round(elevation)}°`;
+  return message("{0} · 高 {1}°", [t(compassDirection(azimuth)), Math.round(elevation)]);
 }
 
 /** Exact values and model notes: shown only while "显示详细数值" is on. */

@@ -1,3 +1,4 @@
+import { t } from "../../domain/i18n/locale";
 import type { ReactNode } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { weatherModels } from "../../domain/environment/weather";
@@ -23,36 +24,36 @@ export function EnvironmentSettings({ plan, update, children, autoSource = null 
   return <div className="environment-settings">
     <div className="environment-row">
       <label className="subsetting-toggle layer-toggle">
-        <span><Icon name="light" size={15} />光污染</span>
-        <input type="checkbox" role="switch" aria-label="当地光污染" checked={!!plan.lightPollution}
+        <span><Icon name="light" size={15} />{t("光污染")}</span>
+        <input type="checkbox" role="switch" aria-label={t("当地光污染")} checked={!!plan.lightPollution}
           onChange={() => update({ lightPollution: !plan.lightPollution })} />
       </label>
-      {children.pollution}
+      {t(children.pollution)}
     </div>
     <div className="environment-row">
       <label className="subsetting-toggle layer-toggle">
-        <span><Icon name="cloud" size={15} />天气效果</span>
-        <input type="checkbox" role="switch" aria-label="天气效果" checked={!!plan.weather}
+        <span><Icon name="cloud" size={15} />{t("天气效果")}</span>
+        <input type="checkbox" role="switch" aria-label={t("天气效果")} checked={!!plan.weather}
           onChange={() => update({ weather: !plan.weather })} />
       </label>
-      {children.weather}
+      {t(children.weather)}
     </div>
     <div className="environment-selects">
       <label className="environment-model"
-        title="自动匹配由 Open-Meteo 按地区选用当地最合适的模型（如日本使用日本气象厅 JMA 模型），该模型不提供的变量（如能见度）取自其他模型；其余为单一全球模型，结果可能明显不同。">
-        <span>预测模型</span>
-        <select aria-label="天气预测模型" value={plan.weatherModel ?? "best_match"}
+        title={t("自动匹配由 Open-Meteo 按地区选用当地最合适的模型（如日本使用日本气象厅 JMA 模型），该模型不提供的变量（如能见度）取自其他模型；其余为单一全球模型，结果可能明显不同。")}>
+        <span>{t("预测模型")}</span>
+        <select aria-label={t("天气预测模型")} value={plan.weatherModel ?? "best_match"}
           onChange={event => update({ weatherModel: event.target.value as WeatherModel })}>
           {Object.entries(weatherModels).map(([id, name]) =>
-            <option key={id} value={id}>{id === "best_match" ? `${name}${autoNote}` : name}</option>)}
+            <option key={id} value={id}>{t(id === "best_match" ? `${name}${autoNote}` : name)}</option>)}
         </select>
       </label>
-      <label className="environment-model" title="标准折射为固定海平面参考大气；无折射显示几何位置">
-        <span>大气折射</span>
-        <select aria-label="大气折射模型" value={plan.refraction}
+      <label className="environment-model" title={t("标准折射为固定海平面参考大气；无折射显示几何位置")}>
+        <span>{t("大气折射")}</span>
+        <select aria-label={t("大气折射模型")} value={plan.refraction}
           onChange={event => update({ refraction: event.target.value as ShootingPlan["refraction"] })}>
-          <option value="standard">标准折射 · 海平面近似</option>
-          <option value="none">无折射 · 几何位置</option>
+          <option value="standard">{t("标准折射 · 海平面近似")}</option>
+          <option value="none">{t("无折射 · 几何位置")}</option>
         </select>
       </label>
     </div>

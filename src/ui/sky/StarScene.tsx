@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { useEffect, useMemo, useState } from "react";
 import { Detail, where } from "../common/readout";
 import { compassDirection } from "../../domain/core/plan";
@@ -156,17 +157,17 @@ export function StarLabels({ scene }: { scene: Scene }) {
         {(galaxyLoading ||
           scene.milkyWay.phase === "error") && (
           <p className="sky-texture-feedback" role="status">
-            {scene.milkyWay.phase === "error"
+            {t(scene.milkyWay.phase === "error"
               ? scene.milkyWay.message
-              : "正在加载银河细节…"}
+              : "正在加载银河细节…")}
           </p>
         )}
         {(deepLoading ||
           scene.deepSky.phase === "error") && (
           <p className="deep-sky-feedback" role="status">
-            {scene.deepSky.phase === "error"
+            {t(scene.deepSky.phase === "error"
               ? scene.deepSky.message
-              : "正在加载深空轮廓…"}
+              : "正在加载深空轮廓…")}
           </p>
         )}
       </div>
@@ -204,8 +205,8 @@ export function StarLabels({ scene }: { scene: Scene }) {
                 top: `clamp(22px, calc(${(pixel.y + 1) * 50}% + ${figure ? 18 : -12}px), calc(100% - 20px))`,
               }}
             >
-              {point.name}
-              {point.id === "galactic-center" && <small>方向参考</small>}
+              {t(point.name)}
+              {point.id === "galactic-center" && <small>{t("方向参考")}</small>}
             </span>
           );
         },
@@ -237,30 +238,30 @@ export function StarReadout({
                   data-dso-status={point.name}
                 >
                   <span>
-                    {point.name}
+                    {t(point.name)}
                     <small>
-                      {entry.aliases[0]} · {scene.catalogs.module?.deepSkyKinds[entry.model]}
+                      {t(entry.aliases[0])} · {t(scene.catalogs.module?.deepSkyKinds[entry.model])}
                     </small>
                   </span>
                   <span>
-                    {state === "画面内"
+                    {t(state === "画面内"
                       ? resource?.phase === "error" ? "深空轮廓加载失败"
                         : resource?.phase === "loading" ? "正在加载影像"
                         : occlusion === "clear" && opacity < STAR_LABEL_ALPHA
                         ? cloudHidden ? "云层遮蔽" : "天空较亮 · 轮廓隐藏"
                         : `${partialFrame ? "部分入画 · " : ""}${occlusionText(occlusion,plan)}`
-                      : state}
+                      : state)}
                   </span>
                   <span>
-                    {where(point.azimuth, point.elevation)}
+                    {t(where(point.azimuth, point.elevation))}
                     <Detail>
-                      {point.azimuth.toFixed(1)}° / 几何{" "}
-                      {point.elevation.toFixed(1)}° · 目录 {entry.majorArcmin}′ ×{" "}
-                      {entry.minorArcmin}′
+                      {t(point.azimuth.toFixed(1))}{t("° / 几何")}{t(" ")}
+                      {t(point.elevation.toFixed(1))}{t("° · 目录 ")}{t(entry.majorArcmin)}′ ×{t(" ")}
+                      {t(entry.minorArcmin)}′
                     </Detail>
                   </span>
                   <button
-                    aria-label={`朝向${point.name}`}
+                    aria-label={message("朝向{0}", [t(point.name)])}
                     disabled={state === "地平线下"}
                     onClick={() => {
                       const ray = skyPointView(plan, point).ray;
@@ -271,9 +272,7 @@ export function StarReadout({
                           Math.PI,
                       });
                     }}
-                  >
-                    朝向
-                  </button>
+                  >{t("朝向")}</button>
                 </div>
     ));
   if (
@@ -284,22 +283,22 @@ export function StarReadout({
   )
     return null;
   return (
-    <div className="sky-readout" aria-label="星空与银河状态">
+    <div className="sky-readout" aria-label={t("星空与银河状态")}>
       {scene.error && (
         <p role="status" className="celestial-error">
-          {scene.error}
+          {t(scene.error)}
         </p>
       )}
-      {(scene.catalogs.phase === "loading" || scene.catalogs.phase === "failed") && <ModuleStatus load={scene.catalogs} name="星表" />}
+      {(scene.catalogs.phase === "loading" || scene.catalogs.phase === "failed") && <ModuleStatus load={scene.catalogs} name={t("星表")} />}
       {deep && plan.layers.deepSky && (
         <>
           <details open>
-            <summary>深空目标与朝向</summary>
-            {deepRows(scene.deep.filter((target) => target.state !== "地平线下"))}
+            <summary>{t("深空目标与朝向")}</summary>
+            {t(deepRows(scene.deep.filter((target) => target.state !== "地平线下")))}
             {scene.deep.some((target) => target.state === "地平线下") && (
               <details className="sky-below">
-                <summary>另有 {scene.deep.filter((target) => target.state === "地平线下").length} 个在地平线下</summary>
-                {deepRows(scene.deep.filter((target) => target.state === "地平线下"))}
+                <summary>{t("另有 ")}{t(scene.deep.filter((target) => target.state === "地平线下").length)}{t(" 个在地平线下")}</summary>
+                {t(deepRows(scene.deep.filter((target) => target.state === "地平线下")))}
               </details>
             )}
           </details>
@@ -307,7 +306,7 @@ export function StarReadout({
       )}
       {(arch || scene.targets.some(t => t.point.id === "galactic-center" ? galaxy : stars)) && (
         <details>
-          <summary>星空目标与朝向</summary>
+          <summary>{t("星空目标与朝向")}</summary>
           {scene.targets.filter(t => t.point.id === "galactic-center" ? galaxy : stars).map(({ point, state, occlusion, opacity, cloudHidden }) => (
             <div
               className="celestial-row"
@@ -315,22 +314,22 @@ export function StarReadout({
               data-sky-status={point.name}
               data-sky-opacity={opacity.toFixed(3)}
             >
-              <span>{point.name}</span>
+              <span>{t(point.name)}</span>
               <span>
-                {state !== "画面内"
+                {t(state !== "画面内"
                   ? state
                   : occlusion !== "clear"
                     ? occlusionText(occlusion,plan)
                     : opacity < STAR_LABEL_ALPHA
                       ? cloudHidden ? "云层遮蔽" : "天空较亮 · 星点隐藏"
-                      : occlusionText(occlusion,plan)}
+                      : occlusionText(occlusion,plan))}
               </span>
               <span>
-                {where(point.azimuth, point.elevation)}
-                <Detail>{point.azimuth.toFixed(1)}° / 几何 {point.elevation.toFixed(1)}°</Detail>
+                {t(where(point.azimuth, point.elevation))}
+                <Detail>{t(point.azimuth.toFixed(1))}{t("° / 几何 ")}{t(point.elevation.toFixed(1))}°</Detail>
               </span>
               <button
-                aria-label={`朝向${point.name}`}
+                aria-label={message("朝向{0}", [t(point.name)])}
                 disabled={state === "地平线下"}
                 onClick={() => {
                   const ray = skyPointView(plan, point).ray;
@@ -341,63 +340,56 @@ export function StarReadout({
                       Math.PI,
                   });
                 }}
-              >
-                朝向
-              </button>
+              >{t("朝向")}</button>
             </div>
           ))}
           {arch && (
             <div
               className="celestial-row"
               data-sky-status="银拱"
-              title="朝向银拱的拍摄中心：方位为银拱最高点的方向，俯仰为最高点高度的一半。银拱两端相隔 180°，需全景拼接。"
+              title={t("朝向银拱的拍摄中心：方位为银拱最高点的方向，俯仰为最高点高度的一半。银拱两端相隔 180°，需全景拼接。")}
             >
-              <span>
-                银拱
-                <small>拍摄中心</small>
+              <span>{t("银拱")}<small>{t("拍摄中心")}</small>
               </span>
               <span>
-                {arch.flat
+                {t(arch.flat
                   ? "银河贴近地平线"
-                  : `最高 ${Math.round(arch.apex.elevation)}° · 两端${compassDirection(arch.ends[0])}、${compassDirection(arch.ends[1])}`}
+                  : `最高 ${Math.round(arch.apex.elevation)}° · 两端${compassDirection(arch.ends[0])}、${compassDirection(arch.ends[1])}`)}
               </span>
               <span>
-                {where(arch.center.azimuth, arch.center.pitch)}
-                <Detail>
-                  最高点 {arch.apex.azimuth.toFixed(1)}° / {arch.apex.elevation.toFixed(1)}° · 两端{" "}
-                  {arch.ends[0].toFixed(1)}° / {arch.ends[1].toFixed(1)}°
+                {t(where(arch.center.azimuth, arch.center.pitch))}
+                <Detail>{t("最高点 ")}{t(arch.apex.azimuth.toFixed(1))}° / {t(arch.apex.elevation.toFixed(1))}{t("° · 两端")}{t(" ")}
+                  {t(arch.ends[0].toFixed(1))}° / {t(arch.ends[1].toFixed(1))}°
                 </Detail>
               </span>
               <button
-                aria-label="朝向银拱拍摄中心"
+                aria-label={t("朝向银拱拍摄中心")}
                 disabled={arch.flat}
                 onClick={() => update({ azimuth: arch.center.azimuth, pitch: arch.center.pitch })}
-              >
-                朝向
-              </button>
+              >{t("朝向")}</button>
             </div>
           )}
         </details>
       )}
       {stars && plan.layers.constellations && (
         <details>
-          <summary>星座名称与朝向</summary>
+          <summary>{t("星座名称与朝向")}</summary>
           {scene.figures.map(({ point, state, occlusion }) => (
             <div
               className="celestial-row"
               key={point.id}
               data-constellation-status={point.name}
             >
-              <span>{point.name}</span>
+              <span>{t(point.name)}</span>
               <span>
-                {state === "画面内" ? occlusionText(occlusion,plan) : state}
+                {t(state === "画面内" ? occlusionText(occlusion,plan) : state)}
               </span>
               <span>
-                {where(point.azimuth, point.elevation)}
-                <Detail>{point.azimuth.toFixed(1)}° / 几何 {point.elevation.toFixed(1)}°</Detail>
+                {t(where(point.azimuth, point.elevation))}
+                <Detail>{t(point.azimuth.toFixed(1))}{t("° / 几何 ")}{t(point.elevation.toFixed(1))}°</Detail>
               </span>
               <button
-                aria-label={`朝向${point.name}`}
+                aria-label={message("朝向{0}", [t(point.name)])}
                 disabled={state === "地平线下"}
                 onClick={() => {
                   const ray = skyPointView(plan, point).ray;
@@ -406,9 +398,7 @@ export function StarReadout({
                     pitch: (Math.asin(ray[2]) * 180) / Math.PI,
                   });
                 }}
-              >
-                朝向
-              </button>
+              >{t("朝向")}</button>
             </div>
           ))}
         </details>

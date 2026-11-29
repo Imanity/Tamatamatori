@@ -1,3 +1,4 @@
+import { t } from "../../domain/i18n/locale";
 import { useEffect, useRef, useState } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { ShootingPlan } from "../../domain/core/plan";
@@ -30,6 +31,7 @@ import type { StationScene } from "../../domain/stations/stations";
 import type { CometScene } from "../../domain/comets/comets";
 import type { BuildingLayer } from "../../render/scene/building-layer";
 import { emptyBuildings } from "../../domain/buildings/buildings";
+import { useLocale } from "../common/Language";
 import type { BuildingStatus } from "../../domain/buildings/buildings";
 
 /** The layers the star layer draws; it is read when one of them is first turned on (docs/plan/lazy-loading.md). */
@@ -64,7 +66,11 @@ export interface TerrainInfo {
 }
 
 export function TerrainScene({ plan, stations, comets, onVisibilityChange, onCameraChange, onSkyChange, onInfoChange, artificialMcd, weather, onBuildingsChange, buildingAttempt=0 }: { plan: ShootingPlan; stations?: StationScene; comets?: CometScene; onVisibilityChange?: (snapshot: VisibilitySnapshot) => void; onCameraChange?: (camera: RenderedCamera | null) => void; onSkyChange?: (snapshot:SkyVisibility)=>void; onInfoChange?: (info: TerrainInfo) => void; artificialMcd?: number; weather?: WeatherSample; onBuildingsChange?: (status:BuildingStatus)=>void; buildingAttempt?:number }) {
+  const locale = useLocale();
   const container = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    container.current?.querySelector("canvas")?.setAttribute("aria-label", t("山体与水体摄影预览"));
+  }, [locale]);
   const synchronize = useRef<(() => void) | null>(null);
   const key = `${plan.longitude}/${plan.latitude}`;
   const covered = isMapPosition(plan);
@@ -408,7 +414,7 @@ export function TerrainScene({ plan, stations, comets, onVisibilityChange, onCam
             maxTileCacheZoomLevels: 2,
             maxCanvasSize: [2048, 2048],
             pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
-            locale: { "Map.Title": "山体与水体摄影预览" },
+            locale: { "Map.Title": t("山体与水体摄影预览") },
           });
         } catch {
           fail("三维预览无法启动，请检查浏览器 WebGL 2 支持。");
@@ -558,26 +564,23 @@ export function TerrainScene({ plan, stations, comets, onVisibilityChange, onCam
   return (
     <div
       className="terrain-scene"
-      aria-label="真实地形山体与静态水体预览，水面高度按地形高程近似"
+      aria-label={t("真实地形山体与静态水体预览，水面高度按地形高程近似")}
     >
       <div className="terrain-canvas" ref={container} data-ready={!!visible} data-rendered={retained} data-celestial-renderer="webgl-depth" data-terrain-projection="wgs84-enu" />
       {calibrationEnabled && calibration && visible && <>
         {Object.entries(calibration.pixels).filter(([name]) => name !== "matrixDem" && name !== "actualDem").map(([name, pixel]) => pixel &&
           pixel.x >= 0 && pixel.y >= 0 && pixel.x <= calibration.width && pixel.y <= calibration.height &&
           <span key={name} className={`calibration-marker calibration-${name}`} data-calibration-marker={name}
-            style={{ left: pixel.x, top: pixel.y }} title={name}>{name === "sdkDem" ? "○" : "+"}</span>)}
+            style={{ left: pixel.x, top: pixel.y }} title={t(name)}>{t(name === "sdkDem" ? "○" : "+")}</span>)}
         <details className="camera-calibration" open onPointerDown={(event) => event.stopPropagation()}>
-          <summary>开发校准 · 参考点与实际眼点</summary>
-          <span>紫圈旧平面参考 · 绿十字椭球参考 · 白圈实际顶点程序</span>
-          <p>地形、水体与日月按机位 ENU 绘制；同源高程作为参考曲面，未核定垂直基准，不验证实景精度。</p>
-          {calibration.curvature.gpuResidual !== null && <p data-gpu-residual>GPU − 独立椭球参考：{calibration.curvature.gpuResidual.toFixed(5)} CSS px</p>}
-          {calibration.curvature.dem?.ellipsoid.pixel && calibration.curvature.dem.mercator.pixel && <p data-curvature-summary>
-            椭球 − 平面：Δx {(calibration.curvature.dem.ellipsoid.pixel.x - calibration.curvature.dem.mercator.pixel.x).toFixed(2)} px，
-            Δy {(calibration.curvature.dem.ellipsoid.pixel.y - calibration.curvature.dem.mercator.pixel.y).toFixed(2)} px；
-            垂直曲率分量 {calibration.curvature.dem.verticalDrop.toFixed(2)} m（修正前模型差，向右/下为正）。
-          </p>}
+          <summary>{t("开发校准 · 参考点与实际眼点")}</summary>
+          <span>{t("紫圈旧平面参考 · 绿十字椭球参考 · 白圈实际顶点程序")}</span>
+          <p>{t("地形、水体与日月按机位 ENU 绘制；同源高程作为参考曲面，未核定垂直基准，不验证实景精度。")}</p>
+          {calibration.curvature.gpuResidual !== null && <p data-gpu-residual>{t("GPU − 独立椭球参考：")}{t(calibration.curvature.gpuResidual.toFixed(5))} CSS px</p>}
+          {calibration.curvature.dem?.ellipsoid.pixel && calibration.curvature.dem.mercator.pixel && <p data-curvature-summary>{t("椭球 − 平面：Δx ")}{t((calibration.curvature.dem.ellipsoid.pixel.x - calibration.curvature.dem.mercator.pixel.x).toFixed(2))} px，
+            Δy {t((calibration.curvature.dem.ellipsoid.pixel.y - calibration.curvature.dem.mercator.pixel.y).toFixed(2))}{t(" px； 垂直曲率分量 ")}{t(calibration.curvature.dem.verticalDrop.toFixed(2))}{t(" m（修正前模型差，向右/下为正）。")}</p>}
           <pre data-camera-calibration data-focal={calibration.plan.focalLength} data-height={calibration.plan.cameraHeight}
-            data-ready={calibration.ready}>{JSON.stringify(calibration, null, 2)}</pre>
+            data-ready={calibration.ready}>{t(JSON.stringify(calibration, null, 2))}</pre>
         </details>
       </>}
       {message && (error || !covered || loadingDelayed) && (
@@ -585,7 +588,7 @@ export function TerrainScene({ plan, stations, comets, onVisibilityChange, onCam
           className={`terrain-feedback ${retained ? "terrain-feedback-partial" : ""} ${error ? "terrain-feedback-error" : ""}`}
           role="status"
         >
-          <span>{message}{retained && !visible ? " · 暂留上一机位画面" : ""}</span>
+          <span>{t(message)}{t(retained && !visible ? " · 暂留上一机位画面" : "")}</span>
           {error && covered && (
             <button
               onPointerDown={(event) => event.stopPropagation()}
@@ -594,9 +597,7 @@ export function TerrainScene({ plan, stations, comets, onVisibilityChange, onCam
                 event.stopPropagation();
                 setAttempt((value) => value + 1);
               }}
-            >
-              重试预览
-            </button>
+            >{t("重试预览")}</button>
           )}
         </div>
       )}

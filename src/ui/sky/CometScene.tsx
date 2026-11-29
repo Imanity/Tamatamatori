@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { useMemo } from "react";
 import { Detail, where } from "../common/readout";
 import type { ShootingPlan } from "../../domain/core/plan";
@@ -54,7 +55,7 @@ export function CometLabels({ plan, comets, visibility }: { plan: ShootingPlan; 
     return (
       <span key={view.comet.key} className="sky-label comet-label" data-comet-label={view.comet.id}
         style={{ left: `${(state.pixel.x + 1) * 50}%`, top: `calc(${(state.pixel.y + 1) * 50}% - 12px)` }}>
-        {view.comet.name}<small>{view.magnitude.toFixed(1)} 等</small>
+        {t(view.comet.name)}<small>{t(view.magnitude.toFixed(1))}{t(" 等")}</small>
       </span>
     );
   });
@@ -73,31 +74,31 @@ export function CometReadout({ plan, comets, visibility, update }: {
   const scene = comets.scene, { catalog, phase, error, retry } = comets.feed;
   const fresh = catalog ? catalogFreshness(catalog) : null;
   return (
-    <div className="comet-readout" aria-label="彗星信息">
-      {!comets.on && <p className="info-empty">彗星已关闭</p>}
-      {comets.on && !catalog && phase !== "error" && <p className="info-empty" role="status">彗星目录读取中…</p>}
+    <div className="comet-readout" aria-label={t("彗星信息")}>
+      {!comets.on && <p className="info-empty">{t("彗星已关闭")}</p>}
+      {comets.on && !catalog && phase !== "error" && <p className="info-empty" role="status">{t("彗星目录读取中…")}</p>}
       {comets.on && phase === "error" && (
         <p className="celestial-error" role="status" data-comet-feed="error">
-          {catalog ? `彗星目录刷新失败，沿用 ${fresh!.updated} 的目录 · ${error}` : `彗星目录读取失败 · ${error}`}
-          <button type="button" onClick={retry}>重试</button>
+          {t(catalog ? `彗星目录刷新失败，沿用 ${fresh!.updated} 的目录 · ${error}` : `彗星目录读取失败 · ${error}`)}
+          <button type="button" onClick={retry}>{t("重试")}</button>
         </p>
       )}
       {comets.on && fresh?.paused && (
-        <p className="comet-catalog-note" role="status" data-comet-feed="paused">目录自动更新已暂停，沿用 {fresh.updated} 的目录；新发现或新近变亮的彗星可能缺失。</p>
+        <p className="comet-catalog-note" role="status" data-comet-feed="paused">{t("目录自动更新已暂停，沿用 ")}{t(fresh.updated)}{t(" 的目录；新发现或新近变亮的彗星可能缺失。")}</p>
       )}
       {comets.on && fresh && !fresh.paused && fresh.stale && (
-        <p className="comet-catalog-note" role="status" data-comet-feed="stale">目录已 {fresh.days} 天未更新，新发现或新近变亮的彗星可能缺失。</p>
+        <p className="comet-catalog-note" role="status" data-comet-feed="stale">{t("目录已 ")}{t(fresh.days)}{t(" 天未更新，新发现或新近变亮的彗星可能缺失。")}</p>
       )}
-      {comets.error && <p className="celestial-error" role="status">{comets.error}</p>}
+      {comets.error && <p className="celestial-error" role="status">{t(comets.error)}</p>}
       {scene && !scene.inWindow && (
-        <p className="info-empty">拍摄时刻没有收录的彗星处于回归期</p>
+        <p className="info-empty">{t("拍摄时刻没有收录的彗星处于回归期")}</p>
       )}
       {scene && scene.inWindow > 0 && !scene.views.length && (
-        <p className="info-empty">处于回归期的 {scene.inWindow} 颗彗星此时都暗于 {COMET_LIST_LIMIT} 等</p>
+        <p className="info-empty">{t("处于回归期的 ")}{t(scene.inWindow)}{t(" 颗彗星此时都暗于 ")}{t(COMET_LIST_LIMIT)}{t(" 等")}</p>
       )}
       {scene && scene.views.length > 0 && scene.visibleShare < 1 && (
         <p className="comet-sky" data-comet-sky>
-          {scene.visibleShare <= 0 ? "天空过亮，彗尾不显示" : `天空比暗夜亮约 ${scene.skyFade.toFixed(1)} 等，彗尾约显示前 ${Math.round(scene.visibleShare * 100)}%`}
+          {t(scene.visibleShare <= 0 ? "天空过亮，彗尾不显示" : `天空比暗夜亮约 ${scene.skyFade.toFixed(1)} 等，彗尾约显示前 ${Math.round(scene.visibleShare * 100)}%`)}
         </p>
       )}
       {scene?.views.map((view) => {
@@ -107,29 +108,25 @@ export function CometReadout({ plan, comets, visibility, update }: {
         const dimmed = scene.visibleShare < 1;
         return (
           <div key={view.comet.key} className="celestial-row comet-row" data-comet-status={view.comet.id}>
-            <span className="celestial-name">{view.comet.name} <small>{designation(view)}</small></span>
-            <span className="celestial-state">{state.state === "画面内" ? occlusionText(state.occlusion, plan) : state.state}</span>
-            <span className="celestial-coordinates">{where(view.point.azimuth, elevation)} · {magnitudeText(view)}（{brightness(view.magnitude)}）<Detail>{view.point.azimuth.toFixed(1)}° / 视 {elevation.toFixed(1)}°</Detail></span>
+            <span className="celestial-name">{t(view.comet.name)} <small>{t(designation(view))}</small></span>
+            <span className="celestial-state">{t(state.state === "画面内" ? occlusionText(state.occlusion, plan) : state.state)}</span>
+            <span className="celestial-coordinates">{t(where(view.point.azimuth, elevation))} · {t(magnitudeText(view))}（{t(brightness(view.magnitude))}）<Detail>{t(view.point.azimuth.toFixed(1))}{t("° / 视 ")}{t(elevation.toFixed(1))}°</Detail></span>
             <span data-comet-tail>
-              {scene.visibleShare <= 0
+              {t(scene.visibleShare <= 0
                 ? `彗尾不显示 · 暗夜离子尾 ${degreesText(view.ionDegrees)} / 尘埃尾 ${degreesText(view.dustDegrees)}`
-                : <>
-                  离子尾 {degreesText(dimmed ? ion : view.ionDegrees)} · 尘埃尾 {degreesText(dimmed ? dust : view.dustDegrees)}
-                  {dimmed && ` · 暗夜 ${degreesText(view.ionDegrees)} / ${degreesText(view.dustDegrees)}`}
-                </>}
+                : <>{t("离子尾 ")}{t(degreesText(dimmed ? ion : view.ionDegrees))}{t(" · 尘埃尾 ")}{t(degreesText(dimmed ? dust : view.dustDegrees))}
+                  {t(dimmed && ` · 暗夜 ${degreesText(view.ionDegrees)} / ${degreesText(view.dustDegrees)}`)}
+                </>)}
             </span>
-            <span className="comet-distance info-detail">
-              距日 {view.r.toFixed(2)} au · 距地 {view.delta.toFixed(2)} au · 彗发约 {degreesText(view.comaRadius * 2)}
+            <span className="comet-distance info-detail">{t("距日 ")}{t(view.r.toFixed(2))}{t(" au · 距地 ")}{t(view.delta.toFixed(2))}{t(" au · 彗发约 ")}{t(degreesText(view.comaRadius * 2))}
             </span>
-            <button aria-label={`朝向${view.comet.name}`} disabled={state.state === "地平线下"}
-              onClick={() => update({ azimuth: view.point.azimuth, pitch: elevation })}>朝向</button>
+            <button aria-label={message("朝向{0}", [t(view.comet.name)])} disabled={state.state === "地平线下"}
+              onClick={() => update({ azimuth: view.point.azimuth, pitch: elevation })}>{t("朝向")}</button>
           </div>
         );
       })}
       {comets.on && fresh && (
-        <p className="comet-basis info-detail">
-          彗尾为暗夜长曝光口径的经验长度，按实际几何投影；亮度参数拟合自 COBS 目视观测，实际亮度常有 1 等以上出入。收录 1990 年起亮于 10 等的回归，目录更新于 <span data-comet-updated>{fresh.updated}</span>，每 3 小时自动检查新彗星。
-        </p>
+        <p className="comet-basis info-detail">{t("彗尾为暗夜长曝光口径的经验长度，按实际几何投影；亮度参数拟合自 COBS 目视观测，实际亮度常有 1 等以上出入。收录 1990 年起亮于 10 等的回归，目录更新于 ")}<span data-comet-updated>{t(fresh.updated)}</span>{t("，每 3 小时自动检查新彗星。")}</p>
       )}
     </div>
   );

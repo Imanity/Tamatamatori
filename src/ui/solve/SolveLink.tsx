@@ -1,9 +1,10 @@
+import { t, generated, message } from "../../domain/i18n/locale";
 import { useEffect, useRef, useState } from "react";
 import { localDateTime } from "../../domain/core/plan";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { solveLink2, solvePlan2 } from "../../domain/solve/solve";
 import type { SolveParse2, SolveRequest2 } from "../../domain/solve/solve";
-import { describeSolve2, outcomeReport } from "../../domain/solve/solve-report";
+import { describeSolve2, displaySolveValue, outcomeReport } from "../../domain/solve/solve-report";
 import { siteBase } from "../../domain/core/site";
 import { SHOT_NAME_LIMIT, shotFromPlan } from "../../domain/shots/shot";
 import { targetName } from "../../domain/solve/composition";
@@ -55,55 +56,49 @@ export function SolveLinkDialog({ link, plan, onLoad, onClose }: {
     <dialog ref={dialog} className="shot-dialog solve-dialog" aria-labelledby="solve-link-title" onClose={onClose}>
       <header className="about-header">
         <div>
-          <span className="eyebrow">推算</span>
-          <h2 id="solve-link-title">打开推算请求</h2>
+          <span className="eyebrow">{t("推算")}</span>
+          <h2 id="solve-link-title">{t("打开推算请求")}</h2>
         </div>
-        <button className="reset-button" type="button" onClick={() => dialog.current?.close()}>
-          关闭
-        </button>
+        <button className="reset-button" type="button" onClick={() => dialog.current?.close()}>{t("关闭")}</button>
       </header>
       <div className="about-body shot-dialog-body">
         {parse && !parse.ok && (
           <div className="shot-errors" role="alert">
-            <p>链接中的推算请求无法读取，共 {parse.errors.length} 处问题：</p>
+            <p>{t("链接中的推算请求无法读取，共 ")}{t(parse.errors.length)}{t(" 处问题：")}</p>
             <ul>
-              {parse.errors.map((error) => <li key={error}>{error}</li>)}
+              {parse.errors.map((error) => <li key={error}>{t(error)}</li>)}
             </ul>
             <textarea ref={errors} className="shot-copy-source" readOnly value={parse.errors.join("\n")} aria-hidden="true" tabIndex={-1} />
-            <button type="button" onClick={async () => setCopied(await copyText(parse.errors.join("\n"), errors.current))}>
-              复制问题列表
-            </button>
-            <span role="status">{copied}</span>
+            <button type="button" onClick={async () => setCopied(await copyText(parse.errors.join("\n"), errors.current))}>{t("复制问题列表")}</button>
+            <span role="status">{t(copied)}</span>
           </div>
         )}
         {parse?.ok && (
           <div className="shot-preview">
-            <p>链接带来一份推算请求。确认后才会载入并在本机推算，数值不来自链接。{parse.from === 1 && "这是旧版（v1）请求，已按当前镜头转换。"}</p>
+            <p>{t("链接带来一份推算请求。确认后才会载入并在本机推算，数值不来自链接。")}{t(parse.from === 1 && "这是旧版（v1）请求，已按当前镜头转换。")}</p>
             <dl className="shot-summary">
               {describeSolve2(parse.request).map((row) => (
                 <div key={row.label} className="solve-row">
-                  <dt>{row.label}</dt>
-                  <dd>{row.value}</dd>
+                  <dt>{t(row.label)}</dt>
+                  <dd>{displaySolveValue(row, parse.request, generated)}</dd>
                 </div>
               ))}
             </dl>
             <div className="solve-changes">
-              <strong>载入后</strong>
-              {changes.length ? <ul>{changes.map((change) => <li key={change}>{change}</li>)}</ul> : <p>拍摄计划不变，只载入推算条件。</p>}
-              <p>进入推算模式并开始搜索；可在提示条中撤销。</p>
+              <strong>{t("载入后")}</strong>
+              {changes.length ? <ul>{changes.map((change) => <li key={change}>{t(change)}</li>)}</ul> : <p>{t("拍摄计划不变，只载入推算条件。")}</p>}
+              <p>{t("进入推算模式并开始搜索；可在提示条中撤销。")}</p>
             </div>
           </div>
         )}
       </div>
       <footer className="shot-dialog-footer">
-        <button type="button" onClick={() => dialog.current?.close()}>取消</button>
+        <button type="button" onClick={() => dialog.current?.close()}>{t("取消")}</button>
         <button type="button" className="shot-primary" disabled={!parse?.ok} onClick={() => {
           if (!parse?.ok) return;
           onLoad(parse.request);
           dialog.current?.close();
-        }}>
-          载入并推算
-        </button>
+        }}>{t("载入并推算")}</button>
       </footer>
     </dialog>
   );
@@ -113,7 +108,7 @@ export function SolveLinkDialog({ link, plan, onLoad, onClose }: {
 function report(state: CompositionState, plan: ShootingPlan, request: SolveRequest2, link: string) {
   const run = state.run;
   if (!run || run.phase !== "done") return null;
-  return outcomeReport({ request, link, plan: { ...plan, timeZone: run.timeZone }, composition: run.composition, strategy: run.strategy, outcome: run });
+  return outcomeReport({ request, link, plan: { ...plan, timeZone: run.timeZone }, composition: run.composition, strategy: run.strategy, outcome: run, localize: generated });
 }
 
 /** "存为机位" from the 推算 panel, provided by the workspace. */
@@ -133,8 +128,9 @@ function placeOf(state: CompositionState, plan: ShootingPlan) {
 function calendarEvents(state: CompositionState, plan: ShootingPlan, place: string) {
   const run = state.run;
   if (!run || run.phase !== "done") return null;
-  const names = run.basis.bodies.map(bodyName).join("、");
-  return resultEvents(run.items, { plan, body: run.basis.bodies[0] ?? "sun", place, site: site(), basis: run.basis, names });
+  const names = run.basis.bodies.map(body => t(bodyName(body))).join("、");
+  return resultEvents(run.items, { plan, body: run.basis.bodies[0] ?? "sun", place, site: site(), basis: run.basis, names })
+    .map(event => ({ ...event, description: event.description.split("\n").map(line => generated(line)).join("\n") }));
 }
 
 function download(text: string, filename: string) {
@@ -187,21 +183,21 @@ export function SolveExport({ state, plan, saving }: { state: CompositionState; 
     if (!events?.length) return;
     const time = state.run!.composition.time;
     const date = (time.mode === "range" ? time.date : localDateTime(time.instant, plan.timeZone).slice(0, 10)).replace(/-/g, "");
-    download(calendarText(events, `Tamatamatori 推算 · ${place}`), `tamatamatori-solve-${date}.ics`);
+    download(calendarText(events, message("Tamatamatori 推算 · {0}", [place])), `tamatamatori-solve-${date}.ics`);
     setCopied(events.length > CALENDAR_LIMIT ? `已导出前 ${CALENDAR_LIMIT} 个事件（共 ${events.length} 个）` : `已导出 ${events.length} 个事件`);
   };
   return (
     <div className="alignment-section alignment-export">
-      <h3>保存与导出</h3>
+      <h3>{t("保存与导出")}</h3>
       <div className="alignment-actions">
         <button type="button" disabled={!saving?.writable || !trial} onClick={save}
-          title={!trial ? "先试看一个结果" : !saving?.writable ? "本机存储不可用" : "把正在试看的结果存为机位"}>存为机位</button>
+          title={t(!trial ? "先试看一个结果" : !saving?.writable ? "本机存储不可用" : "把正在试看的结果存为机位")}>{t("存为机位")}</button>
         <button type="button" disabled={!ready || timeless} onClick={exportCalendar}
-          title={timeless ? "两个地面点的机位与时间无关，没有可写入日历的时刻" : "下载 .ics：每个结果一个事件，附打开该机位的链接"}>导出日历</button>
-        <button type="button" disabled={!request} onClick={() => copy(link, "已复制推算请求链接")} title="链接：对方打开后先预览，确认才在其本机推算">复制推算请求</button>
-        <button type="button" disabled={!markdown} onClick={() => markdown && copy(markdown, "已复制结果（Markdown）")} title="Markdown 表格，可贴给人或 AI 阅读">复制结果</button>
+          title={t(timeless ? "两个地面点的机位与时间无关，没有可写入日历的时刻" : "下载 .ics：每个结果一个事件，附打开该机位的链接")}>{t("导出日历")}</button>
+        <button type="button" disabled={!request} onClick={() => copy(link, "已复制推算请求链接")} title={t("链接：对方打开后先预览，确认才在其本机推算")}>{t("复制推算请求")}</button>
+        <button type="button" disabled={!markdown} onClick={() => markdown && copy(markdown, "已复制结果（Markdown）")} title={t("Markdown 表格，可贴给人或 AI 阅读")}>{t("复制结果")}</button>
       </div>
-      <span className="alignment-copied" role="status">{copied}</span>
+      <span className="alignment-copied" role="status">{t(copied)}</span>
       <textarea ref={field} className="shot-copy-source" readOnly value={text} aria-hidden="true" tabIndex={-1} />
     </div>
   );

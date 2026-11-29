@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 import type { IconName } from "./Icon";
@@ -55,8 +56,8 @@ export function InfoGroup({
             onClick={toggle}
           >
             {icon && <Icon name={icon} size={16} />}
-            <span className="info-group-title">{title}</span>
-            <span aria-hidden="true" className="info-group-sign">{open ? "−" : "+"}</span>
+            <span className="info-group-title">{t(title)}</span>
+            <span aria-hidden="true" className="info-group-sign">{t(open ? "−" : "+")}</span>
           </button>
         </h2>
         {layer && (
@@ -64,7 +65,7 @@ export function InfoGroup({
             type="checkbox"
             role="switch"
             className="info-group-switch"
-            aria-label={`显示${layer.name}`}
+            aria-label={message("显示{0}", [t(layer.name)])}
             checked={layer.checked}
             onChange={layer.onToggle}
           />

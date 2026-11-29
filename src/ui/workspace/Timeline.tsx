@@ -1,3 +1,4 @@
+import { t, message, generated } from "../../domain/i18n/locale";
 import type { TideSeries } from "../../domain/environment/tides";
 import type { KpBlock } from "../../domain/environment/aurora";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -211,7 +212,7 @@ export function Timeline({
   const clock = (instant: string) => localClockTime(instant, timeZone).slice(0, 5);
   let weekday = "";
   try {
-    weekday = weekdays[Temporal.PlainDate.from(date).dayOfWeek - 1];
+    weekday = t(weekdays[Temporal.PlainDate.from(date).dayOfWeek - 1]);
   } catch {
     weekday = "";
   }
@@ -237,40 +238,43 @@ export function Timeline({
       ];
   let last: { x: number; width: number } | null = null;
   const markers = events.map((event) => {
-    const at = position(event.instant), x = at * trackWidth, width = [...event.label].length * LABEL_CHAR;
+    const at = position(event.instant), x = at * trackWidth, width = [...t(event.label)].length * LABEL_CHAR;
     const labelled = !last || x - last.x >= (last.width + width) / 2 + LABEL_SPACE;
     if (labelled) last = { x, width };
     return { event, at, labelled };
   });
   const previous = neighbourEvent(events, plan.instant, -1), next = neighbourEvent(events, plan.instant, 1);
-  const describe = (event: TimelineEvent) => `${event.label} ${clock(event.instant)}`;
+  const describe = (event: TimelineEvent) => `${t(event.label)} ${clock(event.instant)}`;
+  const eventDetail = (event: TimelineEvent) => ["sunrise", "sunset", "moonrise", "moonset"].includes(event.kind)
+    ? message("{0}上缘{1}{2}，不含地形遮挡", [t(event.kind.startsWith("sun") ? "太阳" : "月亮"), t(event.kind.endsWith("rise") ? "升至" : "降至"), t(refraction === "standard" ? "海平面地平（标准折射）" : "几何地平（无折射）")])
+    : generated(event.detail);
   const stepButton = (item: (typeof timeSteps)[number]) => (
     <button
       key={item.label}
       type="button"
-      aria-label={item.name}
-      title={item.name}
+      aria-label={t(item.name)}
+      title={t(item.name)}
       onClick={() => attempt(() => shiftInstant(plan.instant, timeZone, item.minutes))}
     >
-      {item.label}
+      {t(item.label)}
     </button>
   );
   const localDate = localDateTime(plan.instant, timeZone).slice(5, 10).replace("-", "/");
   return (
-    <div className="timeline" role="group" aria-label="拍摄时间" data-mode={mode}>
+    <div className="timeline" role="group" aria-label={t("拍摄时间")} data-mode={mode}>
       <div className="time-row">
         <div className="field date-field">
           <span className="field-label">
-            <label htmlFor={dateId}>当地日期</label>
+            <label htmlFor={dateId}>{t("当地日期")}</label>
           </span>
           <span className="date-stepper">
-            <button type="button" aria-label="前一天" title="前一天" onClick={() => attempt(() => shiftDate(plan.instant, timeZone, -1))}>
+            <button type="button" aria-label={t("前一天")} title={t("前一天")} onClick={() => attempt(() => shiftDate(plan.instant, timeZone, -1))}>
               ‹
             </button>
             <input
               id={dateId}
               type="date"
-              aria-label="当地日期"
+              aria-label={t("当地日期")}
               min="1900-01-01"
               max="2100-12-31"
               value={date}
@@ -284,19 +288,19 @@ export function Timeline({
                 );
               }}
             />
-            <button type="button" aria-label="后一天" title="后一天" onClick={() => attempt(() => shiftDate(plan.instant, timeZone, 1))}>
+            <button type="button" aria-label={t("后一天")} title={t("后一天")} onClick={() => attempt(() => shiftDate(plan.instant, timeZone, 1))}>
               ›
             </button>
           </span>
-          <small className="weekday">{weekday}</small>
+          <small className="weekday">{t(weekday)}</small>
         </div>
         <label className="field clock-field" htmlFor="shooting-clock">
-          <span className="field-label">当地时间</span>
+          <span className="field-label">{t("当地时间")}</span>
           <input
             id="shooting-clock"
             type="time"
             step="1"
-            aria-label="当地时间"
+            aria-label={t("当地时间")}
             value={time}
             aria-invalid={!!error}
             aria-describedby={describedBy}
@@ -325,7 +329,7 @@ export function Timeline({
         />
       </div>
       <div className="time-slider-field">
-        <div className="time-markers" role="group" aria-label="时间轴事件" ref={markerRow}>
+        <div className="time-markers" role="group" aria-label={t("时间轴事件")} ref={markerRow}>
           {markers.map(({ event, at, labelled }) => (
             <button
               key={event.key}
@@ -333,17 +337,17 @@ export function Timeline({
               data-event={event.kind}
               className={`time-marker ${labelled ? "" : "is-dot"} ${event.instant === plan.instant ? "is-current" : ""}`}
               style={{ left: `${at * 100}%` }}
-              aria-label={`跳到${describe(event)}`}
-              title={`${describe(event)} · ${event.detail}`}
+              aria-label={message("跳到{0}", [t(describe(event))])}
+              title={message("{0} · {1}", [describe(event), eventDetail(event)])}
               onClick={() => attempt(() => event.instant)}
             >
-              {labelled && <span>{event.label}</span>}
+              {labelled && <span>{t(event.label)}</span>}
             </button>
           ))}
         </div>
         {/* Rows below keep their height whether or not they have content, so the
             preview above never resizes when data arrives or a layer changes. */}
-        <div className="light-periods" role="group" aria-label="黄金时刻与蓝调时刻" aria-hidden={!periods.length || undefined}>
+        <div className="light-periods" role="group" aria-label={t("黄金时刻与蓝调时刻")} aria-hidden={!periods.length || undefined}>
             {periods.map((period) => {
               const from = position(period.from), to = Date.parse(period.to) >= Date.parse(axis.end) ? 1 : position(period.to);
               const range = `${clock(period.from)}–${clock(period.to)}`;
@@ -354,11 +358,11 @@ export function Timeline({
                   className={`light-period light-period-${period.kind}`}
                   data-period={period.kind}
                   style={{ left: `${from * 100}%`, width: `${Math.max(0.4, (to - from) * 100)}%` }}
-                  aria-label={`跳到${periodNames[period.kind]}开始 ${range}`}
-                  title={`${periodNames[period.kind]} ${range}：太阳中心几何高度 ${period.kind === "golden" ? "−4°—6°" : "−6°—−4°"}，不含地形与天气`}
+                  aria-label={message("跳到{0}开始 {1}", [t(periodNames[period.kind]), t(range)])}
+                  title={message("{0} {1}：太阳中心几何高度 {2}，不含地形与天气", [t(periodNames[period.kind]), t(range), t(period.kind === "golden" ? "−4°—6°" : "−6°—−4°")])}
                   onClick={() => attempt(() => period.from)}
                 >
-                  {(to - from) * trackWidth >= 30 && <span>{periodShort[period.kind]}</span>}
+                  {(to - from) * trackWidth >= 30 && <span>{t(periodShort[period.kind])}</span>}
                 </button>
               );
             })}
@@ -367,18 +371,18 @@ export function Timeline({
           <span
             className="time-band"
             aria-hidden="true"
-            title="色带为太阳高度：深蓝为夜间，蓝紫为天文、航海与民用暮光，金色为低角度日照"
+            title={t("色带为太阳高度：深蓝为夜间，蓝紫为天文、航海与民用暮光，金色为低角度日照")}
             style={{ background: band }}
           />
           <input
             className="time-slider"
             type="range"
-            aria-label={mode === "night" ? "夜间时间滑杆（中午到次日中午）" : "24 小时时间滑杆"}
+            aria-label={t(mode === "night" ? "夜间时间滑杆（中午到次日中午）" : "24 小时时间滑杆")}
             min={0}
             max={1439}
             step={1}
             value={minute}
-            aria-valuetext={`${mode === "night" ? `${localDate} ` : ""}${time} ${timeZone}${elevation === null ? "" : ` · ${daylightPhase(elevation)}`}`}
+            aria-valuetext={message("{0}{1} {2}{3}", [t(mode === "night" ? `${localDate} ` : ""), t(time), t(timeZone), t(elevation === null ? "" : ` · ${daylightPhase(elevation)}`)])}
             aria-invalid={!!error}
             aria-describedby={describedBy}
             onChange={(event) =>
@@ -389,67 +393,60 @@ export function Timeline({
         <span
           className={`cloud-strip ${clouds ? "has-clouds" : ""}`}
           aria-hidden="true"
-          title={clouds ? "逐小时总云量（Open-Meteo 预报），越深云越多" : undefined}
+          title={t(clouds ? "逐小时总云量（Open-Meteo 预报），越深云越多" : undefined)}
           style={clouds ? { background: clouds } : undefined}
         />
         <span className="time-slider-ticks" aria-hidden="true">
           {ticks.map(({ label, minute: at, strong }) => (
             <span key={label} className={strong ? "is-date" : undefined} style={{ left: `${(at / 1439) * 100}%` }}>
-              {label}
+              {t(label)}
             </span>
           ))}
         </span>
       </div>
-      <div className="time-actions" role="group" aria-label="调整拍摄时刻">
+      <div className="time-actions" role="group" aria-label={t("调整拍摄时刻")}>
         <button
           type="button"
           className="time-event-step"
           disabled={!previous}
-          aria-label={previous ? `跳到上一事件：${describe(previous)}` : "没有上一事件"}
-          title={previous ? `上一事件：${describe(previous)}` : "本时段没有更早的事件"}
+          aria-label={t(previous ? `跳到上一事件：${describe(previous)}` : "没有上一事件")}
+          title={t(previous ? `上一事件：${describe(previous)}` : "本时段没有更早的事件")}
           onClick={() => previous && attempt(() => previous.instant)}
-        >
-          ‹ 上一事件
-        </button>
-        <div className="time-steps" role="group" aria-label="微调拍摄时刻">
-          {timeSteps.slice(0, 3).map(stepButton)}
+        >{t("‹ 上一事件")}</button>
+        <div className="time-steps" role="group" aria-label={t("微调拍摄时刻")}>
+          {t(timeSteps.slice(0, 3).map(stepButton))}
           <button
             type="button"
             className="time-now"
-            title="设为此刻（精确到分钟）"
+            title={t("设为此刻（精确到分钟）")}
             onClick={() => attempt(currentMinute)}
-          >
-            现在
-          </button>
-          {timeSteps.slice(3).map(stepButton)}
+          >{t("现在")}</button>
+          {t(timeSteps.slice(3).map(stepButton))}
         </div>
         <button
           type="button"
           className="time-event-step"
           disabled={!next}
-          aria-label={next ? `跳到下一事件：${describe(next)}` : "没有下一事件"}
-          title={next ? `下一事件：${describe(next)}` : "本时段没有更晚的事件"}
+          aria-label={t(next ? `跳到下一事件：${describe(next)}` : "没有下一事件")}
+          title={t(next ? `下一事件：${describe(next)}` : "本时段没有更晚的事件")}
           onClick={() => next && attempt(() => next.instant)}
-        >
-          下一事件 ›
-        </button>
+        >{t("下一事件 ›")}</button>
       </div>
       {/* One line for the input error, the zone change and missing events, in
           that order, so none of them pushes the layout. */}
       <div className="time-status">
-        {error ? (
-          <p className="field-error" id="time-error" role="status" title={error}>
-            {error}
+        {t(error ? (
+          <p className="field-error" id="time-error" role="status" title={t(error)}>
+            {t(error)}
           </p>
         ) : zoneNotice ? (
-          <p className="time-zone-notice" role="status" title={zoneNotice}>
-            {zoneNotice}
+          <p className="time-zone-notice" role="status" title={t(zoneNotice)}>
+            {t(zoneNotice)}
           </p>
         ) : allMissing.length > 0 ? (
-          <p className="time-missing" title={`本时段无：${allMissing.join("、")}`}>
-            本时段无：{allMissing.join("、")}
+          <p className="time-missing" title={message("本时段无：{0}", [t(allMissing.join("、"))])}>{t("本时段无：")}{t(allMissing.join("、"))}
           </p>
-        ) : null}
+        ) : null)}
       </div>
     </div>
   );

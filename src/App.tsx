@@ -1,3 +1,4 @@
+import { t } from "./domain/i18n/locale";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { initialPlan } from "./domain/core/plan";
@@ -24,6 +25,7 @@ import { planFromShot, shotFromPlan } from "./domain/shots/shot";
 import type { SolveParse2, SolveRequest2 } from "./domain/solve/solve";
 import type { ChatSolve } from "./domain/solve/chat-results";
 import { useNarrowLayout, usePhonePortrait, Divider, Panel } from "./ui/workspace/Layout";
+import { Language, useLocale } from "./ui/common/Language";
 // Keep the build-time condition at the import site so the Pages graph excludes the module.
 const LocalChat = import.meta.env.MODE === "desktop" ? lazy(() => import("./ui/local/LocalChat")) : null;
 
@@ -49,6 +51,14 @@ function readDetails() {
 }
 
 export default function App() {
+  const locale = useLocale();
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t("Tamatamatori · 摄影规划");
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t("Tamatamatori 摄影规划工作区：选择机位，调整镜头，探索构图。"));
+    document.querySelector('link[href$="shot-format.md"]')?.setAttribute("title", t("机位格式"));
+    document.querySelector('link[href$="solve-format.md"]')?.setAttribute("title", t("推算请求格式"));
+  }, [locale]);
   // The last working state is restored after a reload (see shot-library).
   const [restored] = useState(() => readSession(browserStorage()));
   // A new session starts at the current minute (docs/plan/review.md §6).
@@ -305,15 +315,16 @@ export default function App() {
     : mapShareRange;
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="./" aria-label="Tamatamatori 首页">
+      <header className="topbar" data-local-mode={!!LocalChat}>
+        <a className="brand" href="./" aria-label={t("Tamatamatori 首页")}>
           <span className="brand-mark">
             <Icon name="camera" size={23} />
           </span>
           <span>Tamatamatori</span>
         </a>
         <div className="topbar-end">
-          {LocalChat && <Suspense fallback={<span role="status">本地功能读取中…</span>}><LocalChat
+          <Language />
+          {LocalChat && <Suspense fallback={<span role="status">{t("本地功能读取中…")}</span>}><LocalChat
             plan={plan}
             onApply={(shot) => applyShot(planFromShot(shot), null, shot.name || "对话机位")}
             onSave={async (shot) => {
@@ -336,11 +347,11 @@ export default function App() {
             type="button"
             className={`solve-button ${solveMode ? "is-active" : ""}`}
             aria-pressed={solveMode}
-            title={solveMode ? "退出推算" : "推算：找拍摄时间或机位"}
+            title={t(solveMode ? "退出推算" : "推算：找拍摄时间或机位")}
             onClick={toggleSolve}
           >
             <Icon name="compass" size={15} />
-            <span>推算</span>
+            <span>{t("推算")}</span>
           </button>
           <ShotMenu
             plan={plan}
@@ -369,7 +380,7 @@ export default function App() {
       )}
       {shotNotice && (
         <ShotToast
-          text={shotNotice.text}
+          text={t(shotNotice.text)}
           onUndo={shotNotice.undo && (() => {
             const undo = shotNotice.undo!;
             replacePlan(undo.plan, undo.activeId);
@@ -454,11 +465,11 @@ export default function App() {
           </Panel>
         </div>
         {narrow && (
-          <section className="mobile-camera" aria-label="相机与镜头">
+          <section className="mobile-camera" aria-label={t("相机与镜头")}>
             <CameraBar key={planGeneration} plan={plan} update={updatePlan} />
           </section>
         )}
-        <div className="mobile-tabs" role="tablist" aria-label="工作区分区">
+        <div className="mobile-tabs" role="tablist" aria-label={t("工作区分区")}>
           {[...(phone ? [previewTab] : []), ...mobileTabs, ...(solveMode ? [{ id: "solve" as const, title: "推算", icon: "compass" as const }] : [])].map(({ id, title, icon }) => (
             <button
               type="button"
@@ -468,14 +479,14 @@ export default function App() {
               onClick={() => chooseMobileTab(id)}
             >
               <Icon name={icon} size={15} />
-              {title}
+              {t(title)}
             </button>
           ))}
         </div>
         {infoCollapsed && (
           <button
             className="info-reopen icon-button"
-            aria-label="展开图层与信息"
+            aria-label={t("展开图层与信息")}
             onClick={() => setInfoCollapsed(false)}
           >
             <Icon name="info" size={17} />
@@ -483,13 +494,13 @@ export default function App() {
         )}
         <aside
           className={`info-sidebar ${infoCollapsed ? "is-collapsed" : ""}`}
-          aria-label={showSolve ? "推算" : "图层与信息"}
+          aria-label={t(showSolve ? "推算" : "图层与信息")}
           onKeyDown={(event) => {
             if (event.key === "Escape" && !showSolve) setInfoCollapsed(true);
           }}
         >
           {solveMode && !narrow && (
-            <div className="rail-tabs" role="tablist" aria-label="右栏内容">
+            <div className="rail-tabs" role="tablist" aria-label={t("右栏内容")}>
               {(["solve", "info"] as const).map((id) => (
                 <button
                   key={id}
@@ -498,12 +509,12 @@ export default function App() {
                   aria-selected={railView === id}
                   onClick={() => setRailView(id)}
                 >
-                  {id === "solve" ? "推算" : "信息"}
+                  {t(id === "solve" ? "推算" : "信息")}
                 </button>
               ))}
               <button
                 className="icon-button info-close-desktop"
-                aria-label="收起右栏"
+                aria-label={t("收起右栏")}
                 onClick={() => setInfoCollapsed(true)}
               >
                 <Icon name="arrow" size={17} />
@@ -512,22 +523,22 @@ export default function App() {
           )}
           {/* Both stay mounted: the information groups keep their state under the panel. */}
           <div className="solve-body" ref={setSolveHost} hidden={!showSolve} />
-          <div className="info-search" role="search" aria-label="拍摄目标搜索" hidden={showSolve}>
+          <div className="info-search" role="search" aria-label={t("拍摄目标搜索")} hidden={showSolve}>
             <div className="info-search-tools">
-              <label htmlFor="target-search">搜索目标</label>
+              <label htmlFor="target-search">{t("搜索目标")}</label>
               <label className="detail-toggle layer-toggle">
-                <span>详细数值</span>
+                <span>{t("详细数值")}</span>
                 <input
                   type="checkbox"
                   role="switch"
-                  aria-label="显示详细数值"
+                  aria-label={t("显示详细数值")}
                   checked={showDetails}
                   onChange={toggleDetails}
                 />
               </label>
               <button
                 className="icon-button info-close-desktop"
-                aria-label="收起图层与信息"
+                aria-label={t("收起图层与信息")}
                 onClick={() => setInfoCollapsed(true)}
               >
                 <Icon name="arrow" size={17} />
@@ -537,8 +548,8 @@ export default function App() {
               <input
                 id="target-search"
                 type="search"
-                aria-label="搜索拍摄目标"
-                placeholder="日月、星空、深空或空间站"
+                aria-label={t("搜索拍摄目标")}
+                placeholder={t("日月、星空、深空或空间站")}
                 maxLength={80}
                 value={infoQuery}
                 onChange={(event) => setInfoQuery(event.target.value)}
@@ -551,11 +562,9 @@ export default function App() {
               />
               {infoQuery && (
                 <button
-                  aria-label="清除目标搜索"
+                  aria-label={t("清除目标搜索")}
                   onClick={() => setInfoQuery("")}
-                >
-                  清除
-                </button>
+                >{t("清除")}</button>
               )}
             </div>
           </div>
@@ -567,7 +576,7 @@ export default function App() {
         </aside>
       </main>
       <div className="sr-only" aria-live="polite">
-        {announcement}
+        {t(announcement)}
       </div>
     </div>
   );

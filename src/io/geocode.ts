@@ -47,10 +47,10 @@ export function parsePlaces(value: unknown): PlaceResult[] {
   });
 }
 
-export async function searchPlaces(query: string, signal: AbortSignal): Promise<PlaceResult[]> {
+export async function searchPlaces(query: string, signal: AbortSignal, locale = "zh-CN"): Promise<PlaceResult[]> {
   const text = query.trim();
   if (!text) return [];
-  const key = text.toLowerCase();
+  const key = `${locale}/${text.toLowerCase()}`;
   const cached = cache.get(key);
   if (cached) return cached;
   // Timers run on a monotonic clock and may fire a millisecond or two early by
@@ -58,7 +58,7 @@ export async function searchPlaces(query: string, signal: AbortSignal): Promise<
   for (let wait = lastRequest + MIN_INTERVAL - Date.now(); wait > 0; wait = lastRequest + MIN_INTERVAL - Date.now())
     await pause(wait, signal);
   signal.throwIfAborted();
-  const parameters = new URLSearchParams({ q: text, format: "jsonv2", limit: "8", "accept-language": "zh-CN,zh,en" });
+  const parameters = new URLSearchParams({ q: text, format: "jsonv2", limit: "8", "accept-language": locale === "zh-CN" ? "zh-CN,zh,en" : locale === "ja" ? "ja,en,zh" : "en,zh" });
   // The gap counts from when the request leaves: taking the time before
   // building and sending it let the next one start a millisecond short (CI: 1099 ms).
   const sending = fetch(`${ENDPOINT}?${parameters}`, { signal });

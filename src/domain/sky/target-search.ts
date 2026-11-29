@@ -1,4 +1,5 @@
 import catalog from "../../data/bright-stars.json" with { type: "json" };
+import translatedNames from "../../data/locales/targets.json" with { type: "json" };
 import figures from "../../data/constellations.json" with { type: "json" };
 import type { ShootingPlan } from "../core/plan.ts";
 import { skyReference } from "./starfield.ts";
@@ -91,7 +92,7 @@ export function searchTargets(
   const matches = index
     .filter((t) =>
       words.every((word) =>
-        normalized([t.name, t.kind, ...t.aliases].join(" ")).includes(
+        normalized([t.name, t.kind, ...t.aliases, ...((translatedNames as Record<string, string[]>)[t.name] ?? [])].join(" ")).includes(
           normalized(word),
         ),
       ),

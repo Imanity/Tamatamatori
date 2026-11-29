@@ -3,6 +3,7 @@
 // the 推算 targets and results. MapPanel adds them once the style loads and
 // updates them on every draw.
 import type { Map as MapLibreMap, GeoJSONSource } from "maplibre-gl";
+import { getLocale, t, generated } from "../../domain/i18n/locale";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { lineLabels } from "../../domain/sun-moon/body-lines";
 import type { BodyLine } from "../../domain/sun-moon/body-lines";
@@ -77,9 +78,9 @@ function labelGeometry(plan: ShootingPlan, lines: BodyLine[], zoom: number, bear
     type: "FeatureCollection",
     features: [
       ...lineLabels(lines, plan.timeZone).map((label) =>
-        point(label.azimuth, radius * (label.ring === "now" ? 1.4 : 1.15), { text: label.text, color: label.body ? bodyColors[label.body] : "#2f3b30", offset: 0.4 })),
+        point(label.azimuth, radius * (label.ring === "now" ? 1.4 : 1.15), { text: generated(label.text), color: label.body ? bodyColors[label.body] : "#2f3b30", offset: 0.4 })),
       // Clear of the direction handle at the end of that line.
-      point(plan.azimuth, radius, { text: "拍摄方向", color: "#326d51", offset: 1.4 }),
+      point(plan.azimuth, radius, { text: t("拍摄方向"), color: "#326d51", offset: 1.4 }),
     ],
   };
 }
@@ -299,7 +300,7 @@ export function updateOverlays(map: MapLibreMap, data: OverlayData, drawn: Drawn
   }
   // Labels turn with the map so they stay outside the line ends.
   const labelSource = map.getSource(labelSourceId) as GeoJSONSource | undefined;
-  const nextLabelsKey = `${nextLinesKey}/${data.plan.timeZone}/${Math.round(map.getBearing() / 15)}`;
+  const nextLabelsKey = `${nextLinesKey}/${data.plan.timeZone}/${Math.round(map.getBearing() / 15)}/${getLocale()}`;
   if (labelSource && nextLabelsKey !== drawn.labels) {
     labelSource.setData(labelGeometry(data.plan, data.lines, map.getZoom(), map.getBearing()));
     drawn.labels = nextLabelsKey;

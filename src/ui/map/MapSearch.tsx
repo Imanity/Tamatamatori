@@ -1,3 +1,4 @@
+import { t, getLocale } from "../../domain/i18n/locale";
 import { useEffect, useRef, useState } from "react";
 import { parseCoordinatePair } from "../../domain/core/plan";
 import { searchPlaces } from "../../io/geocode";
@@ -46,7 +47,7 @@ export function MapSearch({ onChoose, onClose }: {
     const controller = new AbortController();
     request.current = controller;
     setState({ phase: "loading" });
-    searchPlaces(text, controller.signal)
+    searchPlaces(text, controller.signal, getLocale())
       .then((results) => { if (!controller.signal.aborted) setState({ phase: "ready", results }); })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
@@ -57,7 +58,7 @@ export function MapSearch({ onChoose, onClose }: {
     <div
       className="map-search"
       role="search"
-      aria-label="地点搜索"
+      aria-label={t("地点搜索")}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.stopPropagation();
@@ -68,21 +69,21 @@ export function MapSearch({ onChoose, onClose }: {
       <form onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <input
           type="search"
-          aria-label="搜索地点"
-          placeholder="地名，或“纬度, 经度”"
+          aria-label={t("搜索地点")}
+          placeholder={t("地名，或“纬度, 经度”")}
           maxLength={200}
           autoFocus
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <button type="submit" disabled={!query.trim() || state.phase === "loading"}>搜索</button>
-        <button type="button" className="map-search-close" aria-label="关闭地点搜索" onClick={onClose}>×</button>
+        <button type="submit" disabled={!query.trim() || state.phase === "loading"}>{t("搜索")}</button>
+        <button type="button" className="map-search-close" aria-label={t("关闭地点搜索")} onClick={onClose}>×</button>
       </form>
-      {state.phase === "loading" && <p className="map-search-status" role="status">正在搜索…</p>}
-      {state.phase === "error" && <p className="map-search-status map-search-error" role="status">{state.message}</p>}
-      {state.phase === "ready" && !state.results.length && <p className="map-search-status" role="status">没有找到匹配的地点</p>}
+      {state.phase === "loading" && <p className="map-search-status" role="status">{t("正在搜索…")}</p>}
+      {state.phase === "error" && <p className="map-search-status map-search-error" role="status">{t(state.message)}</p>}
+      {state.phase === "ready" && !state.results.length && <p className="map-search-status" role="status">{t("没有找到匹配的地点")}</p>}
       {state.phase === "ready" && state.results.length > 0 && (
-        <ul className="map-search-results" aria-label="地点搜索结果">
+        <ul className="map-search-results" aria-label={t("地点搜索结果")}>
           {state.results.map((place, index) => (
             <li key={`${place.latitude},${place.longitude},${index}`}>
               <button type="button" onClick={() => onChoose({ kind: "place", ...place })}>
@@ -93,11 +94,9 @@ export function MapSearch({ onChoose, onClose }: {
           ))}
         </ul>
       )}
-      <p className="map-search-credit">
-        地点数据 ©{" "}
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 贡献者</a>
-        {" "}· Nominatim，按回车或“搜索”才会查询
-      </p>
+      <p className="map-search-credit">{t("地点数据 ©")}{t(" ")}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("OpenStreetMap 贡献者")}</a>
+        {t(" ")}{t("· Nominatim，按回车或“搜索”才会查询")}</p>
     </div>
   );
 }

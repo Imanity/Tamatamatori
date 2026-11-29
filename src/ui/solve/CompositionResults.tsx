@@ -1,3 +1,4 @@
+import { t, message, generated } from "../../domain/i18n/locale";
 // The 推算 results: rows grouped by day, try-out, sight profile and the place list.
 import { useMemo, useState } from "react";
 import { Temporal } from "@js-temporal/polyfill";
@@ -19,8 +20,8 @@ import type { CompositionState } from "./useComposition";
 function CoarseNote({ sampler, latitude }: { sampler: LoadedSampler | null | undefined; latitude: number }) {
   if (!sampler?.zoom) return null;
   const coarsest = Math.min(...(sampler.zooms ?? [sampler.zoom]));
-  if (sampler.zoom < TERRAIN_ZOOM) return <p className="alignment-hint">范围较大，地形按约 {Math.round(tilePixel(sampler.zoom, latitude))} m 像元读取。</p>;
-  if (coarsest < TERRAIN_ZOOM) return <p className="alignment-hint">离地面目标 30 km 外的地形按约 {Math.round(tilePixel(coarsest, latitude))} m 像元读取。</p>;
+  if (sampler.zoom < TERRAIN_ZOOM) return <p className="alignment-hint">{t("范围较大，地形按约 ")}{t(Math.round(tilePixel(sampler.zoom, latitude)))}{t(" m 像元读取。")}</p>;
+  if (coarsest < TERRAIN_ZOOM) return <p className="alignment-hint">{t("离地面目标 30 km 外的地形按约 ")}{t(Math.round(tilePixel(coarsest, latitude)))}{t(" m 像元读取。")}</p>;
   return null;
 }
 function ProfileChart({ profile }: { profile: NonNullable<ReturnType<typeof positionProfile>> }) {
@@ -36,14 +37,14 @@ function ProfileChart({ profile }: { profile: NonNullable<ReturnType<typeof posi
   const state = profile.sight === "blocked" ? `在距机位 ${km(profile.blockedAt ?? 0)} km 处被地形挡住` : profile.sight === "clear" ? "未被地形挡住" : "经过缺少地形数据的地方";
   return (
     <figure className="position-profile">
-      <svg viewBox="0 0 260 100" role="img" aria-label={`从机位到地面目标的地形剖面，全长 ${km(profile.length)} km：视线${state}`}>
+      <svg viewBox="0 0 260 100" role="img" aria-label={message("从机位到地面目标的地形剖面，全长 {0} km：视线{1}", [t(km(profile.length)), t(state)])}>
         <path className="profile-ground" d={area} />
         <path className="profile-sight" d={sight} />
         {blocked.map((sample) => <circle key={sample.distance} className="profile-blocked" cx={x(sample.distance)} cy={y(sample.ground!)} r="1.6" />)}
         <circle className="profile-end" cx={x(0)} cy={y(samples[0].sight)} r="2.4" />
         <circle className="profile-end" cx={x(profile.length)} cy={y(samples.at(-1)!.sight)} r="2.4" />
       </svg>
-      <figcaption>机位 → 地面目标 · {km(profile.length)} km · 视线{state}（只看地形，不含建筑与树木）</figcaption>
+      <figcaption>{t("机位 → 地面目标 · ")}{t(km(profile.length))}{t(" km · 视线")}{t(state)}{t("（只看地形，不含建筑与树木）")}</figcaption>
     </figure>
   );
 }
@@ -103,36 +104,34 @@ export function ResultsSection({ state, plan, occlusion, check }: {
   const firstYear = groups.length ? Temporal.PlainDate.from(groups[0].day).year : undefined;
   const words = (day: string) => dayWords(day, firstYear);
   return (
-    <div className="alignment-section alignment-results" aria-label="推算结果">
-      <h3>结果</h3>
-      {run.phase === "running" && <p className="alignment-status" role="status">{run.stage}</p>}
-      {run.phase === "error" && <p className="alignment-status is-error" role="status">{run.message === "已取消" ? "已取消。" : `搜索失败：${run.message}`}</p>}
+    <div className="alignment-section alignment-results" aria-label={t("推算结果")}>
+      <h3>{t("结果")}</h3>
+      {run.phase === "running" && <p className="alignment-status" role="status">{generated(run.stage)}</p>}
+      {run.phase === "error" && <p className="alignment-status is-error" role="status">{t(run.message === "已取消" ? "已取消。" : `搜索失败：${run.message}`)}</p>}
       {done && (run.items.length
-        ? <p className="alignment-status" role="status">{places ? `${run.items.length} 个机位` : `${label} ${groups.length} 天、${run.items.length} 段，共 ${minutes} 分钟`}{hidden && `；${hidden}`}</p>
-        : <p className="alignment-status is-empty" role="status">{run.note || "没有结果。"}{hidden && `（${hidden}）`}</p>)}
-      {done && run.items.length > 0 && run.note && <p className="alignment-hint is-warning">{run.note}</p>}
+        ? <p className="alignment-status" role="status">{generated(places ? `${run.items.length} 个机位` : `${label} ${groups.length} 天、${run.items.length} 段，共 ${minutes} 分钟`)}{hidden && `；${generated(hidden)}`}</p>
+        : <p className="alignment-status is-empty" role="status">{generated(run.note || "没有结果。")}{hidden && `（${generated(hidden)}）`}</p>)}
+      {done && run.items.length > 0 && run.note && <p className="alignment-hint is-warning">{generated(run.note)}</p>}
       {done && ground && <CoarseNote sampler={run.sampler} latitude={ground.latitude} />}
       {done && run.items.length > 0 && <CheckControls check={check} />}
-      {current?.place && <p className="alignment-current" role="status">
-        正在试看机位 {run.items.indexOf(current) + 1}
-        {` · 距“${run.strategy.kind === "grounds" ? run.strategy.first.name : ""}” ${km(current.place.first.distance)} km、距“${run.strategy.kind === "grounds" ? run.strategy.second.name : ""}” ${km(current.place.second.distance)} km`}
+      {current?.place && <p className="alignment-current" role="status">{t("正在试看机位 ")}{t(run.items.indexOf(current) + 1)}
+        {message(" · 距“{0}” {1} km、距“{2}” {3} km", [t(run.strategy.kind === "grounds" ? run.strategy.first.name : ""), t(km(current.place.first.distance)), t(run.strategy.kind === "grounds" ? run.strategy.second.name : ""), t(km(current.place.second.distance))])}
       </p>}
       {current && !current.place && <>
-        <p className="alignment-current" role="status">
-          正在试看 {words(current.day)} {clock(Date.parse(plan.instant), plan.timeZone)}
-          {currentPoint && ` · 距地面目标 ${km(currentPoint.distance)} km（目标在${compassDirection(currentPoint.azimuth)}）`}
-          {occlusion && ` · ${occlusion.state === "画面内" ? occlusionText(occlusion.occlusion, plan) : occlusion.state}`}
+        <p className="alignment-current" role="status">{t("正在试看 ")}{t(words(current.day))} {t(clock(Date.parse(plan.instant), plan.timeZone))}
+          {currentPoint && generated(` · 距地面目标 ${km(currentPoint.distance)} km（目标在${compassDirection(currentPoint.azimuth)}）`)}
+          {occlusion && generated(` · ${occlusion.state === "画面内" ? occlusionText(occlusion.occlusion, plan) : occlusion.state}`)}
         </p>
         {slider && slider.values.length > 1 && <label className="field alignment-scrub">
-          <span className="field-label">在这段内移动（{current.points ? "机位与时刻一起" : "时刻"}）</span>
-          <input type="range" min={0} max={slider.values.length - 1} step={1} value={Math.max(0, slider.index)} aria-label="在这段内移动"
-            aria-valuetext={clock(slider.values[Math.max(0, slider.index)], plan.timeZone)}
+          <span className="field-label">{t("在这段内移动（")}{t(current.points ? "机位与时刻一起" : "时刻")}）</span>
+          <input type="range" min={0} max={slider.values.length - 1} step={1} value={Math.max(0, slider.index)} aria-label={t("在这段内移动")}
+            aria-valuetext={t(clock(slider.values[Math.max(0, slider.index)], plan.timeZone))}
             onChange={(event) => state.tryOut(current, slider.values[Number(event.target.value)])} />
         </label>}
         {profile && <ProfileChart profile={profile} />}
       </>}
       {(current || state.canRestore) && <div className="alignment-actions">
-        <button type="button" disabled={!state.canRestore} onClick={state.restore}>返回推算前</button>
+        <button type="button" disabled={!state.canRestore} onClick={state.restore}>{t("返回推算前")}</button>
       </div>}
       {places && run.items.length > 0 && <ol className="position-list composition-places">
         {run.items.map((item, index) => {
@@ -142,12 +141,12 @@ export function ResultsSection({ state, plan, occlusion, check }: {
           return (
             <li key={item.key} className={item === current ? "is-current" : undefined} data-candidate={item.key}>
               <span className="alignment-when">
-                <strong>机位 {index + 1}</strong>
-                <small>{`“${pair?.first.name}”在${compassDirection(facts.first.azimuth)} ${km(facts.first.distance)} km · “${pair?.second.name}”在${compassDirection(facts.second.azimuth)} ${km(facts.second.distance)} km`}</small>
-                <small>{`${size}${facts.moved >= 1 ? ` · 正中的视线被地形挡住，已移 ${Math.round(facts.moved)} m` : ""}${item.deviation >= 0.001 ? ` · 偏差 ${(item.deviation * 100).toFixed(1)}%` : ""}${facts.unknown ? " · 部分地形数据不全" : ""}`}</small>
+                <strong>{t("机位 ")}{t(index + 1)}</strong>
+                <small>{message("“{0}”在{1} {2} km · “{3}”在{4} {5} km", [t(pair?.first.name), t(compassDirection(facts.first.azimuth)), t(km(facts.first.distance)), t(pair?.second.name), t(compassDirection(facts.second.azimuth)), t(km(facts.second.distance))])}</small>
+                <small>{message("{0}{1}{2}{3}", [t(size), t(facts.moved >= 1 ? ` · 正中的视线被地形挡住，已移 ${Math.round(facts.moved)} m` : ""), t(item.deviation >= 0.001 ? ` · 偏差 ${(item.deviation * 100).toFixed(1)}%` : ""), t(facts.unknown ? " · 部分地形数据不全" : "")])}</small>
                 <CheckTag check={check.result(item.key)} />
               </span>
-              <button type="button" aria-label={`试看 机位 ${index + 1}`} aria-pressed={item === current} onClick={() => state.tryOut(item)}>试看</button>
+              <button type="button" aria-label={message("试看 机位 {0}", [t(index + 1)])} aria-pressed={item === current} onClick={() => state.tryOut(item)}>{t("试看")}</button>
             </li>
           );
         })}
@@ -165,10 +164,10 @@ export function ResultsSection({ state, plan, occlusion, check }: {
               <div className="composition-day">
                 <button type="button" className="composition-day-name" aria-expanded={expanded} disabled={single}
                   onClick={() => setOpen((set) => { const next = new Set(set); if (next.has(group.day)) next.delete(group.day); else next.add(group.day); return next; })}>
-                  <strong>{words(group.day)}{run.night ? "夜" : ""} {daySpans(group.items).map((span) => `${clock(span.start, run.timeZone)}–${clock(span.end, run.timeZone)}`).join("、")}</strong>
-                  <small>{group.items.length} 段{near.length ? ` · 距 ${km(Math.min(...near))}—${km(Math.max(...far))} km` : ""} · {skies}{moonTarget ? "" : ` · ${moonDown ? "月亮在地平线下" : "月亮在天上"}`}</small>
+                  <strong>{t(words(group.day))}{t(run.night ? "夜" : "")} {t(daySpans(group.items).map((span) => `${clock(span.start, run.timeZone)}–${clock(span.end, run.timeZone)}`).join("、"))}</strong>
+                  <small>{t(group.items.length)}{t(" 段")}{t(near.length ? ` · 距 ${km(Math.min(...near))}—${km(Math.max(...far))} km` : "")} · {generated(skies)}{moonTarget ? "" : ` · ${t(moonDown ? "月亮在地平线下" : "月亮在天上")}`}</small>
                 </button>
-                <button type="button" aria-label={`试看 ${words(group.day)}`} aria-pressed={isCurrent} onClick={() => state.tryOut(best)}>试看</button>
+                <button type="button" aria-label={message("试看 {0}", [t(words(group.day))])} aria-pressed={isCurrent} onClick={() => state.tryOut(best)}>{t("试看")}</button>
               </div>
               {expanded && <ol className="position-list">
                 {group.items.map((item) => {
@@ -176,12 +175,12 @@ export function ResultsSection({ state, plan, occlusion, check }: {
                   return (
                     <li key={item.key} className={item === current ? "is-current" : undefined} data-candidate={item.key}>
                       <span className="alignment-when">
-                        <strong>{line.span}</strong>
-                        <small>{line.where}</small>
+                        <strong>{t(line.span)}</strong>
+                        <small>{generated(line.where)}</small>
                         <CheckTag check={check.result(item.key)} />
                       </span>
-                      <span className="alignment-facts">{line.sky}</span>
-                      <button type="button" aria-label={`试看 ${words(item.day)} ${line.span}`} aria-pressed={item === current} onClick={() => state.tryOut(item)}>试看</button>
+                      <span className="alignment-facts">{generated(line.sky)}</span>
+                      <button type="button" aria-label={message("试看 {0} {1}", [t(words(item.day)), t(line.span)])} aria-pressed={item === current} onClick={() => state.tryOut(item)}>{t("试看")}</button>
                     </li>
                   );
                 })}
@@ -191,9 +190,7 @@ export function ResultsSection({ state, plan, occlusion, check }: {
         })}
       </ol>}
       {done && <p className="alignment-note"
-        title={`机位眼睛高度为地面加离地 ${plan.cameraHeight} m，天体按${plan.refraction === "standard" ? "标准折射" : "无折射"}与海平面地平计算${run.worker ? "；在后台线程计算" : ""}。`}>
-        遮挡只看地形，不含建筑、树木与天气。
-      </p>}
+        title={message("机位眼睛高度为地面加离地 {0} m，天体按{1}与海平面地平计算{2}。", [t(plan.cameraHeight), t(plan.refraction === "standard" ? "标准折射" : "无折射"), t(run.worker ? "；在后台线程计算" : "")])}>{t("遮挡只看地形，不含建筑、树木与天气。")}</p>}
     </div>
   );
 }

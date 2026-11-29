@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Detail, where } from "../common/readout";
 import type { ShootingPlan } from "../../domain/core/plan";
@@ -50,7 +51,7 @@ export function CelestialDiscs({ scene, weather, plan }: { scene: CelestialScene
     {labelled.map(({ body, centre, outline }) => centre && <span key={body.id} className="celestial-label"
       data-celestial-body={body.id}
       style={{ opacity: 1 - cloudOpacity(refractDirection(body.direction, plan?.refraction ?? "none"), clouds), left: `${Math.max(5, Math.min(95, (centre.x + 1) * 50))}%`, top: `calc(${Math.max(7, Math.min(90, (Math.min(...visible.flatMap((view) => together ? view.outline : []).concat(outline).map((p) => p.y)) + 1) * 50))}% - 4px)` }}>
-      {together ? "太阳 · 月亮" : name(body.id)}<small>构图辅助</small>
+      {t(together ? "太阳 · 月亮" : name(body.id))}<small>{t("构图辅助")}</small>
     </span>)}
     <div className="celestial-directions">{groups.map(group=>{
       const x=group.reduce((sum,v)=>sum+v.indicator!.x,0)/group.length;
@@ -59,10 +60,10 @@ export function CelestialDiscs({ scene, weather, plan }: { scene: CelestialScene
         style={{left:`clamp(56px, ${(x+1)*50}%, calc(100% - 56px))`,top:`clamp(max(48px, 11%), ${(y+1)*50}%, calc(100% - 52px))`}}>
         {group.map(({body,indicator})=><span key={body.id} className={`celestial-direction celestial-direction-${body.id}`}
           data-body-direction={body.id} data-behind={indicator!.behind}
-          role="img" aria-label={`${name(body.id)}在画面${indicator!.label}${indicator!.behind&&indicator!.label!=="后方"?"（相机后方）":""}，视场外方向参考`}>
+          role="img" aria-label={message("{0}在画面{1}{2}，视场外方向参考", [t(name(body.id)), t(indicator!.label), t(indicator!.behind&&indicator!.label!=="后方"?"（相机后方）":"")])}>
           <svg className="celestial-direction-arrow" viewBox="0 0 16 16" aria-hidden="true"
             style={{transform:`rotate(${indicator!.angle}deg)`}}><path d="M2 8h11M8 3l5 5-5 5" /></svg>
-          <span>{name(body.id)}{indicator!.behind&&<small>后方</small>}</span>
+          <span>{t(name(body.id))}{indicator!.behind&&<small>{t("后方")}</small>}</span>
         </span>)}
       </div>;
     })}</div>
@@ -92,7 +93,7 @@ export function CelestialPathLabels({ scene, plan }: { scene: CelestialScene; pl
   // The disc name ends 4 px above the disc and is about 30 × 21 CSS px; an hour label (about 24 × 9) there would hide it.
   const names = scene.views.filter((view) => view.enabled && view.state === "画面内" && view.outline.length)
     .map((view) => pixel(view.centre?.x ?? 0, Math.min(...view.outline.map((p) => p.y))));
-  return <div className="path-labels" aria-hidden="true" ref={host}>{scene.paths.flatMap((path) => path.markers.map((marker) => {
+  return <div className="path-labels" aria-hidden="true" ref={host}>{t(scene.paths.flatMap((path) => path.markers.map((marker) => {
     let nx = 0, ny = path.id === "sun" ? -1 : 1;
     if (marker.tangent) {
       // Normalised device units to proportional pixels: the frame is `aspect` wide per unit height.
@@ -105,9 +106,9 @@ export function CelestialPathLabels({ scene, plan }: { scene: CelestialScene; pl
       data-path-marker={`${path.id}-${marker.label}`} data-path-day={marker.day}
       style={{ left: `${(marker.point.x + 1) * 50}%`, top: `${(marker.point.y + 1) * 50}%`,
         transform: `translate(calc(-50% + ${(nx * 20).toFixed(1)}px), calc(-50% + ${(ny * 10).toFixed(1)}px))` }}>
-      {marker.label}{marker.day !== 0 && <small>{marker.day > 0 ? "+1" : "−1"}</small>}
+      {t(marker.label)}{marker.day !== 0 && <small>{t(marker.day > 0 ? "+1" : "−1")}</small>}
     </span>;
-  }))}</div>;
+  })))}</div>;
 }
 
 const passNames: Record<PathPass, string> = { current: "本次出没", next: "下一次出没", previous: "上一次出没", long: "不落，显示 24 小时" };
@@ -121,13 +122,13 @@ export function PathToggle({ scene, plan, update, bodyId }: {
   const view = scene.paths.find((path) => path.id === bodyId);
   return <>
     <label className="subsetting-toggle layer-toggle">
-      <span>运行轨迹</span>
-      <input type="checkbox" role="switch" aria-label={`显示${name(bodyId)}运行轨迹`} checked={on} disabled={!available}
+      <span>{t("运行轨迹")}</span>
+      <input type="checkbox" role="switch" aria-label={message("显示{0}运行轨迹", [t(name(bodyId))])} checked={on} disabled={!available}
         onChange={() => update({ layers: { ...plan.layers, [key]: !on } })} />
     </label>
     {on && !scene.error && <p className="path-status" data-path-status={bodyId}>
-      {!view ? "轨迹计算失败" : !view.pass ? `前后 ${PATH_SEARCH_HOURS} 小时均在地平线下`
-        : `${passNames[view.pass]} · ${view.state === "画面内" ? "经过画面" : "在视场外"}`}
+      {t(!view ? "轨迹计算失败" : !view.pass ? `前后 ${PATH_SEARCH_HOURS} 小时均在地平线下`
+        : `${passNames[view.pass]} · ${view.state === "画面内" ? "经过画面" : "在视场外"}`)}
     </p>}
   </>;
 }
@@ -135,17 +136,17 @@ export function PathToggle({ scene, plan, update, bodyId }: {
 export function CelestialReadout({ scene, plan, update, bodyId, weather }: {
   scene: CelestialScene; plan: ShootingPlan; update: (patch: Partial<ShootingPlan>) => void; bodyId?: "sun" | "moon"; weather?: WeatherSample;
 }) {
-  if (scene.error) return <p className="celestial-error" role="status">{scene.error}</p>;
-  return <div className="celestial-readout" aria-label="日月图层状态">
+  if (scene.error) return <p className="celestial-error" role="status">{t(scene.error)}</p>;
+  return <div className="celestial-readout" aria-label={t("日月图层状态")}>
     {scene.views.filter(view => !bodyId || view.body.id === bodyId).map(({ body, enabled, state, visualElevation, occlusion }) => <div key={body.id} className="celestial-row" data-body-status={body.id}>
-      <span className="celestial-name">{name(body.id)}</span>
-      <span className="celestial-state">{!enabled ? "已关闭" : state === "画面内" ? occlusionText(occlusion,plan) : state}</span>
+      <span className="celestial-name">{t(name(body.id))}</span>
+      <span className="celestial-state">{t(!enabled ? "已关闭" : state === "画面内" ? occlusionText(occlusion,plan) : state)}</span>
       {enabled && <>
-        <span className="celestial-coordinates">{where(body.azimuth, visualElevation)}<Detail>{body.azimuth.toFixed(1)}° / 视 {visualElevation.toFixed(2)}°（几何 {body.elevation.toFixed(2)}°）</Detail></span>
-        {body.id === "moon" && <span>{moonPhaseLabel(body.phaseAngle)} · 亮面 {(body.illuminatedFraction * 100).toFixed(0)}%</span>}
-        {weather && <span>云层透过约 {((1 - cloudOpacity(refractDirection(body.direction, plan.refraction), weatherClouds(weather, plan))) * 100).toFixed(0)}%</span>}
-        <button aria-label={`朝向${name(body.id)}`} disabled={state === "地平线下"}
-          onClick={() => update({ azimuth: body.azimuth, pitch: visualElevation })}>朝向</button>
+        <span className="celestial-coordinates">{t(where(body.azimuth, visualElevation))}<Detail>{t(body.azimuth.toFixed(1))}{t("° / 视 ")}{t(visualElevation.toFixed(2))}{t("°（几何 ")}{t(body.elevation.toFixed(2))}°）</Detail></span>
+        {body.id === "moon" && <span>{t(moonPhaseLabel(body.phaseAngle))}{t(" · 亮面 ")}{t((body.illuminatedFraction * 100).toFixed(0))}%</span>}
+        {weather && <span>{t("云层透过约 ")}{t(((1 - cloudOpacity(refractDirection(body.direction, plan.refraction), weatherClouds(weather, plan))) * 100).toFixed(0))}%</span>}
+        <button aria-label={message("朝向{0}", [t(name(body.id))])} disabled={state === "地平线下"}
+          onClick={() => update({ azimuth: body.azimuth, pitch: visualElevation })}>{t("朝向")}</button>
       </>}
     </div>)}
   </div>;

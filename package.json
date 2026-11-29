@@ -9,7 +9,7 @@
   "scripts": {
     "postinstall": "node scripts/patch-maplibre.mjs",
     "dev": "vite --host 127.0.0.1",
-    "build": "npm run landmarks:verify && npm run formats:verify && tsc --noEmit && vite build",
+    "build": "npm run landmarks:verify && npm run locales:verify && npm run formats:verify && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.mjs\"",
     "test:terrain": "node --experimental-strip-types --test tests/core/terrain.test.mjs tests/core/camera-calibration.test.mjs",
@@ -22,6 +22,8 @@
     "landmarks:verify": "node scripts/landmarks.mjs verify",
     "formats": "node --experimental-strip-types scripts/formats.mjs",
     "formats:verify": "node --experimental-strip-types scripts/formats.mjs --check",
+    "locales": "node scripts/locales.mjs",
+    "locales:verify": "node scripts/locales.mjs --check",
     "validate:alignment": "node --experimental-strip-types scripts/alignment-validation.mjs",
     "solve": "node --experimental-strip-types scripts/solve.mjs",
     "mcp": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/mcp.mjs"

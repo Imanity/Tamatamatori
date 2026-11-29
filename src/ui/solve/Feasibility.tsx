@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { useEffect, useRef, useState } from "react";
 import { CHECK_LIMIT, CHECK_RADIUS, CHECK_TILE_LIMIT, CHECK_ZOOM, checkLabel, checkPlace, checkPoints, fitTargets, indexFeatures } from "../../domain/solve/feasibility";
 import type { CheckTarget, PlaceCheck } from "../../domain/solve/feasibility";
@@ -62,7 +63,7 @@ const problem = (check: PlaceCheck) => check.water || check.inside || !!check.bl
 /** The tag under a result row once it has been checked. */
 export function CheckTag({ check }: { check: PlaceCheck | null }) {
   if (!check) return null;
-  return <small className={`feasibility-tag ${problem(check) ? "is-problem" : check.unknown ? "is-unknown" : "is-clear"}`}>{checkLabel(check)}</small>;
+  return <small className={`feasibility-tag ${problem(check) ? "is-problem" : check.unknown ? "is-unknown" : "is-clear"}`}>{t(checkLabel(check))}</small>;
 }
 
 /** The button, progress and summary; `single` shows the one result (找时间's camera) inline. */
@@ -73,21 +74,19 @@ export function CheckControls({ check, single }: { check: Feasibility; single?: 
   const count = (test: (item: PlaceCheck) => boolean) => results.filter(test).length;
   const one = single ? check.result(single) : null;
   return (
-    <div className="feasibility" aria-label="检查机位">
+    <div className="feasibility" aria-label={t("检查机位")}>
       <div className="alignment-actions">
         <button type="button" disabled={run?.phase === "loading"} onClick={check.start}
-          title={`读取 OpenFreeMap 的水体与建筑轮廓（OpenStreetMap 贡献者），只查机位本身与视线前 ${CHECK_RADIUS / 1000} km；建筑高度可能由层数推算，资料不一定完整，不含树木、桥梁与可达性。`}>
-          {run?.phase === "loading" ? `检查中 ${run.progress[0]}/${run.progress[1] || "…"}` : run?.phase === "done" ? "重新检查机位" : run?.phase === "error" ? "重试检查" : "检查机位（水面、建筑）"}
+          title={message("读取 OpenFreeMap 的水体与建筑轮廓（OpenStreetMap 贡献者），只查机位本身与视线前 {0} km；建筑高度可能由层数推算，资料不一定完整，不含树木、桥梁与可达性。", [t(CHECK_RADIUS / 1000)])}>
+          {t(run?.phase === "loading" ? `检查中 ${run.progress[0]}/${run.progress[1] || "…"}` : run?.phase === "done" ? "重新检查机位" : run?.phase === "error" ? "重试检查" : "检查机位（水面、建筑）")}
         </button>
       </div>
-      {run?.phase === "error" && <p className="field-error" role="status">检查失败：{run.message}</p>}
+      {run?.phase === "error" && <p className="field-error" role="status">{t("检查失败：")}{t(run.message)}</p>}
       {run?.phase === "done" && (one
-        ? <p className="feasibility-summary" role="status">当前机位：<CheckTag check={one} /></p>
-        : <p className="feasibility-summary" role="status">
-          检查了 {run.checked}/{run.total} 个机位：水面 {count((item) => item.water)}、建筑轮廓内 {count((item) => item.inside)}、
-          {CHECK_RADIUS / 1000} km 内被建筑挡住 {count((item) => !!item.blocked)}、未发现问题 {count((item) => !problem(item) && !item.unknown)}
-          {count((item) => item.unknown) > 0 && `、地形数据不全 ${count((item) => item.unknown)}`}。读取 {run.tiles} 块矢量瓦片（新下载 {run.fetched} 块）。
-          {run.checked < run.total && ` 只检查了前 ${run.checked} 个（单次最多 ${CHECK_LIMIT} 个机位、${CHECK_TILE_LIMIT} 块瓦片）。`}
+        ? <p className="feasibility-summary" role="status">{t("当前机位：")}<CheckTag check={one} /></p>
+        : <p className="feasibility-summary" role="status">{t("检查了 ")}{t(run.checked)}/{t(run.total)}{t(" 个机位：水面 ")}{t(count((item) => item.water))}{t("、建筑轮廓内 ")}{t(count((item) => item.inside))}、
+          {t(CHECK_RADIUS / 1000)}{t(" km 内被建筑挡住 ")}{t(count((item) => !!item.blocked))}{t("、未发现问题 ")}{t(count((item) => !problem(item) && !item.unknown))}
+          {t(count((item) => item.unknown) > 0 && `、地形数据不全 ${count((item) => item.unknown)}`)}{t("。读取 ")}{t(run.tiles)}{t(" 块矢量瓦片（新下载 ")}{t(run.fetched)}{t(" 块）。")}{t(run.checked < run.total && ` 只检查了前 ${run.checked} 个（单次最多 ${CHECK_LIMIT} 个机位、${CHECK_TILE_LIMIT} 块瓦片）。`)}
         </p>)}
     </div>
   );

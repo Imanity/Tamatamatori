@@ -10,6 +10,15 @@
   .position-bar { padding: 8px 10px 10px; gap: 6px 12px; }
 }
 @media (max-width: 599px) {
+  .brand > span:last-child { display: none; }
+  .topbar { gap: 8px; padding-inline: 8px; }
+  .topbar-end { gap: 5px; }
+  .language-control select { width: 76px; max-width: 76px; }
+  .topbar .solve-button { padding-inline: 6px; }
+  .topbar .shot-menu { flex: 0 1 102px; min-width: 34px; max-width: 102px; }
+  .topbar .shot-button { width: 100%; max-width: 100%; }
+  .topbar[data-local-mode="true"] .brand { display: none; }
+  .topbar[data-local-mode="true"] .about-button { font-size: 0; gap: 0; padding-inline: 7px; }
   .timeline .timezone-trigger small:not(.timezone-local) { display: none; }
   .date-stepper input[type="date"] { font-size: 11px; padding-inline: 2px; }
   .position-coordinates .number-wrap { width: 96px; }

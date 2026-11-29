@@ -1,3 +1,4 @@
+import { t } from "../../domain/i18n/locale";
 import { useRef, useState } from "react";
 import { Icon } from "../common/Icon";
 import { lazyModule, useLazyModule } from "../common/lazy-module";
@@ -16,10 +17,10 @@ export function About() {
       <button
         className="about-button"
         type="button"
-        aria-label="关于 Tamatamatori"
+        aria-label={t("关于 Tamatamatori")}
         aria-haspopup="dialog"
         aria-controls="about-dialog"
-        title="版权、许可与数据来源"
+        title={t("版权、许可与数据来源")}
         onClick={() => {
           setOpened(true);
           dialog.current?.showModal();
@@ -38,22 +39,18 @@ export function About() {
         <header className="about-header">
           <div>
             <span className="eyebrow">ABOUT TAMATAMATORI</span>
-            <h2 id="about-title">关于与版权</h2>
+            <h2 id="about-title">{t("关于与版权")}</h2>
           </div>
           <button
             className="reset-button"
             type="button"
             autoFocus
             onClick={() => dialog.current?.close()}
-          >
-            关闭
-          </button>
+          >{t("关闭")}</button>
         </header>
         <div className="about-body">
-          <p id="about-description">
-            Tamatamatori 是基于地理与天文数据的摄影构图模拟工具。以下汇集应用使用的数据、影像与开源软件来源。
-          </p>
-          {opened && (sources.module ? <sources.module.AboutSources /> : <ModuleStatus load={sources} name="来源列表" />)}
+          <p id="about-description">{t("Tamatamatori 是基于地理与天文数据的摄影构图模拟工具。以下汇集应用使用的数据、影像与开源软件来源。")}</p>
+          {opened && (sources.module ? <sources.module.AboutSources /> : <ModuleStatus load={sources} name={t("来源列表")} />)}
         </div>
       </dialog>
     </>

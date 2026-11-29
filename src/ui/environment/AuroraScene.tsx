@@ -1,3 +1,4 @@
+import { t } from "../../domain/i18n/locale";
 import { useEffect, useState } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { compassDirection, localDateTime } from "../../domain/core/plan";
@@ -89,27 +90,25 @@ export function auroraFact(plan: ShootingPlan, feed: AuroraFeed) {
 }
 
 export function AuroraReadout({ plan, feed }: { plan: ShootingPlan; feed: AuroraFeed }) {
-  if (!plan.layers.aurora) return <p className="info-empty">极光已关闭</p>;
-  if (feed.phase === "loading" || feed.phase === "off") return <p className="aurora-status" role="status">正在读取极光预报…</p>;
-  if (feed.phase === "error") return <p className="aurora-status" role="status">{feed.message}<button type="button" onClick={feed.retry}>重试极光预报</button></p>;
+  if (!plan.layers.aurora) return <p className="info-empty">{t("极光已关闭")}</p>;
+  if (feed.phase === "loading" || feed.phase === "off") return <p className="aurora-status" role="status">{t("正在读取极光预报…")}</p>;
+  if (feed.phase === "error") return <p className="aurora-status" role="status">{t(feed.message)}<button type="button" onClick={feed.retry}>{t("重试极光预报")}</button></p>;
   const verdict = auroraVerdict(plan, feed)!;
-  if (!verdict.view) return <p className="aurora-status" role="status">超出预报时效：Kp 预报约 3 天，展望 27 天</p>;
+  if (!verdict.view) return <p className="aurora-status" role="status">{t("超出预报时效：Kp 预报约 3 天，展望 27 天")}</p>;
   const { block, view, nowcast } = verdict, sun = sunPosition(plan).elevation;
   const issued = (time: number) => localDateTime(new Date(time).toISOString(), plan.timeZone).slice(11, 16);
-  return <div className="aurora-readout" aria-label="极光">
+  return <div className="aurora-readout" aria-label={t("极光")}>
     <p className="aurora-source">
-      {nowcast ? `OVATION 临近预报（${issued(nowcast.ovation.observed)} 观测）` : block.kind === "outlook" ? "27 天展望（每日最大 Kp，仅供参考）" : `Kp ${kindNames[block.kind]}（3 小时一档）`}
+      {t(nowcast ? `OVATION 临近预报（${issued(nowcast.ovation.observed)} 观测）` : block.kind === "outlook" ? "27 天展望（每日最大 Kp，仅供参考）" : `Kp ${kindNames[block.kind]}（3 小时一档）`)}
     </p>
     <p className="aurora-verdict">
-      <strong>Kp {kpLabel(view.kp)}</strong>{block.kind === "outlook" ? "（当日最大）" : ""} · {viewText(view)}
+      <strong>Kp {t(kpLabel(view.kp))}</strong>{t(block.kind === "outlook" ? "（当日最大）" : "")} · {t(viewText(view))}
     </p>
-    {nowcast && <p>头顶出现极光的概率约 {nowcast.chance}%</p>}
+    {nowcast && <p>{t("头顶出现极光的概率约 ")}{t(nowcast.chance)}%</p>}
     <p className="aurora-need">
-      {view.neededKp === 0 ? "本地常年处在极光带附近" : view.neededKp === null ? "本地即使 Kp 9 也难以看到" : `本地需 Kp ≥ ${kpLabel(view.neededKp)}`}
+      {t(view.neededKp === 0 ? "本地常年处在极光带附近" : view.neededKp === null ? "本地即使 Kp 9 也难以看到" : `本地需 Kp ≥ ${kpLabel(view.neededKp)}`)}
     </p>
-    {sun >= -6 ? <p className="aurora-dark">天太亮，看不到极光</p> : sun >= -12 ? <p className="aurora-dark">天色偏亮，只有强极光可见</p> : null}
-    <Detail>
-      地磁纬度 {view.magneticLatitude.toFixed(1)}°（IGRF-14 偏心偶极）· 磁地方时 {view.mlt.toFixed(1)} 时 · 极光带赤道侧边界约地磁纬度 {view.boundary.toFixed(1)}°（Carbary 2005）· 可见按 200 km 高的极光顶部高出地平线 5° 计 · NOAA SWPC
-    </Detail>
+    {t(sun >= -6 ? <p className="aurora-dark">{t("天太亮，看不到极光")}</p> : sun >= -12 ? <p className="aurora-dark">{t("天色偏亮，只有强极光可见")}</p> : null)}
+    <Detail>{t("地磁纬度 ")}{t(view.magneticLatitude.toFixed(1))}{t("°（IGRF-14 偏心偶极）· 磁地方时 ")}{t(view.mlt.toFixed(1))}{t(" 时 · 极光带赤道侧边界约地磁纬度 ")}{t(view.boundary.toFixed(1))}{t("°（Carbary 2005）· 可见按 200 km 高的极光顶部高出地平线 5° 计 · NOAA SWPC")}</Detail>
   </div>;
 }

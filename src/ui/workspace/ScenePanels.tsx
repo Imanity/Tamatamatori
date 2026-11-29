@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -165,7 +166,7 @@ export function PreviewPanel({
     return (
       <InfoGroup
         id={id}
-        title={title}
+        title={t(title)}
         icon={layer?.icon ?? "light"}
         open={!!expanded[id]}
         toggle={() => toggleGroup(id)}
@@ -252,28 +253,26 @@ export function PreviewPanel({
         <div className="preview-facts">
           {plan.layers.deepSky && (
             <span className="camera-response-fact">
-              {plan.cameraResponse === "ha-modified"
+              {t(plan.cameraResponse === "ha-modified"
                 ? "天文改机 · Hα 增强示意"
-                : "未改机 · 近似参考"}
+                : "未改机 · 近似参考")}
             </span>
           )}
-          {eclipseNote && <span className="eclipse-fact" data-eclipse-fact title={eclipseNote}>{eclipseNote}</span>}
-          {auroraNote && <span className="aurora-fact" data-aurora-fact title={auroraNote}>{auroraNote}</span>}
-          {tideNote && <span className="tide-fact" data-tide-fact title={tideNote}>{tideNote}</span>}
-          {meteorNote && <span className="meteor-fact" data-meteor-fact title={meteorNote}>{meteorNote}</span>}
+          {eclipseNote && <span className="eclipse-fact" data-eclipse-fact title={t(eclipseNote)}>{t(eclipseNote)}</span>}
+          {auroraNote && <span className="aurora-fact" data-aurora-fact title={t(auroraNote)}>{t(auroraNote)}</span>}
+          {tideNote && <span className="tide-fact" data-tide-fact title={t(tideNote)}>{t(tideNote)}</span>}
+          {meteorNote && <span className="meteor-fact" data-meteor-fact title={t(meteorNote)}>{t(meteorNote)}</span>}
           {terrainInfo.adjusted && (
-            <span className="camera-adjustment" role="status">
-              引擎避让 · 实际离地 ≈ {terrainInfo.actualHeight?.toFixed(2)} m ·
-              俯仰 {terrainInfo.actualPitch?.toFixed(2)}°
+            <span className="camera-adjustment" role="status">{t("引擎避让 · 实际离地 ≈ ")}{t(terrainInfo.actualHeight?.toFixed(2))}{t(" m · 俯仰 ")}{t(terrainInfo.actualPitch?.toFixed(2))}°
             </span>
           )}
         </div>
-        <div className="preview-tools" role="group" aria-label="预览显示设置">
+        <div className="preview-tools" role="group" aria-label={t("预览显示设置")}>
           <button
             className={`icon-button ${grid ? "is-active" : ""}`}
-            aria-label="显示构图线"
+            aria-label={t("显示构图线")}
             aria-pressed={grid}
-            title="构图线"
+            title={t("构图线")}
             onClick={() => setGrid(!grid)}
           >
             <Icon name="grid" size={15} />
@@ -292,17 +291,14 @@ export function PreviewPanel({
               className={`pollution-status pollution-${pollution.phase}`}
               role="status"
             >
-              {`光污染未应用 · ${pollution.message}`}
+              {message("光污染未应用 · {0}", [t(pollution.message)])}
               {pollution.phase === "error" && (
-                <button type="button" onClick={pollution.retry}>
-                  重试光污染
-                </button>
+                <button type="button" onClick={pollution.retry}>{t("重试光污染")}</button>
               )}
             </div>
           )}
         {["error", "outside", "missing", "stale"].includes(weatherFeed.phase) && (
-          <div className="weather-status" role="status">
-            天气未应用 · {weatherMessage(weatherFeed)}
+          <div className="weather-status" role="status">{t("天气未应用 · ")}{t(weatherMessage(weatherFeed))}
             <WeatherActions feed={weatherFeed} update={update} />
           </div>
         )}
@@ -311,7 +307,7 @@ export function PreviewPanel({
           className={`viewfinder ${dragging ? "is-dragging" : ""}`}
           ref={viewfinder}
           role="group"
-          aria-label="拍摄预览，拖动调整拍摄视角，滚轮或双指捏合调整焦距，也可使用方向键，Shift 加速"
+          aria-label={t("拍摄预览，拖动调整拍摄视角，滚轮或双指捏合调整焦距，也可使用方向键，Shift 加速")}
           tabIndex={0}
           {...gestureHandlers}
           style={
@@ -363,7 +359,7 @@ export function PreviewPanel({
         showers={meteorLoad.module?.activeShowers ?? null}
         passes={stationLoad.module?.visiblePasses ?? null}
       />
-      {solveHost && solveActive &&
+      {t(solveHost && solveActive &&
         createPortal(
           alignment ? (
             <alignment.module.CompositionPanel
@@ -375,13 +371,13 @@ export function PreviewPanel({
                 : null}
             />
           ) : (
-            <section className="alignment-panel" aria-label="推算">
-              {solveLoad && <ModuleStatus load={solveLoad} name="推算模块" />}
+            <section className="alignment-panel" aria-label={t("推算")}>
+              {solveLoad && <ModuleStatus load={solveLoad} name={t("推算模块")} />}
             </section>
           ),
           solveHost,
-        )}
-      {infoHost &&
+        ))}
+      {t(infoHost &&
         createPortal(
           <>
             {infoQuery.trim() && (
@@ -410,7 +406,7 @@ export function PreviewPanel({
             )}
             {/* Groups stay mounted under a search, keeping their switches and expansion. */}
             <div className="info-groups" hidden={!!infoQuery.trim()}>
-                {group(
+                {t(group(
                   "global",
                   "光照与环境",
                   <LightingGroup
@@ -425,10 +421,10 @@ export function PreviewPanel({
                     view={view}
                     fov={fov}
                   />,
-                )}
-                {group("buildings","建筑",<BuildingReadout status={buildingStatus} retry={()=>setBuildingAttempt(v=>v+1)}
-                  plan={plan} update={update} eyeAltitude={observerAltitude} cameraGround={terrainInfo.ground} />)}
-                {group(
+                ))}
+                {t(group("buildings","建筑",<BuildingReadout status={buildingStatus} retry={()=>setBuildingAttempt(v=>v+1)}
+                  plan={plan} update={update} eyeAltitude={observerAltitude} cameraGround={terrainInfo.ground} />))}
+                {t(group(
                   "sun",
                   "太阳",
                   <>
@@ -447,8 +443,8 @@ export function PreviewPanel({
                     />
                     <SolarEclipseReadout info={eclipses} plan={plan} update={update} obscuration={obscuration} />
                   </>,
-                )}
-                {group(
+                ))}
+                {t(group(
                   "moon",
                   "月亮",
                   <>
@@ -467,14 +463,14 @@ export function PreviewPanel({
                     />
                     <LunarEclipseReadout info={eclipses} plan={plan} update={update} brightness={moonLight} umbral={umbral} />
                   </>,
-                )}
-                {group(
+                ))}
+                {t(group(
                   "stars",
                   "星空",
                   <>
                     <ConstellationSwitch plan={plan} update={update} />
                     {!plan.layers.stars ? (
-                      <p className="info-empty">星空已关闭</p>
+                      <p className="info-empty">{t("星空已关闭")}</p>
                     ) : (
                       <StarReadout
                         scene={starScene}
@@ -484,14 +480,14 @@ export function PreviewPanel({
                       />
                     )}
                   </>,
-                )}
-                {group(
+                ))}
+                {t(group(
                   "milkyWay",
                   "银河",
                   <>
                     <GalaxyContrast plan={plan} update={update} />
                     {!plan.layers.milkyWay ? (
-                      <p className="info-empty">银河已关闭</p>
+                      <p className="info-empty">{t("银河已关闭")}</p>
                     ) : (
                       <StarReadout
                         scene={starScene}
@@ -501,14 +497,14 @@ export function PreviewPanel({
                       />
                     )}
                   </>,
-                )}
-                {group(
+                ))}
+                {t(group(
                   "deepSky",
                   "深空天体",
                   <>
                     <CameraResponseSelect plan={plan} update={update} />
                     {!plan.layers.deepSky ? (
-                      <p className="info-empty">深空天体已关闭</p>
+                      <p className="info-empty">{t("深空天体已关闭")}</p>
                     ) : (
                       <StarReadout
                         scene={starScene}
@@ -518,12 +514,12 @@ export function PreviewPanel({
                       />
                     )}
                   </>,
-                )}
-                {group(
+                ))}
+                {t(group(
                   "stations",
                   "空间站",
                   !plan.layers.stations ? (
-                    <p className="info-empty">空间站已关闭</p>
+                    <p className="info-empty">{t("空间站已关闭")}</p>
                   ) : (
                     <StationReadout
                 load={stationLoad}
@@ -535,23 +531,23 @@ export function PreviewPanel({
                       update={update}
                     />
                   ),
-                )}
-                {group(
+                ))}
+                {t(group(
                   "meteors",
                   "流星雨",
                   <MeteorReadout plan={plan} scene={meteorScene} visibility={skyVisibility} update={update} />,
-                )}
-                {group(
+                ))}
+                {t(group(
                   "comets",
                   "彗星",
                   <CometReadout plan={plan} comets={comets} visibility={skyVisibility} update={update} />,
-                )}
-                {group("aurora", "极光", aurora ? <AuroraReadout plan={plan} feed={aurora} /> : null)}
-                {group("tides", "潮汐", tides ? <TideReadout plan={plan} feed={tides} /> : null)}
+                ))}
+                {t(group("aurora", "极光", aurora ? <AuroraReadout plan={plan} feed={aurora} /> : null))}
+                {t(group("tides", "潮汐", tides ? <TideReadout plan={plan} feed={tides} /> : null))}
             </div>
           </>,
           infoHost,
-        )}
+        ))}
     </div>
   );
 }

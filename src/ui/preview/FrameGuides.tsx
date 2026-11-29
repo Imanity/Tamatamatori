@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 // Guides over the frame: rule-of-thirds lines, the centre mark and the compass
 // directions inside the horizontal field of view.
 import { signedAngle } from "../../domain/core/plan";
@@ -16,7 +17,7 @@ export function FrameGuides({ grid, azimuth, fov }: {
       viewBox="0 0 600 400"
       preserveAspectRatio="none"
       role="img"
-      aria-label={`取景辅助线，水平视场 ${fov.horizontal.toFixed(1)} 度，垂直视场 ${fov.vertical.toFixed(1)} 度。`}
+      aria-label={message("取景辅助线，水平视场 {0} 度，垂直视场 {1} 度。", [t(fov.horizontal.toFixed(1)), t(fov.vertical.toFixed(1))])}
     >
       {grid && (
         <path
@@ -53,7 +54,7 @@ export function FrameGuides({ grid, azimuth, fov }: {
               fontSize="15"
               fontFamily="monospace"
             >
-              {label}
+              {t(label)}
             </text>
           </g>
         );

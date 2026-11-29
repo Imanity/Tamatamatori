@@ -1,3 +1,4 @@
+import { t, message } from "../../domain/i18n/locale";
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { Map as MapLibreMap, Marker, GeoJSONSource } from "maplibre-gl";
@@ -18,6 +19,37 @@ import type { SavedShot } from "../../domain/shots/shot-library";
 import { shotLensText, shotTimeText } from "../shots/shot-text";
 import { useSavedShotMarkers } from "./useSavedShotMarkers";
 import type { MarkerFactory } from "./useSavedShotMarkers";
+import { useLocale } from "../common/Language";
+
+const mapLabels = {
+  "AttributionControl.ToggleAttribution": "地图版权与来源",
+  "Map.Title": "摄影机位地图",
+  "NavigationControl.ZoomIn": "放大地图",
+  "NavigationControl.ZoomOut": "缩小地图",
+  "NavigationControl.ResetBearing": "恢复地图朝北",
+  "ScaleControl.Meters": "米",
+  "ScaleControl.Kilometers": "千米",
+};
+const mapLocale = () => Object.fromEntries(Object.entries(mapLabels).map(([key, value]) => [key, t(value)]));
+/** MapLibre has no public locale setter. Update its public controls without remounting the map. */
+function refreshMapLabels(map: MapLibreMap) {
+  const root = map.getContainer?.();
+  if (!root) return;
+  for (const [selector, label] of [
+    [".maplibregl-ctrl-zoom-in", "放大地图"], [".maplibregl-ctrl-zoom-out", "缩小地图"],
+    [".maplibregl-ctrl-compass", "恢复地图朝北"], [".maplibregl-ctrl-attrib-button", "地图版权与来源"],
+    [".maplibregl-canvas", "摄影机位地图"],
+    [".camera-position-marker", "拖动修改机位；也可在参数区输入坐标"],
+    [".camera-direction-marker", "拖动修改拍摄方向；也可在参数区输入方位角"],
+  ]) {
+    const element = root.querySelector(selector);
+    element?.setAttribute("title", t(label));
+    if (!selector.startsWith(".camera-")) element?.setAttribute("aria-label", t(label));
+  }
+  root.querySelector(".camera-direction-marker")?.setAttribute("aria-label", t("拍摄方向把手，可拖动；也可在参数区输入方位角"));
+  const scale = root.querySelector(".maplibregl-ctrl-scale");
+  if (scale?.textContent) scale.textContent = scale.textContent.replace(/千米/g, "km").replace(/米/g, "m");
+}
 
 const noShots: readonly SavedShot[] = [];
 const styleUrl =
@@ -47,6 +79,7 @@ export function MapPanel({
   /** Saved shots of this browser, shown on the map; "应用" works as in the shot menu. */
   shots?: { entries: readonly SavedShot[]; activeId: string | null; apply: (entry: SavedShot) => void };
 }) {
+  const locale = useLocale();
   const container = useRef<HTMLDivElement>(null);
   const instance = useRef<MapLibreMap | null>(null);
   const synchronize = useRef<((followPosition?: boolean) => void) | null>(null);
@@ -86,7 +119,7 @@ export function MapPanel({
   useEffect(() => {
     latest.current = { plan, update, mode, lines, eclipse, environment, alignmentFeatures, alignmentKind };
     synchronize.current?.(true);
-  }, [plan, update, mode, lines, eclipse, environment, alignmentFeatures, alignmentKind]);
+  }, [plan, update, mode, lines, eclipse, environment, alignmentFeatures, alignmentKind, locale]);
   // A finished search: show its ground target, range and lines once.
   const fittedResult = useRef<unknown>(null);
   const finished = solve?.run?.phase === "done" ? solve.run : null;
@@ -121,7 +154,7 @@ export function MapPanel({
     }
     element.style.display = "";
     element.className = `map-target-marker map-target-${target.kind}`;
-    element.setAttribute("aria-label", `${target.name}：纬度 ${target.latitude.toFixed(4)}，经度 ${target.longitude.toFixed(4)}`);
+    element.setAttribute("aria-label", message("{0}：纬度 {1}，经度 {2}", [target.name, target.latitude.toFixed(4), target.longitude.toFixed(4)]));
     marker.setLngLat([target.longitude, target.latitude]);
     if (!map) return;
     const bounds = target.bounds;
@@ -129,7 +162,7 @@ export function MapPanel({
     if (bounds && bounds[1] - bounds[0] < 20 && bounds[3] - bounds[2] < 20)
       map.fitBounds([[bounds[2], bounds[0]], [bounds[3], bounds[1]]], { padding: 48, maxZoom: 15, duration: 600 });
     else map.easeTo({ center: [target.longitude, target.latitude], zoom: Math.max(map.getZoom(), 13), duration: 600 });
-  }, [target]);
+  }, [target, locale]);
 
   const locate = () => {
     setNotice("");
@@ -239,6 +272,7 @@ export function MapPanel({
         ? ""
         : "none";
       updateOverlays(map, latest.current, drawn, nextGeometryKey);
+      refreshMapLabels(map);
       if (!valid) return;
       const longitude = nearbyLongitude(current.longitude, map.getCenter().lng);
       if (activeDrag !== "camera")
@@ -247,7 +281,7 @@ export function MapPanel({
         .getElement()
         .setAttribute(
           "aria-label",
-          `当前机位：纬度 ${current.latitude.toFixed(4)}，经度 ${current.longitude.toFixed(4)}。可拖动修改，也可在参数区输入。`,
+          message("当前机位：纬度 {0}，经度 {1}。可拖动修改，也可在参数区输入。", [current.latitude.toFixed(4), current.longitude.toFixed(4)]),
         );
       const line = geometry.features.find(
         (feature) => feature.geometry.type === "LineString",
@@ -297,15 +331,7 @@ export function MapPanel({
             touchPitch: false,
             pitchWithRotate: false,
             attributionControl: { compact: true },
-            locale: {
-              "AttributionControl.ToggleAttribution": "地图版权与来源",
-              "Map.Title": "摄影机位地图",
-              "NavigationControl.ZoomIn": "放大地图",
-              "NavigationControl.ZoomOut": "缩小地图",
-              "NavigationControl.ResetBearing": "恢复地图朝北",
-              "ScaleControl.Meters": "米",
-              "ScaleControl.Kilometers": "千米",
-            },
+            locale: mapLocale(),
           });
         } catch {
           setStatus({
@@ -535,10 +561,10 @@ export function MapPanel({
       <div
         className="map-engine"
         ref={container}
-        aria-label="交互地图，可用方向键浏览、加减键缩放；坐标也可在下方机位条输入"
+        aria-label={t("交互地图，可用方向键浏览、加减键缩放；坐标也可在下方机位条输入")}
       />
       <div className="map-toolbar">
-        <div className="map-mode-group" aria-label="地图点击操作">
+        <div className="map-mode-group" aria-label={t("地图点击操作")}>
           <button
             aria-pressed={mode === "position"}
             onClick={() => {
@@ -547,9 +573,7 @@ export function MapPanel({
               );
               setNotice("");
             }}
-          >
-            放置机位
-          </button>
+          >{t("放置机位")}</button>
           <button
             aria-pressed={mode === "direction"}
             disabled={!coverage}
@@ -559,23 +583,21 @@ export function MapPanel({
               );
               setNotice("");
             }}
-          >
-            定朝向
-          </button>
+          >{t("定朝向")}</button>
         </div>
         <button
           className={`map-tool-button ${searchOpen ? "is-active" : ""}`}
-          aria-label="搜索地点"
+          aria-label={t("搜索地点")}
           aria-pressed={searchOpen}
-          title="搜索地点"
+          title={t("搜索地点")}
           onClick={() => setSearchOpen((open) => !open)}
         >
           <Icon name="search" size={17} />
         </button>
         <button
           className="map-tool-button"
-          aria-label="我的位置"
-          title="我的位置（只在本机使用）"
+          aria-label={t("我的位置")}
+          title={t("我的位置（只在本机使用）")}
           disabled={locating}
           onClick={locate}
         >
@@ -583,8 +605,8 @@ export function MapPanel({
         </button>
         <button
           className="map-tool-button"
-          aria-label="回到机位"
-          title="回到机位"
+          aria-label={t("回到机位")}
+          title={t("回到机位")}
           disabled={!available || !coverage}
           onClick={() =>
             instance.current?.easeTo({
@@ -597,8 +619,8 @@ export function MapPanel({
         </button>
         <button
           className="map-tool-button"
-          aria-label="全球视图"
-          title="全球视图"
+          aria-label={t("全球视图")}
+          title={t("全球视图")}
           disabled={!available}
           onClick={() =>
             instance.current?.easeTo({
@@ -621,48 +643,43 @@ export function MapPanel({
         />
       )}
       <div className="map-feedback" aria-live="polite">
-        {locating && <p className="map-interaction-hint">正在获取当前位置…</p>}
+        {locating && <p className="map-interaction-hint">{t("正在获取当前位置…")}</p>}
         {status.phase !== "ready" && (
           <div className={`map-status map-status-${status.phase}`}>
-            <span>{status.message}</span>
+            <span>{t(status.message)}</span>
             {(status.phase === "error" || status.phase === "unavailable") && (
               <button
                 onClick={() => {
                   setNotice("");
                   setAttempt((value) => value + 1);
                 }}
-              >
-                重试地图
-              </button>
+              >{t("重试地图")}</button>
             )}
           </div>
         )}
         {!coverage && (
-          <p className="map-coverage-warning">
-            当前机位超出底图 ±85.05°
-            的纬度范围，已保留原始坐标；地图不显示该机位及视场，可继续在下方机位条编辑。
-          </p>
+          <p className="map-coverage-warning">{t("当前机位超出底图 ±85.05° 的纬度范围，已保留原始坐标；地图不显示该机位及视场，可继续在下方机位条编辑。")}</p>
         )}
-        {notice && <p className="map-coverage-warning">{notice}</p>}
+        {notice && <p className="map-coverage-warning">{t(notice)}</p>}
         {placingTarget && (
-          <p className="map-interaction-hint" role="status">单击放置推算目标 · Escape 取消</p>
+          <p className="map-interaction-hint" role="status">{t("单击放置推算目标 · Escape 取消")}</p>
         )}
         {status.phase === "ready" && coverage && !notice && !placingTarget && mode !== "browse" && (
           <p className="map-interaction-hint">
-            {mode === "position"
+            {t(mode === "position"
               ? "单击放置一次机位 · Escape 取消"
               : mode === "direction"
                 ? "单击目标设置一次朝向 · Escape 取消"
-                : ""}
+                : "")}
           </p>
         )}
       </div>
       <MapLegend lines={lines} eclipse={eclipse} auroraKp={auroraKp} tideCell={tideCell} alignmentFeatures={alignmentFeatures} />
       {target && (
-        <div className="map-target-card" role="group" aria-label={`地图标记：${target.name}`}>
+        <div className="map-target-card" role="group" aria-label={message("地图标记：{0}", [target.kind === "device" ? t(target.name) : target.name])}>
           <span>
-            <strong>{target.name}</strong>
-            <small>{target.detail}</small>
+            <strong>{target.kind === "device" ? t(target.name) : target.name}</strong>
+            <small>{t(target.detail)}</small>
           </span>
           <button
             type="button"
@@ -671,21 +688,19 @@ export function MapPanel({
               update({ latitude: target.latitude, longitude: normalizeLongitude(target.longitude) });
               setTarget(null);
             }}
-          >
-            设为机位
-          </button>
-          <button type="button" className="map-target-close" aria-label="移除地图标记" onClick={() => setTarget(null)}>×</button>
+          >{t("设为机位")}</button>
+          <button type="button" className="map-target-close" aria-label={t("移除地图标记")} onClick={() => setTarget(null)}>×</button>
         </div>
       )}
       {openShot && (
-        <div className="map-target-card map-shot-card" role="group" aria-label={`已保存机位：${openShot.shot.name || "未命名机位"}`}>
+        <div className="map-target-card map-shot-card" role="group" aria-label={message("已保存机位：{0}", [openShot.shot.name || "未命名机位"])}>
           <span>
             <strong>
-              {openShot.shot.name || "未命名机位"}
-              {openShot.id === shots?.activeId && <em>当前</em>}
+              {openShot.shot.name || t("未命名机位")}
+              {openShot.id === shots?.activeId && <em>{t("当前")}</em>}
             </strong>
-            <small>{shotTimeText(openShot.shot)}</small>
-            <small>{shotLensText(openShot.shot)} · 方位 {Math.round(openShot.shot.view.azimuth)}°</small>
+            <small>{t(shotTimeText(openShot.shot))}</small>
+            <small>{t(shotLensText(openShot.shot))}{t(" · 方位 ")}{t(Math.round(openShot.shot.view.azimuth))}°</small>
           </span>
           <button
             type="button"
@@ -694,10 +709,8 @@ export function MapPanel({
               shots?.apply(openShot);
               setOpenShotId(null);
             }}
-          >
-            应用
-          </button>
-          <button type="button" className="map-target-close" aria-label="关闭机位卡片" onClick={() => setOpenShotId(null)}>×</button>
+          >{t("应用")}</button>
+          <button type="button" className="map-target-close" aria-label={t("关闭机位卡片")} onClick={() => setOpenShotId(null)}>×</button>
         </div>
       )}
     </div>
