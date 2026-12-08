@@ -342,7 +342,9 @@ before(async () => {
       {
         name: "test-map-sdk",
         enforce: "pre",
-        load(id) {
+        async load(id) {
+          if (/\/src\/data\/locales\/(en|ja)\.ts$/.test(id.replaceAll("\\", "/")))
+            await stubs.beforeDictionaryLoad?.();
           if (id.replaceAll("\\", "/").endsWith("/src/render/sky/starfield-layer.ts"))
             return "export const StarfieldLayer = globalThis.__testStarfieldLayer;";
           if (id.replaceAll("\\", "/").endsWith("/src/render/scene/building-layer.ts"))
@@ -526,8 +528,8 @@ export function geometry(map) {
   return map.getSource("tamatamatori-view").data;
 }
 
-export async function waitUntil(predicate) {
-  for (let index = 0; index < 200; index++) {
+export async function waitUntil(predicate, { attempts = 200, message = "Terrain state did not settle" } = {}) {
+  for (let index = 0; index < attempts; index++) {
     await act(async () => {
       await delay(5);
     });
@@ -535,7 +537,7 @@ export async function waitUntil(predicate) {
     const result = predicate();
     if (result) return result;
   }
-  throw new Error("Terrain state did not settle");
+  throw new Error(message);
 }
 /** The star layer once it has a frame: it is read and added when a sky layer is first turned on. */
 export async function starfieldLayer(map) {

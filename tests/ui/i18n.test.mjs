@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { setTimeout as delay } from 'node:timers/promises';
 import { act } from 'react';
-import { workspace, readyTerrain, settle, setControl, appModule, saveShotAs, openShots, dom, groundRequests, camera, input, terrainMap } from './harness.mjs';
+import { workspace, readyTerrain, waitUntil, stubs, setControl, appModule, saveShotAs, openShots, dom, groundRequests, camera, input, terrainMap } from './harness.mjs';
 
 test('三语切换更新控件、无障碍名称和文档语言，保留相机、机位名称与地图实例', async context => {
   await workspace(context);
@@ -13,10 +14,18 @@ test('三语切换更新控件、无障碍名称和文档语言，保留相机�
   const originalTime = document.querySelector('input[type="time"]').value;
   const locale = await appModule('/src/domain/i18n/locale.ts');
   context.after(async () => { await act(async () => locale.setLocale('zh-CN')); });
+  // Cold dictionary imports can outlast the old 40 ms sleep, particularly
+  // under the parallel Node 22 CI workload. Exercise the real async handler.
+  let dictionaryLoads = 0;
+  stubs.beforeDictionaryLoad = async () => { dictionaryLoads++; await delay(120); };
+  context.after(() => { delete stubs.beforeDictionaryLoad; });
   const choose = async value => {
     await act(async () => setControl(document.querySelector('.language-control select'), value));
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 40)); });
-    await settle();
+    assert.equal(document.querySelector('.language-control select').disabled, true);
+    await waitUntil(() => document.documentElement.lang === value &&
+      !document.querySelector('.language-control select').disabled &&
+      dom.window.localStorage.getItem('tamatamatori.language') === value,
+    { attempts: 1000, message: `Language did not finish switching to ${value}` });
   };
   await choose('en');
   assert.equal(document.documentElement.lang, 'en');
@@ -37,6 +46,7 @@ test('三语切换更新控件、无障碍名称和文档语言，保留相机�
   assert.equal(terrainMap(), preview);
   assert.equal(document.querySelector('input[type="date"]').value, originalDate);
   assert.equal(document.querySelector('input[type="time"]').value, originalTime);
+  assert.equal(dictionaryLoads, 2, 'both dictionaries must exercise the delayed loader');
 });
 
 test('语言记忆优先于浏览器偏好，存储不可用仍可得到支持的语言', async () => {
