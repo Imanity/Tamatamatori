@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-08",
+  "step": 1,
+  "status": "complete",
+  "local": {
+    "node": "24.17.0",
+    "tests": { "total": 542, "passed": 542, "failed": 0 },
+    "pagesBaseBuild": "/Tamatamatori/",
+    "localBuild": "passed",
+    "sitesRootBuild": "passed",
+    "delayedDictionaryLoads": { "enMs": 120, "jaMs": 120, "verifiedLoads": 2 },
+    "freshWindowsArchiveGeneratedFilesLf": 6
+  },
+  "github": {
+    "implementationCommits": ["2f04ec7", "24fa001"],
+    "verifiedRuns": [48039991681, 48040414757],
+    "node22": "success",
+    "node24": "success",
+    "pagesDeploy": "success",
+    "feedAlertsJob": "success",
+    "workflowChanged": false,
+    "originChanged": false
+  },
+  "sites": {
+    "projectId": "appgprj_6b17db67f7e0819188976a968d426831",
+    "deploymentId": "appgdep_6b17de3097d88191a82ad8881f64d46f",
+    "versionId": "appgprj_6b17db67f7e0819188976a968d426831~appgver_b2bd691df01081919e23474ac5b7e310",
+    "sourceCommit": "e4ddf51cdc0b60d32df1cfa321855d0bd6ae0cb0",
+    "sourceTreeMatchesGitHub24fa001": "9b230cedc578d46bea73cdf0dfc507e5fa235299",
+    "archiveBytes": 34030099,
+    "status": "succeeded",
+    "publishedAtUtc": "2026-12-08T10:38:58.443310+00:00",
+    "url": "https://tamatamatori.rifeelf16.chatgpt.site",
+    "audience": "owner-only",
+    "hasMcp": false,
+    "hasDatabase": false,
+    "temporaryUploadBranchRemoved": true
+  },
+  "browser": {
+    "surface": "ChatGPT in-app browser on Windows",
+    "rootStaticAssets": "passed",
+    "englishAndJapaneseSwitch": "passed in local production build; English also verified on live Site",
+    "englishRefreshRestore": "passed locally and on live Site",
+    "terrainAndMap": "loaded",
+    "liveShotLinkOrigin": "https://tamatamatori.rifeelf16.chatgpt.site/",
+    "shotLinkPreviewAndApply": "passed",
+    "shotHashClearedAfterApply": true,
+    "liveSearch": {
+      "template": "diamond-fuji",
+      "startDate": "2026-12-08",
+      "days": 7,
+      "minDistanceKm": 10,
+      "maxDistanceKm": 30,
+      "resultDays": 7,
+      "windows": 61,
+      "minutes": 696,
+      "terrainBlockedMinutes": 143,
+      "mergedWindows": 87,
+      "previewAndTimeline": "passed",
+      "execution": "browser-side, not remote MCP"
+    }
+  },
+  "notImplemented": ["Sites periodic feed delivery and alerts", "remote MCP", "application sign-in and cloud shot storage"],
+  "notRevalidated": ["physical phones", "Firefox and Safari", "Claude native chain", "independent numerical accuracy", "full GPU composition accuracy"]
+}

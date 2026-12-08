@@ -192,7 +192,7 @@ npm run build -- --base /Tamatamatori/
 
 完整流程见 [GitHub Actions 配置](.github/workflows/ci.yml)。
 
-2026-12-08 起按 [Sites 部署计划](docs/plan/sites-deployment.md) 增加私有 Sites 版本，GitHub Pages 和本地版继续保留。Sites 首步使用相同静态前端，以 `npm run build` 构建根路径并发布 `dist/`；身份与静态目录在 [`.openai/hosting.json`](.openai/hosting.json) 声明，源码通过 Sites 提供的独立仓库与发布工作流同步，不改写 GitHub `origin`。首步机位仍在当前站点的浏览器存储中；定期天体数据投递、远程 MCP、应用内登录与云端机位库按后续步骤实施。
+2026-12-08 按 [Sites 部署计划](docs/plan/sites-deployment.md) 已发布 [私有 Sites 版本](https://tamatamatori.rifeelf16.chatgpt.site)，当前仅所有者可访问，GitHub Pages 和本地版继续保留。Sites 首步使用相同静态前端，以 `npm run build` 构建根路径并发布 `dist/`；身份与静态目录在 [`.openai/hosting.json`](.openai/hosting.json) 声明，源码通过 Sites 提供的独立仓库与发布工作流同步，不改写 GitHub `origin`。首步机位仍在当前站点的浏览器存储中；定期天体数据投递、远程 MCP、应用内登录与云端机位库按后续步骤实施。
 
 ## 数据来源与许可
 
