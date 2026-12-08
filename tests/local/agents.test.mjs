@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
-import { runCodex, runClaude } from '../../server/agents.mjs';
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { runCodex, runClaude, codexFilesystem } from '../../server/agents.mjs';
+import { resolveExecutable } from '../../server/process.mjs';
 
 function processDouble(receive, capture) {
   return (command, args, options) => {
@@ -41,6 +45,42 @@ test('Codex 适配：初始化、原生 thread、流式文本与恢复参数；�
   assert.match(mcp,/current_plan=\{approval_mode="approve"\}/);
   assert.match(mcp,/enabled_tools=\[/);
   assert.doesNotMatch(mcp,/shell|filesystem/);
+  const permissions = invocations[0].args.find(value => value.startsWith('permissions.tamatamatori='));
+  assert.match(permissions, /"~\/\.ssh"="deny"/);
+  assert.match(permissions, /network=\{enabled=false\}/);
+});
+
+test('Codex 读取权限：程序不在 ~/.codex 时整目录禁止；独立安装在 ~/.codex/packages 时逐项禁止其余内容', () => {
+  const home = join(tmpdir(), 'home');
+  assert.equal(codexFilesystem({ executable: '/usr/local/bin/codex', home, list: () => assert.fail('不应列目录') }),
+    '{":root"="read","~/.codex"="deny","~/.claude"="deny","~/.ssh"="deny"}');
+  assert.equal(codexFilesystem({ executable: null, home }), '{":root"="read","~/.codex"="deny","~/.claude"="deny","~/.ssh"="deny"}');
+  // A sibling whose name only starts with .codex is not inside it.
+  assert.match(codexFilesystem({ executable: join(home, '.codex-old', 'codex'), home, list: () => assert.fail('不应列目录') }), /"~\/\.codex"="deny"/);
+
+  const standalone = join(home, '.codex', 'packages', 'standalone', 'releases', '0.174.0', 'bin', 'codex');
+  const rules = codexFilesystem({ executable: standalone, home, list: () => ['auth.json', 'config.toml', 'packages', 'sessions', 'state_5.sqlite'] });
+  assert.equal(rules, '{":root"="read","~/.codex/auth.json"="deny","~/.codex/config.toml"="deny","~/.codex/sessions"="deny",'
+    + '"~/.codex/state_5.sqlite"="deny","~/.claude"="deny","~/.ssh"="deny"}');
+  assert.doesNotMatch(rules, /packages|"~\/\.codex"=/);
+  // Without a listing, fall back to the safe whole-directory rule.
+  assert.match(codexFilesystem({ executable: standalone, home, list: () => { throw new Error('EACCES'); } }), /"~\/\.codex"="deny"/);
+});
+
+test('按 PATH 找到 Codex 并解析符号链接到实际文件', { skip: process.platform === 'win32' && 'Windows 符号链接需要额外权限' }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'tmt-exe-'));
+  try {
+    const real = join(root, 'releases', 'bin'), link = join(root, 'bin');
+    mkdirSync(real, { recursive: true }); mkdirSync(link);
+    writeFileSync(join(real, 'codex'), '#!/bin/sh\n'); chmodSync(join(real, 'codex'), 0o755);
+    writeFileSync(join(link, 'not-executable'), ''); chmodSync(join(link, 'not-executable'), 0o644);
+    symlinkSync(join(real, 'codex'), join(link, 'codex'));
+    const PATH = [join(root, 'missing'), link].join(':');
+    assert.equal(resolveExecutable('codex', { PATH }), realpathSync(join(real, 'codex')));
+    assert.equal(resolveExecutable(join(link, 'codex'), { PATH: '' }), realpathSync(join(real, 'codex')));
+    assert.equal(resolveExecutable('not-executable', { PATH }), null);
+    assert.equal(resolveExecutable('absent', { PATH }), null);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test('Claude 适配：结构化文本、工具进度、session 恢复与 CLI 工具约束', async () => {

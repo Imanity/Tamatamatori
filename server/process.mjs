@@ -1,4 +1,6 @@
 import { spawn } from 'node:child_process';
+import { accessSync, constants, realpathSync } from 'node:fs';
+import { delimiter, isAbsolute, join, sep } from 'node:path';
 
 export function stopProcess(child) {
   if (!child.pid || child.exitCode !== null) return;
@@ -25,6 +27,17 @@ export function capture(command, args, { timeout = 5000, ...options } = {}) {
     child.on('error', (error) => { clearTimeout(timer); resolve({ ok: false, output: error.code === 'ENOENT' ? '未找到程序' : error.message }); });
     child.on('close', (code) => { clearTimeout(timer); resolve({ ok: code === 0, output: output.trim() }); });
   });
+}
+
+/** Finds a command the way spawn does (a path as given, a bare name through PATH) and returns its real file, or null. */
+export function resolveExecutable(command, env = process.env) {
+  const extensions = process.platform === 'win32' ? ['', ...(env.PATHEXT || '.EXE').split(';').filter(Boolean)] : [''];
+  const candidates = isAbsolute(command) || command.includes(sep) || command.includes('/') ? [command]
+    : (env.PATH || '').split(delimiter).filter(Boolean).flatMap((dir) => extensions.map((extension) => join(dir, command + extension)));
+  for (const candidate of candidates) {
+    try { accessSync(candidate, constants.X_OK); return realpathSync(candidate); } catch { /* try the next one */ }
+  }
+  return null;
 }
 
 /** Auth is inherited only by the official program, never copied into the web UI. */

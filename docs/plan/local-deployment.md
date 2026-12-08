@@ -222,3 +222,11 @@ Agent 的结果应返回结构化机位／请求和结果标识，后端重新�
 534 项自动检查通过，Pages 子路径与本地构建通过；覆盖完整区间预算、来源旧结果兼容、多组展示上限、原子批量保存、选点精确秒、地图几何与时间轴载入、移动与返回。原始模型文字与精简证据见[真实对话](chat-results-evidence/codex-conversation.json)、[验收数据](chat-results-evidence/verification.json)。截图：[区间](chat-results-evidence/codex-intervals.jpg)、[多机位](chat-results-evidence/codex-multiple.jpg)、[地图与时间轴](chat-results-evidence/codex-map.jpg)。
 
 Claude 仍只做协议替身检查；本轮不新增实体手机、跨浏览器或 GPU 构图精度验收。地图截图中的预览仍有地形待加载状态，只用于地图与交互核对，不作为天空和地标画面精度通过的证据。本节记录提交前的本机验收，不代表发布后验证。
+
+## 11. Linux 独立安装的 Codex 无法建立线程（2026-12-09）
+
+- **现象**：在 GCP VM（Linux，官方独立安装的 `codex-cli 0.174.0`，程序位于 `~/.codex/packages/standalone/…`）上，页面对话选 Codex 时报 `error creating thread: failed to load AGENTS.md instructions for environment local: fs sandbox helper failed … bwrap: execvp …/codex: Permission denied`。同机 Claude 对话正常返回。
+- **原因**：命名权限 profile 禁止整个 `~/.codex`。Codex 建线程时会在 bwrap 沙箱中重新执行自身来读取 AGENTS.md，而程序文件就在被禁止的目录里。在已禁止的 `~/.codex` 下单独放行安装目录不生效。11-18 验收环境中的 Codex 不在 `~/.codex` 内，未覆盖这种组合。
+- **修复**：`server/agents.mjs` 的 `codexFilesystem` 先解析实际程序（`TMT_CODEX_PATH` 或按 PATH 查找，并解析符号链接，见 `server/process.mjs` 的 `resolveExecutable`）。只有程序位于 `~/.codex` 内时，才改为逐项禁止 `~/.codex` 中除安装目录（`packages`）外的全部条目，每轮启动时列目录；其他情况的规则与原来逐字相同。启动后才新建的条目不在禁止列表中。
+- **验证**：`tests/local/agents.test.mjs` 新增 2 项（规则生成，PATH 与符号链接解析）；VM 性能有限，本机只运行该文件 4 项通过，全量检查交给 CI。VM 上对真实 Codex 只做 `initialize` 与 `thread/start`，未发起 turn，没有模型请求：原规则复现错误，新规则建线程成功。用 `codex sandbox` 按同一 profile 检查，`auth.json`、`config.toml`、状态数据库、`log`、`skills`、`~/.ssh`、`~/.claude` 均不可读，安装目录与 `/etc/passwd` 可读，与原规则的保护范围一致。
+- **未验**：修复后的完整模型回合需部署后实际对话；Windows、macOS 的独立安装路径未检查。另发现 `~/.claude.json` 在原规则下即可读，本轮未改。
