@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { publishedFeedConfiguration } from "./src/io/published-feeds";
+import { publishedFeedConfiguration } from "./src/io/published-feeds.ts";
 
 const inputs = ["scripts/patch-maplibre.mjs", "scripts/patch-terrain-perspective.mjs", "scripts/patch-terrain-depth.mjs",
   "scripts/patch-terrain-range.mjs",
