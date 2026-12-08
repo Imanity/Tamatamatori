@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-09",
+  "step": 4,
+  "status": "deployed_and_main_workflows_verified",
+  "implementation": {
+    "identity": "Sites trusted per-request identity; no application passwords or custom OAuth",
+    "databaseBinding": "DB",
+    "databaseTable": "shot_libraries",
+    "partitionKey": "trusted Site-scoped user id",
+    "libraryLimit": 200,
+    "libraryMaxBytes": 1000000,
+    "concurrency": "atomic conditional INSERT or UPDATE using library revision",
+    "accountConsistencyHeader": "X-Tamatamatori-Account; consistency check only, never selects owner",
+    "browserApi": ["GET /api/session", "GET /api/shots", "PUT /api/shots"],
+    "mcpShotTools": ["list_shots", "save_shot", "rename_shot", "delete_shot"],
+    "migration": "drizzle/0000_daily_mister_fear.sql",
+    "migrationContainsUserData": false,
+    "cloudFailureFallsBackToBrowser": false,
+    "oldBrowserLibraryDeletedOnImport": false,
+    "pagesStorage": "browser localStorage",
+    "localBuildStorage": "existing file library",
+    "completeSolveIntervalsStored": false
+  },
+  "checks": {
+    "tests": { "total": 559, "passed": 559, "failed": 0 },
+    "newRegressionTests": 7,
+    "threeLanguageMessages": 2181,
+    "node22": "success",
+    "node24": "success",
+    "pagesSubpathBuild": "passed",
+    "localBuild": "passed",
+    "sitesWorkerAndClientBuild": "passed",
+    "accountChangeClearsCachedPersonalShots": "passed",
+    "importPreviewDeduplicationAndOriginalPreservation": "passed",
+    "writeFailurePreservesDataAndDisablesWrites": "passed"
+  },
+  "localWorkerdD1": {
+    "twoSyntheticIdentitiesIsolated": true,
+    "noIdentityStatus": 401,
+    "mcpSaveVisibleThroughBrowserApi": true,
+    "repeatSaveUnchanged": true,
+    "concurrentWriteStatuses": [200, 409],
+    "syntheticTestShotCleanedUp": true,
+    "afterWorkerStoppedAndDatabaseReopened": { "revision": 3, "shots": 0 },
+    "twoRealProductionUsers": false
+  },
+  "github": {
+    "implementationCommit": "91352e1",
+    "ciRun": 48099280802,
+    "ciConclusion": "success",
+    "pagesDeploy": "success",
+    "existingFeedAlerts": "success",
+    "sitesFeedMonitorRun": 48100096336,
+    "sitesFeedMonitorConclusion": "success",
+    "originChanged": false
+  },
+  "sites": {
+    "projectId": "appgprj_6b17db67f7e0819188976a968d426831",
+    "sourceCommit": "2129acef70aedecb554c46d5c6e58b4fb613b348",
+    "sourceTreeMatchesGitHub91352e1": "154fcd26b5b1ae0410d84ec42f5d5bcafc69d93c",
+    "deploymentId": "appgdep_6b182895b9308191b9d46fd32d3da62e",
+    "versionId": "appgprj_6b17db67f7e0819188976a968d426831~appgver_9d29039c1c4c8191ae611dd8b2f58510",
+    "archiveBytes": 34915817,
+    "publishedAtUtc": "2026-12-08T15:56:19.952222+00:00",
+    "url": "https://tamatamatori.rifeelf16.chatgpt.site",
+    "status": "succeeded",
+    "audience": "owner-only",
+    "audienceExpanded": false,
+    "hasMcp": true,
+    "hasDatabase": true,
+    "liveDatabaseOverview": { "binding": "DB", "table": "shot_libraries" }
+  },
+  "productionIdentityBoundary": {
+    "serviceTokenSession": { "http": 200, "hasUser": false },
+    "serviceTokenLibrary": { "http": 401 },
+    "serviceTokenWithForgedUserHeadersSession": { "http": 200, "hasUser": false },
+    "serviceTokenWithForgedUserHeadersLibrary": { "http": 401 }
+  },
+  "browser": {
+    "surface": "ChatGPT in-app browser on Windows",
+    "realSignedInAccountDisplayed": true,
+    "cloudSaveAndConfirmation": "passed",
+    "reloadRestoredSameShot": "passed",
+    "secondTabReadSameShot": "passed",
+    "accountMenuAtWidthsPx": [360, 390],
+    "horizontalOverflowAtTestedWidths": false,
+    "viewportOverrideReset": true,
+    "signOutReturnedToSignInGate": true,
+    "signInRequiredUserAuthentication": true,
+    "userReportedAuthenticationCompleted": true,
+    "reloadAfterReauthenticationRestoredSameShot": true,
+    "finalStateSignedIn": true,
+    "fixture": { "name": "Sites 云端验收 2026-12-09", "retainedForUserReview": true }
+  },
+  "crossDevice": {
+    "webCreatedShot": true,
+    "userConfirmedPhoneChatGptMcpReadSameNamedShot": true,
+    "evidenceType": "user report in this conversation, following successful real browser save",
+    "mobileSolveAccuracyClaimed": false
+  },
+  "pendingValidation": [
+    "cross-access tests between two real production accounts",
+    "production MCP save, rename and delete operations",
+    "complete planning scenarios on a physical phone",
+    "full cloud solver outputs compared field by field in all three scenes"
+  ]
+}
