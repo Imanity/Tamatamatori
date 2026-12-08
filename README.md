@@ -193,9 +193,11 @@ npm run build -- --base /Tamatamatori/
 
 完整流程见 [GitHub Actions 配置](.github/workflows/ci.yml)。
 
-2026-12-08 按 [Sites 部署计划](docs/plan/sites-deployment.md) 已发布 [私有 Sites 版本](https://tamatamatori.rifeelf16.chatgpt.site)，当前仅所有者可访问，GitHub Pages 和本地版继续保留。Sites 使用相同静态前端，以 `npm run build:sites` 构建根路径并发布 `dist/`；身份与静态目录在 [`.openai/hosting.json`](.openai/hosting.json) 声明，源码通过 Sites 提供的独立仓库与发布工作流同步，不改写 GitHub `origin`。机位仍在当前站点的浏览器存储中。
+2026-12-08 按 [Sites 部署计划](docs/plan/sites-deployment.md) 已发布 [私有 Sites 版本](https://tamatamatori.rifeelf16.chatgpt.site)，当前仅所有者可访问，GitHub Pages 和本地版继续保留。`npm run build:sites` 将相同 React 前端构建到 `dist/client`，将远程求解 MCP 的 Worker 构建到 `dist/server`；身份与 MCP 能力在 [`.openai/hosting.json`](.openai/hosting.json) 声明。源码通过 Sites 提供的独立仓库与发布工作流同步，不改写 GitHub `origin`。机位仍在当前站点的浏览器存储中。
 
-Sites 的空间站和彗星读取 GitHub CI 已发布到 Pages 的公开快照，沿用原有每 3 小时检查、有效数据保护和数据源报警，不重复访问上游；数据更新无需重新发布 Sites。`.github/workflows/sites-feeds.yml` 在原 CI 完成后检查私有 Sites 配置、数据可读性与跨域头，失败开 Issue、恢复关闭。需要仓库变量 `SITES_ENABLED=true`、`TMT_SITES_URL` 及 Secret `TMT_SITES_ACCESS_TOKEN`；凭据不得写入源文件或 `VITE_` 配置。完整执行结果见部署计划；远程 MCP、应用内登录与云端机位库按后续步骤实施。
+Sites 的空间站和彗星读取 GitHub CI 已发布到 Pages 的公开快照，沿用原有每 3 小时检查、有效数据保护和数据源报警，不重复访问上游；数据更新无需重新发布 Sites。`.github/workflows/sites-feeds.yml` 在原 CI 完成后检查私有 Sites 配置、数据可读性与跨域头，失败开 Issue、恢复关闭。需要仓库变量 `SITES_ENABLED=true`、`TMT_SITES_URL` 及 Secret `TMT_SITES_ACCESS_TOKEN`；凭据不得写入源文件或 `VITE_` 配置。
+
+在 ChatGPT 的新对话中选择 Sites 自动生成的 Tamatamatori 插件，即可使用 `describe_format`、`validate_request`、`solve`，无需本机 Node 服务。网页端已由用户实际调用成功；手机端待验。日期搜索每轮最多 7 个拍摄日，按 `continuation` 续查；`truncated` 单独标记本轮结果数量截断。`results[].link`（`#shot=`）预览具体机位，`requestLink`（`#solve=`）载入条件后重新搜索，两者都不等于已存入云端数据库。MCP 使用平台插件的 OAuth 调用权限，数据监测服务凭据不能代替它。完整验收与限制见部署计划；应用内登录与云端机位库为第四步。
 
 ## 数据来源与许可
 

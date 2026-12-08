@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-08",
+  "step": 3,
+  "status": "deployed_web_verified_mobile_and_full_cloud_comparison_pending",
+  "implementation": {
+    "sharedNumericalCore": "scripts/lib/solve-core.mjs",
+    "mcpPath": "/mcp",
+    "mcpVersion": "2026-07-28",
+    "tools": ["describe_format", "validate_request", "solve"],
+    "authentication": "Sites plugin OAuth resource.invoke",
+    "modelApiOrLocalAgentRequired": false,
+    "maxDaysPerCall": 7,
+    "explicitCalendarContinuation": true,
+    "resultCountTruncationSeparateFromCoverage": true,
+    "terrainTilesPerRead": 40,
+    "terrainCacheTilesPerRequest": 8,
+    "decodedTerrainTilesPerCall": 64,
+    "concurrentSolvesPerIsolate": 1,
+    "wallTimeoutMs": 60000,
+    "maximumRequestBytes": 65536
+  },
+  "checks": {
+    "tests": { "total": 552, "passed": 552, "failed": 0 },
+    "newTests": 5,
+    "node22": "success",
+    "node24": "success",
+    "pagesSubpathBuild": "passed",
+    "localBuild": "passed",
+    "sitesWorkerAndClientBuild": "passed",
+    "viteRuntimeCheckoutWatchIsolation": "fixed after observed reload interference"
+  },
+  "localWorkerdRealTerrainComparison": {
+    "comparedFields": ["all listed result fields and links", "counts"],
+    "moonOnSkytree": { "days": 1, "results": 7, "terrainTiles": [1, 17], "seconds": 0.6, "identicalToNode": true },
+    "diamondFuji": { "days": 7, "results": 61, "terrainTiles": [1, 21], "seconds": 1.7, "identicalToNode": true },
+    "fixedCamera": { "days": 1, "results": 1, "terrainTiles": [1], "seconds": 0.0, "identicalToNode": true },
+    "remoteRuntimeBenchmark": false
+  },
+  "github": {
+    "implementationCommit": "cb750fe",
+    "ciRun": 48049269589,
+    "ciConclusion": "success",
+    "pagesDeploy": "success",
+    "existingFeedAlerts": "success",
+    "sitesFeedMonitorRun": 48049842256,
+    "sitesFeedMonitorConclusion": "success",
+    "originChanged": false
+  },
+  "sites": {
+    "projectId": "appgprj_6b17db67f7e0819188976a968d426831",
+    "sourceCommit": "3732d91c1746440cf63411329919bdf2152d5443",
+    "sourceTreeMatchesGitHubCb750fe": "a5678b02733434aebff05a4d57d25d5ac7686442",
+    "deploymentId": "appgdep_6b17e8e8f1708191a3350f878958526d",
+    "versionId": "appgprj_6b17db67f7e0819188976a968d426831~appgver_619fc7f3585081918ef4cd325131e79a",
+    "archiveBytes": 34904178,
+    "publishedAtUtc": "2026-12-08T11:24:39.386848+00:00",
+    "url": "https://tamatamatori.rifeelf16.chatgpt.site",
+    "status": "succeeded",
+    "audience": "owner-only",
+    "hasMcp": true,
+    "pluginId": "plugin_asdk_app_sites_53a78f389c788191bc09783e5a6881b6",
+    "pluginInstalled": true,
+    "hasDatabase": false
+  },
+  "production": {
+    "userReportedWebChatGptCall": "successful results and link",
+    "observedMcpPostResponses": 6,
+    "allObservedResponsesHttp200AndOutcomeOk": true,
+    "twoRecentCalls": [
+      { "atUtc": "2026-12-08T11:28:54.576Z", "wallTimeMs": 15619, "cpuTimeMs": 5840 },
+      { "atUtc": "2026-12-08T11:29:13.366Z", "wallTimeMs": 4935, "cpuTimeMs": 4623 }
+    ],
+    "serviceTokenFeedCheck": "passed",
+    "serviceTokenMcpCheck": "HTTP 401, requires OAuth openid resource.invoke email",
+    "fullCloudResultPayloadRetrieved": false,
+    "currentAuthoringSessionTools": "old local MCP only; not used as cloud evidence"
+  },
+  "userReturnedLink": {
+    "kind": "solve request, not shot or saved complete result",
+    "focalLengthMm": 400,
+    "startDate": "2026-12-08",
+    "days": 7,
+    "minDistanceKm": 10,
+    "maxDistanceKm": 30,
+    "timeZone": "Asia/Tokyo",
+    "browserConfirmation": "correct fields shown; canceled without changing plan; hash cleared",
+    "nodeRecalculation": { "results": 61, "terrainBlockedMinutes": 143, "merged": 87 },
+    "cloudNumericalComparison": "not claimed from a request link"
+  },
+  "browser": { "surface": "ChatGPT in-app browser on Windows", "mapAndTerrain": "loaded", "languageMemory": "restored", "planningLazyModule": "loaded" },
+  "pendingValidation": ["ChatGPT on a physical phone", "full cloud outputs of all three cases compared field by field with local", "real remote cancellation and timeout", "peak Worker memory"],
+  "notImplemented": ["application sign-in", "user-isolated cloud shot database"]
+}

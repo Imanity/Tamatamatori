@@ -18,7 +18,9 @@ Tamatamatori 是摄影规划 Web App。用户通过地图确定机位与拍摄�
 
 ## 小步推进
 
-Sites 第二步已完成（2026-12-08）：Sites 已部署为读取原 GitHub CI 发布的 Pages 空间站／彗星快照，不另建上游取数与调度，更新无需重发 Sites。新增 CI 完成事件触发的 Sites 配置／数据／跨域监测，保留原有数据源报警；服务凭据只放 GitHub Secret。547 项检查、Node 22／24 的三种构建、Pages 发布和自动 Sites 监测通过；真实浏览器读取及 Issue #2 开启、去重、恢复关闭已核对。此方案依赖 Pages，远程 MCP、应用内登录与云端机位库尚未实施，详见 [Sites 部署计划](docs/plan/sites-deployment.md)。
+Sites 第三步实现与发布完成（2026-12-08，见 [Sites 部署计划](docs/plan/sites-deployment.md)）：同一私有 Site 改为 React 静态资源加 Worker，提供三个摄影 MCP 工具，工具核心与 Node 共用；预编译 WebP WASM、请求内缓存和计算预算已接入，每轮最多 7 个拍摄日，用 `continuation` 续查。552 项检查、三种构建与远端 CI／Pages／数据监测通过；本地真实 workerd 的晴空塔月亮、钻石富士、固定机位与 Node 逐项一致。用户确认 ChatGPT 网页新对话实际调用成功，生产 `/mcp` 日志均 200／ok；贴回的 400 mm 链接为 `#solve=` 条件链接，已核对确认与取消，不当作完整结果或 `#shot=` 单机位链接。当前工具会话仍是旧本地 MCP，不能冒充云端；手机端、完整云端数值逐项对照和真实远程取消／超时待验。应用内登录与云端机位库未做。
+
+Sites 第二步已完成（2026-12-08）：Sites 已部署为读取原 GitHub CI 发布的 Pages 空间站／彗星快照，不另建上游取数与调度，更新无需重发 Sites。新增 CI 完成事件触发的 Sites 配置／数据／跨域监测，保留原有数据源报警；服务凭据只放 GitHub Secret。547 项检查、Node 22／24 的三种构建、Pages 发布和自动 Sites 监测通过；真实浏览器读取及 Issue #2 开启、去重、恢复关闭已核对。此方案依赖 Pages，第二步结束时远程 MCP、应用内登录与云端机位库尚未实施，后续状态以上述第三步及 [Sites 部署计划](docs/plan/sites-deployment.md) 为准。
 
 2026-12-08 用户确认按 [Sites 部署与远程摄影规划](docs/plan/sites-deployment.md) 四步推进。第一步已完成：三语检查等待真实加载并覆盖 120 ms 延迟，六份生成资源固定 LF；542 项检查、两种构建与 GitHub Node 22／24 CI、Pages 发布通过；Sites 已私有发布并核对真实浏览器推算与分享链接。第一步携带的静态天体快照已由上述第二步接续；机位仍用浏览器存储。GitHub 与 Sites 的源码仓库分开，GitHub `origin` 不改。
 
