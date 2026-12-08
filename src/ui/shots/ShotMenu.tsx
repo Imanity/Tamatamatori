@@ -238,9 +238,9 @@ export function ShotMenu({
               </div>
             )}
           </section>
-          {shots.loading && <p role="status">{t(shots.cloud ? "正在读取云端机位库…" : "正在读取本地机位库…")}</p>}
-          {shots.remote && <button type="button" onClick={shots.refresh}>{t("重新读取机位库")}</button>}
-          {!shots.remote && library.phase === "unavailable" && (
+          {shots.loading && <p role="status">{t("正在读取本地机位库…")}</p>}
+          {shots.local && <button type="button" onClick={shots.refresh}>{t("重新读取机位库")}</button>}
+          {!shots.local && library.phase === "unavailable" && (
             <p className="shot-warning">{t("此浏览器无法使用本地存储，机位不能保存；仍可通过分享码导入与分享。")}</p>
           )}
           {library.phase === "corrupt" && (
@@ -322,7 +322,7 @@ export function ShotMenu({
                 close(false);
               }}
             >{t("导入机位")}</button>
-            <small>{t(shots.cloud ? "机位保存在当前账号的云端机位库" : shots.local ? "机位保存在本机文件库" : "机位只保存在此浏览器")}</small>
+            <small>{t(shots.local ? "机位保存在本机文件库" : "机位只保存在此浏览器")}</small>
           </footer>
         </div>
       )}

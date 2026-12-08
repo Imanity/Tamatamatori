@@ -105,9 +105,6 @@ jobs:
       - name: 构建本地版（不发布）
         run: npm run build:local
 
-      - name: 构建 Sites 版（不覆盖已上传的 Pages 产物）
-        run: npm run build:sites
-
   deploy:
     name: 发布 GitHub Pages
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PAGES_ENABLED == 'true'

@@ -208,8 +208,6 @@ export async function elevationTiles(
   decode: TileDecoder = decodeImage,
   /** The ground target: the terrain within LINE_NEAR_DISTANCE of it stays fine in a wide read. */
   focus?: MapPoint,
-  /** Runtime-specific budgets; browser callers retain the original shared cache. */
-  options: { cache?: Map<string, ElevationTile>; cacheLimit?: number; tileLimit?: number; concurrency?: number } = {},
 ) {
   checkAbort(signal);
   const info = await metadata(url);
@@ -217,9 +215,6 @@ export async function elevationTiles(
   const inside = (point: MapPoint) =>
     !info.bounds || (point.latitude >= info.bounds[1] && point.latitude <= info.bounds[3]);
   const { zoom, zooms, keys } = lineTiles(points, inside, focus);
-  if (keys.size > (options.tileLimit ?? Infinity))
-    throw new RangeError(`云端单次地形读取需要 ${keys.size} 块，超过 ${options.tileLimit} 块预算；请缩小范围或日期。`);
-  const cache = options.cache ?? lineCache;
   const loaded = new Map<string, ElevationTile>();
   let done = 0;
   onProgress?.(0, keys.size);
@@ -228,19 +223,19 @@ export async function elevationTiles(
     for (let next = queue.shift(); next; next = queue.shift()) {
       const [key, tile] = next;
       const tileUrl = info.tiles[0].replace("{z}", String(tile.z)).replace("{x}", String(tile.x)).replace("{y}", String(tile.y));
-      let decoded = cache.get(tileUrl);
+      let decoded = lineCache.get(tileUrl);
       if (!decoded) {
         const blob = await request(tileUrl, (response) => response.blob(), signal);
         decoded = await decode(blob);
         checkAbort(signal);
-        cache.set(tileUrl, decoded);
-        if (cache.size > (options.cacheLimit ?? 2 * LINE_TILE_LIMIT + 8)) cache.delete(cache.keys().next().value!);
+        lineCache.set(tileUrl, decoded);
+        if (lineCache.size > 2 * LINE_TILE_LIMIT + 8) lineCache.delete(lineCache.keys().next().value!);
       }
       loaded.set(key, decoded);
       onProgress?.(++done, keys.size);
     }
   };
-  await Promise.all(Array.from({ length: options.concurrency ?? 4 }, worker));
+  await Promise.all([worker(), worker(), worker(), worker()]);
   // The tiles travel with the sampler so a worker can rebuild it (structured clone).
   return Object.assign(tileSampler(loaded, info.bounds), { tiles: loaded as ReadonlyMap<string, ElevationTile>, bounds: info.bounds, zoom, zooms });
 }

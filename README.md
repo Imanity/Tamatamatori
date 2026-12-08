@@ -174,7 +174,6 @@ npm test             # 自动检查
 npm run build        # 类型、格式和地标一致性检查，构建纯前端到 dist/
 npm run preview      # 预览静态构建
 npm run build:local  # 构建本地前端到 dist-local/
-npm run build:sites  # 构建 Sites 静态前端到 dist/，读取 CI 已发布的公开天体快照
 ```
 
 已构建本地版可用 `node --experimental-strip-types server/local.mjs` 直接启动。`npm run dev` 用于静态前端调试；文件机位库和页面聊天使用 `npm run local`。
@@ -192,14 +191,6 @@ npm run build -- --base /Tamatamatori/
 ```
 
 完整流程见 [GitHub Actions 配置](.github/workflows/ci.yml)。
-
-2026-12-08 按 [Sites 部署计划](docs/plan/sites-deployment.md) 已发布 [私有 Sites 版本](https://tamatamatori.rifeelf16.chatgpt.site)，当前仅所有者可访问，GitHub Pages 和本地版继续保留。`npm run build:sites` 将相同 React 前端构建到 `dist/client`，将远程求解 MCP 的 Worker 构建到 `dist/server`；身份与 MCP 能力在 [`.openai/hosting.json`](.openai/hosting.json) 声明。源码通过 Sites 提供的独立仓库与发布工作流同步，不改写 GitHub `origin`。2026-12-09 已接入 ChatGPT 登录及按账号隔离的 D1 云端机位库；Pages 继续浏览器存储，本地版继续文件库。
-
-Sites 的空间站和彗星读取 GitHub CI 已发布到 Pages 的公开快照，沿用原有每 3 小时检查、有效数据保护和数据源报警，不重复访问上游；数据更新无需重新发布 Sites。`.github/workflows/sites-feeds.yml` 在原 CI 完成后检查私有 Sites 配置、数据可读性与跨域头，失败开 Issue、恢复关闭。需要仓库变量 `SITES_ENABLED=true`、`TMT_SITES_URL` 及 Secret `TMT_SITES_ACCESS_TOKEN`；凭据不得写入源文件或 `VITE_` 配置。
-
-在 ChatGPT 的新对话中选择 Sites 自动生成的 Tamatamatori 插件，即可使用 `describe_format`、`validate_request`、`solve`，无需本机 Node 服务。网页端推算和手机端读取云端机位已由用户实际调用成功；手机完整推算待验。日期搜索每轮最多 7 个拍摄日，按 `continuation` 续查；`truncated` 单独标记本轮结果数量截断。`results[].link`（`#shot=`）预览具体机位，`requestLink`（`#solve=`）载入条件后重新搜索，两者都不等于已存入云端数据库。MCP 使用平台插件的 OAuth 调用权限，数据监测服务凭据不能代替它。完整验收与限制见部署计划。
-
-本站账号菜单使用 ChatGPT 登录与退出。网页和插件的 `list_shots`、`save_shot`、`rename_shot`、`delete_shot` 共用本人云端机位库，最多 200 条／1 MB；更新要求最新 revision，冲突需重新读取。旧 Sites 浏览器机位可在机位菜单选择“合并此浏览器的机位”，先预览再确认，按 id 去重且保留原库；Pages／本地版也可导出整库再导入。云端故障明确报错，不切换另一份库。站点当前仍仅所有者可访问。
 
 ## 数据来源与许可
 

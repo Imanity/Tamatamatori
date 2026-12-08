@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { OrbitSnapshot } from "../../domain/stations/orbit-data";
 import { cachedOrbits, loadOrbits, ORBIT_CACHE_KEY, ORBIT_PAGE_REFRESH_MS } from "../../io/orbit-feed";
-import { publishedFeedUrl } from "../../io/published-feeds";
 
 export function useOrbits(enabled: boolean) {
   const [snapshot, setSnapshot] = useState<OrbitSnapshot | null>(null);
@@ -33,7 +32,7 @@ export function useOrbits(enabled: boolean) {
       setError("");
       const timeout = setTimeout(() => request?.abort(), 15000);
       try {
-        const next = await loadOrbits(publishedFeedUrl("stations"), request.signal, current.current);
+        const next = await loadOrbits(`${import.meta.env.BASE_URL}orbits/stations.json`, request.signal, current.current);
         if (disposed) return;
         current.current = next;
         setSnapshot(next);

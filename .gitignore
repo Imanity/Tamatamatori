@@ -6,7 +6,6 @@ dist-local/
 .env.*
 !.env.example
 .sites-runtime/
-.wrangler/
 
 tests/**/.dev-config-*/
 scripts/__pycache__/

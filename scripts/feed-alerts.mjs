@@ -93,7 +93,7 @@ export function planAlerts(states, openIssues) {
   return actions;
 }
 
-export function github({ token, repository, fetchImpl = fetch }) {
+function github({ token, repository, fetchImpl = fetch }) {
   const call = async (method, path, body) => {
     const response = await fetchImpl(`https://api.github.com/repos/${repository}${path}`, {
       method,

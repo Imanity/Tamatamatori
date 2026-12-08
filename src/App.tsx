@@ -26,8 +26,6 @@ import type { SolveParse2, SolveRequest2 } from "./domain/solve/solve";
 import type { ChatSolve } from "./domain/solve/chat-results";
 import { useNarrowLayout, usePhonePortrait, Divider, Panel } from "./ui/workspace/Layout";
 import { Language, useLocale } from "./ui/common/Language";
-import { CLOUD_MODE } from "./io/cloud-client";
-import { CloudAccount } from "./ui/shots/CloudAccount";
 // Keep the build-time condition at the import site so the Pages graph excludes the module.
 const LocalChat = import.meta.env.MODE === "desktop" ? lazy(() => import("./ui/local/LocalChat")) : null;
 
@@ -317,7 +315,7 @@ export default function App() {
     : mapShareRange;
   return (
     <div className="app-shell">
-      <header className="topbar" data-local-mode={!!LocalChat} data-cloud-mode={CLOUD_MODE}>
+      <header className="topbar" data-local-mode={!!LocalChat}>
         <a className="brand" href="./" aria-label={t("Tamatamatori 首页")}>
           <span className="brand-mark">
             <Icon name="camera" size={23} />
@@ -326,7 +324,6 @@ export default function App() {
         </a>
         <div className="topbar-end">
           <Language />
-          {CLOUD_MODE && <CloudAccount />}
           {LocalChat && <Suspense fallback={<span role="status">{t("本地功能读取中…")}</span>}><LocalChat
             plan={plan}
             onApply={(shot) => applyShot(planFromShot(shot), null, shot.name || "对话机位")}

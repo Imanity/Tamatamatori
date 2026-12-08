@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CometCatalog } from "../../domain/comets/comet-catalog";
 import { COMET_PAGE_REFRESH_MS, loadCometCatalog } from "../../io/comet-feed";
-import { publishedFeedUrl } from "../../io/published-feeds";
 
 /** The published comet catalogue, read while the layer is on; the last valid copy is kept on failure. */
 export function useCometCatalog(enabled: boolean) {
@@ -24,7 +23,7 @@ export function useCometCatalog(enabled: boolean) {
       setError("");
       const timeout = setTimeout(() => request?.abort(), 20000);
       try {
-        const next = await loadCometCatalog(publishedFeedUrl("comets"), request.signal, current.current);
+        const next = await loadCometCatalog(`${import.meta.env.BASE_URL}comets/catalog.json`, request.signal, current.current);
         if (disposed) return;
         current.current = next;
         setCatalog(next);
