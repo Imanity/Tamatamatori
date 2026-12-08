@@ -1,0 +1,7 @@
+# These generated files are compared byte-for-byte with LF output at build time.
+src/data/locales/targets.json text eol=lf
+public/llms.txt text eol=lf
+public/shot-format.md text eol=lf
+public/solve-format.md text eol=lf
+public/shot.schema.json text eol=lf
+public/solve.schema.json text eol=lf
