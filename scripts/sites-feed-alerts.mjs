@@ -50,7 +50,10 @@ export async function checkSitesFeeds({ site, token, ciConclusion = 'success', c
       const data = feed.id === 'stations' ? validateOrbitSnapshot(raw) : validateCometCatalog(raw);
       result.feeds.push({ id: feed.id, ...feedState(data, now) });
     }
-    if (ciConclusion !== 'success') throw new Error(`GitHub CI 未完成数据发布（${ciConclusion}），Sites 正沿用此前有效快照`);
+    // A superseded pending run or an intentional cancellation is not a failed
+    // publication. Still verify the data currently served to Sites.
+    if (!['success', 'cancelled', 'skipped'].includes(ciConclusion))
+      throw new Error(`GitHub CI 未完成数据发布（${ciConclusion}），Sites 正沿用此前有效快照`);
     if (simulateFailure) {
       result.simulated = true;
       throw new Error('人工报警演练：验证 Issue 开启、去重与恢复；未发布坏数据，站点实际读取已通过');

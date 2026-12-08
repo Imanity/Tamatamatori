@@ -53,6 +53,7 @@ test('Sites 配置、跨域、无效快照、访问失败与发布失败分别�
   assert.match((await check(fixture({ cors: 'https://other.test' }))).error, /跨域/);
   assert.equal((await check(fixture({ badFeed: true }))).ok, false);
   assert.match((await check(fixture(), { ciConclusion: 'failure' })).error, /未完成数据发布/);
+  assert.equal((await check(fixture(), { ciConclusion: 'cancelled' })).ok, true, 'superseded CI is not a failed publish');
   const failed = await checkSitesFeeds({ site, token: 'site-secret', fetchImpl: async () => { throw new Error('site-secret failed'); } });
   assert.doesNotMatch(failed.error, /site-secret/);
   const simulated = await check(fixture(), { simulateFailure: true });
@@ -85,4 +86,6 @@ test('Sites 监测沿用 CI 完成事件，不增加调度；仅执行可信主�
   assert.match(workflow, /event != 'pull_request'/);
   assert.match(workflow, /ref: main/);
   assert.match(workflow, /TMT_SITES_ACCESS_TOKEN: \$\{\{ secrets\.TMT_SITES_ACCESS_TOKEN \}\}/);
+  const ci = await readFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  assert.ok(ci.indexOf('上传 Pages 构建产物') < ci.indexOf('run: npm run build:sites'));
 });
