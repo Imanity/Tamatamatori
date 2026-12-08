@@ -21,6 +21,10 @@ test("开发服务启动及着色器更新时重新应用补丁并切换预构�
       await mkdir(dirname(join(root, path)), { recursive: true });
       await writeFile(join(root, path), "// fixture v1\n");
     }
+    for (const path of ["src/io/published-feeds.ts", "src/domain/core/site.ts"]) {
+      await mkdir(dirname(join(root, path)), { recursive: true });
+      await writeFile(join(root, path), await readFile(new URL(`../../${path}`, import.meta.url)));
+    }
     await writeFile(join(root, inputs[0]), `
       import { readFileSync, writeFileSync } from 'node:fs';
       writeFileSync(new URL('../applied.txt', import.meta.url),

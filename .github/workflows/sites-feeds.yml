@@ -1,0 +1,53 @@
+name: Sites 天体数据监测
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: 人工报警演练（只模拟链路失败，不修改站点或天体数据）
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sites-feed-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: >-
+      vars.SITES_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event != 'pull_request'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      # Always run trusted main code, never a workflow_run PR's source.
+      - name: 检出主分支
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+      - name: 配置 Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "24"
+      - name: 核对 Sites 配置、公开快照与失败提醒
+        run: node --experimental-strip-types scripts/sites-feed-alerts.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TMT_SITES_URL: ${{ vars.TMT_SITES_URL }}
+          TMT_SITES_ACCESS_TOKEN: ${{ secrets.TMT_SITES_ACCESS_TOKEN }}
+          TMT_CI_CONCLUSION: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion || 'success' }}
+          TMT_CI_RUN_URL: ${{ github.event.workflow_run.html_url }}
+          TMT_SIMULATE_FAILURE: ${{ github.event_name == 'workflow_dispatch' && inputs.simulate_failure || false }}

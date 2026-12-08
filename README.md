@@ -174,6 +174,7 @@ npm test             # 自动检查
 npm run build        # 类型、格式和地标一致性检查，构建纯前端到 dist/
 npm run preview      # 预览静态构建
 npm run build:local  # 构建本地前端到 dist-local/
+npm run build:sites  # 构建 Sites 静态前端到 dist/，读取 CI 已发布的公开天体快照
 ```
 
 已构建本地版可用 `node --experimental-strip-types server/local.mjs` 直接启动。`npm run dev` 用于静态前端调试；文件机位库和页面聊天使用 `npm run local`。
@@ -192,7 +193,9 @@ npm run build -- --base /Tamatamatori/
 
 完整流程见 [GitHub Actions 配置](.github/workflows/ci.yml)。
 
-2026-12-08 按 [Sites 部署计划](docs/plan/sites-deployment.md) 已发布 [私有 Sites 版本](https://tamatamatori.rifeelf16.chatgpt.site)，当前仅所有者可访问，GitHub Pages 和本地版继续保留。Sites 首步使用相同静态前端，以 `npm run build` 构建根路径并发布 `dist/`；身份与静态目录在 [`.openai/hosting.json`](.openai/hosting.json) 声明，源码通过 Sites 提供的独立仓库与发布工作流同步，不改写 GitHub `origin`。首步机位仍在当前站点的浏览器存储中；定期天体数据投递、远程 MCP、应用内登录与云端机位库按后续步骤实施。
+2026-12-08 按 [Sites 部署计划](docs/plan/sites-deployment.md) 已发布 [私有 Sites 版本](https://tamatamatori.rifeelf16.chatgpt.site)，当前仅所有者可访问，GitHub Pages 和本地版继续保留。Sites 使用相同静态前端，以 `npm run build:sites` 构建根路径并发布 `dist/`；身份与静态目录在 [`.openai/hosting.json`](.openai/hosting.json) 声明，源码通过 Sites 提供的独立仓库与发布工作流同步，不改写 GitHub `origin`。机位仍在当前站点的浏览器存储中。
+
+Sites 的空间站和彗星读取 GitHub CI 已发布到 Pages 的公开快照，沿用原有每 3 小时检查、有效数据保护和数据源报警，不重复访问上游；数据更新无需重新发布 Sites。`.github/workflows/sites-feeds.yml` 在原 CI 完成后检查私有 Sites 配置、数据可读性与跨域头，失败开 Issue、恢复关闭。需要仓库变量 `SITES_ENABLED=true`、`TMT_SITES_URL` 及 Secret `TMT_SITES_ACCESS_TOKEN`；凭据不得写入源文件或 `VITE_` 配置。完整执行结果见部署计划；远程 MCP、应用内登录与云端机位库按后续步骤实施。
 
 ## 数据来源与许可
 
