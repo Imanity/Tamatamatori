@@ -1,6 +1,6 @@
 import { t } from "../../domain/i18n/locale";
 import { useRef, useState } from "react";
-import { readLibrary } from "../../domain/shots/shot-library";
+import { readLibrary, browserStorage, SHOT_LIBRARY_KEY } from "../../domain/shots/shot-library";
 import type { useShotLibrary } from "./useShotLibrary";
 
 export function LibraryTransfer({ store }: { store: ReturnType<typeof useShotLibrary> }) {
@@ -14,15 +14,8 @@ export function LibraryTransfer({ store }: { store: ReturnType<typeof useShotLib
     const link = document.createElement("a"); link.href = url; link.download = "tamatamatori-library.json"; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return <>
-    <button type="button" disabled={!store.writable} onClick={exportLibrary}>{t("导出机位库")}</button>
-    <button type="button" disabled={!store.writable} onClick={() => file.current?.click()}>{t("导入机位库")}</button>
-    <input ref={file} type="file" accept="application/json,.json" hidden aria-label={t("机位库文件")} onChange={async (event) => {
-      const selected = event.target.files?.[0]; event.target.value = "";
-      if (!selected) return;
-      try {
-        if (selected.size > 8_000_000) throw new Error("文件超过 8 MB");
-        const value = await selected.text(), parsed = JSON.parse(value);
+  const showImport = (value: string) => {
+        const parsed = JSON.parse(value);
         if (parsed.format !== "tamatamatori.library" || parsed.version !== 1 || !Array.isArray(parsed.shots)) throw new Error("不是机位库备份");
         const library = readLibrary({ getItem: () => value });
         if (library.phase !== "ready") throw new Error("机位库无法读取");
@@ -31,6 +24,21 @@ export function LibraryTransfer({ store }: { store: ReturnType<typeof useShotLib
         setText(value); setError("");
         setSummary(`${library.shots.length} 个可读机位，其中 ${duplicates} 个已有相同 id，将保留现有条目；${library.broken.length} 个无法读取的条目将保留以便恢复。`);
         dialog.current?.showModal();
+  };
+  const browserLibrary = store.cloud ? readLibrary(browserStorage()) : null;
+  return <>
+    {browserLibrary && browserLibrary.phase === "ready" && (browserLibrary.shots.length + browserLibrary.broken.length > 0) && <button type="button" disabled={!store.writable} onClick={() => {
+      try { const raw = JSON.parse(browserStorage()?.getItem(SHOT_LIBRARY_KEY) ?? "null"); showImport(JSON.stringify({ ...raw, format: "tamatamatori.library" })); }
+      catch (cause) { setError((cause as Error).message); }
+    }}>{t("合并此浏览器的机位")}</button>}
+    <button type="button" disabled={!store.writable} onClick={exportLibrary}>{t("导出机位库")}</button>
+    <button type="button" disabled={!store.writable} onClick={() => file.current?.click()}>{t("导入机位库")}</button>
+    <input ref={file} type="file" accept="application/json,.json" hidden aria-label={t("机位库文件")} onChange={async (event) => {
+      const selected = event.target.files?.[0]; event.target.value = "";
+      if (!selected) return;
+      try {
+        if (selected.size > 8_000_000) throw new Error("文件超过 8 MB");
+        showImport(await selected.text());
       } catch (cause) { setError((cause as Error).message); }
     }} />
     {error && <p role="alert">{t(error)}</p>}

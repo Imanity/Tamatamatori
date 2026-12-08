@@ -19,7 +19,7 @@ function harness(options = {}) {
 test('Sites MCP：发现、工具列表、格式、校验和输入错误；只读链接使用本站', async () => {
   const { handle, rpc, tool } = harness();
   assert.deepEqual((await rpc('server/discover')).result.supportedVersions, ['2026-07-28']);
-  assert.deepEqual((await rpc('tools/list')).result.tools.map(t => t.name), ['solve', 'validate_request', 'describe_format']);
+  assert.deepEqual((await rpc('tools/list')).result.tools.map(t => t.name), ['solve', 'validate_request', 'describe_format', 'list_shots', 'save_shot', 'rename_shot', 'delete_shot']);
   assert.equal((await tool('describe_format', { format: 'solve' })).content[0].text, 'solve-format.md');
   assert.match((await tool('describe_format', { schema: true })).content[0].text, /schema/);
   assert.equal((await tool('validate_request', { request })).structuredContent.canSearch, true);
@@ -82,5 +82,5 @@ test('Sites 正文限制：接收普通 JSON，拒绝无效与超大正文', asy
   const post = body => new Request(site, { method: 'POST', body });
   assert.deepEqual(await readJson(post('{"id":1}')), { id: 1 });
   await assert.rejects(() => readJson(post('{')), SyntaxError);
-  await assert.rejects(() => readJson(post('x'.repeat(65537))), /64 KiB/);
+  await assert.rejects(() => readJson(post('x'.repeat(65537))), /65536/);
 });

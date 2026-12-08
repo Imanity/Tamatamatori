@@ -2,18 +2,19 @@ import { Temporal } from '@js-temporal/polyfill';
 import { TOOLS } from '../../scripts/lib/solver-tools.mjs';
 import { parseShot, prepare, resultObject, search, validation } from '../../scripts/lib/solve-core.mjs';
 import { SOLVE_SCHEMA_FILE, SHOT_SCHEMA_FILE } from '../../src/domain/core/site.ts';
+import { SHOT_TOOLS, callShotTool, ShotError } from './shot-store.mjs';
 
 export const MAX_DAYS = 7;
 const MAX_BODY = 65536;
 const text = (value) => ({ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value) });
 const toolError = (message) => ({ content: [text(message)], isError: true });
 const structured = (value) => ({ content: [text(value)], structuredContent: value });
-const tools = TOOLS.map(tool => ({ ...tool, description: tool.description.replace('在本机运行', '在 Sites 云端运行') +
+const tools = [...TOOLS.map(tool => ({ ...tool, description: tool.description.replace('在本机运行', '在 Sites 云端运行') +
   (tool.name === 'solve' ? ' 日期每轮最多 7 个拍摄日；用 searchCoverage 查看完成范围，按 continuation 继续。truncated 只表示本轮结果数量截断。' : ''),
   inputSchema: tool.name === 'solve' ? { ...tool.inputSchema, properties: { ...tool.inputSchema.properties,
     offsetDays: { type: 'integer', minimum: 0, default: 0, description: '从原请求起始日期跳过多少个已完成拍摄日；使用上一轮 continuation 的值续查。' },
   } } : tool.inputSchema,
-}));
+})), ...SHOT_TOOLS];
 
 export function chunkPrepared(prepared, offsetDays = 0) {
   const time = prepared.composition.time;
@@ -34,7 +35,7 @@ export function chunkPrepared(prepared, offsetDays = 0) {
   };
 }
 
-export async function readJson(request) {
+export async function readJson(request, maxBody = MAX_BODY) {
   const reader = request.body?.getReader();
   if (!reader) throw new Error('缺少 JSON 请求正文');
   let bytes = 0;
@@ -44,7 +45,7 @@ export async function readJson(request) {
       const { value, done } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > MAX_BODY) throw new Error('请求超过 64 KiB');
+      if (bytes > maxBody) throw new Error(`请求超过 ${maxBody} 字节`);
       chunks.push(value);
     }
   } finally { await reader.cancel().catch(() => {}); }
@@ -56,8 +57,12 @@ export async function readJson(request) {
 
 export function createMcp({ environment, readFormat, site, now = () => Date.now(), timeoutMs = 60000 } = {}) {
   let busy = false;
-  async function call(name, args, requestSignal) {
+  async function call(name, args, requestSignal, context) {
     if (!args || typeof args !== 'object' || Array.isArray(args)) return toolError('arguments 应为对象');
+    if (SHOT_TOOLS.some(tool => tool.name === name)) {
+      try { return structured(await callShotTool(name, args, { ...context, site })); }
+      catch (error) { return toolError(error instanceof ShotError ? error.message : '云端机位库暂不可用，未保存'); }
+    }
     if (name === 'describe_format') {
       const format = args.format ?? 'solve';
       if (!['solve', 'shot'].includes(format) || (args.schema !== undefined && typeof args.schema !== 'boolean')) return toolError('format 或 schema 无效');
@@ -98,7 +103,7 @@ export function createMcp({ environment, readFormat, site, now = () => Date.now(
       return structured(result);
     } finally { clearTimeout(timeout); busy = false; }
   }
-  return async (message, signal) => {
+  return async (message, signal, context = {}) => {
     const id = message?.id ?? null;
     const response = (result) => ({ jsonrpc: '2.0', id, result });
     const error = (code, text) => ({ jsonrpc: '2.0', id, error: { code, message: text } });
@@ -110,7 +115,7 @@ export function createMcp({ environment, readFormat, site, now = () => Date.now(
     if (message.method === 'ping') return response({});
     if (message.method === 'tools/list') return response({ tools });
     if (message.method !== 'tools/call') return error(-32601, '未知方法');
-    try { return response(await call(message.params?.name, message.params?.arguments ?? {}, signal)); }
+    try { return response(await call(message.params?.name, message.params?.arguments ?? {}, signal, context)); }
     catch (failure) { return response(toolError(failure instanceof Error ? failure.message : String(failure))); }
   };
 }

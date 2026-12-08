@@ -10,17 +10,21 @@ import {
 import type { SavedShot, ShotLibrary } from "../../domain/shots/shot-library";
 import type { Shot } from "../../domain/shots/shot";
 import { LOCAL_MODE, localJson } from "../../io/local-client";
+import { CLOUD_MODE, CloudError, cloudJson } from "../../io/cloud-client";
+const REMOTE_MODE = LOCAL_MODE || CLOUD_MODE;
+const backendJson = CLOUD_MODE ? cloudJson : localJson;
 
 // Same-page instances (the shot menu and the 推算 panel's save) re-read after a write; `storage` only fires in other tabs.
 const LOCAL_CHANGE = "tamatamatori:shots";
 
 export function useShotLibrary() {
   const [storage] = useState(browserStorage);
-  const [library, setLibrary] = useState<ShotLibrary>(() => LOCAL_MODE ? { phase: "unavailable", shots: [], broken: [] } : readLibrary(storage));
+  const [library, setLibrary] = useState<ShotLibrary>(() => REMOTE_MODE ? { phase: "unavailable", shots: [], broken: [] } : readLibrary(storage));
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(LOCAL_MODE);
+  const [loading, setLoading] = useState(REMOTE_MODE);
   const [busy, setBusy] = useState(false);
   const revision = useRef<number | null>(null);
+  const owner = useRef<string | null>(null);
   const alive = useRef(true);
   const pending = useRef(false);
   const latest = useRef(library);
@@ -29,53 +33,75 @@ export function useShotLibrary() {
     alive.current = true;
     let serial = 0;
     const refresh = async () => {
-      if (!LOCAL_MODE) { setLibrary(readLibrary(storage)); return; }
+      if (!REMOTE_MODE) { setLibrary(readLibrary(storage)); return; }
       const id = ++serial;
       try {
-        const data = await localJson<{ version: number; revision: number; shots: unknown[] }>("/api/shots");
+        const data = await backendJson<{ version: number; revision: number; shots: unknown[]; user?: { id: string } }>("/api/shots");
         if (!alive.current || id !== serial) return;
+        if (pending.current) return;
+        if (CLOUD_MODE && owner.current !== data.user?.id) { revision.current = null; owner.current = data.user?.id ?? null; }
+        if (CLOUD_MODE && !owner.current) throw new CloudError("请先登录后使用云端机位库", 401);
         if (revision.current !== null && data.revision < revision.current) return;
         revision.current = data.revision;
         const next = readLibrary({ getItem: () => JSON.stringify(data) });
         latest.current = next;
         setLibrary(next);
+        setError("");
       } catch (cause) {
-        if (alive.current && id === serial) setError(`本地机位库无法读取：${(cause as Error).message}`);
+        if (alive.current && id === serial) {
+          if (CLOUD_MODE) {
+            revision.current = null;
+            if (cause instanceof CloudError && cause.status === 401) { owner.current = null; setLibrary({ phase: "unavailable", shots: [], broken: [] }); }
+          }
+          setError(`${CLOUD_MODE ? "云端" : "本地"}机位库无法读取：${(cause as Error).message}`);
+        }
       } finally { if (alive.current && id === serial) setLoading(false); }
     };
     // Another tab saved or deleted shots.
     const changed = (event: StorageEvent) => {
-      if (LOCAL_MODE) return;
+      if (REMOTE_MODE) return;
       if (event.key === null || event.key === SHOT_LIBRARY_KEY) setLibrary(readLibrary(storage));
     };
     const local = () => { void refresh(); };
-    if (LOCAL_MODE) void refresh();
-    const timer = LOCAL_MODE ? window.setInterval(local, 5000) : undefined;
+    const accountChanged = (event: Event) => {
+      if (!CLOUD_MODE || !owner.current || owner.current === (event as CustomEvent<string | null>).detail) return;
+      owner.current = null; revision.current = null;
+      setLibrary({ phase: "unavailable", shots: [], broken: [] });
+      void refresh();
+    };
+    if (REMOTE_MODE) void refresh();
+    const timer = REMOTE_MODE ? window.setInterval(local, 5000) : undefined;
     window.addEventListener("focus", local);
     window.addEventListener("storage", changed);
     window.addEventListener(LOCAL_CHANGE, local);
+    window.addEventListener("tamatamatori:account", accountChanged);
     return () => {
       alive.current = false;
       window.clearInterval(timer);
       window.removeEventListener("focus", local);
       window.removeEventListener("storage", changed);
       window.removeEventListener(LOCAL_CHANGE, local);
+      window.removeEventListener("tamatamatori:account", accountChanged);
     };
   }, [storage]);
   const commit = async (next: ShotLibrary) => {
     if (pending.current) return false;
-    if (LOCAL_MODE && revision.current === null) { setError("本地机位库尚未就绪，请重试"); return false; }
+    if (REMOTE_MODE && revision.current === null) { setError(CLOUD_MODE ? "云端机位库尚未就绪，请重新读取" : "本地机位库尚未就绪，请重试"); return false; }
     pending.current = true;
+    const startedOwner = owner.current;
     setBusy(true);
     try {
-      if (LOCAL_MODE) {
-        const result = await localJson<{ revision: number }>("/api/shots", {
+      if (REMOTE_MODE) {
+        const result = await backendJson<{ revision: number }>("/api/shots", {
           method: "PUT",
+          ...(CLOUD_MODE ? { headers: { "X-Tamatamatori-Account": owner.current ?? "" } } : {}),
           body: JSON.stringify({ version: 1, revision: revision.current, shots: [...next.shots, ...next.broken.map((entry) => entry.raw)] }),
         });
+        if (CLOUD_MODE && owner.current !== startedOwner) throw new CloudError("登录账号已变化，请重新读取机位库后保存", 409);
         revision.current = result.revision;
       } else writeLibrary(storage, next);
     } catch (cause) {
+      if (CLOUD_MODE) revision.current = null;
       setError((cause as Error).message);
       return false;
     } finally {
@@ -94,8 +120,10 @@ export function useShotLibrary() {
     error,
     loading,
     busy,
-    writable: !loading && !busy && library.phase === "ready" && (!LOCAL_MODE || revision.current !== null),
+    writable: !loading && !busy && library.phase === "ready" && (!REMOTE_MODE || revision.current !== null),
     local: LOCAL_MODE,
+    cloud: CLOUD_MODE,
+    remote: REMOTE_MODE,
     refresh: () => { setError(""); window.dispatchEvent(new Event(LOCAL_CHANGE)); },
     clearError: () => setError(""),
     async saveMany(shots: Shot[]): Promise<SavedShot[] | null> {

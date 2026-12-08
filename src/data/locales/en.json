@@ -2164,5 +2164,20 @@
   "；“我的位置”只在本机使用，不发送到任何服务": "; \"My location\" is only used locally and is not sent to any service.",
   "；在后台线程计算": ";Calculated in background thread",
   "；已限流，约 {0} 秒后恢复": "; The current has been limited and will be restored in about {0} seconds.",
-  "；接近免费上限": "; Close to free limit"
+  "；接近免费上限": "; Close to free limit",
+  "正在确认账号…": "Checking account…",
+  "登录": "Sign in",
+  "账号状态暂不可用": "Account status is temporarily unavailable",
+  "机位保存在当前账号的云端机位库": "Shots are saved to this account in the cloud",
+  "退出登录": "Sign out",
+  "使用 ChatGPT 登录": "Sign in with ChatGPT",
+  "正在读取云端机位库…": "Loading cloud shots…",
+  "合并此浏览器的机位": "Merge shots from this browser",
+  "云端机位库尚未就绪，请重新读取": "Cloud shots are not ready; reload the library",
+  "请先登录后使用云端机位库": "Sign in to use cloud shots",
+  "云端响应无效，请重新登录或稍后重试": "Invalid cloud response; sign in again or retry later",
+  "机位库已在其他设备修改，请重新读取后再保存": "Shots changed on another device; reload before saving",
+  "登录账号已变化，请重新读取机位库后保存": "The signed-in account changed; reload shots before saving",
+  "云端机位库暂不可用，未切换到浏览器存储": "Cloud shots are unavailable; browser storage was not substituted",
+  "云端机位库无法读取：{0}": "Could not read cloud shots: {0}"
 }
