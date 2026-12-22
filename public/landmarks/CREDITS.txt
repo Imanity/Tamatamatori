@@ -84,6 +84,18 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：b5d8df10a0ee579cc82dd35d3a1d94b40d13518b0a79dd4300b35fa2e586199f
 画面：已有独立验收记录
 
+神户港塔 / Kobe Port Tower · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
+许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：定位取 OpenFreeMap 建筑轮廓中心，按公开总高 108 m 对准避雷针。用三张实拍拟合环梁标高，北侧塔脚与跨港酒店参照估计首根主杆朝向为正东逆时针 10.25°。塔身有 16 重对称，屋顶和入口简化，机位与镜头参数有误差，未作测绘校准。
+参考：© OpenStreetMap contributors · OpenFreeMap 20261220_080001_pt https://www.openstreetmap.org/copyright；大林組 · 总高与钢管数 https://www.obayashi.co.jp/thinking/detail/back003.html；日本建設業連合会 · 外筒尺寸与扭转角 https://www.nikkenren.com/publication/ACe/ce/ace1107/bcs.html；神戸っ子 · 外筒结构与环梁数 https://kobecco.hpg.co.jp/110830/；神戸ポートタワー · 展望一层 https://www.kobe-port-tower.com/shop/gallery-360/；2024 年北侧近景 · 小田急4000系ファン，CC0 https://commons.wikimedia.org/wiki/File:リニューアル後の神戸ポートタワー.jpg；2019 年近景 · Balon Greyjoy，CC0 https://commons.wikimedia.org/wiki/File:20190901_Kobe_Port_Tower-1.jpg；2019 年跨港实拍 · Balon Greyjoy，CC0 https://commons.wikimedia.org/wiki/File:20190901_Kobe_Port_Tower_and_Maritime_Museum-1.jpg；2024 年改修后实拍，仅作复核 · Tokumeigakarinoaoshima，CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Kobe_port_tower_on_9th_November_2024.jpg；2015 年独立复核 · Tokumeigakarinoaoshima，CC0 https://commons.wikimedia.org/wiki/File:KOBE_PORT_TOWER.JPG
+清单：kobe-port-tower-v3.json
+资源 SHA-256：7e497250147ebc13cbc740ff921f0a87ca24887d3d573305465b5c0e15c5f19d
+画面：已有独立验收记录
+
 乐天世界塔 / Lotte World Tower
 作者：NanoRay
 作者页：https://sketchfab.com/NanoRay

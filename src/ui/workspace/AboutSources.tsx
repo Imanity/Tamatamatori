@@ -132,7 +132,7 @@ export function AboutSources() {
 
       <section aria-labelledby="about-landmarks-title">
         <h3 id="about-landmarks-title">{t("地标模型")}</h3>
-        <p>{t("社区外观模型，定位和朝向近似；无纹理、不透明共享光照，不提供测绘精度、玻璃透光或夜景灯光。")}</p>
+        <p>{t("地标包含社区模型与自制模型。位置和朝向为近似值。模型使用无纹理、不透明的统一光照，未模拟玻璃透光或夜景灯光。")}</p>
         <ul className="about-image-credits">
           {landmarks.map((model) => (
             <li key={model.id} data-landmark-credit={model.id}>

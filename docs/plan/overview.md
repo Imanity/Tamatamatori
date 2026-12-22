@@ -79,6 +79,8 @@ P1 已建立工作区、可调布局、地图手势和统一参数。P2 沿用�
 
 建筑体块、城市天际线与精细地标的资料和有限瓦片抽样见[可行性评估](buildings-feasibility.md)。普通建筑已按用户要求进入[首步原型](buildings.md)，后续[远景优化](building-distance.md)覆盖约 5 km；当前[地标远景](landmark-distance.md)把已接入地标独立扩至约 50 km，绘制预算调为 30 万面；摄影投影、统一遮挡和性能分别验收。首个无纹理[晴空塔地标](skytree-landmark.md)已独立接入，全球精细地标与照片级城市仍不纳入基础版承诺。
 
+现有 22 处无纹理地标，包括[21 处社区模型](landmark-batch.md)和[自建的神户港塔](kobe-port-tower.md)。Blender 自建与实拍校准的资料选择见[可行性评估](landmark-blender-feasibility.md)。神户港塔已完成本地接入与轮廓复核，针尖精度未达到试点目标。
+
 进入相应阶段前需回答：
 
 1. 哪种开源引擎组合能同时满足全球选点与摄影机位预览，是否需要两个渲染上下文？

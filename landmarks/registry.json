@@ -65,6 +65,15 @@
       "visualEvidence": "docs/plan/landmark-batch-evidence/empire-state-building-gpu.json"
     },
     {
+      "id": "kobe-port-tower",
+      "version": 3,
+      "recipeHash": "07de0c574aaa56e586f1aef73c94b6aed085f094806a7fd8ea85c8b858c1f392",
+      "assetSha256": "7e497250147ebc13cbc740ff921f0a87ca24887d3d573305465b5c0e15c5f19d",
+      "placementHash": "47cc69414e3ed70fac1c5c73a67e42aa04d4b11bbe76662b06ecdf11702f4ae1",
+      "visual": "verified",
+      "visualEvidence": "docs/plan/kobe-port-tower-evidence/gpu.json"
+    },
+    {
       "id": "lotte-world-tower",
       "version": 1,
       "recipeHash": "a8b37af21ca6081694a1388c4fdbc0bc8ac5923acf2cff575948d8b6dc9d0d9a",

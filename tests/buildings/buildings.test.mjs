@@ -341,6 +341,28 @@ const registeredModels=new Map(landmarks.map(target=>[target.id,{
   compressed:readFileSync(new URL('../../public/landmarks/'+target.asset.file,import.meta.url)),
   model:decodeLandmark(gunzipSync(readFileSync(new URL('../../public/landmarks/'+target.asset.file,import.meta.url))),target),
 }]));
+test("神户港塔的瞄准点位于避雷针中心，实拍复核与当前模型、朝向相符", () => {
+  const target = landmarks.find(t => t.id === "kobe-port-tower");
+  const calibration = JSON.parse(readFileSync(new URL("../../docs/plan/kobe-port-tower-evidence/calibration.json", import.meta.url)));
+  const recipe = JSON.parse(readFileSync(new URL("../../landmarks/recipes/kobe-port-tower.json", import.meta.url)));
+  assert.equal(calibration.sha256, target.asset.sha256);
+  assert.equal(calibration.yaw, recipe.frame.yawDegrees);
+  assert.equal(target.bounds.height, 108);
+  assert.equal(target.credit.author, "Tamatamatori");
+  assert.equal(target.credit.license, "CC BY 4.0");
+  assert.ok(landmarkPart(target, { z: 14, x: 14344, y: 6507 }, 994579212, 108, 0, target));
+  assert.ok(!landmarkPart(target, target.tile, 994579212, 108, 0,
+    { ...target, longitude: target.longitude + 0.001 }));
+  const { vertices } = registeredModels.get(target.id).model;
+  let east = 0, north = 0, count = 0;
+  for (let i = 0; i < vertices.length; i += 6) {
+    if (vertices[i + 2] < target.bounds.height - 0.001) continue;
+    east += vertices[i];
+    north += vertices[i + 1];
+    count++;
+  }
+  assert.ok(count > 0 && Math.hypot(east, north) / count < 0.001);
+});
 test('晴空塔静态模型有界解析，索引完整且高度634m，截断、错版本与越界被拒绝',()=>{
   assert.equal(model.indices.length/3,88581);assert.equal(model.vertices.length/6,65576);
   let top=-Infinity;for(let i=2;i<model.vertices.length;i+=6)top=Math.max(top,model.vertices[i]);close(top,634,.001);

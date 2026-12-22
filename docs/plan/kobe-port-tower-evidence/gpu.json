@@ -1,0 +1,226 @@
+{
+  "id": "kobe-port-tower",
+  "assetSha256": "7e497250147ebc13cbc740ff921f0a87ca24887d3d573305465b5c0e15c5f19d",
+  "placementHash": "47cc69414e3ed70fac1c5c73a67e42aa04d4b11bbe76662b06ecdf11702f4ae1",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/kobe-port-tower-evidence/harbor.jpg",
+    "docs/plan/kobe-port-tower-evidence/side.jpg",
+    "docs/plan/kobe-port-tower-evidence/north.jpg",
+    "docs/plan/kobe-port-tower-evidence/far.jpg",
+    "docs/plan/kobe-port-tower-evidence/fail.jpg",
+    "docs/plan/kobe-port-tower-evidence/mobile.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "harbor",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2200,
+        1440
+      ],
+      "states": [
+        {
+          "id": "kobe-port-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "osaka-castle",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 34.68045,
+        "longitude": 135.18516,
+        "heightAboveGround": 10
+      },
+      "view": {
+        "azimuth": 30.678981527990118,
+        "pitch": 8.897362515371723
+      },
+      "camera": {
+        "focalLength": 55,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z"
+    },
+    {
+      "name": "side",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2200,
+        1440
+      ],
+      "states": [
+        {
+          "id": "kobe-port-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "osaka-castle",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 34.6813,
+        "longitude": 135.1919,
+        "heightAboveGround": 12
+      },
+      "view": {
+        "azimuth": 287.2657130450999,
+        "pitch": 4.831617664118518
+      },
+      "camera": {
+        "focalLength": 75,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z"
+    },
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2200,
+        1440
+      ],
+      "states": [
+        {
+          "id": "kobe-port-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "osaka-castle",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 34.6858,
+        "longitude": 135.18672,
+        "heightAboveGround": 18
+      },
+      "view": {
+        "azimuth": 179.93041163158773,
+        "pitch": 5.840947499890831
+      },
+      "camera": {
+        "focalLength": 55,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z"
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2200,
+        1440
+      ],
+      "states": [
+        {
+          "id": "kobe-port-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "osaka-castle",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 34.6075,
+        "longitude": 135.2208,
+        "heightAboveGround": 35
+      },
+      "view": {
+        "azimuth": 339.4616292052683,
+        "pitch": 0.08221325357561286
+      },
+      "camera": {
+        "focalLength": 1000,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z"
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2200,
+        1440
+      ],
+      "states": [
+        {
+          "id": "kobe-port-tower",
+          "phase": "fallback"
+        },
+        {
+          "id": "osaka-castle",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 34.68045,
+        "longitude": 135.18516,
+        "heightAboveGround": 10
+      },
+      "view": {
+        "azimuth": 30.678981527990118,
+        "pitch": 8.897362515371723
+      },
+      "camera": {
+        "focalLength": 55,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z"
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "kobe-port-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "osaka-castle",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 34.68045,
+        "longitude": 135.18516,
+        "heightAboveGround": 10
+      },
+      "view": {
+        "azimuth": 30.678981527990118,
+        "pitch": 8.897362515371723
+      },
+      "camera": {
+        "focalLength": 55,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z"
+    }
+  ]
+}
