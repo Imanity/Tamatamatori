@@ -122,4 +122,6 @@ M45/M8/北美使用同一发布资料的原尺寸 TIFF，最终 RGB 保留高频
 
 ## 地标批量资源清单
 
-每个已接入模型的作者、原始来源、许可、加工说明及注册参考自动汇总于 [CREDITS.txt](public/landmarks/CREDITS.txt)，并由 About 提供原页面与衍生几何/清单下载。完整来源身份和变换参数随 `public/landmarks/*.json` 分发；源文件只留本地。新增东京塔为 [Void 的 Tokyo Tower](https://sketchfab.com/models/4f667743965e4260b451ad38efcc3712)，CC BY 4.0，去纹理、转换共同本地框架、按官方 333 m 总高缩放、近似定位并减面；[处理记录](public/landmarks/tokyo-tower-v1.json)与[衍生模型](public/landmarks/tokyo-tower-v1.ttlm.gz)保留该许可。其他待下载候选不属于已分发资源。后续接入以自动清单为准，无需逐模型改写 About 或许可总文件。
+每个已接入模型的作者、原始来源、许可、加工说明及注册参考自动汇总于 [CREDITS.txt](public/landmarks/CREDITS.txt)，并由 About 提供原页面与衍生几何/清单下载。完整来源身份和变换参数随 `public/landmarks/*.json` 分发，源文件只留本地。其他待下载候选不属于已分发资源。
+
+[东京塔对照记录](docs/plan/tokyo-tower.md)中的 v1 画面使用 [Void 的 Tokyo Tower](https://sketchfab.com/models/4f667743965e4260b451ad38efcc3712)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 去纹理、转换本地坐标、按 333 m 总高缩放、近似定位并减面，见[历史处理记录](https://github.com/Imanity/Tamatamatori/blob/bb0d1da37b2ce185d28482a9d1470040efa39f76/public/landmarks/tokyo-tower-v1.json)。当前分发的是 [Tamatamatori 独立制作的 v2](public/landmarks/tokyo-tower-v2.json)，同样采用 CC BY 4.0。

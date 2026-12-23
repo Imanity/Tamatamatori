@@ -2,43 +2,40 @@
   "schemaVersion": 1,
   "id": "tokyo-tower",
   "name": "东京塔",
-  "version": 1,
+  "version": 2,
   "source": {
-    "sha256": "2a11d6e9e188257913cfd69cd89ad8b924819d65648931e384d741df225a2f3f",
-    "filename": "tokyo_tower.glb",
-    "title": "Tokyo Tower",
-    "author": "Void",
-    "authorPage": "https://sketchfab.com/Void.com",
-    "page": "https://sketchfab.com/models/4f667743965e4260b451ad38efcc3712",
+    "sha256": "39ee04a44e2355f0e3306403559c64ea358c32c1bd097e4035fdcc9910955909",
+    "filename": "tokyo-tower.glb",
+    "title": "Tokyo Tower · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "用户通过正式入口手动下载的 Void 模型；作者未说明更上游制作资料，未独立认证。"
+    "upstreamNotes": "项目自制。scripts/build-tokyo-tower.py 在 Blender 5.3.1 中按公开结构尺寸生成，实拍仅用于量测和复核。钢架、平台、设备及天线简化，无照片贴图。"
   },
   "frame": {
-    "space": "local",
+    "space": "world",
     "axes": [
       "+x",
-      "+y",
-      "+z"
+      "-z",
+      "+y"
     ],
     "center": [
-      -0.31752777099609375,
-      -0.27332305908203125
+      0,
+      0
     ],
     "height": 333,
-    "heightReference": "https://www.tokyotower.co.jp/index.html",
-    "yawDegrees": 56.25,
-    "requireSharedTransform": true,
+    "heightReference": "https://kunishitei.bunka.go.jp/heritage/detail/101/00009591",
+    "yawDegrees": 56.34,
+    "requireSharedTransform": false,
     "normalizeNormals": true
   },
   "processing": {
-    "targetTriangles": 40000,
-    "maxErrorMetres": 0.02,
+    "targetTriangles": 42970,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true,
-    "positionMergeTolerance": 0.00001,
-    "normalMergeTolerance": 0.0001,
-    "permissive": true
+    "weld": false
   },
   "geo": {
     "latitude": 35.65859076767638,
@@ -61,8 +58,28 @@
         "base": 0
       },
       {
+        "id": 171335730,
+        "height": 66,
+        "base": 0
+      },
+      {
+        "id": 171335740,
+        "height": 77,
+        "base": 0
+      },
+      {
+        "id": 171335750,
+        "height": 88,
+        "base": 0
+      },
+      {
         "id": 171335763,
         "height": 97,
+        "base": 0
+      },
+      {
+        "id": 171335770,
+        "height": 106,
         "base": 0
       },
       {
@@ -76,16 +93,48 @@
         "base": 120
       },
       {
-        "id": 3156575192,
+        "id": 3156575190,
         "height": 150,
         "base": 0
       }
     ],
-    "registration": "锚点与四脚参考 © OpenStreetMap contributors；本地 Z 轴向上，忽略作者共同放置的倾斜与非均匀缩放，按官方总高 333 m 统一尺度。四脚中心拟合朝向 56.25°，RMS 约 2.12 m，存在近似对称朝向歧义；保留 FootTown 普通体块。CPU 检查不代替画面与实景核验。",
+    "registration": "沿用塔身中心，塔脚间距 80 m、总高 333 m。按四脚相对中心的方向拟合，本地 X 轴自正东逆时针 56.34°，四重对称。保留 FootTown 普通体块。两张照片估算钢架半跨，另两张复核轮廓，未验证绝对机位和地面高程。",
     "references": [
       {
-        "title": "© OpenStreetMap contributors，四处塔脚及塔身分部",
+        "title": "© OpenStreetMap contributors · OpenFreeMap 20261220_080001_pt",
         "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "日本文化厅 · 高度与脚间距",
+        "url": "https://kunishitei.bunka.go.jp/heritage/detail/101/00009591"
+      },
+      {
+        "title": "宮地技報 No.18 · 图 1 塔身、展望台与天线标高",
+        "url": "https://www.miyaji-eng.co.jp/technology/newsletter/media/18/no18-p085-091.pdf#page=2"
+      },
+      {
+        "title": "宮地技報 No.28 · 图 1 结构分段与桅杆",
+        "url": "https://www.miyaji-eng.co.jp/technology/newsletter/media/28/no28-p064-070.pdf#page=2"
+      },
+      {
+        "title": "东京塔尺寸 · 两层主展望台标高",
+        "url": "https://kiti.main.jp/Tower/tower3.htm"
+      },
+      {
+        "title": "2026 年 5 月 3 日量测 · ノボホショコロトソ，CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_2026-05-03_01.jpg"
+      },
+      {
+        "title": "2015 年量测 · Tokumeigakarinoaoshima，CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_(3).JPG"
+      },
+      {
+        "title": "2023 年远摄，仅复核 · Akonnchiroll，CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_2023.jpg"
+      },
+      {
+        "title": "2026 年 5 月 4 日，仅复核 · ノボホショコロトソ，CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_2026-05-04.jpg"
       }
     ]
   },

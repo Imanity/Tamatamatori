@@ -183,12 +183,12 @@
     },
     {
       "id": "tokyo-tower",
-      "version": 1,
-      "recipeHash": "78fb88ee03ce95cce05acff97ef6874c7ef9d3f31860b31fed87dc1f7cc1161f",
-      "assetSha256": "949cdec080264efd466e8acb2057ef2b3e6d945536744d6e3f6d8c952a7f088b",
-      "placementHash": "5176da3bc5ed4d5e4999fe2b4a2b21b42410bdbbd9e1daa18c24585e9bb7dab9",
+      "version": 2,
+      "recipeHash": "66d23649593692fd836ff2c3e8831617fb236fb68f41dbf71938dc1abbf91786",
+      "assetSha256": "eb6840a1b0d89028e308cb7e9e0b6c921d2ae0d4252cf96fc765b9fa0431135d",
+      "placementHash": "3c0302629f6b4fb736cb658e3ffcb5c493e123610ce2fb3204cee0e689c478fa",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/tokyo-tower-gpu.json"
+      "visualEvidence": "docs/plan/tokyo-tower-evidence/gpu.json"
     },
     {
       "id": "willis-tower",

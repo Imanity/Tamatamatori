@@ -437,10 +437,36 @@ test('上海中心只替换已确认三处塔身并保留邻楼，失败独立�
   }finally{globalThis.fetch=original;clearBuildingCache();}
 });
 
-test('东京塔替换七类塔身但保留 FootTown，晴空塔可在同一场景独立应用',async()=>{
+test("东京塔 Blender 模型的瞄准点、朝向与实拍复核记录和当前成品一致", () => {
+  const recipe = JSON.parse(readFileSync(new URL("../../landmarks/recipes/tokyo-tower.json", import.meta.url)));
+  const result = JSON.parse(readFileSync(new URL("../../docs/plan/tokyo-tower-evidence/calibration.json", import.meta.url)));
+  assert.equal(tokyoTower.asset.sha256, result.v2.sha256);
+  assert.equal(tokyoTower.credit.author, "Tamatamatori");
+  assert.equal(tokyoTower.credit.license, "CC BY 4.0");
+  assert.equal(tokyoTower.bounds.height, 333);
+  assert.equal(recipe.frame.yawDegrees, result.yaw);
+  assert.ok(result.v2.validationPixels.median < result.v1.validationPixels.median);
+  const { vertices } = registeredModels.get(tokyoTower.id).model;
+  let count = 0, east = 0, north = 0;
+  for (let i = 0; i < vertices.length; i += 6) {
+    if (vertices[i + 2] < 332.999) continue;
+    count++;
+    east += vertices[i];
+    north += vertices[i + 1];
+  }
+  assert.ok(count > 0 && Math.hypot(east, north) / count < 0.001);
+});
+
+test('东京塔替换十一类塔身但保留 FootTown，晴空塔可在同一场景独立应用',async()=>{
   const original=globalThis.fetch,target=tokyoTower,meta={maxzoom:14,tiles:['https://example.test/planet/tokyo/{z}/{x}/{y}.pbf'],vector_layers:[{id:'building'}]};
   const x=Math.round(((target.longitude+180)/360*2**14-target.tile.x)*8192),y=Math.round(((1-Math.asinh(Math.tan(target.latitude*Math.PI/180))/Math.PI)/2*2**14-target.tile.y)*8192);
-  const parts=target.parts.map(p=>({...p,rings:[rectangle(x-2,y-2,4,4)]}));parts.push({id:42473133,height:20,base:0,rings:[rectangle(x-40,y-30,80,60)]});
+  // 独立固定 OpenFreeMap 20261220_080001_pt 的 14/14551/6452 塔身签名，轮廓用合成矩形。
+  const parts = [
+    [12449670040,7], [12449670080,40], [171335723,53], [171335730,66],
+    [171335740,77], [171335750,88], [171335763,97], [171335770,106],
+    [171335783,120], [3138152462,130,120], [3156575190,150],
+  ].map(([id,height,base=0])=>({id,height,base,rings:[rectangle(x-2,y-2,4,4)]}));
+  parts.push({id:42473133,height:20,base:0,rings:[rectangle(x-40,y-30,80,60)]});
   globalThis.fetch=async url=>new Response(String(url).endsWith('meta')?JSON.stringify(meta):String(url).endsWith(`/14/${target.tile.x}/${target.tile.y}.pbf`)?fixture(parts):fixture([]));
   try{
     clearBuildingCache();const result=await loadBuildings(target,'https://example.test/meta','dem',new AbortController().signal,async()=>({height:12}),async item=>registeredModels.get(item.id).model);
