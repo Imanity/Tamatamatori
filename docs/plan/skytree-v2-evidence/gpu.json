@@ -1,0 +1,303 @@
+{
+  "id": "tokyo-skytree",
+  "assetSha256": "ca30a6961dbd89285cc8c16837f073dca00dde6c48ad3d6bcf3fbf0ddf65ef5e",
+  "placementHash": "5035670959e4afd317d6011d53640505b52c6d25bcd80f002ad5e1b214d94c88",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/skytree-v2-evidence/north.jpg",
+    "docs/plan/skytree-v2-evidence/park.jpg",
+    "docs/plan/skytree-v2-evidence/east.jpg",
+    "docs/plan/skytree-v2-evidence/river.jpg",
+    "docs/plan/skytree-v2-evidence/close.jpg",
+    "docs/plan/skytree-v2-evidence/far.jpg",
+    "docs/plan/skytree-v2-evidence/fail.jpg",
+    "docs/plan/skytree-v2-evidence/mobile.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "tokyo-skytree",
+          "phase": "applied"
+        },
+        {
+          "id": "tokyo-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 35.7218,
+        "longitude": 139.80847,
+        "heightAboveGround": 110
+      },
+      "view": {
+        "azimuth": 171.1313843524979,
+        "pitch": 8.651641669209171
+      },
+      "camera": {
+        "focalLength": 66,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z"
+    },
+    {
+      "name": "park",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "tokyo-skytree",
+          "phase": "applied"
+        },
+        {
+          "id": "tokyo-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 35.69924,
+        "longitude": 139.81514,
+        "heightAboveGround": 60
+      },
+      "view": {
+        "azimuth": 341.5455459988471,
+        "pitch": 11.226617334311035
+      },
+      "camera": {
+        "focalLength": 63,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z"
+    },
+    {
+      "name": "east",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "tokyo-skytree",
+          "phase": "applied"
+        },
+        {
+          "id": "tokyo-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 35.70891,
+        "longitude": 139.8269,
+        "heightAboveGround": 26
+      },
+      "view": {
+        "azimuth": 274.92058612256454,
+        "pitch": 10.967646775621109
+      },
+      "camera": {
+        "focalLength": 74,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "river",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "tokyo-skytree",
+          "phase": "applied"
+        },
+        {
+          "id": "tokyo-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 35.71087,
+        "longitude": 139.79864,
+        "heightAboveGround": 10
+      },
+      "view": {
+        "azimuth": 94.78305039257879,
+        "pitch": 15.339912218057611
+      },
+      "camera": {
+        "focalLength": 55,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "close",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "tokyo-skytree",
+          "phase": "applied"
+        },
+        {
+          "id": "tokyo-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 35.71087,
+        "longitude": 139.79864,
+        "heightAboveGround": 22
+      },
+      "view": {
+        "azimuth": 94.78305039260425,
+        "pitch": 14.755368963762713
+      },
+      "camera": {
+        "focalLength": 131,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "tokyo-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "tokyo-skytree",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 35.7139,
+        "longitude": 139.7342,
+        "heightAboveGround": 190
+      },
+      "view": {
+        "azimuth": 93.51240154910238,
+        "pitch": 0.9680664739874323
+      },
+      "camera": {
+        "focalLength": 350,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z"
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "tokyo-skytree",
+          "phase": "fallback"
+        },
+        {
+          "id": "tokyo-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 35.71087,
+        "longitude": 139.79864,
+        "heightAboveGround": 10
+      },
+      "view": {
+        "azimuth": 94.78305039257879,
+        "pitch": 15.339912218057611
+      },
+      "camera": {
+        "focalLength": 55,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z",
+      "aborted": "skytree-v2.ttlm.gz"
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "tokyo-skytree",
+          "phase": "applied"
+        },
+        {
+          "id": "tokyo-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 35.71087,
+        "longitude": 139.79864,
+        "heightAboveGround": 10
+      },
+      "view": {
+        "azimuth": 94.78305039257879,
+        "pitch": 15.339912218057611
+      },
+      "camera": {
+        "focalLength": 55,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T02:00:00Z",
+      "occluded": true
+    }
+  ]
+}

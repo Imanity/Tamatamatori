@@ -334,7 +334,7 @@ test("建筑绘制失败清理网格并报告独立错误，单独重试恢复",
   assert.equal(reports.at(-1).phase,"ready");assert.ok(resources.size>0);layer.onRemove();assert.equal(resources.size,0);
 });
 
-const landmarkCompressed=readFileSync(new URL('../../public/landmarks/skytree-v1.ttlm.gz',import.meta.url));
+const landmarkCompressed=readFileSync(new URL('../../public/landmarks/'+skytree.asset.file,import.meta.url));
 const landmarkBytes=gunzipSync(landmarkCompressed),model=decodeLandmark(landmarkBytes);
 const landmarkStatus=(result,target=skytree)=>result.status.landmarks?.find(item=>item.id===target.id);
 const registeredModels=new Map(landmarks.map(target=>[target.id,{
@@ -363,8 +363,35 @@ test("神户港塔的瞄准点位于避雷针中心，实拍复核与当前模�
   }
   assert.ok(count > 0 && Math.hypot(east, north) / count < 0.001);
 });
+test("晴空塔三角形基座与屋顶中心对准塔轴，实拍复核绑定当前资源", () => {
+  const result = JSON.parse(readFileSync(new URL("../../docs/plan/skytree-v2-evidence/calibration.json", import.meta.url)));
+  const recipe = JSON.parse(readFileSync(new URL("../../landmarks/recipes/tokyo-skytree.json", import.meta.url)));
+  assert.equal(result.v2.sha256, skytree.asset.sha256);
+  assert.equal(result.yaw, recipe.frame.yawDegrees);
+  assert.equal(skytree.credit.author, "Tamatamatori");
+  assert.equal(skytree.credit.license, "CC BY 4.0");
+  assert.ok(result.v2.validationPixels.median < result.v1.validationPixels.median);
+  const v = model.vertices;
+  let top = 0, east = 0, north = 0;
+  const feet = new Set();
+  for (let j = 0; j < v.length; j += 6) {
+    if (v[j+2] > 633.999) {
+      top++;
+      east += v[j];
+      north += v[j+1];
+    }
+    // 分离外围三组塔脚与中央心柱、电梯井道。
+    if (v[j+2] > 0.001 || Math.hypot(v[j], v[j+1]) < 25) continue;
+    const angle = Math.atan2(v[j+1], v[j]) * 180 / Math.PI;
+    const sector = Math.round((angle - result.yaw) / 120);
+    assert.ok(Math.abs(angle - result.yaw - sector * 120) < 19);
+    feet.add((sector+3)%3);
+  }
+  assert.equal(feet.size, 3);
+  assert.ok(top > 0 && Math.hypot(east, north) / top < 0.001);
+});
 test('晴空塔静态模型有界解析，索引完整且高度634m，截断、错版本与越界被拒绝',()=>{
-  assert.equal(model.indices.length/3,88581);assert.equal(model.vertices.length/6,65576);
+  assert.equal(model.indices.length/3,64416);assert.equal(model.vertices.length/6,64788);
   let top=-Infinity;for(let i=2;i<model.vertices.length;i+=6)top=Math.max(top,model.vertices[i]);close(top,634,.001);
   assert.throws(()=>decodeLandmark(landmarkBytes.subarray(0,-4)));
   for(const [offset,value] of [[4,2],[8,80001],[16,8],[landmarkBytes.length-4,80000]]){const bad=Buffer.from(landmarkBytes);bad.writeUInt32LE(value,offset);assert.throws(()=>decodeLandmark(bad));}
@@ -520,17 +547,20 @@ test('地标局部ENU转换与独立ECEF矩阵相符，保留远景曲率及三�
   const part=skytree.parts[0];assert.ok(skytreePart(skytree.tile,part.id,part.height,part.base,skytree));
   assert.ok(!skytreePart(skytree.tile,part.id,part.height,part.base,{longitude:139.8,latitude:35.7}));assert.ok(!skytreePart(skytree.tile,part.id,351,part.base,skytree));
 });
-test('晴空塔确认三分部后替换并保留邻楼，共用全场面数预算；模型失败及对应变化回退',async()=>{
+test('晴空塔确认四分部后替换并保留邻楼，共用全场面数预算；模型失败及对应变化回退',async()=>{
   const original=globalThis.fetch,metadata={maxzoom:14,tiles:['https://example.test/planet/v1/{z}/{x}/{y}.pbf'],vector_layers:[{id:'building'}]};
   const x=Math.round(((skytree.longitude+180)/360*2**14-skytree.tile.x)*8192),y=Math.round(((1-Math.asinh(Math.tan(skytree.latitude*Math.PI/180))/Math.PI)/2*2**14-skytree.tile.y)*8192);
-  const parts=skytree.parts.map(p=>({...p,rings:[rectangle(x-8,y-8,16,16)]}));parts.push({height:40,base:0,rings:[rectangle(x+120,y,40,40)]});
+  // © OpenStreetMap contributors，OpenFreeMap 20261220_080001_pt 实际分部和合成轮廓。
+  const parts = [[3623514152,350,290],[2882691482,450,0],[5579385930,497,0],[3623514142,634,0]]
+    .map(([id,height,base])=>({id,height,base,rings:[rectangle(x-8,y-8,16,16)]}));
+  parts.push({height:40,base:0,rings:[rectangle(x+120,y,40,40)]});
   let change=false;globalThis.fetch=async url=>new Response(String(url).endsWith('meta')?JSON.stringify(metadata):String(url).endsWith('/14/14554/6450.pbf')?fixture(change?parts.slice(1):parts):fixture([]));
   const elevation=async()=>({height:7}),signal=new AbortController().signal;
   try{
     clearBuildingCache();let result=await loadBuildings(skytree,'https://example.test/meta','dem',signal,elevation,async()=>model);
     assert.equal(landmarkStatus(result).phase,'applied');assert.equal(result.status.polygons,1);assert.equal(result.meshes.filter(m=>m.anchor).length,1);assert.ok(result.status.triangles<=BUILDING_MAX_TRIANGLES);assert.equal(result.meshes.find(m=>m.anchor).anchor.ellipsoidalHeight,7);
-    result=await loadBuildings(skytree,'https://example.test/meta','dem',signal,elevation,async()=>{throw new Error('network');});assert.equal(landmarkStatus(result).phase,'fallback');assert.equal(result.status.polygons,4);assert.ok(!result.meshes.some(m=>m.anchor));
-    change=true;clearBuildingCache();result=await loadBuildings(skytree,'https://example.test/meta','dem',signal,elevation,async()=>{throw new Error('must not load');});assert.equal(landmarkStatus(result).phase,'fallback');assert.equal(result.status.polygons,3);
+    result=await loadBuildings(skytree,'https://example.test/meta','dem',signal,elevation,async()=>{throw new Error('network');});assert.equal(landmarkStatus(result).phase,'fallback');assert.equal(result.status.polygons,5);assert.ok(!result.meshes.some(m=>m.anchor));
+    change=true;clearBuildingCache();result=await loadBuildings(skytree,'https://example.test/meta','dem',signal,elevation,async()=>{throw new Error('must not load');});assert.equal(landmarkStatus(result).phase,'fallback');assert.equal(result.status.polygons,4);
   }finally{globalThis.fetch=original;clearBuildingCache();}
 });
 test('实际图层同时绘制索引地标与普通体块，索引归属VAO并回收全部资源',async()=>{
@@ -558,7 +588,9 @@ test('地标50公里上限不扩大普通瓦片窗口，曲率使远处基座下
 test('较大预算在保留地标的同时增加普通建筑，仍受面数和轮廓点双重上限约束',()=>{
   const candidates=Array.from({length:30000},(_,i)=>({id:String(i),height:20,points:5,triangles:10,east:(i%20)*200,north:Math.floor(i/20)%20*200,footprint:10}));
   const old=selectBuildings(candidates,80000,120000-model.indices.length/3),next=selectBuildings(candidates,BUILDING_MAX_POINTS,BUILDING_MAX_TRIANGLES-model.indices.length/3);
-  assert.ok(next.selected.length>old.selected.length*5);assert.ok(next.points<=BUILDING_MAX_POINTS);assert.ok(next.triangles+model.indices.length/3<=BUILDING_MAX_TRIANGLES);assert.ok(next.limited);
+  assert.equal(old.selected.length,Math.floor((120000-model.indices.length/3)/10));
+  assert.equal(next.selected.length,Math.floor((BUILDING_MAX_TRIANGLES-model.indices.length/3)/10));
+  assert.ok(next.selected.length>old.selected.length);assert.ok(next.points<=BUILDING_MAX_POINTS);assert.ok(next.triangles+model.indices.length/3<=BUILDING_MAX_TRIANGLES);assert.ok(next.limited);
   const pointBound=selectBuildings(candidates,100,BUILDING_MAX_TRIANGLES);assert.equal(pointBound.points,100);
 });
 

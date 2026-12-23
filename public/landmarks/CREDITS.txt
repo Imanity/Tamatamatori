@@ -228,16 +228,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：353ed72bc4e9018a6d358bdb00f5068c50c6812251f42481a1d8c3426b61d84a
 画面：已有独立验收记录
 
-晴空塔 / Tokyo Skytree, Japan
-作者：Noah (smiN5214)
-作者页：https://sketchfab.com/smiN5214
-来源：https://sketchfab.com/3d-models/tokyo-skytree-japan-b4d347b8703f45f48ea8d5fe45d454b9
+晴空塔 / Tokyo Skytree · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：机位参考 © OpenStreetMap contributors。朝向参考国土交通省 Project PLATEAU 东京都墨田区 2025 LOD2.1 的 30/100/200 m 水平轮廓，对称轮廓 RMS 约 6.48 m，存在 120° 对称歧义；仅为近似注册。地面采用同源 DEM，不套固定高程偏移。
-参考：国土交通省 Project PLATEAU 东京都墨田区 2025 LOD2.1 水平轮廓，仅用于近似朝向 https://www.mlit.go.jp/plateau/site-policy/
-清单：skytree-v1.json
-资源 SHA-256：4ee6a8d802db2ccf0538add4ff7f3b54e21237e4cd36267e7a487852305848cd
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：沿用 OpenFreeMap 塔尖锚点。以国土交通省 Project PLATEAU 墨田区 2025 LOD2.1 的 100 和 200 m 水平切片拟合塔脚正三角形，首角自正东顺时针 23.79°，有 120° 对称歧义。参考两张实拍定标外观，另两张复核。地面使用同源高程，绝对位置和塔顶细节为近似值。
+参考：© OpenStreetMap contributors · OpenFreeMap 20261220_080001_pt https://www.openstreetmap.org/copyright；国土交通省 Project PLATEAU 东京都墨田区 2025 LOD2.1 水平轮廓，仅用于近似朝向 https://www.mlit.go.jp/plateau/site-policy/；东京晴空塔 · 塔脚、合龙高度、天望甲板和天望回廊 https://www.tokyo-skytree.jp/group/pre-learning/skytree/construction/parts.php；东京晴空塔 · 结构与主钢管 https://www.tokyo-skytree.jp/about/spec/structure/；日本制铁 · 塔体与水平剖面图 https://www.nipponsteel.com/news/old_nsc/news/data/20101216102856_1.pdf#page=2；日本溶接協会 · 24 边及 6 边塔体 https://www-it.jwes.or.jp/rumpes/rumpes026-03.pdf#page=10；大林组 · 497 m 平台与顶端制振机房 https://www.obayashi.co.jp/solution_technology/detail/skytree23.html；2023 年隅田川实拍 · Akonnchiroll，CC0 https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_2023.jpg；2024 年桥上实拍 · Adrian Kauz，CC BY 4.0 https://commons.wikimedia.org/wiki/File:View_towards_Tokyo_Skytree,_Komata_Bridge,_Tokyo,_Japan,_2024-01-01.jpg；2019 年北とぴあ，仅复核 · Cheng-en Cheng from Taichung City, Taiwan，CC BY-SA 2.0 https://commons.wikimedia.org/wiki/File:Tokyo_Sky_Tree_viewed_from_Hoku_Topia_2019-05-04.jpg；2014 年南侧，仅复核 · Kakidai，CC BY-SA 3.0 https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_2014_Ⅲ.jpg
+清单：skytree-v2.json
+资源 SHA-256：ca30a6961dbd89285cc8c16837f073dca00dde6c48ad3d6bcf3fbf0ddf65ef5e
 画面：已有独立验收记录
 
 东京塔 / Tokyo Tower · Blender

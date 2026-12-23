@@ -4,13 +4,12 @@
 """
 
 import argparse
-import gzip
-import hashlib
 import json
 import subprocess
 from pathlib import Path
 
 import numpy as np
+from landmark_photo import evaluate
 from scipy.optimize import least_squares
 
 root = Path(__file__).resolve().parents[1]
@@ -140,56 +139,6 @@ def registration():
     return yaw, round(float(rms), 2)
 
 
-def stats(e):
-    v = abs(np.asarray(e).ravel())
-    return {
-        "median": round(float(np.median(v)), 2),
-        "p95": round(float(np.percentile(v, 95)), 2),
-        "maximum": round(float(v.max()), 2),
-    }
-
-
-def evaluate(data, poses, yaw):
-    mesh = gzip.decompress(data)
-    nv, ni = map(int, np.frombuffer(mesh, dtype="<u4", offset=8, count=2))
-    v = np.frombuffer(mesh, dtype="<f4", offset=32, count=nv * 6).reshape(-1, 6)[:, :3].astype(float)
-    tri = np.frombuffer(mesh, dtype="<u4", offset=32 + nv * 24, count=ni).reshape(-1, 3)
-    a, b = tri.ravel(), np.roll(tri, -1, axis=1).ravel()
-    # 两版均消去同一个真北旋转，保留原有摆放差。
-    u = (v[:, 0] + 1j * v[:, 1]) * np.exp(-1j * np.radians(yaw))
-    z = v[:, 2]
-    tip = z > 332.999
-    samples = {}
-    for i, p in poses.items():
-        x, y = project(i, p, u.real, u.imag, z)
-        offset = []
-        for row, left, right in images[i]["edges"]:
-            hit = (y[a] < row) != (y[b] < row)
-            start, end = a[hit], b[hit]
-            xx = x[start] + (x[end] - x[start]) * (row - y[start]) / (y[end] - y[start])
-            offset.append([xx.min() - left, xx.max() - right])
-        pred = np.array([x[tip].mean(), y[tip].mean()])
-        # 比较相机坐标系中的单位视线，避免直接按水平视场换算画面边缘的像素。
-        centre = np.array(images[i]["size"]) / 2
-        rays = np.array([np.r_[point - centre, p[2]] for point in (pred, images[i]["tip"])])
-        ray1, ray2 = rays / np.linalg.norm(rays, axis=1, keepdims=True)
-        samples[i] = {
-            "tip": pred.round(2).tolist(),
-            "tipError": round(float(np.linalg.norm(pred - images[i]["tip"])), 2),
-            "tipDegrees": round(float(np.degrees(np.arccos(np.clip(ray1 @ ray2, -1, 1)))), 4),
-            "edgePixels": stats(offset),
-            "edgeOffsets": np.round(offset, 2).tolist(),
-        }
-    agg = np.concatenate([np.array(samples[i]["edgeOffsets"]).ravel() for i in test])
-    return {
-        "sha256": hashlib.sha256(data).hexdigest(),
-        "triangles": ni // 3,
-        "bytes": len(data),
-        "validationPixels": stats(agg),
-        "images": samples,
-    }
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path)
@@ -218,8 +167,8 @@ def main():
         "training": train,
         "validation": test,
         "poses": {i: p.round(6).tolist() for i, p in poses.items()},
-        "v1": evaluate(baseline, poses, yaw),
-        "v2": evaluate(current, poses, yaw),
+        "v1": evaluate(baseline, poses, images, test, project, yaw=yaw),
+        "v2": evaluate(current, poses, images, test, project, yaw=yaw),
     }
     report = json.dumps(result, indent=2)
     if args.output:

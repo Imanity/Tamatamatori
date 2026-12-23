@@ -120,7 +120,7 @@ test('建筑分组显示加载进度、范围与精模朝向，不显示缓存�
   assert.match(readout().textContent,/读取 OSM 建筑 25%/);
   assert.match(readout().querySelector('[data-landmark-id="tokyo-skytree"]').textContent,/加载中/);
   await settle(()=>layer.report({...layer.status,phase:'ready',progress:undefined,coverage:3200,candidates:500,polygons:200,
-    landmarks:[{id:'tokyo-skytree',phase:'applied',distance:4500,ground:5,triangles:88581,message:''},{id:'tokyo-tower',phase:'fallback',reason:'budget',distance:9000,message:''}]}));
+    landmarks:[{id:'tokyo-skytree',phase:'applied',distance:4500,ground:5,triangles:64416,message:''},{id:'tokyo-tower',phase:'fallback',reason:'budget',distance:9000,message:''}]}));
   const text=readout().textContent;
   assert.equal(readout().querySelector('progress'),null);
   assert.match(text,/约 3\.2 km 内（已达瓦片数量上限）/);assert.match(text,/已省略 300 个/);assert.match(text,/已加载 1 \/ 2/);

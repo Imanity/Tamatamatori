@@ -100,7 +100,7 @@ M45/M8/北美使用同一发布资料的原尺寸 TIFF，最终 RGB 保留高频
 
 ## 晴空塔无纹理地标
 
-[Tokyo Skytree, Japan](https://sketchfab.com/3d-models/tokyo-skytree-japan-b4d347b8703f45f48ea8d5fe45d454b9)，作者 [Noah (smiN5214)](https://sketchfab.com/smiN5214)，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。通过正式下载取得 GLB，衍生模型去掉纹理、UV、切线与材质，采用不透明共享光照，转换局部坐标、按 634 m 总高归一化、近似注册朝向并减面。衍生资源继续采用 CC BY 4.0；[来源和处理参数](public/landmarks/skytree-v1.json)、[压缩几何](public/landmarks/skytree-v1.ttlm.gz)随应用提供，About 含对应下载链接。模型并非测绘资料，作者上游制作来源未独立认证。
+[晴空塔对照记录](docs/plan/skytree-v2.md)中的 v1 画面使用 [Tokyo Skytree, Japan](https://sketchfab.com/3d-models/tokyo-skytree-japan-b4d347b8703f45f48ea8d5fe45d454b9)，作者 [Noah (smiN5214)](https://sketchfab.com/smiN5214)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 去纹理、转换局部坐标、按 634 m 总高缩放、近似定位并减面，见[历史处理记录](https://github.com/Imanity/Tamatamatori/blob/dcc61bff1016c7ee79699e6d9c98ccb1b57d2a02/public/landmarks/skytree-v1.json)。当前分发的是 [Tamatamatori 独立制作的 v2](public/landmarks/skytree-v2.json)，同样采用 CC BY 4.0。关于模型的来源与署名、[压缩几何](public/landmarks/skytree-v2.ttlm.gz)和清单下载见应用内 About。
 
 锚点参考 OpenStreetMap；朝向参考国土交通省 Project PLATEAU 的东京都墨田区 2025 LOD2.1 水平轮廓，经加工仅提取近似注册参数，未把其几何作为精细塔架。按 [PLATEAU 使用政策](https://www.mlit.go.jp/plateau/site-policy/)保留来源及加工说明。源样本 URL 与哈希见[资料核查](docs/plan/landmark-assessment-evidence/plateau-targets.json)及[注册记录](docs/plan/skytree-evidence/section-registration.json)。
 

@@ -1,5 +1,7 @@
 # 晴空塔无纹理单体首步
 
+本文记录历史社区模型 v1。当前模型的建模、定位、实拍与应用画面对照见[晴空塔 v2](skytree-v2.md)。
+
 2026-11-07。本轮按用户“不需要纹理”要求，只接入晴空塔一处精细地标，已完成本地数值、GL 替身和实际 Chrome 验收。未增加其他地标、纹理、玻璃透光、夜景灯光或后端；未提交推送。
 
 本文保留首步的五公里/12 万面历史结果；当前范围与预算已由后续[地标远景](landmark-distance.md)更新为约 50 km/30 万面，新增远距画面的地表接触问题单独记录，不能沿用本文近距离验收作为通过依据。
@@ -30,7 +32,7 @@
 
 减面使用固定 @gltf-transform/core 4.5.0 与 meshoptimizer 1.3.0。初步比较 0.02/0.05/0.1/0.2 m 的工具误差参数；采用 0.1 m、锁边界和法线权重 0.01 后，再按独立覆盖检查决定当前档。工具报告误差不是现场测量误差或所有细节位移的严格上限。索引压实会重写索引，转换时必须按 OLD→NEW remap 同步复制位置与法线，不能把压实索引直接用于原始顶点。
 
-源解析记录见[source-inspection.json](skytree-evidence/source-inspection.json)，完整参数与许可见[发布清单](../../public/landmarks/skytree-v1.json)。About 与第三方许可文件集中保留作者、CC BY、加工说明及衍生模型/清单下载。
+源解析记录见[source-inspection.json](skytree-evidence/source-inspection.json)，完整参数与许可见[v1 发布清单](https://github.com/Imanity/Tamatamatori/blob/dcc61bff1016c7ee79699e6d9c98ccb1b57d2a02/public/landmarks/skytree-v1.json)。当时由 About 与第三方许可文件集中保留作者、CC BY、加工说明及衍生模型和清单下载。
 
 ## 注册及精度边界
 

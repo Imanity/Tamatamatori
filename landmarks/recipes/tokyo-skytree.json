@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": 1,
+  "version": 2,
   "processing": {
-    "targetTriangles": 60000,
-    "maxErrorMetres": 0.1,
+    "targetTriangles": 64416,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
     "weld": false
   },
@@ -15,33 +15,32 @@
   "id": "tokyo-skytree",
   "name": "晴空塔",
   "source": {
-    "sha256": "007cd38f40f114dc2f2d6c2b8b00c216a95fa6401dbfb15b3946b1c8ca6bb150",
-    "filename": "tokyo_skytree_japan.glb",
-    "title": "Tokyo Skytree, Japan",
-    "author": "Noah (smiN5214)",
-    "authorPage": "https://sketchfab.com/smiN5214",
-    "page": "https://sketchfab.com/3d-models/tokyo-skytree-japan-b4d347b8703f45f48ea8d5fe45d454b9",
+    "sha256": "ffae26d30d84745fdc7e15a9d551caf64538d0b0bcb296e214f4f518df22e078",
+    "filename": "tokyo-skytree.glb",
+    "title": "Tokyo Skytree · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-tokyo-skytree.py 在 Blender 5.3.1 中按公开资料和实拍量测重建。钢管、通信设备、回廊起止方位及避雷构件简化，无照片贴图。"
   },
   "frame": {
-    "space": "local",
+    "space": "world",
     "axes": [
       "+x",
       "-z",
       "+y"
     ],
     "center": [
-      2.0669,
-      -7.54065
+      0,
+      0
     ],
     "height": 634,
     "heightReference": "https://www.tokyo-skytree.jp/about/spec/structure/",
-    "yawDegrees": 10.25,
-    "requireSharedTransform": true,
-    "normalizeNormals": false,
-    "sharedTransformTolerance": 0.0002
+    "yawDegrees": -23.79,
+    "requireSharedTransform": false,
+    "normalizeNormals": true
   },
   "geo": {
     "latitude": 35.71004508243534,
@@ -56,7 +55,12 @@
       {
         "id": 2882691482,
         "height": 450,
-        "base": 410
+        "base": 0
+      },
+      {
+        "id": 5579385930,
+        "height": 497,
+        "base": 0
       },
       {
         "id": 3623514142,
@@ -64,11 +68,51 @@
         "base": 0
       }
     ],
-    "registration": "机位参考 © OpenStreetMap contributors。朝向参考国土交通省 Project PLATEAU 东京都墨田区 2025 LOD2.1 的 30/100/200 m 水平轮廓，对称轮廓 RMS 约 6.48 m，存在 120° 对称歧义；仅为近似注册。地面采用同源 DEM，不套固定高程偏移。",
+    "registration": "沿用 OpenFreeMap 塔尖锚点。以国土交通省 Project PLATEAU 墨田区 2025 LOD2.1 的 100 和 200 m 水平切片拟合塔脚正三角形，首角自正东顺时针 23.79°，有 120° 对称歧义。参考两张实拍定标外观，另两张复核。地面使用同源高程，绝对位置和塔顶细节为近似值。",
     "references": [
+      {
+        "title": "© OpenStreetMap contributors · OpenFreeMap 20261220_080001_pt",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
       {
         "title": "国土交通省 Project PLATEAU 东京都墨田区 2025 LOD2.1 水平轮廓，仅用于近似朝向",
         "url": "https://www.mlit.go.jp/plateau/site-policy/"
+      },
+      {
+        "title": "东京晴空塔 · 塔脚、合龙高度、天望甲板和天望回廊",
+        "url": "https://www.tokyo-skytree.jp/group/pre-learning/skytree/construction/parts.php"
+      },
+      {
+        "title": "东京晴空塔 · 结构与主钢管",
+        "url": "https://www.tokyo-skytree.jp/about/spec/structure/"
+      },
+      {
+        "title": "日本制铁 · 塔体与水平剖面图",
+        "url": "https://www.nipponsteel.com/news/old_nsc/news/data/20101216102856_1.pdf#page=2"
+      },
+      {
+        "title": "日本溶接協会 · 24 边及 6 边塔体",
+        "url": "https://www-it.jwes.or.jp/rumpes/rumpes026-03.pdf#page=10"
+      },
+      {
+        "title": "大林组 · 497 m 平台与顶端制振机房",
+        "url": "https://www.obayashi.co.jp/solution_technology/detail/skytree23.html"
+      },
+      {
+        "title": "2023 年隅田川实拍 · Akonnchiroll，CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_2023.jpg"
+      },
+      {
+        "title": "2024 年桥上实拍 · Adrian Kauz，CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:View_towards_Tokyo_Skytree,_Komata_Bridge,_Tokyo,_Japan,_2024-01-01.jpg"
+      },
+      {
+        "title": "2019 年北とぴあ，仅复核 · Cheng-en Cheng from Taichung City, Taiwan，CC BY-SA 2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tokyo_Sky_Tree_viewed_from_Hoku_Topia_2019-05-04.jpg"
+      },
+      {
+        "title": "2014 年南侧，仅复核 · Kakidai，CC BY-SA 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_2014_Ⅲ.jpg"
       }
     ]
   },
