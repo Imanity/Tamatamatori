@@ -20,6 +20,26 @@ const bytes=await source();
 function recipe(id='fixture-model'){
   return {schemaVersion:1,id,name:'测试模型',version:1,source:{sha256:hash(bytes),filename:'fixture.glb',title:'Fixture',author:'Fixture author',authorPage:'https://example.com/author',page:'https://example.com/model',license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',upstreamNotes:'独立合成几何，不是实景资料'},frame:{space:'local',axes:['+x','-z','+y'],center:'base-bounds',height:10,heightReference:'https://example.com/height',yawDegrees:0,requireSharedTransform:true,normalizeNormals:true},processing:{targetTriangles:12,maxErrorMetres:.00001,normalWeight:.01,weld:false},geo:{latitude:10,longitude:10,partRadius:10,parts:[],registration:'合成定位，仅供测试',references:[]},review:{license:true,geometry:true,registration:true}};
 }
+test("基础下延只放宽已登记模型的下界，地面以上高度不变", async () => {
+  const r = recipe();
+  r.frame.foundationDepth = 2;
+  assert.throws(() => validateRecipe(r), /显式中心/);
+  r.frame.center = [0, 0];
+  for (const depth of [0, -1, 51, null, "2", NaN]) {
+    assert.throws(() => validateRecipe({...r, frame:{...r.frame, foundationDepth:depth}}), /基础下延/);
+  }
+  const {reference, fine, compressed, manifest} = await convertModel(bytes, r);
+  assert.equal(manifest.frame.scale, 1.2);
+  const heights = reference.positions.filter((_, i) => i % 3 === 2);
+  assert.deepEqual([Math.min(...heights), Math.max(...heights)], [-2, 10]);
+  assert.equal(manifest.bounds.foundationDepth, 2);
+  for (const depth of [undefined, 1]) {
+    assert.throws(() => validateAsset(compressed, {...manifest, bounds:{...manifest.bounds, foundationDepth:depth}}), /坐标/);
+  }
+  // 只把地面以下的顶点推到地表，六方向检查也应检出丢失的基础。
+  const clipped = fine.vertices.map((v, i) => i % 6 === 2 ? Math.max(v, 0) : v);
+  assert.equal(compareCoverage(reference, {...fine, vertices:clipped}, 10, 2).passed, false);
+});
 async function fixture(t,recipes=[recipe()]){
   const root=await mkdtemp(join(tmpdir(),'tamatamatori-landmarks-'));
   t.after(async()=>{assert.equal(dirname(root),resolve(tmpdir()));assert.ok(basename(root).startsWith('tamatamatori-landmarks-'));await rm(root,{recursive:true});});

@@ -27,7 +27,8 @@ export function validateRecipe(r){
   if(r.assetStem&&!idPattern.test(r.assetStem))fail('资源文件名无效');
   keys(r.source,['sha256','filename','title','author','authorPage','page','license','licenseUrl','upstreamNotes'],'来源');
   if(!shaPattern.test(r.source.sha256)||!text(r.source.filename)||/[\\/]/.test(r.source.filename)||!text(r.source.title)||!text(r.source.author)||!url(r.source.page)||!url(r.source.authorPage)||!Object.hasOwn(LICENSES,r.source.license)||r.source.licenseUrl!==LICENSES[r.source.license].url||!text(r.source.upstreamNotes))fail('来源、许可或哈希未完整登记');
-  keys(r.frame,['space','axes','center','height','heightReference','yawDegrees','requireSharedTransform','sharedTransformTolerance','normalizeNormals'],'坐标框架');
+  keys(r.frame,['space','axes','center','height','foundationDepth','heightReference','yawDegrees','requireSharedTransform','sharedTransformTolerance','normalizeNormals'],'坐标框架');
+  if(r.frame.foundationDepth!==undefined&&(!finite(r.frame.foundationDepth,.01,50)||r.frame.center==='base-bounds'))fail('基础下延需要显式中心及 0.01 至 50 米深度');
   if(r.frame.sharedTransformTolerance!==undefined&&!finite(r.frame.sharedTransformTolerance,0,.001))fail('共同变换容差超限');
   if(!['local','world'].includes(r.frame.space)||!Array.isArray(r.frame.axes)||r.frame.axes.length!==3||r.frame.axes.some(a=>!/^[-+][xyz]$/.test(a))||new Set(r.frame.axes.map(a=>a[1])).size!==3||!finite(r.frame.height,.1,2000)||!url(r.frame.heightReference)||!finite(r.frame.yawDegrees,-360,360)||typeof r.frame.requireSharedTransform!=='boolean'||typeof r.frame.normalizeNormals!=='boolean')fail('坐标轴、尺度或朝向未完整登记');
   if(r.frame.center!=='base-bounds'&&(!Array.isArray(r.frame.center)||r.frame.center.length!==2||!r.frame.center.every(v=>finite(v,-1e8,1e8))))fail('局部中心无效');
@@ -188,12 +189,13 @@ export async function convertModel(bytes,recipe){
     for(let i=0;i<positions.length;i+=3)if(positions[i+2]-min[2]<.01)for(let a=0;a<2;a++){low[a]=Math.min(low[a],positions[i+a]);high[a]=Math.max(high[a],positions[i+a]);}
     center=low.map((v,i)=>(v+high[i])/2);
   }
-  const scale=recipe.frame.height/(max[2]-min[2]),angle=recipe.frame.yawDegrees*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+  const foundationDepth=recipe.frame.foundationDepth??0;
+  const scale=(recipe.frame.height+foundationDepth)/(max[2]-min[2]),angle=recipe.frame.yawDegrees*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
   let p=new Float32Array(positions.length),n=new Float32Array(normals.length),ix=new Uint32Array(indices);
   const model=new Float64Array(positions.length),modelNormals=Float64Array.from(normals);
-  for(let i=0;i<positions.length;i+=3){model[i]=(positions[i]-center[0])*scale;model[i+1]=(positions[i+1]-center[1])*scale;model[i+2]=(positions[i+2]-min[2])*scale;}
+  for(let i=0;i<positions.length;i+=3){model[i]=(positions[i]-center[0])*scale;model[i+1]=(positions[i+1]-center[1])*scale;model[i+2]=(positions[i+2]-min[2])*scale-foundationDepth;}
   const correctionStats=recipe.corrections?applyCorrections(recipe.corrections,model,modelNormals,vertexNode,nodeNames):null;
-  if(correctionStats)for(let i=2;i<model.length;i+=3)if(model[i]<-.01||model[i]>recipe.frame.height+.01)fail('造型修正后超出 0 至登记总高范围');
+  if(correctionStats)for(let i=2;i<model.length;i+=3)if(model[i]<-foundationDepth-.01||model[i]>recipe.frame.height+.01)fail('造型修正后超出登记高度范围');
   for(let i=0;i<positions.length;i+=3){const e=model[i],north=model[i+1];p.set([c*e-s*north,s*e+c*north,model[i+2]],i);n.set([c*modelNormals[i]-s*modelNormals[i+1],s*modelNormals[i]+c*modelNormals[i+1],modelNormals[i+2]],i);}
   const reference={positions:p,indices:ix};
   if(recipe.processing.weld){
@@ -210,7 +212,7 @@ export async function convertModel(bytes,recipe){
   const compressed=gzipSync(output,{level:9});
   if(used>128000||reduced.length>300000||output.length>4*1024*1024||compressed.length>2*1024*1024)fail(`转换超限：${used} 顶点 / ${reduced.length/3} 面 / ${compressed.length} 压缩字节 / ${output.length} 解压字节；上限 128,000 / 100,000 / 2 MiB / 4 MiB`);
   let horizontal=0;for(let i=0;i<data.length;i+=6)horizontal=Math.max(horizontal,Math.abs(data[i]),Math.abs(data[i+1]));
-  const manifest={schemaVersion:1,pipelineVersion:PIPELINE_VERSION,id:recipe.id,name:recipe.name,version:recipe.version,recipeHash:identity(recipe),format:'TTLM 1; float32 ENU+normal stride6, uint32 indices; little-endian; gzip',source:{...recipe.source,bytes:bytes.length,vertices:count,triangles:indices.length/3},frame:{...recipe.frame,minimum:min,maximum:max,center,scale},processing:{...recipe.processing,reportedError:error},...(recipe.processing.excludeNodes||recipe.processing.ignoreLinePrimitives||recipe.processing.dropDuplicateTriangles?{selection}:{}),...(correctionStats?{corrections:recipe.corrections,correctionStats}:{}),geo:recipe.geo,bounds:{horizontal:Math.ceil(horizontal+.1),height:recipe.frame.height},asset:{file:`${recipe.assetStem??recipe.id}-v${recipe.version}.ttlm.gz`,sha256:hash(compressed),decodedSha256:hash(output),bytes:compressed.length,decodedBytes:output.length,vertices:used,triangles:reduced.length/3},tools:{'@gltf-transform/core':'4.5.0',meshoptimizer:'1.3.0'},limitations:['地标外观模型，定位与朝向近似，不提供测绘精度。','无纹理、不透明共享光照，不模拟玻璃或夜景灯光。','地面沿用同源 DEM，不套固定高程偏移。',...(correctionStats?['造型按登记的参考尺寸修正，仍为近似外观，不是测绘重建。']:[])]};
+  const manifest={schemaVersion:1,pipelineVersion:PIPELINE_VERSION,id:recipe.id,name:recipe.name,version:recipe.version,recipeHash:identity(recipe),format:'TTLM 1; float32 ENU+normal stride6, uint32 indices; little-endian; gzip',source:{...recipe.source,bytes:bytes.length,vertices:count,triangles:indices.length/3},frame:{...recipe.frame,minimum:min,maximum:max,center,scale},processing:{...recipe.processing,reportedError:error},...(recipe.processing.excludeNodes||recipe.processing.ignoreLinePrimitives||recipe.processing.dropDuplicateTriangles?{selection}:{}),...(correctionStats?{corrections:recipe.corrections,correctionStats}:{}),geo:recipe.geo,bounds:{horizontal:Math.ceil(horizontal+.1),height:recipe.frame.height,...(foundationDepth?{foundationDepth}:{})},asset:{file:`${recipe.assetStem??recipe.id}-v${recipe.version}.ttlm.gz`,sha256:hash(compressed),decodedSha256:hash(output),bytes:compressed.length,decodedBytes:output.length,vertices:used,triangles:reduced.length/3},tools:{'@gltf-transform/core':'4.5.0',meshoptimizer:'1.3.0'},limitations:['地标外观模型，定位与朝向近似，不提供测绘精度。','无纹理、不透明共享光照，不模拟玻璃或夜景灯光。','地面沿用同源 DEM，不套固定高程偏移。',...(correctionStats?['造型按登记的参考尺寸修正，仍为近似外观，不是测绘重建。']:[])]};
   validateAsset(compressed,manifest);return {compressed,manifest,reference,fine:{vertices:data,indices:reduced}};
 }
 
@@ -221,7 +223,7 @@ export function validateAsset(compressed,manifest){
   const vertices=decoded.readUInt32LE(8),length=decoded.readUInt32LE(12);
   if(!vertices||vertices>128000||!length||length%3||length>300000||decoded.length!==32+vertices*24+length*4||vertices!==manifest.asset.vertices||length/3!==manifest.asset.triangles)fail('资源面数、顶点或长度不符');
   if(manifest.asset.bytes!==compressed.length||manifest.asset.decodedBytes!==decoded.length)fail('资源大小登记不符');
-  for(let i=0;i<vertices;i++){const at=32+i*24,values=Array.from({length:6},(_,j)=>decoded.readFloatLE(at+j*4));if(!values.every(Number.isFinite)||Math.abs(values[0])>manifest.bounds.horizontal||Math.abs(values[1])>manifest.bounds.horizontal||values[2]<-.01||values[2]>manifest.bounds.height+.01||Math.abs(Math.hypot(...values.slice(3))-1)>.01)fail('资源坐标或法线超限');}
+  for(let i=0;i<vertices;i++){const at=32+i*24,values=Array.from({length:6},(_,j)=>decoded.readFloatLE(at+j*4));if(!values.every(Number.isFinite)||Math.abs(values[0])>manifest.bounds.horizontal||Math.abs(values[1])>manifest.bounds.horizontal||values[2]<-(manifest.bounds.foundationDepth??0)-.01||values[2]>manifest.bounds.height+.01||Math.abs(Math.hypot(...values.slice(3))-1)>.01)fail('资源坐标或法线超限');}
   for(let i=32+vertices*24;i<decoded.length;i+=4)if(decoded.readUInt32LE(i)>=vertices)fail('资源索引越界');
   return true;
 }

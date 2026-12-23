@@ -450,6 +450,54 @@ test('已注册地标实际文件独立校验与跨城市缓存，总高误差�
   }finally{globalThis.fetch=original;clearLandmarkCache();}
 });
 
+test("大阪城以两端金鯱中点为目标，保留同编号邻楼和地下石垣", () => {
+  const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
+  const report = read("docs/plan/osaka-castle-evidence/calibration.json");
+  const recipe = read("landmarks/recipes/osaka-castle.json");
+  const {polys} = read("docs/plan/osaka-castle-evidence/map.json");
+  const tower = landmarks.find(t => t.id === "osaka-castle");
+  assert.equal(tower.asset.sha256, report.v2.sha256);
+  assert.equal(tower.latitude, report.latitude);
+  assert.equal(tower.longitude, report.longitude);
+  assert.equal(recipe.frame.yawDegrees, report.yaw);
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [54.8, 8]);
+  assert.equal(tower.parts.length, 10);
+  const matched = [];
+  for (const part of polys) {
+    const xy = part.geometry.coordinates[0];
+    const mid = i => {
+      const axis = xy.map(p => p[i]);
+      return (Math.max(...axis) + Math.min(...axis)) / 2;
+    };
+    const point = {longitude:mid(0), latitude:mid(1)};
+    const hit = landmarkPart(tower, part.tile, part.id, part.height, part.base, point);
+    const detached = part.id === 22635910 && point.longitude < 135.52565;
+    assert.equal(hit, !part.hide && part.height >= 5 && !detached);
+    if (hit) matched.push(part);
+  }
+  assert.equal(matched.length, 12);
+  assert.equal(matched.filter(p => p.tile.y === 6506).length, 5);
+  const {model:{vertices}, compressed} = registeredModels.get(tower.id);
+  const heights = vertices.filter((_, i) => i % 6 === 2);
+  assert.equal(Math.min(...heights), -8);
+  const peaks = [];
+  for (let i = 0; i < vertices.length; i += 6) {
+    if (vertices[i+2] > 54.799) peaks.push([vertices[i], vertices[i+1]]);
+  }
+  assert.ok(peaks.some(([,n]) => n > 6) && peaks.some(([,n]) => n < -6));
+  for (const axis of [0, 1]) {
+    assert.ok(Math.abs(peaks.reduce((sum, p) => sum+p[axis], 0)) / peaks.length < 0.001);
+  }
+  const raw = gunzipSync(compressed);
+  for (const depth of [undefined, 7]) {
+    assert.throws(() => decodeLandmark(raw, {...tower,bounds:{...tower.bounds,foundationDepth:depth}}), /坐标/);
+  }
+  assert.equal(report.validation.length, 3);
+  for (const id of report.validation) {
+    assert.ok(report.v2.images[id].tipError < report.v1.images[id].tipError);
+  }
+  assert.ok(report.v2.validationPixels.median < report.v1.validationPixels.median);
+});
 test("上海环球金融中心保留三个可见分部，塔冠开口贯通且两条天桥均能遮挡视线", () => {
   const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
   const report = read("docs/plan/shanghai-wfc-evidence/calibration.json");

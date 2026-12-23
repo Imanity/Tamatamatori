@@ -144,16 +144,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：740c60d5e3dd250e16ea6b1ba28a167353d2009e9c9da6d95b139fa558f8d918
 画面：已有独立验收记录
 
-大阪城天守阁 / Osaka-jo Castle Japan - Toshueyi
-作者：Joanthan To
-作者页：https://sketchfab.com/jonathanto99
-来源：https://sketchfab.com/3d-models/osaka-jo-castle-japan-toshueyi-f0aa96d7efd841e2b99c853f8cb08d64
+大阪城天守阁 / Osaka Castle Main Tower · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 1.20°，各层 IoU 0.06–0.94，地面层尺度比约 1.05；次优候选 180.00°（得分 0.547，最优 0.599）。总高 54.8 m 含天守台石垣与鯱；忽略 4 个 SketchUp 边线图元，删除双面导出的重合反向面（优先保留非 Back 材质）。朝向以 OSM 天守外轮廓及南侧小天守台轮廓拟合，上部各层与 OSM 简化棱柱不可直接比较。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：osaka-castle-v1.json
-资源 SHA-256：ae6087d3a8a6a4970e18cc91987e8e1e209639798fb3f7d91a9267b3f71d4d25
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：© OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。主楼四层轮廓定中心及朝向，南面入口消除半周歧义，局部东轴相对正东顺时针 5.04°。石垣顶 13.3 m，按两种资料近似取屋脊 52.7 m、金鯱顶 54.8 m。推算点为两端金鯱顶的中点。石垣向地面下延伸 8 m 以适应地形起伏，不改变地面高程。仅供构图。
+参考：大阪市 · 五重八层、南向、石垣及建筑高度 https://www.city.osaka.lg.jp/hodoshiryo/kyoiku/0000689032.html；小田原市 · 大阪城天守阁改修资料，石垣 13.3 m、天守 41.5 m https://www.city.odawara.kanagawa.jp/global-image/units/73845/1-20111031145018.pdf#page=1；大林组 · 昭和重建与金鯱 https://www.obayashi.co.jp/chronicle/100yrs/t1c4s3.html；© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；Wikimedia Commons · Takipoint123 · CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Osaka_Castle_August_2024.jpg；Wikimedia Commons · Mc681 · CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Osaka_Castle_Keep_Tower_in_201504_009.JPG；Wikimedia Commons · そらみみ · CC BY-SA 3.0 https://commons.wikimedia.org/wiki/File:Tenshu_and_Inner_Moat_of_Osaka_Castle_1.jpg；Wikimedia Commons · Kakidai · CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:2018_Osaka_Castle_02.jpg；Wikimedia Commons · Rebirth10 · CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Osaka_Castle_2020,3.jpg
+清单：osaka-castle-v2.json
+资源 SHA-256：9b8a149b7d28bdbcec13231763b603ad26e848adf462628d4cad6f8e756d7f82
 画面：已有独立验收记录
 
 双子塔 / Petronas Twin Towers

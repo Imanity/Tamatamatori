@@ -7,7 +7,7 @@ export interface LandmarkDefinition {
   tile:{z:number;x:number;y:number};
   parts:readonly {id:number;height:number;base:number;tile?:{z:number;x:number;y:number}}[];
   partRadius:number;
-  bounds:{horizontal:number;height:number};
+  bounds:{horizontal:number;height:number;foundationDepth?:number};
   asset:{file:string;sha256:string;decodedSha256:string;bytes:number;decodedBytes:number;vertices:number;triangles:number};
   credit:{title:string;author:string;authorPage:string;page:string;license:string;licenseUrl:string;use?:string;changes:string;registration:string;references:readonly {title:string;url:string}[]};
   validation:{cpu:string;visual:string};
@@ -30,7 +30,7 @@ export function decodeLandmark(bytes:Uint8Array,target:LandmarkDefinition=skytre
   if(!count||count>128000||!length||length%3||length>300000||32+count*24+length*4!==copy.length)throw new Error("地标网格超出预算");
   const vertices=new Float32Array(copy.buffer,32,count*6),indices=new Uint32Array(copy.buffer,32+count*24,length);
   for(let i=0;i<vertices.length;i+=6){const [e,n,u,nx,ny,nz]=vertices.subarray(i,i+6);
-    if(![e,n,u,nx,ny,nz].every(Number.isFinite)||Math.abs(e)>target.bounds.horizontal||Math.abs(n)>target.bounds.horizontal||u<-.01||u>target.bounds.height+.01||Math.hypot(nx,ny,nz)<.1||Math.hypot(nx,ny,nz)>1.1)throw new Error("地标坐标无效");
+    if(![e,n,u,nx,ny,nz].every(Number.isFinite)||Math.abs(e)>target.bounds.horizontal||Math.abs(n)>target.bounds.horizontal||u<-(target.bounds.foundationDepth??0)-.01||u>target.bounds.height+.01||Math.hypot(nx,ny,nz)<.1||Math.hypot(nx,ny,nz)>1.1)throw new Error("地标坐标无效");
   }
   for(const index of indices)if(index>=count)throw new Error("地标索引无效");
   return {vertices,indices};

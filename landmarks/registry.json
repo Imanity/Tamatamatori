@@ -111,12 +111,12 @@
     },
     {
       "id": "osaka-castle",
-      "version": 1,
-      "recipeHash": "107be00554723ae840312126e72964b507c1067ad2fc6dd605f9da7a0cbb4428",
-      "assetSha256": "ae6087d3a8a6a4970e18cc91987e8e1e209639798fb3f7d91a9267b3f71d4d25",
-      "placementHash": "a5fb8d8a2b7a65c64002ef86384a49c0a9e868255ba497fcf98bc0881bd86009",
+      "version": 2,
+      "recipeHash": "cec47375763e94df2b37108930496bd93d09545cb69427488d4152b05fc3e958",
+      "assetSha256": "9b8a149b7d28bdbcec13231763b603ad26e848adf462628d4cad6f8e756d7f82",
+      "placementHash": "5caeeef9130895382162f0a0583b69e42d23acbf0b224118fba83aac769690e3",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/osaka-castle-gpu.json"
+      "visualEvidence": "docs/plan/osaka-castle-evidence/gpu.json"
     },
     {
       "id": "petronas-towers",

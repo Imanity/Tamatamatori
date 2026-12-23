@@ -1516,8 +1516,8 @@
   {
     "id": "osaka-castle",
     "name": "大阪城天守阁",
-    "latitude": 34.687266594,
-    "longitude": 135.525863838,
+    "latitude": 34.687372812,
+    "longitude": 135.525855124,
     "tile": {
       "z": 14,
       "x": 14359,
@@ -1600,33 +1600,66 @@
         }
       }
     ],
-    "partRadius": 29,
+    "partRadius": 39,
     "bounds": {
-      "horizontal": 37,
-      "height": 54.8
+      "horizontal": 49,
+      "height": 54.8,
+      "foundationDepth": 8
     },
     "asset": {
-      "file": "osaka-castle-v1.ttlm.gz",
-      "sha256": "ae6087d3a8a6a4970e18cc91987e8e1e209639798fb3f7d91a9267b3f71d4d25",
-      "decodedSha256": "f0507fa5b831d2c7046a5b53ac6a59110d3e2290682ada3a985bd9283744941f",
-      "bytes": 707947,
-      "decodedBytes": 1984952,
-      "vertices": 57708,
-      "triangles": 49994
+      "file": "osaka-castle-v2.ttlm.gz",
+      "sha256": "9b8a149b7d28bdbcec13231763b603ad26e848adf462628d4cad6f8e756d7f82",
+      "decodedSha256": "bef3c46369c53090cca4d3aafe4687d50134431153317b75d9adfea27c7a6d55",
+      "bytes": 1038517,
+      "decodedBytes": 3432464,
+      "vertices": 113416,
+      "triangles": 59204
     },
     "credit": {
-      "title": "Osaka-jo Castle Japan - Toshueyi",
-      "author": "Joanthan To",
-      "authorPage": "https://sketchfab.com/jonathanto99",
-      "page": "https://sketchfab.com/3d-models/osaka-jo-castle-japan-toshueyi-f0aa96d7efd841e2b99c853f8cb08d64",
+      "title": "Osaka Castle Main Tower · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 1.20°，各层 IoU 0.06–0.94，地面层尺度比约 1.05；次优候选 180.00°（得分 0.547，最优 0.599）。总高 54.8 m 含天守台石垣与鯱；忽略 4 个 SketchUp 边线图元，删除双面导出的重合反向面（优先保留非 Back 材质）。朝向以 OSM 天守外轮廓及南侧小天守台轮廓拟合，上部各层与 OSM 简化棱柱不可直接比较。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "© OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。主楼四层轮廓定中心及朝向，南面入口消除半周歧义，局部东轴相对正东顺时针 5.04°。石垣顶 13.3 m，按两种资料近似取屋脊 52.7 m、金鯱顶 54.8 m。推算点为两端金鯱顶的中点。石垣向地面下延伸 8 m 以适应地形起伏，不改变地面高程。仅供构图。",
       "references": [
+        {
+          "title": "大阪市 · 五重八层、南向、石垣及建筑高度",
+          "url": "https://www.city.osaka.lg.jp/hodoshiryo/kyoiku/0000689032.html"
+        },
+        {
+          "title": "小田原市 · 大阪城天守阁改修资料，石垣 13.3 m、天守 41.5 m",
+          "url": "https://www.city.odawara.kanagawa.jp/global-image/units/73845/1-20111031145018.pdf#page=1"
+        },
+        {
+          "title": "大林组 · 昭和重建与金鯱",
+          "url": "https://www.obayashi.co.jp/chronicle/100yrs/t1c4s3.html"
+        },
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "Wikimedia Commons · Takipoint123 · CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_August_2024.jpg"
+        },
+        {
+          "title": "Wikimedia Commons · Mc681 · CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_Keep_Tower_in_201504_009.JPG"
+        },
+        {
+          "title": "Wikimedia Commons · そらみみ · CC BY-SA 3.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Tenshu_and_Inner_Moat_of_Osaka_Castle_1.jpg"
+        },
+        {
+          "title": "Wikimedia Commons · Kakidai · CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:2018_Osaka_Castle_02.jpg"
+        },
+        {
+          "title": "Wikimedia Commons · Rebirth10 · CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_2020,3.jpg"
         }
       ]
     },

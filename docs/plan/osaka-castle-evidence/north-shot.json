@@ -1,0 +1,54 @@
+{
+  "format": "tamatamatori.shot",
+  "version": 1,
+  "name": "大阪城天守阁 · 北侧试看",
+  "note": "用于新旧构图对照的合成机位，未核实可达性。",
+  "position": {
+    "latitude": 34.689135,
+    "longitude": 135.526863,
+    "heightAboveGround": 30
+  },
+  "view": {
+    "azimuth": 205.28781239593377,
+    "pitch": 7.065115971766975
+  },
+  "camera": {
+    "focalLength": 68,
+    "sensor": "full-frame",
+    "aspectRatio": "3:2",
+    "orientation": "portrait",
+    "response": "stock"
+  },
+  "time": {
+    "instant": "2026-06-12T22:05:00Z",
+    "local": "2026-06-13T07:05:00",
+    "timeZone": "Asia/Tokyo",
+    "followLocalZone": true,
+    "refraction": "standard"
+  },
+  "layers": {
+    "buildings": true,
+    "sun": true,
+    "sunPath": false,
+    "moon": true,
+    "moonPath": false,
+    "stars": false,
+    "constellations": false,
+    "milkyWay": false,
+    "deepSky": false,
+    "stations": false,
+    "meteors": false,
+    "meteorDensity": false,
+    "comets": false,
+    "tides": false,
+    "aurora": false
+  },
+  "sky": {
+    "milkyWayContrast": 100
+  },
+  "environment": {
+    "lightPollution": false,
+    "weather": false,
+    "weatherModel": "best_match"
+  }
+}
