@@ -1688,8 +1688,8 @@
   {
     "id": "petronas-towers",
     "name": "双子塔",
-    "latitude": 3.157971564,
-    "longitude": 101.711750007,
+    "latitude": 3.157918778,
+    "longitude": 101.711791903,
     "tile": {
       "z": 14,
       "x": 12821,
@@ -1875,39 +1875,63 @@
           "x": 12820,
           "y": 8048
         }
+      },
+      {
+        "id": 1373312550,
+        "height": 185,
+        "base": 0,
+        "tile": {
+          "z": 14,
+          "x": 12820,
+          "y": 8048
+        }
+      },
+      {
+        "id": 1373312550,
+        "height": 185,
+        "base": 0
       }
     ],
-    "partRadius": 61,
+    "partRadius": 70,
     "bounds": {
-      "horizontal": 72,
-      "height": 451.9
+      "horizontal": 77,
+      "height": 451.9,
+      "foundationDepth": 6
     },
     "asset": {
-      "file": "petronas-towers-v2.ttlm.gz",
-      "sha256": "349e0143521403c7aa0721673d8f6799ba22014a0dddc49eb7bbfadaba2fc91e",
-      "decodedSha256": "dbaf0c1847f76ee4e884b72320eba20d4157298f2b66a021457912dc11d5dc02",
-      "bytes": 501548,
-      "decodedBytes": 1242464,
-      "vertices": 36158,
-      "triangles": 31220
+      "file": "petronas-towers-v3.ttlm.gz",
+      "sha256": "21ba3d382290b3974a5bfa37317b8dd990e3c75233afce2e6ee6af83799b6015",
+      "decodedSha256": "fbf920058a826ed4164ea63d07d490cec36d1c1a0caefc2f19237bca871cedf3",
+      "bytes": 246210,
+      "decodedBytes": 888896,
+      "vertices": 26208,
+      "triangles": 21656
     },
     "credit": {
-      "title": "Petronas Twin Towers",
-      "author": "NanoRay",
-      "authorPage": "https://sketchfab.com/NanoRay",
-      "page": "https://sketchfab.com/3d-models/petronas-twin-towers-4111f3de53f24ab0a9547205723665b1",
+      "title": "Petronas Twin Towers · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向，按参考尺寸修正造型（天桥由约 227 m 降至官方 170 m（OSM 天桥分部 170–180 m）；两塔中心距由约 87.2 m 拉开至 OSM 约 106.9 m，天桥随之拉长）并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。造型修正后重新做多高度层俯视轮廓 IoU 拟合，ENU 逆时针 220.25°，各层 IoU 0.42–0.85（均值 0.72，修正前 0.47），地面层尺度比约 0.93；次优候选 40.6°（得分 0.662）。源模型两塔中心距约 87.2 m、天桥约 227 m 高；已按 OSM 将两塔沿连线各外移 9.86 m（中心距约 106.9 m，塔身不变形），天桥节点降至官方 170 m 并随间距拉长（立面间约 57 m，官方 58.4 m）。不含 Suria KLCC 裙楼，保留其 OSM 体块。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "© OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。两塔上部轮廓中心相距约 106.895 m，连线从西南到东北，ENU 逆时针 40.41°。按中点定位，双塔间的推算点不对应任一塔尖。跨两块瓦片替换主塔、天桥与圆形附楼，保留商场。底部延伸 6 m 接合地形。近似注册，非测绘数据。",
       "references": [
+        {
+          "title": "双子塔官网 · 总高与楼层",
+          "url": "https://www.petronastwintowers.com.my/the-towers/the-stories/"
+        },
+        {
+          "title": "双子塔官网 · 八角星平面与天桥",
+          "url": "https://www.petronastwintowers.com.my/the-towers/design-structure/"
+        },
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
         },
         {
-          "title": "Wikipedia：Petronas Towers（天桥 170 m、长 58.4 m）",
-          "url": "https://en.wikipedia.org/wiki/Petronas_Towers"
+          "title": "建模与实拍复核",
+          "url": "https://github.com/Imanity/Tamatamatori/blob/main/docs/plan/petronas-towers.md"
         }
       ]
     },

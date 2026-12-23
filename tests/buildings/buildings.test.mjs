@@ -466,6 +466,60 @@ function landmarkProjection({ vertices, indices }, angle, origin = [0, 0]) {
   };
 }
 
+test("吉隆坡双子塔的双针沿连线分居两侧，空中桥四足连接，跨瓦片替换圆形附楼", () => {
+  const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
+  const dir = "docs/plan/petronas-towers-evidence/";
+  const report = read(dir + "calibration.json");
+  const recipe = read("landmarks/recipes/petronas-towers.json");
+  const tower = landmarks.find(t => t.id === "petronas-towers");
+  assert.equal(tower.asset.sha256, report.v3.sha256);
+  assert.deepEqual([tower.latitude, tower.longitude], [report.latitude, report.longitude]);
+  assert.equal(recipe.frame.yawDegrees, report.yaw);
+  assert.equal(tower.bounds.height, 451.9);
+  assert.equal(tower.parts.length, 26);
+  const seen = new Set();
+  let replaced = 0;
+  for (const part of read(dir + "map.json").polys) {
+    const mid = i => {
+      const axis = part.geometry.coordinates[0].map(p => p[i]);
+      return (Math.max(...axis) + Math.min(...axis)) / 2;
+    };
+    const hit = landmarkPart(tower, part.tile, part.id, part.height, part.base, {longitude:mid(0), latitude:mid(1)});
+    assert.equal(hit, !part.hide && part.height >= 175);
+    if (hit) { replaced++; seen.add(part.tile.x + "/" + part.id); }
+  }
+  assert.equal(replaced, 39);
+  assert.equal(seen.size, tower.parts.length);
+  const model = registeredModels.get(tower.id).model;
+  const angle = report.yaw * Math.PI / 180;
+  const blocked = landmarkProjection(model, angle);
+  const side = landmarkProjection(model, angle + Math.PI/2);
+  const {vertices:v} = model;
+  // 直接读成品，确认两个塔尖都在各自中心正上方，不能把任一根针吸附到中点。
+  for (const sign of [-1,1]) {
+    const tips = [];
+    for (let i=0; i<v.length; i+=6) {
+      if (v[i+2] > 451.89 && v[i]*sign > 0) tips.push([v[i],v[i+1]]);
+    }
+    assert.ok(tips.length > 0);
+    const mean = j => tips.reduce((sum,p)=>sum+p[j],0)/tips.length;
+    close(mean(0),sign*report.separation/2*Math.cos(angle),0.005);
+    close(mean(1),sign*report.separation/2*Math.sin(angle),0.005);
+    assert.ok(blocked(sign*10, 170.2) && blocked(sign*10, 179.28));
+    assert.ok(!blocked(sign*10, 169) && !blocked(sign*10, 180));
+    assert.ok(blocked(sign*12.86,145.7) && !blocked(sign*8,145.7));
+  }
+  assert.ok(!blocked(0,145) && !blocked(0,250) && !blocked(0,451));
+  assert.ok(side(44,184) && !side(44,186));
+  assert.equal(report.validation.length, 4);
+  for (const id of report.validation) {
+    assert.ok(!report.training.includes(id));
+    assert.ok(report.v3.images[id].edgePixels.median < report.v2.images[id].edgePixels.median);
+  }
+  assert.ok(report.v3.openingPixels.median < report.v2.openingPixels.median);
+  assert.ok(report.v3.tipPixels.median < report.v2.tipPixels.median);
+});
+
 test("乐天世界塔按地图双瓣方向开缝，541 米空中桥遮挡视线，周围裙楼保留", () => {
   const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
   const report = read("docs/plan/lotte-world-tower-evidence/calibration.json");

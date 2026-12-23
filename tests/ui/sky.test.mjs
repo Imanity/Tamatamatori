@@ -242,6 +242,9 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
     assert.equal(credit.textContent.includes('仅限非商业使用'),restricted);if(restricted)assert.match(credit.querySelector('a[download]').textContent,/CC BY-NC 4\.0，仅限非商业使用/);}
   const pearl = landmarkSection.querySelector('[data-landmark-credit="oriental-pearl"]');
   const castle = landmarkSection.querySelector('[data-landmark-credit="osaka-castle"]');
+  const petronas = landmarkSection.querySelector('[data-landmark-credit="petronas-towers"]');
+  assert.match(petronas.textContent, /Tamatamatori.*CC BY 4\.0/);
+  assert.ok(petronas.querySelector('a[download][href$="petronas-towers-v3.ttlm.gz"]'));
   const lotte = landmarkSection.querySelector('[data-landmark-credit="lotte-world-tower"]');
   assert.match(lotte.textContent, /Tamatamatori.*CC BY 4\.0/);
   assert.ok(lotte.querySelector('a[download][href$="lotte-world-tower-v2.ttlm.gz"]'));

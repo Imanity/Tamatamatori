@@ -156,16 +156,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：9b8a149b7d28bdbcec13231763b603ad26e848adf462628d4cad6f8e756d7f82
 画面：已有独立验收记录
 
-双子塔 / Petronas Twin Towers
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/petronas-twin-towers-4111f3de53f24ab0a9547205723665b1
+双子塔 / Petronas Twin Towers · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向，按参考尺寸修正造型（天桥由约 227 m 降至官方 170 m（OSM 天桥分部 170–180 m）；两塔中心距由约 87.2 m 拉开至 OSM 约 106.9 m，天桥随之拉长）并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。造型修正后重新做多高度层俯视轮廓 IoU 拟合，ENU 逆时针 220.25°，各层 IoU 0.42–0.85（均值 0.72，修正前 0.47），地面层尺度比约 0.93；次优候选 40.6°（得分 0.662）。源模型两塔中心距约 87.2 m、天桥约 227 m 高；已按 OSM 将两塔沿连线各外移 9.86 m（中心距约 106.9 m，塔身不变形），天桥节点降至官方 170 m 并随间距拉长（立面间约 57 m，官方 58.4 m）。不含 Suria KLCC 裙楼，保留其 OSM 体块。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；Wikipedia：Petronas Towers（天桥 170 m、长 58.4 m） https://en.wikipedia.org/wiki/Petronas_Towers
-清单：petronas-towers-v2.json
-资源 SHA-256：349e0143521403c7aa0721673d8f6799ba22014a0dddc49eb7bbfadaba2fc91e
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：© OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。两塔上部轮廓中心相距约 106.895 m，连线从西南到东北，ENU 逆时针 40.41°。按中点定位，双塔间的推算点不对应任一塔尖。跨两块瓦片替换主塔、天桥与圆形附楼，保留商场。底部延伸 6 m 接合地形。近似注册，非测绘数据。
+参考：双子塔官网 · 总高与楼层 https://www.petronastwintowers.com.my/the-towers/the-stories/；双子塔官网 · 八角星平面与天桥 https://www.petronastwintowers.com.my/the-towers/design-structure/；© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；建模与实拍复核 https://github.com/Imanity/Tamatamatori/blob/main/docs/plan/petronas-towers.md
+清单：petronas-towers-v3.json
+资源 SHA-256：21ba3d382290b3974a5bfa37317b8dd990e3c75233afce2e6ee6af83799b6015
 画面：已有独立验收记录
 
 上海中心 / Shanghai Tower · Blender

@@ -120,12 +120,12 @@
     },
     {
       "id": "petronas-towers",
-      "version": 2,
-      "recipeHash": "65cae15c3c56451007bc9252186f40b8ae2b941afab7a3d36965b2d316bbf933",
-      "assetSha256": "349e0143521403c7aa0721673d8f6799ba22014a0dddc49eb7bbfadaba2fc91e",
-      "placementHash": "479af6db865224cc3a93e55bbd6bf9247be4e4e3826e974f8118d4cc62dbe624",
+      "version": 3,
+      "recipeHash": "81a50f2a053a10b92d3d642d5b4e3abd9fa9742ed046106824441f6fec04f179",
+      "assetSha256": "21ba3d382290b3974a5bfa37317b8dd990e3c75233afce2e6ee6af83799b6015",
+      "placementHash": "d2443dda4f274a78fc5de131a8c5f17d09cd188cf2e642b8b94e911f890f26db",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/petronas-towers-gpu.json"
+      "visualEvidence": "docs/plan/petronas-towers-evidence/gpu.json"
     },
     {
       "id": "shanghai-tower",

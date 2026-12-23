@@ -1,0 +1,405 @@
+{
+  "id": "petronas-towers",
+  "assetSha256": "21ba3d382290b3974a5bfa37317b8dd990e3c75233afce2e6ee6af83799b6015",
+  "placementHash": "d2443dda4f274a78fc5de131a8c5f17d09cd188cf2e642b8b94e911f890f26db",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/petronas-towers-evidence/park.jpg",
+    "docs/plan/petronas-towers-evidence/front.jpg",
+    "docs/plan/petronas-towers-evidence/back.jpg",
+    "docs/plan/petronas-towers-evidence/west.jpg",
+    "docs/plan/petronas-towers-evidence/north.jpg",
+    "docs/plan/petronas-towers-evidence/south.jpg",
+    "docs/plan/petronas-towers-evidence/axis.jpg",
+    "docs/plan/petronas-towers-evidence/far.jpg",
+    "docs/plan/petronas-towers-evidence/bridge.jpg",
+    "docs/plan/petronas-towers-evidence/crown.jpg",
+    "docs/plan/petronas-towers-evidence/mobile.jpg",
+    "docs/plan/petronas-towers-evidence/fail.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "park",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.15468884,
+        "longitude": 101.7167156,
+        "heightAboveGround": 9
+      },
+      "view": {
+        "azimuth": 303.1290193216442,
+        "pitch": 17.842917379715594
+      },
+      "camera": {
+        "focalLength": 45,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T08:10:00Z",
+      "occluded": true
+    },
+    {
+      "name": "front",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.15402,
+        "longitude": 101.714824,
+        "heightAboveGround": 93
+      },
+      "view": {
+        "azimuth": 321.98383943366923,
+        "pitch": 12.850491815052155
+      },
+      "camera": {
+        "focalLength": 36,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T08:10:00Z",
+      "occluded": true
+    },
+    {
+      "name": "back",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.162994,
+        "longitude": 101.703628,
+        "heightAboveGround": 183
+      },
+      "view": {
+        "azimuth": 121.73481773135006,
+        "pitch": 2.3818073239393267
+      },
+      "camera": {
+        "focalLength": 66,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T01:15:00Z",
+      "occluded": true
+    },
+    {
+      "name": "west",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.15454,
+        "longitude": 101.70343,
+        "heightAboveGround": 199
+      },
+      "view": {
+        "azimuth": 68.10057578397596,
+        "pitch": -0.8166199918062299
+      },
+      "camera": {
+        "focalLength": 65,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T08:10:00Z",
+      "occluded": true
+    },
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.17631,
+        "longitude": 101.70651,
+        "heightAboveGround": 113
+      },
+      "view": {
+        "azimuth": 163.8972215236372,
+        "pitch": 2.8877195474531874
+      },
+      "camera": {
+        "focalLength": 145,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T01:15:00Z",
+      "occluded": true
+    },
+    {
+      "name": "south",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.14496667,
+        "longitude": 101.71175,
+        "heightAboveGround": 161
+      },
+      "view": {
+        "azimuth": 0.1863262399093628,
+        "pitch": 1.6707935382179355
+      },
+      "camera": {
+        "focalLength": 95,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T08:10:00Z",
+      "occluded": true
+    },
+    {
+      "name": "axis",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.16446,
+        "longitude": 101.71924,
+        "heightAboveGround": 194
+      },
+      "view": {
+        "azimuth": 228.85620475861919,
+        "pitch": 1.7216744113420586
+      },
+      "camera": {
+        "focalLength": 73,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T08:10:00Z",
+      "occluded": true
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.21215,
+        "longitude": 101.66874,
+        "heightAboveGround": 185
+      },
+      "view": {
+        "azimuth": 141.4104310898955,
+        "pitch": 0.25104693920057053
+      },
+      "camera": {
+        "focalLength": 535,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T01:15:00Z"
+    },
+    {
+      "name": "bridge",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.15468884,
+        "longitude": 101.7167156,
+        "heightAboveGround": 145
+      },
+      "view": {
+        "azimuth": 303.12901791286,
+        "pitch": 2.0477019460889827
+      },
+      "camera": {
+        "focalLength": 126,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T08:10:00Z",
+      "occluded": true
+    },
+    {
+      "name": "crown",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.14971,
+        "longitude": 101.71877,
+        "heightAboveGround": 158
+      },
+      "view": {
+        "azimuth": 319.48654444038203,
+        "pitch": 10.04786340861735
+      },
+      "camera": {
+        "focalLength": 184,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T08:10:00Z"
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 3.15402,
+        "longitude": 101.714824,
+        "heightAboveGround": 93
+      },
+      "view": {
+        "azimuth": 321.98383943366923,
+        "pitch": 12.850491815052155
+      },
+      "camera": {
+        "focalLength": 36,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T08:10:00Z",
+      "occluded": true
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "petronas-towers",
+          "phase": "fallback"
+        }
+      ],
+      "position": {
+        "latitude": 3.15402,
+        "longitude": 101.714824,
+        "heightAboveGround": 93
+      },
+      "view": {
+        "azimuth": 321.98383943366923,
+        "pitch": 12.850491815052155
+      },
+      "camera": {
+        "focalLength": 36,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T08:10:00Z",
+      "occluded": true,
+      "aborted": "petronas-towers-v3.ttlm.gz"
+    }
+  ]
+}
