@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "id": "shanghai-wfc",
   "name": "上海环球金融中心",
-  "version": 1,
+  "version": 2,
   "source": {
-    "sha256": "9c4b79dfd2a4fa1e2c32a96f97b5cc35a764e833fe82b35dcad4100152d598a8",
-    "filename": "shanghai_wfc.glb",
-    "title": "Shanghai WFC",
-    "author": "NanoRay",
-    "authorPage": "https://sketchfab.com/NanoRay",
-    "page": "https://sketchfab.com/3d-models/shanghai-wfc-ce4389da68b54732b216fc04f765d4db",
+    "sha256": "c9512a56fc576757e885c7c11636214f22a9823b4f8e974235d05f02ac255cf6",
+    "filename": "shanghai-wfc.glb",
+    "title": "Shanghai World Financial Center · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-shanghai-wfc.py 在 Blender 5.3.1 中依据设计资料和公开实拍独立建模。弧面、天桥、屋顶和幕墙分格简化，未制作裙楼及室内，无照片贴图。"
   },
   "frame": {
     "space": "world",
@@ -21,18 +21,21 @@
       "-z",
       "+y"
     ],
-    "center": "base-bounds",
+    "center": [
+      -0.7316,
+      0.0486
+    ],
     "height": 492,
-    "heightReference": "https://en.wikipedia.org/wiki/Shanghai_World_Financial_Center",
-    "yawDegrees": 5,
+    "heightReference": "https://global.ctbuh.org/resources/papers/download/1324-shanghai-world-financial-center-without-compromise.pdf",
+    "yawDegrees": 50.13,
     "requireSharedTransform": false,
     "normalizeNormals": true
   },
   "processing": {
-    "targetTriangles": 6950,
-    "maxErrorMetres": 0.05,
+    "targetTriangles": 21324,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true
+    "weld": false
   },
   "geo": {
     "latitude": 31.236572824,
@@ -55,11 +58,47 @@
         "base": 470
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 5.00°，各层 IoU 0.43–0.86，地面层尺度比约 1.08；次优候选 184.75°（得分 0.753，最优 0.753）。方形平面，与 180° 翻转候选的轮廓得分几乎相同，顶部开口朝向存在歧义。属近似注册，不提供测绘精度。",
+    "registration": "保持原锚点和三个可见分部。按 OpenFreeMap 方形外轮廓定中心，屋顶长边确认对角方向，局部 X 轴从正东逆时针 50.13°。建筑轴心较锚点东移 0.51 m、北移 0.53 m。弧面及开口按实拍近似，顶缘随观察方向变化，不保证测绘精度。",
     "references": [
       {
-        "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
+        "title": "© OpenStreetMap contributors · OpenFreeMap 20261220_080001_pt",
         "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "KPF · 建筑师对弧面和方柱的说明",
+        "url": "https://www.kpf.com/project/shanghai-world-financial-center"
+      },
+      {
+        "title": "Katz、Robertson · 58 m 正方形及 492 m 总高",
+        "url": "https://global.ctbuh.org/resources/papers/download/1324-shanghai-world-financial-center-without-compromise.pdf"
+      },
+      {
+        "title": "森大厦 · 观光厅与 100 层长廊",
+        "url": "https://swfc-shanghai.com/pdf/swfc_project_brochure_cn.pdf"
+      },
+      {
+        "title": "森大厦 · 每 12 层的避难广场层",
+        "url": "https://www.swfc-shanghai.com/up_pdf/1318565882_17134.pdf"
+      },
+      {
+        "title": "屋面与风洞内壁 · Balon Greyjoy，CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:20191114_SWFC_from_Shanghai_Tower-2.jpg"
+      },
+      {
+        "title": "弧面和开口定标 · DXR，CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Shanghai_World_Financial_Center_in_evening_light,_Southwest_view_20090906_1.jpg"
+      },
+      {
+        "title": "反向复核 · Bechology，CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:%E4%B8%8A%E6%B5%B7%E7%8E%AF%E7%90%83%E9%87%91%E8%9E%8D%E4%B8%AD%E5%BF%83_(09032024).jpg"
+      },
+      {
+        "title": "仰拍复核 · Ermell，CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:Shanghai_World_Financial_Center_5166295-HDR.jpg"
+      },
+      {
+        "title": "高处复核 · A J Butler，CC BY 3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Shanghai_Office_Tower_with_a_Hole_in_it_-_panoramio.jpg"
       }
     ]
   },

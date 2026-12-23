@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "id": "oriental-pearl",
   "name": "东方明珠",
-  "version": 2,
+  "version": 3,
   "source": {
-    "sha256": "e86964a0cd4fe0821a7384ad85eba07a9ccf367c761a1478062a9c9f478f5cb7",
-    "filename": "oriental_pearl_shanghai..glb",
-    "title": "Oriental Pearl, Shanghai.",
-    "author": "drosovila",
-    "authorPage": "https://sketchfab.com/Drosovila",
-    "page": "https://sketchfab.com/3d-models/oriental-pearl-shanghai-a80155b3f47240ce9a2f79fb8bff9024",
-    "license": "CC BY-NC 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
-    "upstreamNotes": "作者说明部分纹理与实物不同（为避免球面纹理变形）；参考资料未注明。原模型含 alpha 镂空纹理，去纹理后镂空段为实心。许可禁止商业使用；不作为测绘或设计资料。"
+    "sha256": "c9a356367e75033434c3f4de50f8ee382a00a1c139a636d8226356d77b1dadbf",
+    "filename": "oriental-pearl.glb",
+    "title": "Oriental Pearl Tower · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "upstreamNotes": "项目自制。scripts/build-oriental-pearl.py 在 Blender 5.3.1 中依据公开尺寸和实拍独立建模。球面分格、入口、通信设备及钢桅杆简化，不含照片贴图。"
   },
   "frame": {
     "space": "world",
@@ -23,19 +23,19 @@
     ],
     "center": [
       0,
-      1083.8984375
+      0
     ],
     "height": 468,
-    "heightReference": "https://en.wikipedia.org/wiki/Oriental_Pearl_Tower",
-    "yawDegrees": 99.25,
+    "heightReference": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=34847",
+    "yawDegrees": 8.91,
     "requireSharedTransform": false,
     "normalizeNormals": true
   },
   "processing": {
-    "targetTriangles": 5063,
-    "maxErrorMetres": 0.05,
+    "targetTriangles": 41492,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true
+    "weld": false
   },
   "geo": {
     "latitude": 31.241893518,
@@ -213,11 +213,47 @@
         "base": 6
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。网格原点即塔轴，锚点取 OSM 立柱与球体分层的共同中心；三根立柱与三根斜撑脚的方位拟合 ENU 逆时针 99.25°，残差约 ±3°。多高度层俯视轮廓 IoU 0.31–0.86（均值约 0.66），地面层因塔座平台与斜撑外张尺度比约 1.79。主体三重对称，219.25° 与 339.25° 得分相同，模型塔座入口坡道的朝向无法由 OSM 核实。与 OSM 分层相比，下球约 70–125 m、直径约 52 m（OSM 72–121 m、约 48 m），上球约 250–300 m，太空舱直径约 19 m 偏大，斜撑落地半径约 60 m（OSM 约 55 m）；原 alpha 镂空的上部筒身与天线段去纹理后为实心。属近似注册，不提供测绘精度。",
+    "registration": "塔轴与锚点沿用立柱和球体中心。按 OpenFreeMap 的三根主柱及十层斜撑轮廓定向，首柱由正东逆时针 8.91°，主体具有 120° 对称性。太空舱按北外滩实拍取直径 16 m。地面取同源高程，入口方位为估计，不保证测绘精度。",
     "references": [
       {
-        "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
+        "title": "© OpenStreetMap contributors · OpenFreeMap 20261220_080001_pt",
         "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "文化和旅游部 · 主体及总高",
+        "url": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=34847"
+      },
+      {
+        "title": "解放日报 · 主柱、斜撑与上下球体直径",
+        "url": "https://www.jfdaily.com/wx/detail.do?id=12785"
+      },
+      {
+        "title": "东方明珠塔图集 · 球心标高及太空舱直径",
+        "url": "https://k.sina.cn/article_6489140332_p182c86c6c00100j7pa.html"
+      },
+      {
+        "title": "塔座与斜撑 · Tim Sheerman-Chase，CC BY 2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Base_of_Oriental_Pearl_Tower.jpg"
+      },
+      {
+        "title": "太空舱定标 · Bechology，CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Oriental_Pearl_Tower_view_from_the_North_Bund,_Oct._21st,_2026.jpg"
+      },
+      {
+        "title": "近景参考，单列诊断 · Supanut Arunoprayote，CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Oriental_Pearl_Tower_20251126.jpg"
+      },
+      {
+        "title": "实拍复核 · Zossolino，CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Oriental_Pearl_Tower_from_Jin_Mao_Tower.jpg"
+      },
+      {
+        "title": "实拍复核 · Hermann Luyken，CC0",
+        "url": "https://commons.wikimedia.org/wiki/File:2014.11.16.144847_Oriental_Pearl_Tower_Shanghai.jpg"
+      },
+      {
+        "title": "实拍复核 · Dmitry A. Mottl，CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Oriental_Pearl_Tower_in_Shanghai.jpg"
       }
     ]
   },

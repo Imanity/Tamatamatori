@@ -1,0 +1,54 @@
+{
+  "format": "tamatamatori.shot",
+  "version": 1,
+  "name": "东方明珠 · 北外滩试看",
+  "note": "用于新旧构图对照的合成机位，未核实可达性。",
+  "position": {
+    "latitude": 31.247889,
+    "longitude": 121.492517,
+    "heightAboveGround": 35
+  },
+  "view": {
+    "azimuth": 158.54046156456866,
+    "pitch": 15.192135360184505
+  },
+  "camera": {
+    "focalLength": 48,
+    "sensor": "full-frame",
+    "aspectRatio": "3:2",
+    "orientation": "portrait",
+    "response": "stock"
+  },
+  "time": {
+    "instant": "2026-05-10T08:00:00Z",
+    "local": "2026-05-10T17:00:00",
+    "timeZone": "Asia/Tokyo",
+    "followLocalZone": true,
+    "refraction": "standard"
+  },
+  "layers": {
+    "buildings": true,
+    "sun": true,
+    "sunPath": false,
+    "moon": true,
+    "moonPath": false,
+    "stars": false,
+    "constellations": false,
+    "milkyWay": false,
+    "deepSky": false,
+    "stations": false,
+    "meteors": false,
+    "meteorDensity": false,
+    "comets": false,
+    "tides": false,
+    "aurora": false
+  },
+  "sky": {
+    "milkyWayContrast": 100
+  },
+  "environment": {
+    "lightPollution": false,
+    "weather": false,
+    "weatherModel": "best_match"
+  }
+}

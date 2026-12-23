@@ -122,6 +122,10 @@ M45/M8/北美使用同一发布资料的原尺寸 TIFF，最终 RGB 保留高频
 
 ## 地标批量资源清单
 
+[上海环球金融中心对照记录](docs/plan/shanghai-wfc.md)中的 v1 画面使用 [NanoRay 的 Shanghai WFC](https://sketchfab.com/3d-models/shanghai-wfc-ce4389da68b54732b216fc04f765d4db)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 转换坐标、去除材质、缩放和定位，见[历史处理记录](https://github.com/Imanity/Tamatamatori/blob/d88e41d5dfedb730754adcb1fbe9e6b0f3f044cc/public/landmarks/shanghai-wfc-v1.json)。当前分发的 [v2](public/landmarks/shanghai-wfc-v2.json) 为 Tamatamatori 在 Blender 中独立制作，同样采用 CC BY 4.0。轮廓与方向参考由 OpenFreeMap 提供的 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 数据。
+
+[东方明珠对照记录](docs/plan/oriental-pearl.md)中的 v2 画面使用 [drosovila 的 Oriental Pearl, Shanghai.](https://sketchfab.com/3d-models/oriental-pearl-shanghai-a80155b3f47240ce9a2f79fb8bff9024)，按 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 去纹理、缩放并转换到当地坐标，见[历史处理记录](https://github.com/Imanity/Tamatamatori/blob/d88e41d5dfedb730754adcb1fbe9e6b0f3f044cc/public/landmarks/oriental-pearl-v2.json)。旧作及其对照画面仅限非商业使用。当前分发的 [v3](public/landmarks/oriental-pearl-v3.json) 由 Tamatamatori 在 Blender 中独立制作，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。地图分部与方向参考由 OpenFreeMap 提供的 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 数据。
+
 每个已接入模型的作者、原始来源、许可、加工说明及注册参考自动汇总于 [CREDITS.txt](public/landmarks/CREDITS.txt)，并由 About 提供原页面与衍生几何/清单下载。完整来源身份和变换参数随 `public/landmarks/*.json` 分发，源文件只留本地。其他待下载候选不属于已分发资源。
 
 [东京塔对照记录](docs/plan/tokyo-tower.md)中的 v1 画面使用 [Void 的 Tokyo Tower](https://sketchfab.com/models/4f667743965e4260b451ad38efcc3712)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 去纹理、转换本地坐标、按 333 m 总高缩放、近似定位并减面，见[历史处理记录](https://github.com/Imanity/Tamatamatori/blob/bb0d1da37b2ce185d28482a9d1470040efa39f76/public/landmarks/tokyo-tower-v1.json)。当前分发的是 [Tamatamatori 独立制作的 v2](public/landmarks/tokyo-tower-v2.json)，同样采用 CC BY 4.0。

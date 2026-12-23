@@ -132,16 +132,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：9ec59b00eeed36930a4760bd0f1ded842c6a627be3878e181788e3b459077631
 画面：已有独立验收记录
 
-东方明珠 / Oriental Pearl, Shanghai.
-作者：drosovila
-作者页：https://sketchfab.com/Drosovila
-来源：https://sketchfab.com/3d-models/oriental-pearl-shanghai-a80155b3f47240ce9a2f79fb8bff9024
-许可：CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/（仅限非商业使用）
+东方明珠 / Oriental Pearl Tower · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
+许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。网格原点即塔轴，锚点取 OSM 立柱与球体分层的共同中心；三根立柱与三根斜撑脚的方位拟合 ENU 逆时针 99.25°，残差约 ±3°。多高度层俯视轮廓 IoU 0.31–0.86（均值约 0.66），地面层因塔座平台与斜撑外张尺度比约 1.79。主体三重对称，219.25° 与 339.25° 得分相同，模型塔座入口坡道的朝向无法由 OSM 核实。与 OSM 分层相比，下球约 70–125 m、直径约 52 m（OSM 72–121 m、约 48 m），上球约 250–300 m，太空舱直径约 19 m 偏大，斜撑落地半径约 60 m（OSM 约 55 m）；原 alpha 镂空的上部筒身与天线段去纹理后为实心。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：oriental-pearl-v2.json
-资源 SHA-256：36156fb7b30484326a4004a83c4c8fc769d7f5e1bb7a1760e2c2579be709d87a
+注册：塔轴与锚点沿用立柱和球体中心。按 OpenFreeMap 的三根主柱及十层斜撑轮廓定向，首柱由正东逆时针 8.91°，主体具有 120° 对称性。太空舱按北外滩实拍取直径 16 m。地面取同源高程，入口方位为估计，不保证测绘精度。
+参考：© OpenStreetMap contributors · OpenFreeMap 20261220_080001_pt https://www.openstreetmap.org/copyright；文化和旅游部 · 主体及总高 https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=34847；解放日报 · 主柱、斜撑与上下球体直径 https://www.jfdaily.com/wx/detail.do?id=12785；东方明珠塔图集 · 球心标高及太空舱直径 https://k.sina.cn/article_6489140332_p182c86c6c00100j7pa.html；塔座与斜撑 · Tim Sheerman-Chase，CC BY 2.0 https://commons.wikimedia.org/wiki/File:Base_of_Oriental_Pearl_Tower.jpg；太空舱定标 · Bechology，CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Oriental_Pearl_Tower_view_from_the_North_Bund,_Oct._21st,_2026.jpg；近景参考，单列诊断 · Supanut Arunoprayote，CC BY 4.0 https://commons.wikimedia.org/wiki/File:Oriental_Pearl_Tower_20251126.jpg；实拍复核 · Zossolino，CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Oriental_Pearl_Tower_from_Jin_Mao_Tower.jpg；实拍复核 · Hermann Luyken，CC0 https://commons.wikimedia.org/wiki/File:2014.11.16.144847_Oriental_Pearl_Tower_Shanghai.jpg；实拍复核 · Dmitry A. Mottl，CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Oriental_Pearl_Tower_in_Shanghai.jpg
+清单：oriental-pearl-v3.json
+资源 SHA-256：740c60d5e3dd250e16ea6b1ba28a167353d2009e9c9da6d95b139fa558f8d918
 画面：已有独立验收记录
 
 大阪城天守阁 / Osaka-jo Castle Japan - Toshueyi
@@ -180,16 +180,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：4b5a523e1e0e12f77703666f6fb6d3453b0825153018d8c10509f9dce6a3f89e
 画面：已有独立验收记录
 
-上海环球金融中心 / Shanghai WFC
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/shanghai-wfc-ce4389da68b54732b216fc04f765d4db
+上海环球金融中心 / Shanghai World Financial Center · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 5.00°，各层 IoU 0.43–0.86，地面层尺度比约 1.08；次优候选 184.75°（得分 0.753，最优 0.753）。方形平面，与 180° 翻转候选的轮廓得分几乎相同，顶部开口朝向存在歧义。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：shanghai-wfc-v1.json
-资源 SHA-256：7872d007eba59d2cd07fff4ccd9a0e563df1e7ea54209cb714dc5b6d578d92df
+注册：保持原锚点和三个可见分部。按 OpenFreeMap 方形外轮廓定中心，屋顶长边确认对角方向，局部 X 轴从正东逆时针 50.13°。建筑轴心较锚点东移 0.51 m、北移 0.53 m。弧面及开口按实拍近似，顶缘随观察方向变化，不保证测绘精度。
+参考：© OpenStreetMap contributors · OpenFreeMap 20261220_080001_pt https://www.openstreetmap.org/copyright；KPF · 建筑师对弧面和方柱的说明 https://www.kpf.com/project/shanghai-world-financial-center；Katz、Robertson · 58 m 正方形及 492 m 总高 https://global.ctbuh.org/resources/papers/download/1324-shanghai-world-financial-center-without-compromise.pdf；森大厦 · 观光厅与 100 层长廊 https://swfc-shanghai.com/pdf/swfc_project_brochure_cn.pdf；森大厦 · 每 12 层的避难广场层 https://www.swfc-shanghai.com/up_pdf/1318565882_17134.pdf；屋面与风洞内壁 · Balon Greyjoy，CC0 https://commons.wikimedia.org/wiki/File:20191114_SWFC_from_Shanghai_Tower-2.jpg；弧面和开口定标 · DXR，CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Shanghai_World_Financial_Center_in_evening_light,_Southwest_view_20090906_1.jpg；反向复核 · Bechology，CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:%E4%B8%8A%E6%B5%B7%E7%8E%AF%E7%90%83%E9%87%91%E8%9E%8D%E4%B8%AD%E5%BF%83_(09032024).jpg；仰拍复核 · Ermell，CC0 https://commons.wikimedia.org/wiki/File:Shanghai_World_Financial_Center_5166295-HDR.jpg；高处复核 · A J Butler，CC BY 3.0 https://commons.wikimedia.org/wiki/File:Shanghai_Office_Tower_with_a_Hole_in_it_-_panoramio.jpg
+清单：shanghai-wfc-v2.json
+资源 SHA-256：b1d4c289711fc185a4aa2afe443eff9a7647f2e8c6c498a12f04f44f1f665b29
 画面：已有独立验收记录
 
 悉尼歌剧院 / Sydney Opera House

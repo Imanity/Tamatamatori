@@ -102,12 +102,12 @@
     },
     {
       "id": "oriental-pearl",
-      "version": 2,
-      "recipeHash": "3e69417ce05059f3a34d2448de8d7a709264e6e3e22df3469bc53b4b22d7df64",
-      "assetSha256": "36156fb7b30484326a4004a83c4c8fc769d7f5e1bb7a1760e2c2579be709d87a",
+      "version": 3,
+      "recipeHash": "d6dd31e6a1ed138bb181c97aa441f332968d7a7dabe327689a47c318bb5630cb",
+      "assetSha256": "740c60d5e3dd250e16ea6b1ba28a167353d2009e9c9da6d95b139fa558f8d918",
       "placementHash": "cc7e7e67a22a1a2c2e03a8cfb5f02d26c51472686e09fe67db02725be90b7a4b",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/oriental-pearl-gpu.json"
+      "visualEvidence": "docs/plan/oriental-pearl-evidence/gpu.json"
     },
     {
       "id": "osaka-castle",
@@ -138,12 +138,12 @@
     },
     {
       "id": "shanghai-wfc",
-      "version": 1,
-      "recipeHash": "196e0f811fce761e7a9cad190f11d8f0266d5314585dbf3ecc5c0acd8d900481",
-      "assetSha256": "7872d007eba59d2cd07fff4ccd9a0e563df1e7ea54209cb714dc5b6d578d92df",
+      "version": 2,
+      "recipeHash": "2dbe8694f79a8bfe0dbaaa0c6b117122e1ac321c1969ea9b4f4fefa49f52812f",
+      "assetSha256": "b1d4c289711fc185a4aa2afe443eff9a7647f2e8c6c498a12f04f44f1f665b29",
       "placementHash": "02857f2a4fa1bf95737e6dcffc7421a79dd51fa3ade4c88e8bb80243780c6a93",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/shanghai-wfc-gpu.json"
+      "visualEvidence": "docs/plan/shanghai-wfc-evidence/gpu.json"
     },
     {
       "id": "sydney-opera-house",

@@ -240,7 +240,11 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
     // Non-commercial terms must be visible next to the licence and on the download link, and only where they apply.
     const restricted=target.credit.use==='仅限非商业使用';assert.equal(target.credit.license.includes('NC'),restricted);
     assert.equal(credit.textContent.includes('仅限非商业使用'),restricted);if(restricted)assert.match(credit.querySelector('a[download]').textContent,/CC BY-NC 4\.0，仅限非商业使用/);}
-  assert.ok(landmarkCatalog.some(target=>target.credit.use),'catalogue carries at least one non-commercial landmark');
+  const pearl = landmarkSection.querySelector('[data-landmark-credit="oriental-pearl"]');
+  assert.match(pearl.textContent, /Tamatamatori.*CC BY 4\.0/);
+  assert.doesNotMatch(pearl.textContent, /仅限非商业使用|drosovila/);
+  assert.ok(pearl.querySelector('a[download][href$="oriental-pearl-v3.ttlm.gz"]'));
+  assert.match(landmarkSection.querySelector('[data-landmark-credit="shanghai-wfc"]').textContent,/Tamatamatori.*CC BY 4\.0/);
   assert.match(landmarkSection.querySelector('[data-landmark-credit="shanghai-tower"]').textContent,/Tamatamatori.*CC BY 4.0/);
   assert.equal(new Set(downloads.map((link) => link.getAttribute('href'))).size, downloads.length);
   await settle(() => dialog.querySelector('button').click());

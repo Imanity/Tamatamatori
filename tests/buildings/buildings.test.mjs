@@ -450,6 +450,82 @@ test('已注册地标实际文件独立校验与跨城市缓存，总高误差�
   }finally{globalThis.fetch=original;clearLandmarkCache();}
 });
 
+test("上海环球金融中心保留三个可见分部，塔冠开口贯通且两条天桥均能遮挡视线", () => {
+  const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
+  const report = read("docs/plan/shanghai-wfc-evidence/calibration.json");
+  const recipe = read("landmarks/recipes/shanghai-wfc.json");
+  const map = read("docs/plan/shanghai-wfc-evidence/map.json");
+  const tower = landmarks.find(target => target.id === "shanghai-wfc");
+  assert.equal(report.v2.sha256, tower.asset.sha256);
+  assert.equal(tower.bounds.height, 492);
+  assert.equal(tower.parts.length, 3);
+  for (const part of map.polys) {
+    assert.equal(!!landmarkPart(tower, tower.tile, part.id, part.height, part.base, tower), !part.hide);
+  }
+  assert.equal(report.yaw, recipe.frame.yawDegrees);
+  assert.deepEqual(report.center, recipe.frame.center);
+  assert.ok(Math.abs(report.roofDirection - report.yaw) < 1);
+  const { vertices, indices } = registeredModels.get(tower.id).model;
+  // 将实际几何正投影到长轴与高度构成的平面，检查测试射线是否穿过三角形。
+  const angle = report.yaw * Math.PI / 180;
+  const xs = Array.from({ length: vertices.length / 6 }, (_, i) =>
+    (vertices[6 * i] - report.axis[0]) * Math.cos(angle) +
+    (vertices[6 * i + 1] - report.axis[1]) * Math.sin(angle));
+  function blocked(x, z) {
+    const side = (a, b) => (xs[a] - x) * (vertices[6 * b + 2] - z) - (xs[b] - x) * (vertices[6 * a + 2] - z);
+    for (let i = 0; i < indices.length; i += 3) {
+      const a = indices[i], b = indices[i + 1], c = indices[i + 2];
+      const u = side(a, b), v = side(b, c), w = side(c, a);
+      if (Math.abs(u + v + w) > 1e-6 && (Math.min(u, v, w) >= 0 || Math.max(u, v, w) <= 0)) return true;
+    }
+    return false;
+  }
+  assert.ok(blocked(0, 439) && blocked(0, 474));
+  assert.ok(!blocked(0, 455) && !blocked(20, 455) && blocked(33, 455));
+  assert.equal(report.validation.length, 3);
+  for (const id of report.validation) {
+    assert.ok(!report.training.includes(id));
+    assert.ok(report.v2.images[id].openingIoU > report.v1.images[id].openingIoU);
+  }
+  assert.ok(report.v2.validationPixels.median < report.v1.validationPixels.median);
+});
+
+test("东方明珠的三柱方向、塔尖、地图分部与实拍复核对应当前模型", () => {
+  const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
+  const recipe = read("landmarks/recipes/oriental-pearl.json");
+  const report = read("docs/plan/oriental-pearl-evidence/calibration.json");
+  const map = read("docs/plan/oriental-pearl-evidence/map.json");
+  const pearl = landmarks.find(target => target.id === "oriental-pearl");
+  assert.equal(pearl.asset.sha256, report.v3.sha256);
+  assert.equal(pearl.bounds.height, 468);
+  assert.equal(pearl.parts.length, 34);
+  assert.equal(map.polys.length, 34);
+  for (const { id, height, base } of map.polys) {
+    assert.ok(landmarkPart(pearl, pearl.tile, id, height, base, pearl));
+  }
+  assert.equal(recipe.frame.yawDegrees, report.yaw);
+  assert.equal(report.columnResiduals.length, 3);
+  assert.ok(report.braceResidualRms < 3);
+  const { vertices } = registeredModels.get(pearl.id).model;
+  let count = 0, east = 0, north = 0;
+  for (let i = 0; i < vertices.length; i += 6) {
+    if (vertices[i + 2] < 467.999) continue;
+    count++;
+    east += vertices[i];
+    north += vertices[i + 1];
+  }
+  assert.ok(count > 0 && Math.hypot(east, north) / count < 0.001);
+  const widths = report.capsule.widthErrorPixels;
+  assert.ok(widths[16] < Math.min(widths[14], widths[19]));
+  assert.equal(report.validation.length, 3);
+  for (const id of report.validation) {
+    assert.ok(!report.training.includes(id) && !report.diagnostic.includes(id));
+    assert.ok(report.v3.images[id].edgePixels.median < report.v2.images[id].edgePixels.median);
+    close(report.v3.images[id].tipDegrees, report.v2.images[id].tipDegrees, .001);
+  }
+  assert.ok(report.v3.validationPixels.p95 < report.v2.validationPixels.p95);
+});
+
 test("上海中心的十层轮廓拟合、塔轴偏移及实拍记录对应当前模型", () => {
   const report = JSON.parse(readFileSync(new URL("../../docs/plan/shanghai-tower-evidence/calibration.json", import.meta.url)));
   const recipe = JSON.parse(readFileSync(new URL("../../landmarks/recipes/shanghai-tower.json", import.meta.url)));

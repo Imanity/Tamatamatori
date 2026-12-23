@@ -1,0 +1,417 @@
+{
+  "id": "shanghai-wfc",
+  "assetSha256": "b1d4c289711fc185a4aa2afe443eff9a7647f2e8c6c498a12f04f44f1f665b29",
+  "placementHash": "02857f2a4fa1bf95737e6dcffc7421a79dd51fa3ade4c88e8bb80243780c6a93",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/shanghai-wfc-evidence/front.jpg",
+    "docs/plan/shanghai-wfc-evidence/arch.jpg",
+    "docs/plan/shanghai-wfc-evidence/east.jpg",
+    "docs/plan/shanghai-wfc-evidence/slope.jpg",
+    "docs/plan/shanghai-wfc-evidence/side.jpg",
+    "docs/plan/shanghai-wfc-evidence/north.jpg",
+    "docs/plan/shanghai-wfc-evidence/west.jpg",
+    "docs/plan/shanghai-wfc-evidence/far.jpg",
+    "docs/plan/shanghai-wfc-evidence/mobile.jpg",
+    "docs/plan/shanghai-wfc-evidence/fail.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "front",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "shanghai-wfc",
+          "phase": "applied"
+        },
+        {
+          "id": "shanghai-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "oriental-pearl",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 31.23229,
+        "longitude": 121.50904,
+        "heightAboveGround": 175
+      },
+      "view": {
+        "azimuth": 309.6986119017454,
+        "pitch": 5.375464636945167
+      },
+      "camera": {
+        "focalLength": 45,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T00:40:00Z",
+      "occluded": true
+    },
+    {
+      "name": "arch",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "shanghai-wfc",
+          "phase": "applied"
+        },
+        {
+          "id": "shanghai-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "oriental-pearl",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 31.23229,
+        "longitude": 121.50904,
+        "heightAboveGround": 69
+      },
+      "view": {
+        "azimuth": 309.6986163784358,
+        "pitch": 27.1912727661421
+      },
+      "camera": {
+        "focalLength": 168,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T00:40:00Z"
+    },
+    {
+      "name": "east",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "shanghai-wfc",
+          "phase": "applied"
+        },
+        {
+          "id": "shanghai-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "oriental-pearl",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 31.236572,
+        "longitude": 121.5111,
+        "heightAboveGround": 105
+      },
+      "view": {
+        "azimuth": 270.00890443378404,
+        "pitch": 10.323958137218971
+      },
+      "camera": {
+        "focalLength": 43,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T00:40:00Z",
+      "occluded": true
+    },
+    {
+      "name": "slope",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "shanghai-wfc",
+          "phase": "applied"
+        },
+        {
+          "id": "shanghai-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "oriental-pearl",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 31.236572,
+        "longitude": 121.5111,
+        "heightAboveGround": 105
+      },
+      "view": {
+        "azimuth": 270.0089044348647,
+        "pitch": 24.240910496561646
+      },
+      "camera": {
+        "focalLength": 150,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T00:40:00Z"
+    },
+    {
+      "name": "side",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "shanghai-wfc",
+          "phase": "applied"
+        },
+        {
+          "id": "shanghai-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "oriental-pearl",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 31.24106,
+        "longitude": 121.5074,
+        "heightAboveGround": 172
+      },
+      "view": {
+        "azimuth": 219.88604439339323,
+        "pitch": 6.420844643450914
+      },
+      "camera": {
+        "focalLength": 39,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T00:40:00Z",
+      "occluded": true
+    },
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "oriental-pearl",
+          "phase": "applied"
+        },
+        {
+          "id": "shanghai-wfc",
+          "phase": "applied"
+        },
+        {
+          "id": "shanghai-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 31.24355,
+        "longitude": 121.50158,
+        "heightAboveGround": 193
+      },
+      "view": {
+        "azimuth": 169.83598289607698,
+        "pitch": 3.781767590851615
+      },
+      "camera": {
+        "focalLength": 50,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T08:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "west",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "shanghai-wfc",
+          "phase": "applied"
+        },
+        {
+          "id": "shanghai-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "oriental-pearl",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 31.237961,
+        "longitude": 121.501597,
+        "heightAboveGround": 61
+      },
+      "view": {
+        "azimuth": 138.31269646178026,
+        "pitch": 41.75618181248486
+      },
+      "camera": {
+        "focalLength": 17,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T08:00:00Z"
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "shanghai-wfc",
+          "phase": "applied"
+        },
+        {
+          "id": "shanghai-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "oriental-pearl",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 31.1968,
+        "longitude": 121.55415,
+        "heightAboveGround": 145
+      },
+      "view": {
+        "azimuth": 312.1705603278368,
+        "pitch": 0.8424058147698442
+      },
+      "camera": {
+        "focalLength": 377,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T08:00:00Z"
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "shanghai-wfc",
+          "phase": "applied"
+        },
+        {
+          "id": "shanghai-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "oriental-pearl",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 31.23229,
+        "longitude": 121.50904,
+        "heightAboveGround": 175
+      },
+      "view": {
+        "azimuth": 309.6986119017454,
+        "pitch": 5.375464636945167
+      },
+      "camera": {
+        "focalLength": 45,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T00:40:00Z",
+      "occluded": true
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "shanghai-wfc",
+          "phase": "fallback"
+        },
+        {
+          "id": "shanghai-tower",
+          "phase": "applied"
+        },
+        {
+          "id": "oriental-pearl",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 31.23229,
+        "longitude": 121.50904,
+        "heightAboveGround": 175
+      },
+      "view": {
+        "azimuth": 309.6986119017454,
+        "pitch": 5.375464636945167
+      },
+      "camera": {
+        "focalLength": 45,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-10T00:40:00Z",
+      "occluded": true,
+      "aborted": "shanghai-wfc-v2.ttlm.gz"
+    }
+  ]
+}
