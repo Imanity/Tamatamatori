@@ -450,6 +450,62 @@ test('已注册地标实际文件独立校验与跨城市缓存，总高误差�
   }finally{globalThis.fetch=original;clearLandmarkCache();}
 });
 
+test("台北 101 的八节塔身逐段外扩，塔尖与推算轴重合，购物中心保留", () => {
+  const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
+  const report = read("docs/plan/taipei-101-evidence/calibration.json");
+  const recipe = read("landmarks/recipes/taipei-101.json");
+  const {polys} = read("docs/plan/taipei-101-evidence/map.json");
+  const tower = landmarks.find(t => t.id === "taipei-101");
+  assert.equal(tower.asset.sha256, report.v2.sha256);
+  assert.deepEqual([tower.latitude, tower.longitude], [report.latitude, report.longitude]);
+  assert.equal(recipe.frame.yawDegrees, report.yaw);
+  assert.ok(report.centerSpread < 0.05);
+  assert.equal(tower.bounds.height, 508);
+  assert.equal(tower.parts.length, 7);
+  let replaced = 0;
+  for (const part of polys) {
+    const coords = part.geometry.coordinates[0];
+    const axis = i => coords.map(p => p[i]);
+    const mid = a => (Math.max(...a) + Math.min(...a)) / 2;
+    const point = {longitude:mid(axis(0)), latitude:mid(axis(1))};
+    const hit = landmarkPart(tower, part.tile, part.id, part.height, part.base, point);
+    assert.equal(hit, !part.hide && part.height >= 151);
+    if (hit) replaced++;
+  }
+  assert.equal(replaced, 10);
+  const { vertices, indices } = registeredModels.get(tower.id).model;
+  const roof = [];
+  for (let i = 0; i < vertices.length; i += 6) {
+    if (vertices[i+2] > 507.999) roof.push([vertices[i], vertices[i+1]]);
+  }
+  assert.ok(roof.length > 0);
+  for (const axis of [0,1]) {
+    assert.ok(Math.abs(roof.reduce((sum,p) => sum+p[axis], 0)) / roof.length < 0.001);
+  }
+  // 在两层间取实际三角形横截面。避开如意、钱纹与顶部外挑檐口。
+  const a = report.yaw * Math.PI / 180;
+  const x = i => vertices[6*i]*Math.cos(a) + vertices[6*i+1]*Math.sin(a);
+  function extent(h) {
+    let max = -Infinity;
+    for (let i = 0; i < indices.length; i++) {
+      const p = indices[i], q = indices[i%3 === 2 ? i-2 : i+1];
+      const z = vertices[6*p+2], w = vertices[6*q+2];
+      if ((z < h) !== (w < h)) max = Math.max(max, x(p) + (x(q)-x(p))*(h-z)/(w-z));
+    }
+    return max;
+  }
+  for (let j = 0; j < 8; j++) {
+    const rim = 390 - j*33.6;
+    const bottom = extent(rim-27), top = extent(rim-7);
+    assert.ok(bottom > 23.7 && bottom < 24.4);
+    assert.ok(top-bottom > 1.5 && top-bottom < 2);
+  }
+  assert.equal(report.validation.length, 3);
+  for (const id of report.validation) {
+    assert.ok(report.v2.images[id].edgePixels.median < report.v1.images[id].edgePixels.median);
+  }
+  assert.ok(report.v2.validationPixels.p95 < report.v1.validationPixels.p95);
+});
 test("大阪城以两端金鯱中点为目标，保留同编号邻楼和地下石垣", () => {
   const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
   const report = read("docs/plan/osaka-castle-evidence/calibration.json");

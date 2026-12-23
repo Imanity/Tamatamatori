@@ -204,16 +204,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：73ffa5b2d6329f2e2f3360ada2f0140006f87ff8969e9fdf718bf2f252f0c0ed
 画面：已有独立验收记录
 
-台北101 / Taipei 101
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/taipei-101-3ad8ae3d456f425a9602166f35bf0d6e
+台北101 / Taipei 101 · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 88.65°，各层 IoU 0.02–0.95，地面层尺度比约 1.12；次优候选 268.15°（得分 0.787，最优 0.788）。使用共享局部框架，去除作者场景约 2.3° 倾斜；方形塔身存在 90° 对称歧义。模型不含裙楼购物中心，保留其 OSM 体块；塔底外扩处约大 12%。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：taipei-101-v1.json
-资源 SHA-256：3372e70173e69d678f375f77082fca6bb1835a00a04b1294cf5f53a3a4de1e2c
+注册：© OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。塔冠、针座和塔尖外接矩形定中心，三层长边估计局部东轴相对正东顺时针 1.29°。主塔四面对称，七个分部替换，保留购物中心。八节外轮廓按实拍估算，基础下延 1.5 m 贴合地形，地面至尖端 508 m，仅供构图。
+参考：台北 101 · 总高与楼层 https://www.taipei-101.com.tw/tw/corporate/about；台北 101 · 八层单元与竹节 https://www.taipei-101.com.tw/tw/concept/structure；Thornton Tomasetti · 八个外扩单元与裙楼 https://www.thorntontomasetti.com/project/taipei-101；CTBUH · 台北 101 结构设计 https://global.ctbuh.org/resources/papers/download/1650-structural-design-of-taipei-101-the-worlds-tallest-building.pdf；结构设计实例 · 下部收分与塔尖高度 https://www.pg.gda.pl/cure/docs/sschool2005/prof_Kowalczyk.pdf#page=19；© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；Wikimedia Commons · Sinsyuan · CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Taipei_101_from_Xiangshan_20250731.jpg；Wikimedia Commons · AnthonySantiago101 · CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Tower_of_Taipei_101.jpg；Wikimedia Commons · Felix Filnkoessl · CC BY-SA 2.0 https://commons.wikimedia.org/wiki/File:2017-06-29_Taipei_101,_viewed_from_the_Sun_Yat-sen_Memorial_Hall.jpg；Wikimedia Commons · Zairon · CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:Taipeh_Taipei_101_01.jpg；Wikimedia Commons · De-Shao Liu (Terry850324) · CC BY-SA 4.0 https://commons.wikimedia.org/wiki/File:%E5%BE%9E%E8%B1%A1%E5%B1%B1%E6%B0%B8%E6%98%A5%E4%BA%AD%E7%9C%8B%E5%90%91%E5%8F%B0%E5%8C%97101.JPG；Photo by CEphoto, Uwe Aranas / CC-BY-SA-3.0 · 塔尖参考 https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-02.jpg
+清单：taipei-101-v2.json
+资源 SHA-256：7fffe08e275889f007f5c514f7198ef1879c48acf552a4622990068196cca101
 画面：已有独立验收记录
 
 世贸中心三号楼 / 3 World Trade Center

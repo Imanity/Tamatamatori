@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "pipelineVersion": 1,
+  "id": "taipei-101",
+  "name": "台北101",
+  "version": 2,
+  "recipeHash": "78f6634b1d6df1941e71dd62e5fc2abcc4bc47fc296480db201501843d349cbc",
+  "format": "TTLM 1; float32 ENU+normal stride6, uint32 indices; little-endian; gzip",
+  "source": {
+    "sha256": "30e7df07191fd235f29b64213a1f6d589e14b414ddc85c8b5ff9dffd1f67bb1a",
+    "filename": "taipei-101.glb",
+    "title": "Taipei 101 · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "upstreamNotes": "项目自制。scripts/build-taipei-101.py 在 Blender 5.3.1 中按公开资料与实拍独立建模。台北 101 主塔的楼层、转角、纹饰与塔尖简化，无室内或照片贴图。网页省略细窗框与层间带，减少远景混叠。",
+    "bytes": 1630656,
+    "vertices": 35592,
+    "triangles": 26260
+  },
+  "frame": {
+    "space": "world",
+    "axes": [
+      "+x",
+      "-z",
+      "+y"
+    ],
+    "center": [
+      0,
+      0
+    ],
+    "height": 508,
+    "heightReference": "https://www.taipei-101.com.tw/tw/corporate/about",
+    "yawDegrees": -1.29,
+    "requireSharedTransform": false,
+    "normalizeNormals": true,
+    "foundationDepth": 1.5,
+    "minimum": [
+      -33.51936340332031,
+      -33.510101318359375,
+      -1.5
+    ],
+    "maximum": [
+      33.483943939208984,
+      33.510101318359375,
+      508
+    ],
+    "scale": 1
+  },
+  "processing": {
+    "targetTriangles": 26260,
+    "maxErrorMetres": 0.01,
+    "normalWeight": 0.01,
+    "weld": false,
+    "excludeNodes": [
+      "细窗框与层间带"
+    ],
+    "reportedError": 0
+  },
+  "selection": {
+    "excludedNodes": 1,
+    "excludedTriangles": 12304,
+    "ignoredLinePrimitives": 0
+  },
+  "geo": {
+    "latitude": 25.03366837,
+    "longitude": 121.56480968,
+    "partRadius": 34,
+    "parts": [
+      {
+        "id": 13394877180,
+        "height": 151,
+        "base": 0
+      },
+      {
+        "id": 13394877172,
+        "height": 337,
+        "base": 0
+      },
+      {
+        "id": 1986379692,
+        "height": 386,
+        "base": 0
+      },
+      {
+        "id": 6151836212,
+        "height": 391,
+        "base": 386
+      },
+      {
+        "id": 6151836222,
+        "height": 439,
+        "base": 390
+      },
+      {
+        "id": 6151842692,
+        "height": 448,
+        "base": 439
+      },
+      {
+        "id": 6151836232,
+        "height": 508,
+        "base": 448
+      }
+    ],
+    "registration": "© OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。塔冠、针座和塔尖外接矩形定中心，三层长边估计局部东轴相对正东顺时针 1.29°。主塔四面对称，七个分部替换，保留购物中心。八节外轮廓按实拍估算，基础下延 1.5 m 贴合地形，地面至尖端 508 m，仅供构图。",
+    "references": [
+      {
+        "title": "台北 101 · 总高与楼层",
+        "url": "https://www.taipei-101.com.tw/tw/corporate/about"
+      },
+      {
+        "title": "台北 101 · 八层单元与竹节",
+        "url": "https://www.taipei-101.com.tw/tw/concept/structure"
+      },
+      {
+        "title": "Thornton Tomasetti · 八个外扩单元与裙楼",
+        "url": "https://www.thorntontomasetti.com/project/taipei-101"
+      },
+      {
+        "title": "CTBUH · 台北 101 结构设计",
+        "url": "https://global.ctbuh.org/resources/papers/download/1650-structural-design-of-taipei-101-the-worlds-tallest-building.pdf"
+      },
+      {
+        "title": "结构设计实例 · 下部收分与塔尖高度",
+        "url": "https://www.pg.gda.pl/cure/docs/sschool2005/prof_Kowalczyk.pdf#page=19"
+      },
+      {
+        "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "Wikimedia Commons · Sinsyuan · CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Taipei_101_from_Xiangshan_20250731.jpg"
+      },
+      {
+        "title": "Wikimedia Commons · AnthonySantiago101 · CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Tower_of_Taipei_101.jpg"
+      },
+      {
+        "title": "Wikimedia Commons · Felix Filnkoessl · CC BY-SA 2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:2017-06-29_Taipei_101,_viewed_from_the_Sun_Yat-sen_Memorial_Hall.jpg"
+      },
+      {
+        "title": "Wikimedia Commons · Zairon · CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Taipeh_Taipei_101_01.jpg"
+      },
+      {
+        "title": "Wikimedia Commons · De-Shao Liu (Terry850324) · CC BY-SA 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:%E5%BE%9E%E8%B1%A1%E5%B1%B1%E6%B0%B8%E6%98%A5%E4%BA%AD%E7%9C%8B%E5%90%91%E5%8F%B0%E5%8C%97101.JPG"
+      },
+      {
+        "title": "Photo by CEphoto, Uwe Aranas / CC-BY-SA-3.0 · 塔尖参考",
+        "url": "https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-02.jpg"
+      }
+    ]
+  },
+  "bounds": {
+    "horizontal": 35,
+    "height": 508,
+    "foundationDepth": 1.5
+  },
+  "asset": {
+    "file": "taipei-101-v2.ttlm.gz",
+    "sha256": "7fffe08e275889f007f5c514f7198ef1879c48acf552a4622990068196cca101",
+    "decodedSha256": "3aa50fe1b7065ff6bb5ce649d12a06bfcc2b017d3aeb3f8944d8330a8a3d7ac2",
+    "bytes": 297026,
+    "decodedBytes": 1169360,
+    "vertices": 35592,
+    "triangles": 26260
+  },
+  "tools": {
+    "@gltf-transform/core": "4.5.0",
+    "meshoptimizer": "1.3.0"
+  },
+  "limitations": [
+    "地标外观模型，定位与朝向近似，不提供测绘精度。",
+    "无纹理、不透明共享光照，不模拟玻璃或夜景灯光。",
+    "地面沿用同源 DEM，不套固定高程偏移。"
+  ]
+}

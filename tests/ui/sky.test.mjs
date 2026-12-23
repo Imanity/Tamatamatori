@@ -242,6 +242,9 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
     assert.equal(credit.textContent.includes('仅限非商业使用'),restricted);if(restricted)assert.match(credit.querySelector('a[download]').textContent,/CC BY-NC 4\.0，仅限非商业使用/);}
   const pearl = landmarkSection.querySelector('[data-landmark-credit="oriental-pearl"]');
   const castle = landmarkSection.querySelector('[data-landmark-credit="osaka-castle"]');
+  const taipei = landmarkSection.querySelector('[data-landmark-credit="taipei-101"]');
+  assert.match(taipei.textContent, /Tamatamatori.*CC BY 4\.0/);
+  assert.ok(taipei.querySelector('a[download][href$="taipei-101-v2.ttlm.gz"]'));
   assert.match(castle.textContent, /Tamatamatori.*CC BY 4\.0/);
   assert.ok(castle.querySelector('a[download][href$="osaka-castle-v2.ttlm.gz"]'));
   assert.match(pearl.textContent, /Tamatamatori.*CC BY 4\.0/);

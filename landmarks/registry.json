@@ -156,12 +156,12 @@
     },
     {
       "id": "taipei-101",
-      "version": 1,
-      "recipeHash": "6839bfa21af6704f67ce07e19fb66256f1628e5a484eb0a387d76c2b7fa26e55",
-      "assetSha256": "3372e70173e69d678f375f77082fca6bb1835a00a04b1294cf5f53a3a4de1e2c",
-      "placementHash": "1fc129eed4d3392c25e40923646a9c08a6ee9c712a8d65b5816499bd0ac7d8a9",
+      "version": 2,
+      "recipeHash": "78f6634b1d6df1941e71dd62e5fc2abcc4bc47fc296480db201501843d349cbc",
+      "assetSha256": "7fffe08e275889f007f5c514f7198ef1879c48acf552a4622990068196cca101",
+      "placementHash": "6407a0e66b09c3f05fee7c21a2ae7fc079a434258087af3806536e3d37ba6d95",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/taipei-101-gpu.json"
+      "visualEvidence": "docs/plan/taipei-101-evidence/gpu.json"
     },
     {
       "id": "three-world-trade-center",

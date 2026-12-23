@@ -1,0 +1,337 @@
+{
+  "id": "taipei-101",
+  "assetSha256": "7fffe08e275889f007f5c514f7198ef1879c48acf552a4622990068196cca101",
+  "placementHash": "6407a0e66b09c3f05fee7c21a2ae7fc079a434258087af3806536e3d37ba6d95",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/taipei-101-evidence/south.jpg",
+    "docs/plan/taipei-101-evidence/hill.jpg",
+    "docs/plan/taipei-101-evidence/west.jpg",
+    "docs/plan/taipei-101-evidence/east.jpg",
+    "docs/plan/taipei-101-evidence/north.jpg",
+    "docs/plan/taipei-101-evidence/street.jpg",
+    "docs/plan/taipei-101-evidence/far.jpg",
+    "docs/plan/taipei-101-evidence/crown.jpg",
+    "docs/plan/taipei-101-evidence/mobile.jpg",
+    "docs/plan/taipei-101-evidence/fail.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "south",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "taipei-101",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.0271,
+        "longitude": 121.564668,
+        "heightAboveGround": 120
+      },
+      "view": {
+        "azimuth": 1.125824257709553,
+        "pitch": 10.368580377638935
+      },
+      "camera": {
+        "focalLength": 44,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-02-15T04:10:00Z",
+      "occluded": true
+    },
+    {
+      "name": "hill",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "taipei-101",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.02739,
+        "longitude": 121.57449,
+        "heightAboveGround": 23
+      },
+      "view": {
+        "azimuth": 305.44750502081587,
+        "pitch": 5.987535559908368
+      },
+      "camera": {
+        "focalLength": 76,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T22:05:00Z",
+      "occluded": true
+    },
+    {
+      "name": "west",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "taipei-101",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.03401,
+        "longitude": 121.55014,
+        "heightAboveGround": 139
+      },
+      "view": {
+        "azimuth": 91.46113298442776,
+        "pitch": 4.456459248673733
+      },
+      "camera": {
+        "focalLength": 88,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T06:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "east",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "taipei-101",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.03346,
+        "longitude": 121.57245,
+        "heightAboveGround": 125
+      },
+      "view": {
+        "azimuth": 271.716219121519,
+        "pitch": 7.725426365175635
+      },
+      "camera": {
+        "focalLength": 43,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T22:05:00Z"
+    },
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "taipei-101",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.039136,
+        "longitude": 121.566033,
+        "heightAboveGround": 165
+      },
+      "view": {
+        "azimuth": 191.52144608849412,
+        "pitch": 7.2346530131131725
+      },
+      "camera": {
+        "focalLength": 37,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T22:05:00Z",
+      "occluded": true
+    },
+    {
+      "name": "street",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "taipei-101",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.03258,
+        "longitude": 121.5647,
+        "heightAboveGround": 3
+      },
+      "view": {
+        "azimuth": 5.245784616738661,
+        "pitch": 33.815940531371105
+      },
+      "camera": {
+        "focalLength": 15,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T06:00:00Z"
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "taipei-101",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.0819,
+        "longitude": 121.61913,
+        "heightAboveGround": 80
+      },
+      "view": {
+        "azimuth": 225.7434158211554,
+        "pitch": 0.8270353417588983
+      },
+      "camera": {
+        "focalLength": 450,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T06:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "crown",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "taipei-101",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.02739,
+        "longitude": 121.57449,
+        "heightAboveGround": 23
+      },
+      "view": {
+        "azimuth": 305.4475091038884,
+        "pitch": 14.034238011732834
+      },
+      "camera": {
+        "focalLength": 238,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T22:05:00Z"
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "taipei-101",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.02739,
+        "longitude": 121.57449,
+        "heightAboveGround": 23
+      },
+      "view": {
+        "azimuth": 305.44750502081587,
+        "pitch": 5.987535559908368
+      },
+      "camera": {
+        "focalLength": 76,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T22:05:00Z",
+      "occluded": true
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "taipei-101",
+          "phase": "fallback"
+        }
+      ],
+      "position": {
+        "latitude": 25.02739,
+        "longitude": 121.57449,
+        "heightAboveGround": 23
+      },
+      "view": {
+        "azimuth": 305.44750502081587,
+        "pitch": 5.987535559908368
+      },
+      "camera": {
+        "focalLength": 76,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T22:05:00Z",
+      "aborted": "taipei-101-v2.ttlm.gz"
+    }
+  ]
+}
