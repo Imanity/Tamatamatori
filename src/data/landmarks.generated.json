@@ -1843,48 +1843,144 @@
     },
     "parts": [
       {
-        "id": 3760235552,
+        "id": 3760235542,
+        "height": 90,
+        "base": 0
+      },
+      {
+        "id": 218242543,
+        "height": 180,
+        "base": 90
+      },
+      {
+        "id": 15734124152,
+        "height": 270,
+        "base": 180
+      },
+      {
+        "id": 15734124142,
         "height": 360,
-        "base": 0
+        "base": 270
       },
       {
-        "id": 3760235562,
+        "id": 15734382732,
+        "height": 405,
+        "base": 360
+      },
+      {
+        "id": 15734124132,
+        "height": 450,
+        "base": 405
+      },
+      {
+        "id": 15734376712,
+        "height": 495,
+        "base": 450
+      },
+      {
+        "id": 15734124122,
         "height": 540,
-        "base": 0
+        "base": 495
       },
       {
-        "id": 3760235582,
-        "height": 632,
-        "base": 0
+        "id": 15734324652,
+        "height": 565,
+        "base": 540
+      },
+      {
+        "id": 15734124112,
+        "height": 588,
+        "base": 565
+      },
+      {
+        "id": 218243493,
+        "height": 590,
+        "base": 587
+      },
+      {
+        "id": 15734238240,
+        "height": 603,
+        "base": 590
+      },
+      {
+        "id": 15734238252,
+        "height": 617,
+        "base": 603
+      },
+      {
+        "id": 15734250092,
+        "height": 617,
+        "base": 590
+      },
+      {
+        "id": 15734238262,
+        "height": 630,
+        "base": 617
       }
     ],
     "partRadius": 60,
     "bounds": {
-      "horizontal": 61,
+      "horizontal": 60,
       "height": 632
     },
     "asset": {
-      "file": "shanghai-tower-v1.ttlm.gz",
-      "sha256": "33a86c8ec1d446134e1d09c601ebb736158112559fc7393eeaa384c61d57f2de",
-      "decodedSha256": "14d1d4ff42588184d525a538edf8520fb6b1b9ddb0d79eed1098862dcdbd250d",
-      "bytes": 975220,
-      "decodedBytes": 2089040,
-      "vertices": 59701,
-      "triangles": 54682
+      "file": "shanghai-tower-v2.ttlm.gz",
+      "sha256": "4b5a523e1e0e12f77703666f6fb6d3453b0825153018d8c10509f9dce6a3f89e",
+      "decodedSha256": "623e0cf5735637602666f1e692cf9c3fe969e9c2e50f79090b2825a2ec6f6382",
+      "bytes": 879208,
+      "decodedBytes": 1550360,
+      "vertices": 44836,
+      "triangles": 39522
     },
     "credit": {
-      "title": "Shanghai Tower",
-      "author": "NanoRay",
-      "authorPage": "https://sketchfab.com/NanoRay",
-      "page": "https://sketchfab.com/3d-models/shanghai-tower-e24fd5a66bbb4faaa7a8e26d3e7478fa",
+      "title": "Shanghai Tower · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。",
-      "registration": "锚点参考 © OpenStreetMap contributors 的塔尖轮廓中心；基座朝向对照 OSM 全轮廓按 0.25° 步长拟合，双向轮廓 RMS 约 4.83 m；属于近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "按 OpenFreeMap 十层截面拟合塔轴，结合两张实拍的幕墙凹槽中线确定基座朝向（自正东顺时针 135.45°）。沿用原推算锚点和 632 m 高度，塔轴相对锚点向西 4.71 m、向北 6.04 m，实拍可见顶缘因机位而异。地面取同源高程，不保证测绘精度。",
       "references": [
         {
-          "title": "© OpenStreetMap contributors，WGS84 建筑轮廓",
+          "title": "© OpenStreetMap contributors · OpenFreeMap 20261220_080001_pt",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "上海中心 · 高度及旋转角度",
+          "url": "https://www.shanghaitower.com/news_2/14.html"
+        },
+        {
+          "title": "幕墙设计解析 · 基准面圆弧参数、开口及缩放",
+          "url": "https://www.sohu.com/a/444333077_99927821"
+        },
+        {
+          "title": "Wang、Lu、Mosalam · 分区标高图 1.1",
+          "url": "https://sstl.cee.illinois.edu/papers/aeseancrisst15/177_Wang_Multi-Modal.pdf#page=1"
+        },
+        {
+          "title": "人民网 · 斜切塔冠及结构分区",
+          "url": "https://politics.people.com.cn/n/2014/0803/c70731-25392136.html"
+        },
+        {
+          "title": "凹槽定向 · Balon Greyjoy，CC0",
+          "url": "https://commons.wikimedia.org/wiki/File:20191114_Shanghai_Tower.jpg"
+        },
+        {
+          "title": "凹槽定向 · Supanut Arunoprayote，CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Shanghai_Tower_20251126.jpg"
+        },
+        {
+          "title": "实拍复核 · xiquinhosilva，CC BY 2.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Pudong_21836-Shanghai_%2832910112532%29.jpg"
+        },
+        {
+          "title": "实拍复核 · Stefan Fussan (DerFussi)，CC BY-SA 3.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Shanghai_-_Shanghai_Tower_-_0003.jpg"
+        },
+        {
+          "title": "实拍复核 · DvTor8303，CC0",
+          "url": "https://commons.wikimedia.org/wiki/File:Shanghai_Tower_at_dusk_20260418.jpg"
         }
       ]
     },

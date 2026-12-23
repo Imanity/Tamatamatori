@@ -140,7 +140,7 @@ test('源/产物覆盖相同通过，缺失整个面不可用高重合率以外�
 test('实仓全部资源离线验证，不需要原始下载；既有几何身份保留',async()=>{
   const result=await run(['verify'],{log:silent});assert.ok(result.ok);assert.ok(result.catalog.length>=3);assert.ok(['pending','verified'].includes(result.catalog.find(m=>m.id==='tokyo-tower').validation.visual));
   assert.equal(result.catalog.find(m=>m.id==='tokyo-skytree').asset.sha256,'ca30a6961dbd89285cc8c16837f073dca00dde6c48ad3d6bcf3fbf0ddf65ef5e');
-  assert.equal(result.catalog.find(m=>m.id==='shanghai-tower').asset.sha256,'33a86c8ec1d446134e1d09c601ebb736158112559fc7393eeaa384c61d57f2de');
+  assert.equal(result.catalog.find(m=>m.id==='shanghai-tower').asset.sha256,'4b5a523e1e0e12f77703666f6fb6d3453b0825153018d8c10509f9dce6a3f89e');
 });
 
 async function selectionSource({line=false,duplicate=false}={}){

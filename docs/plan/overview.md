@@ -79,7 +79,7 @@ P1 已建立工作区、可调布局、地图手势和统一参数。P2 沿用�
 
 建筑体块、城市天际线与精细地标的资料和有限瓦片抽样见[可行性评估](buildings-feasibility.md)。普通建筑已按用户要求进入[首步原型](buildings.md)，后续[远景优化](building-distance.md)覆盖约 5 km；当前[地标远景](landmark-distance.md)把已接入地标独立扩至约 50 km，绘制预算调为 30 万面；摄影投影、统一遮挡和性能分别验收。首个无纹理[晴空塔地标](skytree-landmark.md)已独立接入，全球精细地标与照片级城市仍不纳入基础版承诺。
 
-现有 22 处无纹理地标，包括 19 处[社区模型](landmark-batch.md)和 Blender 自建的[神户港塔](kobe-port-tower.md)、[东京塔](tokyo-tower.md)、[晴空塔](skytree-v2.md)。自建与实拍校准的资料选择见[可行性评估](landmark-blender-feasibility.md)。神户港塔针尖精度未达到试点目标。东京塔与晴空塔 v2 已通过用户验收。
+现有 22 处无纹理地标，包括 18 处[社区模型](landmark-batch.md)和 Blender 自建的[神户港塔](kobe-port-tower.md)、[东京塔](tokyo-tower.md)、[晴空塔](skytree-v2.md)、[上海中心](shanghai-tower.md)。自建与实拍校准的资料选择见[可行性评估](landmark-blender-feasibility.md)。神户港塔针尖精度未达到试点目标。东京塔、晴空塔与上海中心 v2 已通过用户验收。
 
 进入相应阶段前需回答：
 

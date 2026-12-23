@@ -15,9 +15,9 @@ def stats(e):
     }
 
 
-def tip_errors(pred, image, focal):
+def tip_errors(pred, image, focal, *, cy=0):
     # 比较相机坐标系中的单位视线，避免直接按水平视场换算画面边缘的像素。
-    centre = np.array(image["size"]) / 2
+    centre = np.array(image["size"]) / 2 + [0, cy]
     rays = np.array([np.r_[point - centre, focal] for point in (pred, image["tip"])])
     ray1, ray2 = rays / np.linalg.norm(rays, axis=1, keepdims=True)
     return {
@@ -27,7 +27,7 @@ def tip_errors(pred, image, focal):
     }
 
 
-def evaluate(data, poses, images, test, project, *, yaw=0, rim=False):
+def evaluate(data, poses, images, test, project, *, yaw=0, rim=False, skyline=False):
     mesh = gzip.decompress(data)
     nv, ni = map(int, np.frombuffer(mesh, dtype="<u4", offset=8, count=2))
     v = np.frombuffer(mesh, dtype="<f4", offset=32, count=nv * 6).reshape(-1, 6)[:, :3].astype(float)
@@ -46,14 +46,18 @@ def evaluate(data, poses, images, test, project, *, yaw=0, rim=False):
             start, end = a[hit], b[hit]
             xx = x[start] + (x[end] - x[start]) * (row - y[start]) / (y[end] - y[start])
             offset.append([xx.min() - left, xx.max() - right])
-        if rim:
+        if skyline:
+            # 斜切宽塔冠的可见顶缘由机位决定。取最高一像素内轮廓的中点。
+            upper = x[y <= y.min() + 1]
+            pred = np.array([(upper.min() + upper.max()) / 2, y.min()])
+        elif rim:
             # 宽顶的左右边缘共同决定中心，避免用单个最高避雷构件代表塔轴。
             roof = x[z >= z.max() - 3]
             pred = np.array([(roof.min() + roof.max()) / 2, y.min()])
         else:
             pred = np.array([x[tip].mean(), y[tip].mean()])
         samples[i] = {
-            **tip_errors(pred, images[i], p[2]),
+            **tip_errors(pred, images[i], p[2], cy=p[6] if skyline else 0),
             "edgePixels": stats(offset),
             "edgeOffsets": np.round(offset, 2).tolist(),
         }

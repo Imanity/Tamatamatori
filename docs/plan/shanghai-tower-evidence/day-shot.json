@@ -1,0 +1,54 @@
+{
+  "format": "tamatamatori.shot",
+  "version": 1,
+  "name": "上海中心 · 西北侧试看",
+  "note": "用于新旧构图对照的合成机位，未核实可达性。",
+  "position": {
+    "latitude": 31.24134,
+    "longitude": 121.4942,
+    "heightAboveGround": 145
+  },
+  "view": {
+    "azimuth": 133.60569053817972,
+    "pitch": 10.04179008940875
+  },
+  "camera": {
+    "focalLength": 46,
+    "sensor": "full-frame",
+    "aspectRatio": "3:2",
+    "orientation": "portrait",
+    "response": "stock"
+  },
+  "time": {
+    "instant": "2026-06-10T09:00:00Z",
+    "local": "2026-06-10T18:00:00",
+    "timeZone": "Asia/Tokyo",
+    "followLocalZone": true,
+    "refraction": "standard"
+  },
+  "layers": {
+    "buildings": true,
+    "sun": true,
+    "sunPath": false,
+    "moon": true,
+    "moonPath": false,
+    "stars": false,
+    "constellations": false,
+    "milkyWay": false,
+    "deepSky": false,
+    "stations": false,
+    "meteors": false,
+    "meteorDensity": false,
+    "comets": false,
+    "tides": false,
+    "aurora": false
+  },
+  "sky": {
+    "milkyWayContrast": 100
+  },
+  "environment": {
+    "lightPollution": false,
+    "weather": false,
+    "weatherModel": "best_match"
+  }
+}

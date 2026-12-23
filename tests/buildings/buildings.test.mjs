@@ -450,17 +450,48 @@ test('已注册地标实际文件独立校验与跨城市缓存，总高误差�
   }finally{globalThis.fetch=original;clearLandmarkCache();}
 });
 
-test('上海中心只替换已确认三处塔身并保留邻楼，失败独立保留粗体块',async()=>{
+test("上海中心的十层轮廓拟合、塔轴偏移及实拍记录对应当前模型", () => {
+  const report = JSON.parse(readFileSync(new URL("../../docs/plan/shanghai-tower-evidence/calibration.json", import.meta.url)));
+  const recipe = JSON.parse(readFileSync(new URL("../../landmarks/recipes/shanghai-tower.json", import.meta.url)));
+  assert.equal(report.v2.sha256, shanghaiTower.asset.sha256);
+  assert.equal(report.sections.length, 10);
+  assert.equal(report.yaw, recipe.frame.yawDegrees);
+  assert.deepEqual(report.center, recipe.frame.center);
+  const a = report.yaw * Math.PI / 180;
+  const [x, y] = report.center;
+  close(y * Math.sin(a) - x * Math.cos(a), report.axis[0], .001);
+  close(-x * Math.sin(a) - y * Math.cos(a), report.axis[1], .001);
+  assert.equal(shanghaiTower.bounds.height, 632);
+  assert.equal(shanghaiTower.latitude, 31.235511180721932);
+  assert.equal(shanghaiTower.longitude, 121.50132179260254);
+  assert.equal(report.validation.length, 3);
+  for (const id of report.validation) {
+    assert.ok(!report.training.includes(id));
+    assert.ok(report.v2.images[id].edgePixels.median < report.v1.images[id].edgePixels.median);
+  }
+});
+
+test('上海中心确认全部十五个分部后替换并保留邻楼，下载失败或缺少分部时保留普通建筑',async()=>{
   const original=globalThis.fetch,target=shanghaiTower,meta={maxzoom:14,tiles:['https://example.test/planet/v1/{z}/{x}/{y}.pbf'],vector_layers:[{id:'building'}]};
   const x=Math.round(((target.longitude+180)/360*2**14-target.tile.x)*8192),y=Math.round(((1-Math.asinh(Math.tan(target.latitude*Math.PI/180))/Math.PI)/2*2**14-target.tile.y)*8192);
-  const parts=target.parts.map(p=>({...p,rings:[rectangle(x-8,y-8,16,16)]}));parts.push({height:40,base:0,rings:[rectangle(x+150,y,40,40)]});
+  const map = JSON.parse(readFileSync(new URL("../../docs/plan/shanghai-tower-evidence/map.json", import.meta.url)));
+  const parts = map.polys.filter(p => !p.hide).map(({id,height,base})=>({id,height,base,rings:[rectangle(x-8,y-8,16,16)]}));
+  assert.equal(parts.length,15);
+  assert.equal(target.parts.length,15);
+  parts.push({height:40,base:0,rings:[rectangle(x+150,y,40,40)]});
   globalThis.fetch=async url=>new Response(String(url).endsWith('meta')?JSON.stringify(meta):String(url).endsWith(`/14/${target.tile.x}/${target.tile.y}.pbf`)?fixture(parts):fixture([]));
   try{
     clearBuildingCache();const result=await loadBuildings(target,'https://example.test/meta','dem',new AbortController().signal,async()=>({height:9}),async item=>registeredModels.get(item.id).model);
     assert.equal(landmarkStatus(result,target).phase,'applied');assert.equal(result.status.polygons,1);assert.equal(result.meshes.filter(m=>m.anchor).length,1);
     assert.equal(result.status.triangles,registeredModels.get(target.id).model.indices.length/3+result.meshes.filter(m=>!m.anchor).reduce((sum,m)=>sum+m.vertices.length/18,0));
     const failed=await loadBuildings(target,'https://example.test/meta','dem',new AbortController().signal,async()=>({height:9}),async()=>{throw Error('unavailable');});
-    assert.equal(landmarkStatus(failed,target).phase,'fallback');assert.equal(failed.status.polygons,4);assert.ok(!failed.meshes.some(m=>m.anchor));
+    assert.equal(landmarkStatus(failed,target).phase,'fallback');assert.equal(failed.status.polygons,16);assert.ok(!failed.meshes.some(m=>m.anchor));
+    clearBuildingCache();
+    parts.shift();
+    const partial=await loadBuildings(target,'https://example.test/meta','dem',new AbortController().signal,async()=>({height:9}),async item=>registeredModels.get(item.id).model);
+    assert.equal(landmarkStatus(partial,target).phase,'fallback');
+    assert.equal(partial.status.polygons,15);
+    assert.ok(!partial.meshes.some(m=>m.anchor));
   }finally{globalThis.fetch=original;clearBuildingCache();}
 });
 

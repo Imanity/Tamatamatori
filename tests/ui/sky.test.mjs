@@ -241,7 +241,7 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
     const restricted=target.credit.use==='仅限非商业使用';assert.equal(target.credit.license.includes('NC'),restricted);
     assert.equal(credit.textContent.includes('仅限非商业使用'),restricted);if(restricted)assert.match(credit.querySelector('a[download]').textContent,/CC BY-NC 4\.0，仅限非商业使用/);}
   assert.ok(landmarkCatalog.some(target=>target.credit.use),'catalogue carries at least one non-commercial landmark');
-  assert.match(landmarkSection.textContent,/NanoRay.*CC BY 4.0/);
+  assert.match(landmarkSection.querySelector('[data-landmark-credit="shanghai-tower"]').textContent,/Tamatamatori.*CC BY 4.0/);
   assert.equal(new Set(downloads.map((link) => link.getAttribute('href'))).size, downloads.length);
   await settle(() => dialog.querySelector('button').click());
   assert.equal(dialog.open, false);

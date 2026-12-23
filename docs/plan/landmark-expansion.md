@@ -1,5 +1,7 @@
 # 东京塔与上海中心无纹理地标
 
+本文保留 v1 的接入记录。后续自建模型与实拍验证见[东京塔 v2](tokyo-tower.md)和[上海中心 v2](shanghai-tower.md)。
+
 2026-11-08。上一轮建筑与远景校准已提交推送为 `cc1e200`，开始时工作区干净。本轮沿用用户的无纹理要求，在现有晴空塔之外接入东京塔、上海中心两处地标；不扩展整城精模、纹理、灯光、玻璃或后端。
 
 ## 实施范围
@@ -26,7 +28,7 @@
 
 源 GLB 实际包含七个网格、126,971 个顶点、121,254 个三角面、七个不透明材质，无纹理。公开元数据的 86,126 顶点 / 121,270 面与实际文件口径不同，以解码结果为准，见[元数据](landmark-expansion-evidence/sources.json)。
 
-按节点实际世界变换恢复 Y 向上场景，以最低 Y 为基座，基座层 X/Z 包围盒中心为局部原点；均匀缩放至官方[632 m 总高](https://www.shanghaitower.com/ProjectIntroduction.html)，转为右手 ENU 并旋转法线。工具参数、输入/输出哈希及坐标范围见[发布清单](../../public/landmarks/shanghai-tower-v1.json)和[固定转换脚本](../../scripts/build-landmark-models.mjs)。
+按节点实际世界变换恢复 Y 向上场景，以最低 Y 为基座，基座层 X/Z 包围盒中心为局部原点；均匀缩放至官方[632 m 总高](https://www.shanghaitower.com/ProjectIntroduction.html)，转为右手 ENU 并旋转法线。工具参数、输入/输出哈希及坐标范围见[发布清单](https://github.com/Imanity/Tamatamatori/blob/f905a3e47bbd72acf00394bc18e66f15f7a828a7/public/landmarks/shanghai-tower-v1.json)和[固定转换脚本](../../scripts/build-landmark-models.mjs)。
 
 锚点来自实际 OpenFreeMap / OSM 塔身 WGS84 坐标：`31.235511180721934, 121.50132179260254`。近景确认三个源分部 `3760235552` / 360 m、`3760235562` / 540 m、`3760235582` / 632 m，均为零基底；保持周边楼房。使用隐藏总轮廓 `1657921232` 作朝向参考，不将其填充成实体。塔身、来源版本和瓦片哈希见[固定参考](landmark-expansion-evidence/registration-reference.json)。
 

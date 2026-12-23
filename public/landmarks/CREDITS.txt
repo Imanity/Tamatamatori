@@ -168,16 +168,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：349e0143521403c7aa0721673d8f6799ba22014a0dddc49eb7bbfadaba2fc91e
 画面：已有独立验收记录
 
-上海中心 / Shanghai Tower
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/shanghai-tower-e24fd5a66bbb4faaa7a8e26d3e7478fa
+上海中心 / Shanghai Tower · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：锚点参考 © OpenStreetMap contributors 的塔尖轮廓中心；基座朝向对照 OSM 全轮廓按 0.25° 步长拟合，双向轮廓 RMS 约 4.83 m；属于近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑轮廓 https://www.openstreetmap.org/copyright
-清单：shanghai-tower-v1.json
-资源 SHA-256：33a86c8ec1d446134e1d09c601ebb736158112559fc7393eeaa384c61d57f2de
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：按 OpenFreeMap 十层截面拟合塔轴，结合两张实拍的幕墙凹槽中线确定基座朝向（自正东顺时针 135.45°）。沿用原推算锚点和 632 m 高度，塔轴相对锚点向西 4.71 m、向北 6.04 m，实拍可见顶缘因机位而异。地面取同源高程，不保证测绘精度。
+参考：© OpenStreetMap contributors · OpenFreeMap 20261220_080001_pt https://www.openstreetmap.org/copyright；上海中心 · 高度及旋转角度 https://www.shanghaitower.com/news_2/14.html；幕墙设计解析 · 基准面圆弧参数、开口及缩放 https://www.sohu.com/a/444333077_99927821；Wang、Lu、Mosalam · 分区标高图 1.1 https://sstl.cee.illinois.edu/papers/aeseancrisst15/177_Wang_Multi-Modal.pdf#page=1；人民网 · 斜切塔冠及结构分区 https://politics.people.com.cn/n/2014/0803/c70731-25392136.html；凹槽定向 · Balon Greyjoy，CC0 https://commons.wikimedia.org/wiki/File:20191114_Shanghai_Tower.jpg；凹槽定向 · Supanut Arunoprayote，CC BY 4.0 https://commons.wikimedia.org/wiki/File:Shanghai_Tower_20251126.jpg；实拍复核 · xiquinhosilva，CC BY 2.0 https://commons.wikimedia.org/wiki/File:Pudong_21836-Shanghai_%2832910112532%29.jpg；实拍复核 · Stefan Fussan (DerFussi)，CC BY-SA 3.0 https://commons.wikimedia.org/wiki/File:Shanghai_-_Shanghai_Tower_-_0003.jpg；实拍复核 · DvTor8303，CC0 https://commons.wikimedia.org/wiki/File:Shanghai_Tower_at_dusk_20260418.jpg
+清单：shanghai-tower-v2.json
+资源 SHA-256：4b5a523e1e0e12f77703666f6fb6d3453b0825153018d8c10509f9dce6a3f89e
 画面：已有独立验收记录
 
 上海环球金融中心 / Shanghai WFC

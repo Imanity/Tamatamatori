@@ -129,12 +129,12 @@
     },
     {
       "id": "shanghai-tower",
-      "version": 1,
-      "recipeHash": "2db0fb36503335cb8f8fe66f857e5b310dbf53478736da4c499a65b8f9fe00d1",
-      "assetSha256": "33a86c8ec1d446134e1d09c601ebb736158112559fc7393eeaa384c61d57f2de",
-      "placementHash": "0981de657abd5d335dd4b33cb76af9d05f2f4ba477d9dfb6ee45136fc484403f",
+      "version": 2,
+      "recipeHash": "475d6d0e39472490e99fc46611f7ed3c41162e5c375e2e4bbbd1c0a3451b10f4",
+      "assetSha256": "4b5a523e1e0e12f77703666f6fb6d3453b0825153018d8c10509f9dce6a3f89e",
+      "placementHash": "9b715bdeac323744d524b98a57788ebcfdcfb08873938e5c51a2c9c057240926",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-expansion.md"
+      "visualEvidence": "docs/plan/shanghai-tower-evidence/gpu.json"
     },
     {
       "id": "shanghai-wfc",

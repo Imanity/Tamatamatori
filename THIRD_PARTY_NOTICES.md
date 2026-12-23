@@ -106,9 +106,9 @@ M45/M8/北美使用同一发布资料的原尺寸 TIFF，最终 RGB 保留高频
 
 ## 上海中心无纹理地标
 
-[Shanghai Tower](https://sketchfab.com/3d-models/shanghai-tower-e24fd5a66bbb4faaa7a8e26d3e7478fa)，作者 [NanoRay](https://sketchfab.com/NanoRay)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。通过正式入口取得 GLB，去掉源材质、转换为 ENU、按官方 632 m 总高统一尺度、参照 OpenStreetMap 轮廓近似注册朝向并减面。源文件不含纹理；运行时使用不透明共享光照。
+[上海中心对照记录](docs/plan/shanghai-tower.md)中的 v1 画面使用 [NanoRay 的 Shanghai Tower](https://sketchfab.com/3d-models/shanghai-tower-e24fd5a66bbb4faaa7a8e26d3e7478fa)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 转换坐标、移除材质、缩放、近似定位和减面，见[历史处理记录](https://github.com/Imanity/Tamatamatori/blob/f905a3e47bbd72acf00394bc18e66f15f7a828a7/public/landmarks/shanghai-tower-v1.json)。
 
-衍生资源保留 CC BY 4.0：[处理记录](public/landmarks/shanghai-tower-v1.json)、[压缩几何](public/landmarks/shanghai-tower-v1.ttlm.gz)。锚点与朝向参考 © OpenStreetMap contributors，使用已载建筑图层同源的 WGS84 坐标；[注册记录](docs/plan/landmark-expansion-evidence/shanghai-registration.json)只证明模型与目录轮廓的近似对齐，不提供实景测绘精度。署名与下载集中于 About。
+当前分发的 [v2](public/landmarks/shanghai-tower-v2.json) 为 Tamatamatori 在 Blender 中独立制作，同样采用 CC BY 4.0。地图分部与轮廓参考 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 经 OpenFreeMap 提供的数据。About 提供来源、署名、清单和[压缩几何](public/landmarks/shanghai-tower-v2.ttlm.gz)下载。
 
 离线转换使用 @gltf-transform/core 4.5.0（MIT）及 meshoptimizer 1.3.0（MIT），不进入网页运行时包；版权与许可保留在安装包中。
 
