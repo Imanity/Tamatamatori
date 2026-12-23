@@ -1,0 +1,54 @@
+{
+  "format": "tamatamatori.shot",
+  "version": 1,
+  "name": "乐天世界塔 · 清潭大桥方向试看",
+  "note": "用于新旧构图对照的合成机位，未核实可达性。",
+  "position": {
+    "latitude": 37.52428,
+    "longitude": 127.06853,
+    "heightAboveGround": 86
+  },
+  "view": {
+    "azimuth": 113.34699578646627,
+    "pitch": 3.592792223974858
+  },
+  "camera": {
+    "focalLength": 182,
+    "sensor": "full-frame",
+    "aspectRatio": "3:2",
+    "orientation": "portrait",
+    "response": "stock"
+  },
+  "time": {
+    "instant": "2026-03-15T07:00:00Z",
+    "local": "2026-03-15T16:00:00",
+    "timeZone": "Asia/Seoul",
+    "followLocalZone": true,
+    "refraction": "standard"
+  },
+  "layers": {
+    "buildings": true,
+    "sun": true,
+    "sunPath": false,
+    "moon": true,
+    "moonPath": false,
+    "stars": false,
+    "constellations": false,
+    "milkyWay": false,
+    "deepSky": false,
+    "stations": false,
+    "meteors": false,
+    "meteorDensity": false,
+    "comets": false,
+    "tides": false,
+    "aurora": false
+  },
+  "sky": {
+    "milkyWayContrast": 100
+  },
+  "environment": {
+    "lightPollution": false,
+    "weather": false,
+    "weatherModel": "best_match"
+  }
+}

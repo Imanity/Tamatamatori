@@ -1094,31 +1094,48 @@
     ],
     "partRadius": 35,
     "bounds": {
-      "horizontal": 31,
-      "height": 555
+      "horizontal": 48,
+      "height": 555,
+      "foundationDepth": 9
     },
     "asset": {
-      "file": "lotte-world-tower-v1.ttlm.gz",
-      "sha256": "a77d5ec57828da9fd5ab35088ae9be5aa2e41ca4b02480927ecb5a049021fa9f",
-      "decodedSha256": "c0a7486c02fe69992e90a5176a12a3519a2bb2f3f2b558e0c16a176b6956a08b",
-      "bytes": 206047,
-      "decodedBytes": 371456,
-      "vertices": 10593,
-      "triangles": 9766
+      "file": "lotte-world-tower-v2.ttlm.gz",
+      "sha256": "90a19205009f82569a77dd07e94d7a768097d91eaa1945f1148d70209736108b",
+      "decodedSha256": "7e22f7a27c862d68dc35293e219d0829073d29ffe25e23df890fb715fed630d0",
+      "bytes": 250429,
+      "decodedBytes": 544352,
+      "vertices": 15154,
+      "triangles": 15052
     },
     "credit": {
-      "title": "Lotte World Tower",
-      "author": "NanoRay",
-      "authorPage": "https://sketchfab.com/NanoRay",
-      "page": "https://sketchfab.com/3d-models/lotte-world-tower-a1fffe81ef5b419a92e423f59cd32f10",
+      "title": "Lotte World Tower · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 340.50°，各层 IoU 0.19–0.74，地面层尺度比约 0.86；次优候选 160.00°（得分 0.541，最优 0.541）。塔底截面约比 OSM 小 14%；圆角方形平面存在 90° 对称歧义，顶部开缝朝向未独立核实。属近似注册，不提供测绘精度。",
+      "registration": "© OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。九个主体轮廓中心距原锚点不超过 0.43 m。五层轮廓的主边与双瓣分布确定开缝沿 ENU 逆时针 −22.45°。只替换塔身 12 个分部，底部延伸 9 m 与地形相接。实拍按立面横带估计相机，近似匹配外轮廓与塔冠开缝，非测绘数据。",
       "references": [
+        {
+          "title": "KPF · 总高与楼层",
+          "url": "https://www.kpf.com/project/lotte-world-tower"
+        },
+        {
+          "title": "KPF · 541 m 高空桥",
+          "url": "https://www.kpf.com/news/sky-bridge-opens-at-lotte-world-tower-541-meters-above-seoul"
+        },
+        {
+          "title": "乐天 · 11 m 桥长",
+          "url": "https://www.lotte.co.kr/upload/post/magazine/200805153507871.pdf#page=4"
+        },
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "实拍校准与建模说明",
+          "url": "https://github.com/Imanity/Tamatamatori/blob/main/docs/plan/lotte-world-tower.md"
         }
       ]
     },

@@ -450,6 +450,65 @@ test('已注册地标实际文件独立校验与跨城市缓存，总高误差�
   }finally{globalThis.fetch=original;clearLandmarkCache();}
 });
 
+// 水平射线与 TTLM 的三角形相交测试。angle 是投影横轴在 ENU 中的方向。
+function landmarkProjection({ vertices, indices }, angle, origin = [0, 0]) {
+  const xs = Array.from({ length: vertices.length / 6 }, (_, i) =>
+    (vertices[6 * i] - origin[0]) * Math.cos(angle) +
+    (vertices[6 * i + 1] - origin[1]) * Math.sin(angle));
+  return function blocked(x, z) {
+    const side = (a, b) => (xs[a] - x) * (vertices[6 * b + 2] - z) - (xs[b] - x) * (vertices[6 * a + 2] - z);
+    for (let i = 0; i < indices.length; i += 3) {
+      const a = indices[i], b = indices[i + 1], c = indices[i + 2];
+      const u = side(a, b), v = side(b, c), w = side(c, a);
+      if (Math.abs(u + v + w) > 1e-6 && (Math.min(u, v, w) >= 0 || Math.max(u, v, w) <= 0)) return true;
+    }
+    return false;
+  };
+}
+
+test("乐天世界塔按地图双瓣方向开缝，541 米空中桥遮挡视线，周围裙楼保留", () => {
+  const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
+  const report = read("docs/plan/lotte-world-tower-evidence/calibration.json");
+  const recipe = read("landmarks/recipes/lotte-world-tower.json");
+  const {polys} = read("docs/plan/lotte-world-tower-evidence/map.json");
+  const tower = landmarks.find(t => t.id === "lotte-world-tower");
+  assert.equal(report.v2.sha256, tower.asset.sha256);
+  assert.deepEqual([tower.latitude, tower.longitude], [report.latitude, report.longitude]);
+  assert.equal(recipe.frame.yawDegrees, report.yaw);
+  assert.ok(report.centerSpread < 0.45);
+  assert.ok(Math.abs(report.yaw + 90 - report.topAxis) < 5);
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [555, 9]);
+  assert.equal(tower.parts.length, 12);
+  let replaced = 0;
+  for (const part of polys) {
+    const mid = i => {
+      const axis = part.geometry.coordinates[0].map(p => p[i]);
+      return (Math.max(...axis) + Math.min(...axis)) / 2;
+    };
+    const hit = landmarkPart(tower, part.tile, part.id, part.height, part.base, {longitude:mid(0), latitude:mid(1)});
+    assert.equal(hit, !part.hide && part.height >= 146);
+    if (hit) replaced++;
+  }
+  assert.equal(replaced, 31);
+  const model = registeredModels.get(tower.id).model;
+  const blocked = landmarkProjection(model, (report.yaw + 90) * Math.PI / 180);
+  for (const z of [518, 530, 548]) {
+    assert.ok(!blocked(0, z) && !blocked(-3, z) && !blocked(3, z));
+    assert.ok(blocked(-5.1, z) && blocked(5.1, z));
+  }
+  assert.ok(blocked(0, 510) && blocked(0, 540.6));
+  assert.equal(report.validation.length, 4);
+  assert.ok(report.validation.every(id => !report.training.includes(id)));
+  assert.ok(report.v2.validationPixels.median < report.v1.validationPixels.median);
+  assert.ok(report.v2.validationPixels.p95 < report.v1.validationPixels.p95);
+  const {gap} = read("docs/plan/lotte-world-tower-evidence/observations.json")[42];
+  assert.ok(report.validation.includes(42));
+  for (const [i, [, left, right]] of gap.entries()) {
+    assert.equal(report.v1.gapWidths[42][i], 0);
+    assert.ok(Math.abs(report.v2.gapWidths[42][i] - (right-left)) < 2);
+  }
+});
+
 test("台北 101 的八节塔身逐段外扩，塔尖与推算轴重合，购物中心保留", () => {
   const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
   const report = read("docs/plan/taipei-101-evidence/calibration.json");
@@ -569,21 +628,7 @@ test("上海环球金融中心保留三个可见分部，塔冠开口贯通且�
   assert.equal(report.yaw, recipe.frame.yawDegrees);
   assert.deepEqual(report.center, recipe.frame.center);
   assert.ok(Math.abs(report.roofDirection - report.yaw) < 1);
-  const { vertices, indices } = registeredModels.get(tower.id).model;
-  // 将实际几何正投影到长轴与高度构成的平面，检查测试射线是否穿过三角形。
-  const angle = report.yaw * Math.PI / 180;
-  const xs = Array.from({ length: vertices.length / 6 }, (_, i) =>
-    (vertices[6 * i] - report.axis[0]) * Math.cos(angle) +
-    (vertices[6 * i + 1] - report.axis[1]) * Math.sin(angle));
-  function blocked(x, z) {
-    const side = (a, b) => (xs[a] - x) * (vertices[6 * b + 2] - z) - (xs[b] - x) * (vertices[6 * a + 2] - z);
-    for (let i = 0; i < indices.length; i += 3) {
-      const a = indices[i], b = indices[i + 1], c = indices[i + 2];
-      const u = side(a, b), v = side(b, c), w = side(c, a);
-      if (Math.abs(u + v + w) > 1e-6 && (Math.min(u, v, w) >= 0 || Math.max(u, v, w) <= 0)) return true;
-    }
-    return false;
-  }
+  const blocked = landmarkProjection(registeredModels.get(tower.id).model, report.yaw * Math.PI / 180, report.axis);
   assert.ok(blocked(0, 439) && blocked(0, 474));
   assert.ok(!blocked(0, 455) && !blocked(20, 455) && blocked(33, 455));
   assert.equal(report.validation.length, 3);

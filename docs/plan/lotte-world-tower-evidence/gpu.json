@@ -1,0 +1,338 @@
+{
+  "id": "lotte-world-tower",
+  "assetSha256": "90a19205009f82569a77dd07e94d7a768097d91eaa1945f1148d70209736108b",
+  "placementHash": "b854e9c67e72780e2726d554d7fac556efbf4b4d883cc6970601ad6390541810",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/lotte-world-tower-evidence/south.jpg",
+    "docs/plan/lotte-world-tower-evidence/river.jpg",
+    "docs/plan/lotte-world-tower-evidence/west.jpg",
+    "docs/plan/lotte-world-tower-evidence/east.jpg",
+    "docs/plan/lotte-world-tower-evidence/north.jpg",
+    "docs/plan/lotte-world-tower-evidence/lake.jpg",
+    "docs/plan/lotte-world-tower-evidence/far.jpg",
+    "docs/plan/lotte-world-tower-evidence/crown.jpg",
+    "docs/plan/lotte-world-tower-evidence/mobile.jpg",
+    "docs/plan/lotte-world-tower-evidence/fail.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "south",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "lotte-world-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 37.5066,
+        "longitude": 127.10246,
+        "heightAboveGround": 75
+      },
+      "view": {
+        "azimuth": 1.5203837741777306,
+        "pitch": 14.693980372848625
+      },
+      "camera": {
+        "focalLength": 38,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-02-15T04:10:00Z",
+      "occluded": true
+    },
+    {
+      "name": "river",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "lotte-world-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 37.52428,
+        "longitude": 127.06853,
+        "heightAboveGround": 86
+      },
+      "view": {
+        "azimuth": 113.34699578646627,
+        "pitch": 3.592792223974858
+      },
+      "camera": {
+        "focalLength": 182,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T07:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "west",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "lotte-world-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 37.5129,
+        "longitude": 127.07965,
+        "heightAboveGround": 130
+      },
+      "view": {
+        "azimuth": 91.11639844473387,
+        "pitch": 4.10651167379525
+      },
+      "camera": {
+        "focalLength": 112,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T07:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "east",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "lotte-world-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 37.50685,
+        "longitude": 127.12037,
+        "heightAboveGround": 152
+      },
+      "view": {
+        "azimuth": 291.97019736555933,
+        "pitch": 3.8107317462669945
+      },
+      "camera": {
+        "focalLength": 93,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T21:45:00Z",
+      "occluded": true
+    },
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "lotte-world-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 37.52605,
+        "longitude": 127.10562,
+        "heightAboveGround": 61
+      },
+      "view": {
+        "azimuth": 189.90726569610496,
+        "pitch": 8.051524051419381
+      },
+      "camera": {
+        "focalLength": 85,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-06-12T21:45:00Z",
+      "occluded": true
+    },
+    {
+      "name": "lake",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "lotte-world-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 37.50839,
+        "longitude": 127.09578,
+        "heightAboveGround": 153
+      },
+      "view": {
+        "azimuth": 52.85229393067027,
+        "pitch": 8.759521693068601
+      },
+      "camera": {
+        "focalLength": 43,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T07:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "lotte-world-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 37.55161,
+        "longitude": 126.98831,
+        "heightAboveGround": 121
+      },
+      "view": {
+        "azimuth": 113.18613985089439,
+        "pitch": -0.5312318666486253
+      },
+      "camera": {
+        "focalLength": 595,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T07:00:00Z"
+    },
+    {
+      "name": "crown",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "lotte-world-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 37.52428,
+        "longitude": 127.06853,
+        "heightAboveGround": 86
+      },
+      "view": {
+        "azimuth": 113.34699897052639,
+        "pitch": 7.562753835402681
+      },
+      "camera": {
+        "focalLength": 768,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T07:00:00Z"
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "lotte-world-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 37.52428,
+        "longitude": 127.06853,
+        "heightAboveGround": 86
+      },
+      "view": {
+        "azimuth": 113.34699578646627,
+        "pitch": 3.592792223974858
+      },
+      "camera": {
+        "focalLength": 182,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T07:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "lotte-world-tower",
+          "phase": "fallback"
+        }
+      ],
+      "position": {
+        "latitude": 37.52428,
+        "longitude": 127.06853,
+        "heightAboveGround": 86
+      },
+      "view": {
+        "azimuth": 113.34699578646627,
+        "pitch": 3.592792223974858
+      },
+      "camera": {
+        "focalLength": 182,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-15T07:00:00Z",
+      "aborted": "lotte-world-tower-v2.ttlm.gz"
+    }
+  ]
+}

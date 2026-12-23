@@ -96,16 +96,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：7e497250147ebc13cbc740ff921f0a87ca24887d3d573305465b5c0e15c5f19d
 画面：已有独立验收记录
 
-乐天世界塔 / Lotte World Tower
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/lotte-world-tower-a1fffe81ef5b419a92e423f59cd32f10
+乐天世界塔 / Lotte World Tower · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 340.50°，各层 IoU 0.19–0.74，地面层尺度比约 0.86；次优候选 160.00°（得分 0.541，最优 0.541）。塔底截面约比 OSM 小 14%；圆角方形平面存在 90° 对称歧义，顶部开缝朝向未独立核实。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：lotte-world-tower-v1.json
-资源 SHA-256：a77d5ec57828da9fd5ab35088ae9be5aa2e41ca4b02480927ecb5a049021fa9f
+注册：© OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。九个主体轮廓中心距原锚点不超过 0.43 m。五层轮廓的主边与双瓣分布确定开缝沿 ENU 逆时针 −22.45°。只替换塔身 12 个分部，底部延伸 9 m 与地形相接。实拍按立面横带估计相机，近似匹配外轮廓与塔冠开缝，非测绘数据。
+参考：KPF · 总高与楼层 https://www.kpf.com/project/lotte-world-tower；KPF · 541 m 高空桥 https://www.kpf.com/news/sky-bridge-opens-at-lotte-world-tower-541-meters-above-seoul；乐天 · 11 m 桥长 https://www.lotte.co.kr/upload/post/magazine/200805153507871.pdf#page=4；© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；实拍校准与建模说明 https://github.com/Imanity/Tamatamatori/blob/main/docs/plan/lotte-world-tower.md
+清单：lotte-world-tower-v2.json
+资源 SHA-256：90a19205009f82569a77dd07e94d7a768097d91eaa1945f1148d70209736108b
 画面：已有独立验收记录
 
 大都会人寿大厦 / MetLife Building
