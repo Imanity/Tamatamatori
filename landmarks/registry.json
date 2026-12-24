@@ -12,21 +12,21 @@
     },
     {
       "id": "burj-al-arab",
-      "version": 1,
-      "recipeHash": "86987f27f115e8df6a39fb0d314c1ac4350f45745f25de26c5f17a65494c6e1f",
-      "assetSha256": "dfc7d4e4237b69cf091aeca97aa55454f3641419da4614af5fee3ddfa7fd6d1b",
-      "placementHash": "fe70022513246a9a0d6c62dba41538a335366f64d14d53d3e3133056003d74dc",
+      "version": 2,
+      "recipeHash": "f35caddab8c3fd28d728d9a478fb2594ed10c47b9552bb47b74f2b19c605f9f6",
+      "assetSha256": "f4db6580d1a422da8d38bc1d154ad868fd921105def8511332ebcede3be566cc",
+      "placementHash": "c7363c70fe9504fbd5e49ec1cef20095a11ea4f31c7ee6db4a5bcb69b7e2b4a8",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/burj-al-arab-gpu.json"
+      "visualEvidence": "docs/plan/burj-al-arab-evidence/gpu.json"
     },
     {
       "id": "burj-khalifa",
-      "version": 1,
-      "recipeHash": "8b4bd8b19e40ba3d883a6286cbbc2dc2f56c0c0ef7a1b74d559a2ec9cecfddf6",
-      "assetSha256": "f84d2c285b08f6f289783298957fd9d24488a608e110640bf868a70c62456480",
-      "placementHash": "9ba47128f2c67bd491f8e7ef5dc4223c383bc9e42421918912ab00a70eb0162a",
+      "version": 2,
+      "recipeHash": "5e4f788113a4ea03869bb761bc06d85c1f8b686cd01188f4d449b46d4182ddb7",
+      "assetSha256": "e79cec922edacff54b3af73b71e6d3e0c00f0effa7cd450c8ae3e0fd973895f6",
+      "placementHash": "60485ee32374ec198c69e7b904c357304ca384bb6ae382cc046c9c8cc61ba7d8",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/burj-khalifa-gpu.json"
+      "visualEvidence": "docs/plan/burj-khalifa-evidence/gpu.json"
     },
     {
       "id": "chrysler-building",

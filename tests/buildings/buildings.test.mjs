@@ -466,6 +466,107 @@ function landmarkProjection({ vertices, indices }, angle, origin = [0, 0]) {
   };
 }
 
+test("帆船酒店的桅尖、开口、悬挑餐厅和停机坪定位，人工岛低层体块保留", () => {
+  const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
+  const dir = "docs/plan/burj-al-arab-evidence/";
+  const report = read(dir + "calibration.json");
+  const recipe = read("landmarks/recipes/burj-al-arab.json");
+  const tower = landmarks.find(t => t.id === recipe.id);
+  assert.equal(tower.asset.sha256, report.v2.sha256);
+  assert.deepEqual([tower.latitude, tower.longitude], [report.latitude, report.longitude]);
+  assert.equal(recipe.frame.yawDegrees, report.yaw);
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [321, 4]);
+  const {polys} = read(dir + "map.json");
+  const hits = polys.filter(p => {
+    const mid = i => {
+      const axis = p.geometry.coordinates[0].map(v => v[i]);
+      return (Math.max(...axis) + Math.min(...axis)) / 2;
+    };
+    return landmarkPart(tower, p.tile, p.id, p.height, p.base, {longitude:mid(0), latitude:mid(1)});
+  });
+  assert.deepEqual(hits.map(p => p.id), [127005462]);
+  assert.equal(polys.filter(p => p.height === 5).length, 6);
+  const model = registeredModels.get(tower.id).model;
+  const angle = report.yaw * Math.PI / 180;
+  const side = landmarkProjection(model, angle);
+  const front = landmarkProjection(model, angle + Math.PI/2);
+  // 侧面看桅杆与弧梁之间要透空，正面能看到两侧的餐厅端部。
+  assert.ok(side(-1, 230) && !side(13, 230) && side(28, 230));
+  assert.ok(front(34, 191) && front(-34, 191) && !front(32, 197) && !front(-32, 197));
+  assert.ok(side(79, 204) && !side(81, 204) && !side(79, 206));
+  // 在成品 ENU 坐标直接找停机坪上缘，验证它与地图锚点的相对位置。
+  const {vertices:v} = model;
+  const pad = [], tip = [];
+  for (let i=0; i<v.length; i+=6) {
+    if (Math.abs(v[i+2]-205) < 0.001) pad.push([v[i],v[i+1]]);
+    if (v[i+2] > 320.999) tip.push([v[i],v[i+1]]);
+  }
+  const center = (points,j) => {
+    const axis = points.map(p => p[j]);
+    return (Math.max(...axis)+Math.min(...axis))/2;
+  };
+  assert.ok(tip.length && pad.length);
+  close(center(tip,0), 0, 0.001);
+  close(center(tip,1), 0, 0.001);
+  close(center(pad,0), (report.padCentre[0]-tower.longitude)*100850, 0.02);
+  close(center(pad,1), (report.padCentre[1]-tower.latitude)*110777, 0.02);
+  assert.equal(report.validation.length, 6);
+  for (const id of report.validation) {
+    assert.ok(!report.training.includes(id));
+    assert.ok(report.v2.images[id].edgePixels.median < report.v1.images[id].edgePixels.median);
+    assert.ok(report.v2.images[id].tipError < report.v1.images[id].tipError);
+  }
+});
+
+test("哈利法塔的三翼依次退台，塔尖对准推算目标，15 米裙房保留", () => {
+  const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
+  const dir = "docs/plan/burj-khalifa-evidence/";
+  const report = read(dir + "calibration.json");
+  const recipe = read("landmarks/recipes/burj-khalifa.json");
+  const tower = landmarks.find(t => t.id === "burj-khalifa");
+  assert.equal(tower.asset.sha256, report.v2.sha256);
+  assert.deepEqual([tower.latitude, tower.longitude], [report.latitude, report.longitude]);
+  assert.equal(recipe.frame.yawDegrees, report.yaw);
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [828, 5]);
+  assert.deepEqual(report.v2.tipOffsetENU, [0, 0]);
+  assert.ok(report.v2.widthPixels.median < report.v1.widthPixels.median);
+  assert.equal(tower.parts.length, 27);
+  const seen = new Set();
+  let replaced = 0;
+  for (const part of read(dir + "map.json").polys) {
+    const mid = i => {
+      const axis = part.geometry.coordinates[0].map(p => p[i]);
+      return (Math.max(...axis) + Math.min(...axis)) / 2;
+    };
+    const hit = landmarkPart(tower, part.tile, part.id, part.height, part.base, {longitude:mid(0), latitude:mid(1)});
+    assert.equal(hit, !part.hide && part.height >= 35);
+    if (hit) { replaced++; seen.add(part.tile.x + "/" + part.id); }
+  }
+  assert.equal(replaced, 29);
+  assert.equal(seen.size, tower.parts.length);
+  const model = registeredModels.get(tower.id).model;
+  // 依次朝东北、西北、南三翼取剖面，检查外端和内端各自消失的高度。
+  for (const [angle, outer, inner] of [[0,102,452], [120,73,398], [240,129,514]]) {
+    const blocked = landmarkProjection(model, (report.yaw + angle) * Math.PI / 180);
+    assert.ok(blocked(50, outer - 2) && !blocked(50, outer + 2));
+    assert.ok(blocked(24, inner - 2) && !blocked(24, inner + 2));
+    assert.ok(blocked(0, 827) && !blocked(1, 827));
+  }
+  const {vertices:v} = model;
+  const top = [];
+  for (let i=0; i<v.length; i+=6) {
+    if (v[i+2] > 827.99) top.push([v[i], v[i+1]]);
+  }
+  assert.ok(top.length > 0);
+  for (const j of [0,1]) close(top.reduce((sum,p)=>sum+p[j],0)/top.length,0,0.005);
+  assert.equal(report.validation.length, 4);
+  for (const id of report.validation) {
+    assert.ok(!report.training.includes(id));
+    assert.ok(report.v2.images[id].edgePixels.median < report.v1.images[id].edgePixels.median);
+  }
+  assert.ok(report.v2.validationPixels.p95 < report.v1.validationPixels.p95);
+});
+
 test("吉隆坡双子塔的双针沿连线分居两侧，空中桥四足连接，跨瓦片替换圆形附楼", () => {
   const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
   const dir = "docs/plan/petronas-towers-evidence/";

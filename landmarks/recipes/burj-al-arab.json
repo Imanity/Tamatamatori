@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "id": "burj-al-arab",
   "name": "帆船酒店",
-  "version": 1,
+  "version": 2,
   "source": {
-    "sha256": "2740c27f0469555de0130d06b586ffdfb4da4d5c5f52f475a17d75d244442e40",
-    "filename": "18-burj-al-arab-jumeirah.glb",
-    "title": "18-burj-al-arab-jumeirah",
-    "author": "Success isaac",
-    "authorPage": "https://sketchfab.com/Succeisaac",
-    "page": "https://sketchfab.com/3d-models/18-burj-al-arab-jumeirah-70302a0ddc804715ae3aa61db8a7d444",
+    "sha256": "42cce4d465ab1eba1cd36d539498b6732d78963346acab201e10fdceb7afa05e",
+    "filename": "burj-al-arab.glb",
+    "title": "Burj Al Arab · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-burj-al-arab.py 在 Blender 5.3.1 中按公开资料与实拍独立建模。帆面、弧梁、桅杆、悬挑餐厅和停机坪为近似外形，网页省略细层间带与窗饰。不含室内、照片贴图或旧网格。"
   },
   "frame": {
     "space": "world",
@@ -21,23 +21,31 @@
       "-z",
       "+y"
     ],
-    "center": "base-bounds",
+    "center": [
+      0,
+      0
+    ],
     "height": 321,
-    "heightReference": "https://en.wikipedia.org/wiki/Burj_Al_Arab",
-    "yawDegrees": 246.25,
+    "heightReference": "https://www.speirsandmajor.com/projects/506/burj-al-arab",
+    "yawDegrees": -36.29,
     "requireSharedTransform": false,
-    "normalizeNormals": true
+    "normalizeNormals": true,
+    "foundationDepth": 4
   },
   "processing": {
-    "targetTriangles": 30000,
-    "maxErrorMetres": 0.05,
+    "targetTriangles": 7982,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true
+    "weld": false,
+    "excludeNodes": [
+      "Bar glazing",
+      "Floor bands"
+    ]
   },
   "geo": {
-    "latitude": 25.141281038,
-    "longitude": 55.185401904,
-    "partRadius": 20,
+    "latitude": 25.14154398,
+    "longitude": 55.18501642,
+    "partRadius": 60,
     "parts": [
       {
         "id": 127005462,
@@ -45,11 +53,19 @@
         "base": 0
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 246.25°，各层 IoU 0.01–0.62，地面层尺度比约 1.48；次优候选 218.50°（得分 0.373，最优 0.373）。OSM 仅有单一扇形棱柱，外骨架与顶部结构超出其轮廓，朝向不确定度约 ±15°；保留人工岛上 5 m 低层体块。属近似注册，不提供测绘精度。",
+    "registration": "从地图扇形主体的海侧顶点指向停机坪中心，+X 自东顺时针 36.29°。沿该轴从停机坪向海侧退约 67 m，作为桅尖垂足与推算目标。保留人工岛 5 m 体块，塔底向下延伸 4 m。参考 OpenFreeMap 20261220_080001_pt，详见 docs/plan/burj-al-arab.md。非测绘成果。",
     "references": [
       {
         "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
         "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "Speirs Major · Burj Al Arab",
+        "url": "https://www.speirsandmajor.com/projects/506/burj-al-arab"
+      },
+      {
+        "title": "Red Bull · Bullseye Landing",
+        "url": "https://www.redbull.com/us-en/projects/bullseye-landing"
       }
     ]
   },

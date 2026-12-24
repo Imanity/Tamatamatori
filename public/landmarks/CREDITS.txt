@@ -12,28 +12,28 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：8195d206baede79e7938c4cfcb285c1b8160d35b2f8af16b061fb096e2a85332
 画面：已有独立验收记录
 
-帆船酒店 / 18-burj-al-arab-jumeirah
-作者：Success isaac
-作者页：https://sketchfab.com/Succeisaac
-来源：https://sketchfab.com/3d-models/18-burj-al-arab-jumeirah-70302a0ddc804715ae3aa61db8a7d444
-许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 246.25°，各层 IoU 0.01–0.62，地面层尺度比约 1.48；次优候选 218.50°（得分 0.373，最优 0.373）。OSM 仅有单一扇形棱柱，外骨架与顶部结构超出其轮廓，朝向不确定度约 ±15°；保留人工岛上 5 m 低层体块。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：burj-al-arab-v1.json
-资源 SHA-256：dfc7d4e4237b69cf091aeca97aa55454f3641419da4614af5fee3ddfa7fd6d1b
-画面：已有独立验收记录
-
-哈利法塔 / Burj Khalifa
-作者：ManySince910
-作者页：https://sketchfab.com/noears6
-来源：https://sketchfab.com/3d-models/burj-khalifa-59e6dd74e5f647158de568b5a7f9cab7
+帆船酒店 / Burj Al Arab · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 3.85°，各层 IoU 0.36–0.89，地面层尺度比约 1.45；次优候选 122.35°（得分 0.691，最优 0.730）。Y 形平面在 120° 候选中得分明显较低，朝向较确定；保留 15 m 低层裙房 OSM 体块。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：burj-khalifa-v1.json
-资源 SHA-256：f84d2c285b08f6f289783298957fd9d24488a608e110640bf868a70c62456480
+注册：从地图扇形主体的海侧顶点指向停机坪中心，+X 自东顺时针 36.29°。沿该轴从停机坪向海侧退约 67 m，作为桅尖垂足与推算目标。保留人工岛 5 m 体块，塔底向下延伸 4 m。参考 OpenFreeMap 20261220_080001_pt，详见 docs/plan/burj-al-arab.md。非测绘成果。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；Speirs Major · Burj Al Arab https://www.speirsandmajor.com/projects/506/burj-al-arab；Red Bull · Bullseye Landing https://www.redbull.com/us-en/projects/bullseye-landing
+清单：burj-al-arab-v2.json
+资源 SHA-256：f4db6580d1a422da8d38bc1d154ad868fd921105def8511332ebcede3be566cc
+画面：已有独立验收记录
+
+哈利法塔 / Burj Khalifa · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
+许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：最高分部的包围框中心为塔轴，十二处翼端方向按三重对称求均值，+X 自东逆时针 24.58°。西北翼首先退台。保留外围 15 m 裙房，按地形向下延伸 5 m。参考 OpenFreeMap 20261220_080001_pt，详见 docs/plan/burj-khalifa.md。非测绘成果。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；SOM · Burj Khalifa https://www.som.com/projects/burj-khalifa/；Burj Khalifa · Architecture & Design https://www.burjkhalifa.ae/the-tower/architecture-design/
+清单：burj-khalifa-v2.json
+资源 SHA-256：e79cec922edacff54b3af73b71e6d3e0c00f0effa7cd450c8ae3e0fd973895f6
 画面：已有独立验收记录
 
 克莱斯勒大厦 / Chrysler Building

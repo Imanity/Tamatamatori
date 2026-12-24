@@ -1,0 +1,445 @@
+{
+  "id": "burj-al-arab",
+  "assetSha256": "f4db6580d1a422da8d38bc1d154ad868fd921105def8511332ebcede3be566cc",
+  "placementHash": "c7363c70fe9504fbd5e49ec1cef20095a11ea4f31c7ee6db4a5bcb69b7e2b4a8",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/burj-al-arab-evidence/beach.jpg",
+    "docs/plan/burj-al-arab-evidence/south.jpg",
+    "docs/plan/burj-al-arab-evidence/bridge.jpg",
+    "docs/plan/burj-al-arab-evidence/west.jpg",
+    "docs/plan/burj-al-arab-evidence/sea.jpg",
+    "docs/plan/burj-al-arab-evidence/oblique.jpg",
+    "docs/plan/burj-al-arab-evidence/kite.jpg",
+    "docs/plan/burj-al-arab-evidence/crown.jpg",
+    "docs/plan/burj-al-arab-evidence/frame.jpg",
+    "docs/plan/burj-al-arab-evidence/far.jpg",
+    "docs/plan/burj-al-arab-evidence/mobile.jpg",
+    "docs/plan/burj-al-arab-evidence/fail.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "beach",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.14968,
+        "longitude": 55.188676,
+        "heightAboveGround": 5
+      },
+      "view": {
+        "azimuth": 200.00679796565277,
+        "pitch": 9.12661073963844
+      },
+      "camera": {
+        "focalLength": 85,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T03:25:00Z"
+    },
+    {
+      "name": "south",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.133591,
+        "longitude": 55.184433,
+        "heightAboveGround": 22
+      },
+      "view": {
+        "azimuth": 6.063228302904463,
+        "pitch": 8.755773951118053
+      },
+      "camera": {
+        "focalLength": 78,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T12:55:00Z"
+    },
+    {
+      "name": "bridge",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.13505,
+        "longitude": 55.19092,
+        "heightAboveGround": 48
+      },
+      "view": {
+        "azimuth": 321.01593760652895,
+        "pitch": 6.78788433613095
+      },
+      "camera": {
+        "focalLength": 79,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T03:25:00Z",
+      "occluded": true
+    },
+    {
+      "name": "west",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.12955,
+        "longitude": 55.158,
+        "heightAboveGround": 140
+      },
+      "view": {
+        "azimuth": 64.6612821465539,
+        "pitch": 0.4224258456495443
+      },
+      "camera": {
+        "focalLength": 241,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T12:55:00Z"
+    },
+    {
+      "name": "sea",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.15045,
+        "longitude": 55.17607,
+        "heightAboveGround": 3
+      },
+      "view": {
+        "azimuth": 137.23440104335998,
+        "pitch": 6.634857361643875
+      },
+      "camera": {
+        "focalLength": 116,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T12:55:00Z"
+    },
+    {
+      "name": "oblique",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.14633,
+        "longitude": 55.17276,
+        "heightAboveGround": 25
+      },
+      "view": {
+        "azimuth": 113.59133519310149,
+        "pitch": 5.69776937735841
+      },
+      "camera": {
+        "focalLength": 110,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T12:55:00Z"
+    },
+    {
+      "name": "kite",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.16947,
+        "longitude": 55.208036,
+        "heightAboveGround": 149
+      },
+      "view": {
+        "azimuth": 216.29123479595415,
+        "pitch": 0.19319708841559463
+      },
+      "camera": {
+        "focalLength": 320,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T03:25:00Z",
+      "occluded": true
+    },
+    {
+      "name": "crown",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.149201,
+        "longitude": 55.195823,
+        "heightAboveGround": 12
+      },
+      "view": {
+        "azimuth": 231.22196999675245,
+        "pitch": 9.812511240785609
+      },
+      "camera": {
+        "focalLength": 243,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T03:25:00Z"
+    },
+    {
+      "name": "frame",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.10773,
+        "longitude": 55.120174,
+        "heightAboveGround": 136
+      },
+      "view": {
+        "azimuth": 60.459133506108856,
+        "pitch": -0.0171356939252019
+      },
+      "camera": {
+        "focalLength": 954,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T12:55:00Z"
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.10773,
+        "longitude": 55.120174,
+        "heightAboveGround": 136
+      },
+      "view": {
+        "azimuth": 60.45913297441621,
+        "pitch": 0.17252115573744503
+      },
+      "camera": {
+        "focalLength": 640,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T12:55:00Z"
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "applied"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.14968,
+        "longitude": 55.188676,
+        "heightAboveGround": 5
+      },
+      "view": {
+        "azimuth": 200.00679796565277,
+        "pitch": 9.12661073963844
+      },
+      "camera": {
+        "focalLength": 85,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T03:25:00Z"
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "burj-al-arab",
+          "phase": "fallback"
+        },
+        {
+          "id": "burj-khalifa",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 25.14968,
+        "longitude": 55.188676,
+        "heightAboveGround": 5
+      },
+      "view": {
+        "azimuth": 200.00679796565277,
+        "pitch": 9.12661073963844
+      },
+      "camera": {
+        "focalLength": 85,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T03:25:00Z",
+      "aborted": "burj-al-arab-v2.ttlm.gz"
+    }
+  ]
+}

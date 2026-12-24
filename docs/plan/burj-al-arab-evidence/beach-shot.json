@@ -1,0 +1,54 @@
+{
+  "format": "tamatamatori.shot",
+  "version": 1,
+  "name": "帆船酒店 · 东北侧海面",
+  "note": "用于新旧构图对照的合成机位，未核实可达性。",
+  "position": {
+    "latitude": 25.14968,
+    "longitude": 55.188676,
+    "heightAboveGround": 5
+  },
+  "view": {
+    "azimuth": 200.00679796565277,
+    "pitch": 9.12661073963844
+  },
+  "camera": {
+    "focalLength": 85,
+    "sensor": "full-frame",
+    "aspectRatio": "3:2",
+    "orientation": "portrait",
+    "response": "stock"
+  },
+  "time": {
+    "instant": "2026-03-21T03:25:00Z",
+    "local": "2026-03-21T07:25:00",
+    "timeZone": "Asia/Dubai",
+    "followLocalZone": true,
+    "refraction": "standard"
+  },
+  "layers": {
+    "buildings": true,
+    "sun": false,
+    "sunPath": false,
+    "moon": false,
+    "moonPath": false,
+    "stars": false,
+    "constellations": false,
+    "milkyWay": false,
+    "deepSky": false,
+    "stations": false,
+    "meteors": false,
+    "meteorDensity": false,
+    "comets": false,
+    "tides": false,
+    "aurora": false
+  },
+  "sky": {
+    "milkyWayContrast": 100
+  },
+  "environment": {
+    "lightPollution": false,
+    "weather": false,
+    "weatherModel": "best_match"
+  }
+}

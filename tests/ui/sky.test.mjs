@@ -242,6 +242,12 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
     assert.equal(credit.textContent.includes('仅限非商业使用'),restricted);if(restricted)assert.match(credit.querySelector('a[download]').textContent,/CC BY-NC 4\.0，仅限非商业使用/);}
   const pearl = landmarkSection.querySelector('[data-landmark-credit="oriental-pearl"]');
   const castle = landmarkSection.querySelector('[data-landmark-credit="osaka-castle"]');
+  const sail = landmarkSection.querySelector('[data-landmark-credit="burj-al-arab"]');
+  assert.match(sail.textContent, /Tamatamatori.*CC BY 4\.0/);
+  assert.ok(sail.querySelector('a[download][href$="burj-al-arab-v2.ttlm.gz"]'));
+  const burj = landmarkSection.querySelector('[data-landmark-credit="burj-khalifa"]');
+  assert.match(burj.textContent, /Tamatamatori.*CC BY 4\.0/);
+  assert.ok(burj.querySelector('a[download][href$="burj-khalifa-v2.ttlm.gz"]'));
   const petronas = landmarkSection.querySelector('[data-landmark-credit="petronas-towers"]');
   assert.match(petronas.textContent, /Tamatamatori.*CC BY 4\.0/);
   assert.ok(petronas.querySelector('a[download][href$="petronas-towers-v3.ttlm.gz"]'));

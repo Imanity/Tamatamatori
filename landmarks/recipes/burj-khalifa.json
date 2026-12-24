@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "id": "burj-khalifa",
   "name": "哈利法塔",
-  "version": 1,
+  "version": 2,
   "source": {
-    "sha256": "f33e61a8e948b83e6c93a77d0dd7cc5900ce119b28f22a9ca50d7b20c3e02d98",
-    "filename": "burj_khalifa.glb",
-    "title": "Burj Khalifa",
-    "author": "ManySince910",
-    "authorPage": "https://sketchfab.com/noears6",
-    "page": "https://sketchfab.com/3d-models/burj-khalifa-59e6dd74e5f647158de568b5a7f9cab7",
+    "sha256": "8aa9406cbe09aae57ca2377fa544372e94bd3c6123482ba3e43c02963b604a8e",
+    "filename": "burj-khalifa.glb",
+    "title": "Burj Khalifa · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-burj-khalifa.py 在 Blender 5.3.1 中独立建模。三翼退台、设备层、塔冠与尖杆为近似外形。网页省略细窗梃和层间带，不含室内、实拍贴图或旧网格。"
   },
   "frame": {
     "space": "world",
@@ -21,23 +21,30 @@
       "-z",
       "+y"
     ],
-    "center": "base-bounds",
+    "center": [
+      0,
+      0
+    ],
     "height": 828,
     "heightReference": "https://www.burjkhalifa.ae/",
-    "yawDegrees": 3.85,
+    "yawDegrees": 24.58,
     "requireSharedTransform": false,
-    "normalizeNormals": true
+    "normalizeNormals": true,
+    "foundationDepth": 5
   },
   "processing": {
-    "targetTriangles": 16650,
-    "maxErrorMetres": 0.05,
+    "targetTriangles": 20830,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true,
-    "dropDuplicateTriangles": true
+    "weld": false,
+    "excludeNodes": [
+      "Mullions",
+      "Spandrels"
+    ]
   },
   "geo": {
-    "latitude": 25.197078181,
-    "longitude": 55.274215202,
+    "latitude": 25.197218714,
+    "longitude": 55.274156034,
     "partRadius": 71,
     "parts": [
       {
@@ -176,11 +183,19 @@
         "base": 0
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 3.85°，各层 IoU 0.36–0.89，地面层尺度比约 1.45；次优候选 122.35°（得分 0.691，最优 0.730）。Y 形平面在 120° 候选中得分明显较低，朝向较确定；保留 15 m 低层裙房 OSM 体块。属近似注册，不提供测绘精度。",
+    "registration": "最高分部的包围框中心为塔轴，十二处翼端方向按三重对称求均值，+X 自东逆时针 24.58°。西北翼首先退台。保留外围 15 m 裙房，按地形向下延伸 5 m。参考 OpenFreeMap 20261220_080001_pt，详见 docs/plan/burj-khalifa.md。非测绘成果。",
     "references": [
       {
         "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
         "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "SOM · Burj Khalifa",
+        "url": "https://www.som.com/projects/burj-khalifa/"
+      },
+      {
+        "title": "Burj Khalifa · Architecture & Design",
+        "url": "https://www.burjkhalifa.ae/the-tower/architecture-design/"
       }
     ]
   },
