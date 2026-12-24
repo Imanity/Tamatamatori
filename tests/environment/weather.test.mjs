@@ -3,9 +3,8 @@ import assert from "node:assert/strict";
 import { weatherResponse } from "../fixtures/weather.mjs";
 import { parseWeather, sampleWeather, weatherLocationKey, WEATHER_TTL } from "../../src/domain/environment/weather.ts";
 import { loadWeather } from "../../src/io/weather.ts";
-import { cloudOpacity, cloudLayerOpacities, CLOUD_LAYERS, weatherClouds } from "../../src/domain/environment/weather-appearance.ts";
+import { cloudTransmission } from "../../src/domain/environment/clouds.ts";
 import { direction } from "../../src/domain/core/ephemeris.ts";
-import { environmentForSky } from "../../src/render/scene/environment.ts";
 
 const start = Date.UTC(2026, 10, 4);
 const at = (hours) => new Date(start + hours * 3600000).toISOString();
@@ -69,52 +68,21 @@ test("天气取消后不写入缓存，失败和限流可以重试", async t => 
   await loadWeather(point, new AbortController().signal, start); assert.equal(count, 3);
 });
 
-test("云层透过有界且随覆盖单调变化，视角无关的方向与时间保持连续", () => {
-  const weather = sample(), point = { latitude: 35, longitude: 139 };
-  for (let azimuth = 0; azimuth < 360; azimuth += 15) for (const height of [1, 10, 45, 90]) {
-    const ray = direction(azimuth, height);
-    let previous = -1;
-    for (const amount of [0, 0.2, 0.5, 0.8, 1]) {
-      const opacity = cloudOpacity(ray, weatherClouds({ ...weather, low: amount, mid: amount, high: amount }, point));
-      assert.ok(opacity >= previous && opacity >= 0 && opacity <= 1); previous = opacity;
-      if (amount === 0) assert.equal(opacity, 0);
-      if (amount === 1) assert.ok(opacity > 0.999);
+test("云层平均透过率：晴空全透，云量越多越少，斜看更少，薄的高云比低云透光", () => {
+  const under = (cover, elevation = 60) => cloudTransmission({ ...sample(), low: 0, mid: 0, high: 0, ...cover }, direction(30, elevation));
+  assert.equal(cloudTransmission(undefined, direction(0, 45)), 1);
+  assert.equal(under({}), 1);
+  for (const layer of ["low", "mid", "high"]) {
+    let before = 1;
+    for (const share of [0.1, 0.3, 0.6, 0.9, 1]) {
+      const through = under({ [layer]: share });
+      assert.ok(through < before && through >= 0, `${layer} ${share}: ${through}`);
+      before = through;
     }
-    const clouds = weatherClouds(weather, point), moved = weatherClouds({ ...weather, time: weather.time + 1000 }, point);
-    assert.ok(Math.abs(cloudOpacity(ray, clouds) - cloudOpacity(ray, moved)) < 0.005);
+    assert.ok(under({ [layer]: 0.5 }, 10) < under({ [layer]: 0.5 }, 80), layer);
   }
-  const clouds = weatherClouds(weather, point);
-  assert.equal(cloudOpacity(direction(0, -1), clouds), cloudOpacity(direction(0, 0), clouds));
-  assert.equal(cloudOpacity(direction(90, 30)), 0);
-});
-
-test("高处机位的远云在地平线收敛为平均覆盖，原限幅角度两侧连续", () => {
-  const weather = { ...sample(), time: Date.parse('2026-11-06T21:29Z'), low: 0.55, mid: 0.18, high: 0 };
-  const clouds = weatherClouds(weather, { latitude: 39.8206, longitude: 141.5275 });
-  const mean = 1 - (1 - 0.55 * 0.99) * (1 - 0.18 * 0.94);
-  const cutoff = Math.asin(0.12) * 180 / Math.PI;
-  for (let azimuth = 0; azimuth < 360; azimuth += 5) {
-    for (const elevation of [-2, -0.001, 0])
-      assert.ok(Math.abs(cloudOpacity(direction(azimuth, elevation), clouds) - mean) < 1e-12);
-    assert.ok(Math.abs(cloudOpacity(direction(azimuth, 0.01), clouds) - mean) < 0.00001);
-    for (const elevation of [0, cutoff]) {
-      const before = cloudOpacity(direction(azimuth, elevation - 0.000001), clouds);
-      const after = cloudOpacity(direction(azimuth, elevation + 0.000001), clouds);
-      assert.ok(Math.abs(after - before) < 0.0001);
-    }
-  }
-  const row = elevation => Array.from({ length: 360 }, (_, azimuth) => cloudOpacity(direction(azimuth, elevation), clouds));
-  const range = values => Math.max(...values) - Math.min(...values);
-  assert.ok(range(row(0.1)) < 0.001, 'distant horizon must not retain contrasty vertical cloud columns');
-  assert.ok(range(row(10)) > 0.1, 'resolved clouds retain structure above the horizon');
-});
-
-test("阴天减弱坡面直射，能见度影响雾混合，天气关闭精确恢复", () => {
-  const sun = { elevation: 35, azimuth: 90 }, moon = { elevation: -10, illuminatedFraction: 0.5 };
-  const clear = environmentForSky(sun, moon), cloudy = environmentForSky(sun, moon, 0, { ...sample(), cloud: 1, visibility: 500 });
-  assert.ok(cloudy.shading["hillshade-exaggeration"] < clear.shading["hillshade-exaggeration"]);
-  assert.ok(cloudy.sky["horizon-fog-blend"] > clear.sky["horizon-fog-blend"]);
-  assert.deepEqual(environmentForSky(sun, moon, 0, undefined), clear);
+  assert.ok(under({ high: 1 }) > under({ low: 1 }));
+  assert.ok(under({ low: 0.5, mid: 0.5 }) < under({ low: 0.5 }));
 });
 
 test("预报模型隔离缓存，缺失能见度单独表达且仍应用有效云雨", async t => {
@@ -130,25 +98,6 @@ test("预报模型隔离缓存，缺失能见度单独表达且仍应用有效�
   response.hourly.visibility.fill(null); response.hourly_units.visibility = "undefined";
   const result = sampleWeather(parseWeather(response, start), at(0.5));
   assert.equal(result.visibility, null); assert.equal(result.low, 0.4);
-  assert.equal(environmentForSky({ elevation: 30, azimuth: 90 }, { elevation: -10, illuminatedFraction: 0 }, 0, result).sky["horizon-fog-blend"], 0.2);
-});
-
-test("低中高云独立控制覆盖与透光，示意高度有序、云形可区分且地平线有限", () => {
-  assert.deepEqual(CLOUD_LAYERS.map(layer => layer.height), [1.5, 5, 10]);
-  const clouds = weatherClouds(sample(), { latitude: 39.8206, longitude: 141.5275 });
-  const patterns = [];
-  for (let index = 0; index < 3; index++) {
-    const isolated = { ...clouds, layers: [0, 0, 0] }; isolated.layers[index] = 1;
-    for (const elevation of [-2, 0, 0.1, 6.9, 30, 90]) {
-      const opacities = cloudLayerOpacities(direction(46.4, elevation), isolated);
-      assert.equal(opacities[index], CLOUD_LAYERS[index].opacity);
-      assert.ok(opacities.every((value, i) => i === index || value === 0));
-      assert.equal(cloudOpacity(direction(46.4, elevation), isolated), 1 - (1 - CLOUD_LAYERS[index].opacity));
-    }
-    isolated.layers[index] = 0.5;
-    patterns.push(Array.from({ length: 180 }, (_, azimuth) => cloudOpacity(direction(azimuth * 2, 30), isolated)));
-  }
-  assert.notDeepEqual(patterns[0], patterns[1]); assert.notDeepEqual(patterns[1], patterns[2]);
 });
 
 test("自动匹配的数据源按拍摄时刻前后连续一致的云量识别，平局按区域优先、ECMWF 先于北欧回落模型", async () => {

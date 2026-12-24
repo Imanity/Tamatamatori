@@ -30,7 +30,7 @@ export function bodyLines(plan: LinePlan): BodyLine[] {
   for (const body of ["sun", "moon"] as const) {
     if (!plan.layers[body]) continue;
     const position = now[body];
-    lines.push({ body, kind: "now", azimuth: position.azimuth, above: apparentElevation(position.elevation, plan.refraction) > 0, instant: plan.instant });
+    lines.push({ body, kind: "now", azimuth: position.azimuth, above: apparentElevation(position.elevation, plan) > 0, instant: plan.instant });
   }
   const window = timelineWindow(plan.instant, plan.timeZone, timelineMode(plan.layers));
   if (plan.layers.sun || plan.layers.moon)
@@ -41,7 +41,7 @@ export function bodyLines(plan: LinePlan): BodyLine[] {
     }
   if (plan.layers.milkyWay) {
     const core = fixedHorizontal(plan, galacticCentre.ra, galacticCentre.dec, plan.instant);
-    lines.push({ body: "core", kind: "now", azimuth: core.azimuth, above: apparentElevation(core.altitude, plan.refraction) > 0, instant: plan.instant });
+    lines.push({ body: "core", kind: "now", azimuth: core.azimuth, above: apparentElevation(core.altitude, plan) > 0, instant: plan.instant });
     for (const { direction, time } of fixedRiseSet(plan, window, galacticCentre.ra, galacticCentre.dec)) {
       const instant = Temporal.Instant.fromEpochMilliseconds(Math.round(time / 1000) * 1000).toString();
       lines.push({ body: "core", kind: direction === 1 ? "rise" : "set", azimuth: fixedHorizontal(plan, galacticCentre.ra, galacticCentre.dec, instant).azimuth, above: true, instant });

@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Body, Equator, Horizon, Observer } from "astronomy-engine";
 import { bodyTrack, corridor, findPositions, positionProfile, skyAt, skyField } from "../../src/domain/solve/position-alignment.ts";
-import { ecefGeodetic, ellipsoidalRay, geodeticEcef } from "../../src/domain/core/geodesy.ts";
+import { ecefGeodetic, geodeticEcef } from "../../src/domain/core/geodesy.ts";
 import { direction } from "../../src/domain/core/ephemeris.ts";
 import { apparentElevation } from "../../src/domain/core/refraction.ts";
 import { destination } from "../../src/domain/core/map.ts";
+import { bentRay, standardAir } from "./air.mjs";
 
 const rad = Math.PI / 180;
 const R = 6_371_008.8;
@@ -19,7 +20,7 @@ function apparent(body, time, latitude, longitude) {
   const observer = new Observer(latitude, longitude, 0), date = new Date(time);
   const equator = Equator(body === "sun" ? Body.Sun : Body.Moon, date, observer, true, true);
   const horizon = Horizon(date, observer, equator.ra, equator.dec);
-  return { azimuth: horizon.azimuth, elevation: apparentElevation(horizon.altitude, "standard") };
+  return { azimuth: horizon.azimuth, elevation: apparentElevation(horizon.altitude, standardAir) };
 }
 function haversine(a, b) {
   const dphi = (b.latitude - a.latitude) * rad, dlambda = (b.longitude - a.longitude) * rad;
@@ -34,7 +35,7 @@ test("找机位：合成平地上每个机位看目标顶部的方向与天体�
     assert.equal(result.reason, null);
     assert.ok(result.points.length > 300, `${body}: ${result.points.length}`);
     for (const point of result.points) {
-      const ray = ellipsoidalRay({ latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: 1.6 }, { ...skytree, ellipsoidalHeight: 634 });
+      const ray = bentRay({ latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: 1.6 }, { ...skytree, ellipsoidalHeight: 634 });
       const sky = apparent(body, point.time, point.latitude, point.longitude);
       assert.ok(angle(ray, direction(sky.azimuth, sky.elevation)) < 0.005, `${body} ${new Date(point.time).toISOString()}`);
       assert.ok(point.sight === "clear");
@@ -43,13 +44,13 @@ test("找机位：合成平地上每个机位看目标顶部的方向与天体�
     // Morning and evening share elevations; on flat ground the distance follows the elevation alone.
     for (let index = 1; index < byElevation.length; index++)
       assert.ok(byElevation[index].distance < byElevation[index - 1].distance + 2, "higher body, closer camera");
-    // Independent scan: every 30 minutes, walk the ellipsoidal line from the target every 50 m.
+    // Independent scan: every 30 minutes, walk the line from the target every 50 m.
     const track = bodyTrack(input);
     for (const sample of track.filter((_, index) => index % 30 === 0)) {
       let previous = null, crossing = null;
       for (let distance = 200; distance <= 30_000; distance += 50) {
         const eye = destination(skytree, sample.azimuth + 180, distance);
-        const ray = ellipsoidalRay({ ...eye, ellipsoidalHeight: 1.6 }, { ...skytree, ellipsoidalHeight: 634 });
+        const ray = bentRay({ ...eye, ellipsoidalHeight: 1.6 }, { ...skytree, ellipsoidalHeight: 634 });
         const value = Math.asin(ray[2] / Math.hypot(...ray)) / rad - apparent(body, sample.time, eye.latitude, eye.longitude).elevation;
         if (previous !== null && Math.sign(value) !== Math.sign(previous)) { crossing = distance - 25; break; }
         previous = value;
@@ -128,10 +129,10 @@ test("经纬高与地心坐标互逆；一次星历的天球位置换到 30 km �
   }
   const time = Date.parse("2026-11-25T08:00:00Z");
   for (const body of ["sun", "moon"]) {
-    const field = skyField(body, time, skytree, "standard");
+    const field = skyField(body, time, skytree);
     for (const bearing of [0, 90, 200]) {
       const at = destination(skytree, bearing, 30_000);
-      const fast = field(at.latitude, at.longitude), exact = skyAt(body, time, at.latitude, at.longitude, "standard");
+      const fast = field({ ...at, ellipsoidalHeight: 0, ...standardAir }), exact = skyAt(body, time, at.latitude, at.longitude, standardAir);
       assert.ok(angle(direction(fast.azimuth, fast.elevation), direction(exact.azimuth, exact.elevation)) < 1e-5, body);
     }
   }
@@ -146,7 +147,7 @@ test("找机位：最远 100 km 时，合成平地上 30 km 外的解与直接�
   // 30 km the top stands only 0.1°—0.6° high, which the rising or setting Moon crosses in minutes.
   assert.ok(beyond.length >= 4 && beyond.some((point) => point.distance > 60_000), `${beyond.length}, ${Math.max(...far.points.map((point) => point.distance))}`);
   for (const point of beyond) {
-    const ray = ellipsoidalRay({ latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: 1.6 }, { ...skytree, ellipsoidalHeight: 634 });
+    const ray = bentRay({ latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: 1.6 }, { ...skytree, ellipsoidalHeight: 634 });
     const sky = apparent("moon", point.time, point.latitude, point.longitude);
     assert.ok(angle(ray, direction(sky.azimuth, sky.elevation)) < 0.005, new Date(point.time).toISOString());
   }

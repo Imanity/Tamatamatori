@@ -4,6 +4,8 @@ import { projectDirection } from "../core/celestial-projection.ts";
 import type { View } from "../core/celestial-projection.ts";
 import { degrees } from "../core/ephemeris.ts";
 import type { EllipsoidalPoint } from "../core/geodesy.ts";
+import type { RefractionMode } from "../core/refraction.ts";
+import type { Eye } from "../core/sight.ts";
 import { frameAspectRatio, normalizeLongitude } from "../core/plan.ts";
 import { lineOfSight, toRay, topSeen, travel } from "./position-alignment.ts";
 import type { GroundSampler, GroundTarget, Sight } from "./position-alignment.ts";
@@ -33,6 +35,7 @@ export interface GroundPairInput {
   tolerance: number;
   lens: PairLens;
   cameraHeight: number;
+  refraction: RefractionMode;
   /** The ring searched: around the first point (or a chosen place), metres. */
   center: { latitude: number; longitude: number };
   minDistance: number;
@@ -65,7 +68,7 @@ export interface PairEvaluation {
   gap: number;
   gx: number;
   gy: number;
-  eye: EllipsoidalPoint;
+  eye: Eye;
   aim: { azimuth: number; pitch: number };
   first: SeenPoint;
   second: SeenPoint;
@@ -82,7 +85,7 @@ const SAME_PLACE = 50;
 /** The tolerance outline: directions, and how far it may reach. */
 const AREA_DIRECTIONS = 24, AREA_LIMIT = 5_000;
 
-function seen(eye: EllipsoidalPoint, top: EllipsoidalPoint): SeenPoint {
+function seen(eye: Eye, top: EllipsoidalPoint): SeenPoint {
   const ray = toRay(eye, top);
   const east = (top.longitude - eye.longitude) * METRES_PER_DEGREE * Math.cos(eye.latitude * degrees), north = (top.latitude - eye.latitude) * METRES_PER_DEGREE;
   return { top, distance: Math.hypot(east, north), azimuth: ray.azimuth, elevation: ray.elevation };
@@ -93,7 +96,7 @@ export function evaluatePair(input: GroundPairInput, place: { latitude: number; 
   if (!Number.isFinite(place.latitude) || !Number.isFinite(place.longitude) || Math.abs(place.latitude) > 89.9) return null;
   const ground = sampler(place.latitude, place.longitude);
   if (ground === null) return null;
-  const eye = { latitude: place.latitude, longitude: place.longitude, ellipsoidalHeight: ground + input.cameraHeight };
+  const eye = { latitude: place.latitude, longitude: place.longitude, ellipsoidalHeight: ground + input.cameraHeight, refraction: input.refraction };
   const firstTop = topSeen(input.first, eye, sampler), secondTop = topSeen(input.second, eye, sampler);
   if (!firstTop || !secondTop) return null;
   const toFirst = toRay(eye, firstTop), toSecond = toRay(eye, secondTop);
@@ -255,8 +258,8 @@ function offsetOf(from: { latitude: number; longitude: number }, to: { latitude:
 }
 
 /** Whether each of the two points can be seen from a place (the sampler must cover both sight lines). */
-export function pairSight(input: Pick<GroundPairInput, "cameraHeight">, place: GroundPlace, sampler: GroundSampler): { first: Sight; second: Sight } {
-  const eye = { latitude: place.latitude, longitude: place.longitude, ellipsoidalHeight: place.ground + input.cameraHeight };
+export function pairSight(input: Pick<GroundPairInput, "cameraHeight" | "refraction">, place: GroundPlace, sampler: GroundSampler): { first: Sight; second: Sight } {
+  const eye = { latitude: place.latitude, longitude: place.longitude, ellipsoidalHeight: place.ground + input.cameraHeight, refraction: input.refraction };
   return { first: lineOfSight(eye, place.first.top, sampler).sight, second: lineOfSight(eye, place.second.top, sampler).sight };
 }
 

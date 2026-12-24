@@ -1,5 +1,7 @@
 # 地形预览验收与相机校准
 
+> 本文记录的是 2026-12-24 以前的 MapLibre 预览，已由渲染库取代，见[换用渲染库](keshiki-engine.md)。保留作为历史依据。
+
 本记录保留基础地形验收。后续已完成公开矩阵的实际眼点测量并修复避让后的日月姿态联动，详见[相机校准记录](camera-calibration.md)；远山采样细节见[DEM 验收](terrain-detail.md)，当前平面与椭球模型的方向差异及高程基准限制见[曲率对照验收](curvature-validation.md)。历史待办保留在下文，不代表后续校准仍未执行。
 
 最新[空间投影修正](terrain-perspective.md)已在默认预览启用实际曲面网格与共享深度，完成 95 项自动检查、真实 GPU 残差及生产页面遮挡验收，可继续接入银河等天体。[高程基准核查](elevation-datum-audit.md)保留尚未解决的数据精度限制。
@@ -10,7 +12,7 @@
 
 检查现有山体与静态水体预览能否稳定表达机位、朝向和镜头构图；本轮不接入天空、天文图层或水面特效。发现能复现的产品问题再修复，不凭数值测试结果推定实景精度。
 
-固定输入保存在 [terrain-scenes.mjs](../../tests/fixtures/terrain-scenes.mjs)，相机验证保存在 [camera-calibration.test.mjs](../../tests/core/camera-calibration.test.mjs)。运行全部检查使用 `npm test`；只运行地形与相机数值检查使用 `npm run test:terrain`。Windows PowerShell 如禁止运行 npm.ps1，可使用 `npm.cmd`。
+固定输入保存在 terrain-scenes.mjs（已随旧预览删除），相机验证保存在 camera-calibration.test.mjs（已随旧预览删除）。运行全部检查使用 `npm test`；只运行地形与相机数值检查使用 `npm run test:terrain`。Windows PowerShell 如禁止运行 npm.ps1，可使用 `npm.cmd`。
 
 ## 固定场景
 
@@ -98,7 +100,7 @@ plain 预览拖拽后，方位由 90° 变为约 87.067°、俯仰由 0° 变为
 
 本轮只修复近处三角面片的颜色异常。在山中湖固定机位 35.4172 / 138.8729、朝向 247°、8 mm、全画幅横幅 3:2、计划俯仰 −8°、离地 1.6 m、东京时间 12:00 复现大片白色三角形，[修复前画面](terrain-near-evidence/before-8mm.jpg)可见前景明显断裂；地形已就绪，控制台无 error。
 
-问题来自雾效：顶点在相机前后分别执行雾坐标的透视除法，随后插值；跨裁剪面的面片可能得到远超 1 的雾深度，使颜色混合越界。现改为传递齐次雾坐标、逐片元相除并限制混合范围，见[架构说明](../architecture/terrain-perspective.md)。主地形投影、近裁剪与对数遮挡深度保持原定义。
+问题来自雾效：顶点在相机前后分别执行雾坐标的透视除法，随后插值；跨裁剪面的面片可能得到远超 1 的雾深度，使颜色混合越界。现改为传递齐次雾坐标、逐片元相除并限制混合范围，见[架构说明](../architecture/preview.md)。主地形投影、近裁剪与对数遮挡深度保持原定义。
 
 验证结果：
 

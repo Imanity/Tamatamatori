@@ -8,7 +8,6 @@ const directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
 export function FrameGuides({ grid, azimuth, fov }: {
   grid: boolean;
-  /** The camera's actual azimuth (after the engine's adjustment). */
   azimuth: number;
   fov: { horizontal: number; vertical: number };
 }) {

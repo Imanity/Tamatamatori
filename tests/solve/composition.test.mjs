@@ -16,6 +16,7 @@ import { describeSolve2, resultRows } from "../../src/domain/solve/solve-report.
 import { resultEvents } from "../../src/domain/solve/solve-calendar.ts";
 import { initialPlan, localDateTime } from "../../src/domain/core/plan.ts";
 import { parseShotText } from "../../src/domain/shots/shot.ts";
+import { standardAir } from "./air.mjs";
 
 const lens = { focalLength: 105, sensor: "full-frame", aspectRatio: "3:2", orientation: "portrait" };
 const fuji = { kind: "ground", id: "g", name: "富士山顶", latitude: 35.3606, longitude: 138.7274, height: 0, reference: "ground", frame: { x: 0.5, y: 2 / 3 }, base: null, tolerance: 0.03 };
@@ -137,7 +138,7 @@ test("推算请求 v2：缺省、往返与带路径的报错；v1 三种求法�
 
 test("固定机位：由地面点定朝向后，求天体经过画面位置的时刻，与直接按该方向的找时间一致", () => {
   const camera = { latitude: 35.4172, longitude: 138.8729 };
-  const eye = { ...camera, ellipsoidalHeight: 830 + 1.6 }, top = { latitude: fuji.latitude, longitude: fuji.longitude, ellipsoidalHeight: 3776 };
+  const eye = { ...camera, ellipsoidalHeight: 830 + 1.6, ...standardAir }, top = { latitude: fuji.latitude, longitude: fuji.longitude, ellipsoidalHeight: 3776 };
   const ray = toRay(eye, top);
   const ground = { ...fuji, frame: { x: 0.45, y: 0.6 } }, moon = sky("moon", { x: 0.58, y: 0.42 });
   const aim = aimAt(lens, ray, ndc(ground.frame));
@@ -152,7 +153,7 @@ test("固定机位：由地面点定朝向后，求天体经过画面位置的�
   const result = solveAlignment(input, from, to);
   assert.ok(result.alignments.length > 0);
   for (const found of result.alignments) {
-    const best = Date.parse(found.instant), seen = skyAt("moon", best, camera.latitude, camera.longitude, "standard");
+    const best = Date.parse(found.instant), seen = skyAt("moon", best, camera.latitude, camera.longitude, standardAir);
     const gap = projectDirection({ ...lens, ...aim }, direction(seen.azimuth, seen.elevation));
     assert.ok(frameGap(gap, { x: 0.16, y: -0.16 }, lens) <= 0.03 * 1.1, `${found.instant}: ${gap.x}, ${gap.y}`);
   }
@@ -189,7 +190,7 @@ test("两个天体：分钟扫描的时段与独立逐分钟检查一致；试�
   const basis = { lens: input.lens, ground: null, bodies: ["dso-mel022", "moon"], follow: { body: "dso-mel022", frame: input.first.frame, refraction: "standard" } };
   for (const time of [window.start, window.end]) {
     const patch = tryPatch(item, basis, initialPlan.layers, time);
-    const pleiades = skyAt("dso-mel022", time, input.latitude, input.longitude, "standard");
+    const pleiades = skyAt("dso-mel022", time, input.latitude, input.longitude, standardAir);
     const seen = projectDirection({ ...input.lens, azimuth: patch.azimuth, pitch: patch.pitch }, direction(pleiades.azimuth, pleiades.elevation));
     assert.ok(Math.abs(seen.x - 0.2) < 1e-3 && Math.abs(seen.y + 0.2) < 1e-3);
     assert.equal(patch.layers.deepSky, true);
@@ -208,7 +209,7 @@ test("机位线的结果：筛选去掉不符合的分钟并计数，按天分�
   for (const point of points) {
     // The foot, seen with the camera aimed so the top sits at 35%, is within 3% of 70%.
     const aim = aimAt(lens, point, frames.target);
-    const foot = projectDirection({ ...lens, ...aim }, toRay({ latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: 1.6 }, { ...target, ellipsoidalHeight: 0 }).ray);
+    const foot = projectDirection({ ...lens, ...aim }, toRay({ latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: 1.6, ...standardAir }, { ...target, ellipsoidalHeight: 0 }).ray);
     assert.ok(Math.abs((foot.y + 1) / 2 - 0.7) <= 0.03 + 1e-9, `${foot.y}`);
     assert.ok(Math.abs(point.share - ((foot.y + 1) / 2 - 0.35)) < 1e-9);
   }
@@ -229,7 +230,7 @@ test("机位线的结果：筛选去掉不符合的分钟并计数，按天分�
   const point = item.points.find((entry) => entry.time === item.best);
   const view = { ...lens, azimuth: patch.azimuth, pitch: patch.pitch };
   const top = projectDirection(view, direction(point.azimuth, point.elevation));
-  const moon = skyAt("moon", item.best, point.latitude, point.longitude, "standard");
+  const moon = skyAt("moon", item.best, point.latitude, point.longitude, standardAir);
   const seen = projectDirection(view, direction(moon.azimuth, moon.elevation));
   assert.ok(Math.abs(top.y - frames.target.y) < 2e-3 && Math.abs(top.x) < 2e-3);
   assert.ok(Math.abs(seen.y - frames.body.y) < 2e-3 && Math.abs(seen.x) < 2e-3);
@@ -256,7 +257,7 @@ test("偏移的机位线与重合时一致：两者画面位置相同就是天�
   assert.ok(offset.points.length > 100);
   for (const point of offset.points.filter((_, index) => index % 7 === 0)) {
     const aim = aimAt(lens, point, frames.target);
-    const moon = skyAt("moon", point.time, point.latitude, point.longitude, "standard");
+    const moon = skyAt("moon", point.time, point.latitude, point.longitude, standardAir);
     const seen = projectDirection({ ...lens, ...aim }, direction(moon.azimuth, moon.elevation));
     assert.ok(Math.hypot(seen.x - 0.5, seen.y + 0.25) < 1e-4, `${new Date(point.time).toISOString()}: ${seen.x}, ${seen.y}`);
     assert.ok(separation(frameDirection({ ...lens, ...aim }, 0.5, -0.25), moon) < 1e-3);
@@ -309,11 +310,11 @@ const wideContext = { lens: wide, refraction: "standard", cameraHeight: 1.6, sam
 const wideAim = (point) => aimAt(wide, point, wideFrames.target);
 /** A third target where a named star stands at one dark minute: the frame place it has there. */
 function starInFrame(points) {
-  const dark = points.filter((point) => point.sight !== "blocked" && skyAt("sun", point.time, point.latitude, point.longitude, "none").elevation < -12);
+  const dark = points.filter((point) => point.sight !== "blocked" && skyAt("sun", point.time, point.latitude, point.longitude).elevation < -12);
   const chosen = dark[Math.floor(dark.length / 2)];
   const view = { ...wide, ...wideAim(chosen) };
   for (const body of fixedBodies.filter((entry) => entry.kind === "star")) {
-    const seen = skyAt(body.id, chosen.time, chosen.latitude, chosen.longitude, "standard");
+    const seen = skyAt(body.id, chosen.time, chosen.latitude, chosen.longitude, standardAir);
     const place = seen.elevation > 5 ? projectDirection(view, direction(seen.azimuth, seen.elevation)) : null;
     if (place && Math.abs(place.x) < 0.7 && Math.abs(place.y) < 0.7 && place.y < 0.3) return { dark, chosen, extra: sky(body.id, { x: (place.x + 1) / 2, y: (place.y + 1) / 2 }, 0.03) };
   }
@@ -334,8 +335,8 @@ test("第三、四个目标：天体与地面点按试看朝向逐分钟检查�
     const aim = wideAim(point);
     const gap = extraGap([extra], { latitude: point.latitude, longitude: point.longitude, ground: 0 }, point.time, aim, wideContext);
     // Independently: the star's angle from the ray through its frame place, against the tolerance as an angle.
-    const seen = skyAt(extra.body, point.time, point.latitude, point.longitude, "standard");
-    const sun = skyAt("sun", point.time, point.latitude, point.longitude, "none").elevation;
+    const seen = skyAt(extra.body, point.time, point.latitude, point.longitude, standardAir);
+    const sun = skyAt("sun", point.time, point.latitude, point.longitude).elevation;
     const angle = separation(frameDirection({ ...wide, ...aim }, 2 * extra.frame.x - 1, 2 * extra.frame.y - 1), seen);
     if (gap === null) assert.ok(sun >= -6 || seen.elevation <= 0 || angle > toleranceAngle(0.03, wide) * 0.75, `${new Date(point.time).toISOString()} ${angle}`);
     else {
@@ -356,7 +357,7 @@ test("第三、四个目标：天体与地面点按试看朝向逐分钟检查�
 
   // A ground point: in place with open ground, out of place when moved, hidden behind a ridge, unknown without terrain.
   const tower = { kind: "ground", id: "tower", name: "东京塔", latitude: 35.6586, longitude: 139.7454, height: 333, reference: "ground", base: null, tolerance: 0.03 };
-  const eye = { latitude: 35.62, longitude: 139.70, ellipsoidalHeight: 1.6 };
+  const eye = { latitude: 35.62, longitude: 139.70, ellipsoidalHeight: 1.6, ...standardAir };
   const ray = toRay(eye, { latitude: tower.latitude, longitude: tower.longitude, ellipsoidalHeight: 333 }).ray;
   const placed = { ...tower, frame: { x: 0.3, y: 0.4 } };
   const aim = aimAt(wide, { azimuth: Math.atan2(ray[0], ray[1]) * 180 / Math.PI, elevation: Math.atan2(ray[2], Math.hypot(ray[0], ray[1])) * 180 / Math.PI }, ndc(placed.frame));
@@ -506,7 +507,7 @@ test("看得见的山顶：每个方向选出平台中点，与独立的按方�
   for (const bearing of [0, 30, 45, 60, 90, 135, 180, 225, 270, 315])
     for (const distance of [5_000, 15_000, 30_000]) {
       const place = travel(peak, bearing, distance);
-      const eye = { ...place, ellipsoidalHeight: rimmed(place.latitude, place.longitude) + 1.6 };
+      const eye = { ...place, ellipsoidalHeight: rimmed(place.latitude, place.longitude) + 1.6, ...standardAir };
       const chosen = skyline(eye);
       const look = (bearing + 180) % 360;
       const expected = platformMiddle(eye, grid, distance, look);
@@ -543,9 +544,9 @@ test("看得见的最高处：东北的机位线不对准时视线都被火口�
   assert.ok(clear.length > 10, `${clear.length} of ${aimed.length}`);
   for (const point of clear) {
     assert.ok(Math.abs(point.top.offset - 600) < 60, `${point.top.offset}`);
-    const eye = { latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: point.cameraGround + 1.6 };
+    const eye = { latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: point.cameraGround + 1.6, ...standardAir };
     // Independently: the Sun's direction from the camera is the direction to the top, which no grid point outdoes.
-    const sun = skyAt("sun", point.time, point.latitude, point.longitude, "standard");
+    const sun = skyAt("sun", point.time, point.latitude, point.longitude, { ...standardAir, eyeElevation: eye.ellipsoidalHeight });
     const seen = toRay(eye, point.top);
     assert.ok(separation(seen, sun) < 0.01, `${separation(seen, sun)}`);
     assert.equal(lineOfSight(eye, point.top, rimmed).sight, "clear");

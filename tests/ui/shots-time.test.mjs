@@ -6,10 +6,10 @@ import { act } from "react";
 import { parseShotText } from "../../src/domain/shots/shot.ts";
 import { dayEvents } from "../../src/domain/time/day-events.ts";
 import { cameraHeightSlider } from "../../src/domain/core/plan.ts";
-import { dom, settle, waitForMap, workspace, TestMarker, input, chooseTimeZone, shootingDateTime, setShootingDateTime, value, setControl, terrainMap, readyTerrain, shotButton, panelButton, openShots, saveShotAs, savedShots, keydown } from "./harness.mjs";
+import { dom, settle, waitForMap, workspace, TestMarker, input, chooseTimeZone, shootingDateTime, setShootingDateTime, value, setControl, currentPreview, readyPreview, shotButton, panelButton, openShots, saveShotAs, savedShots, keydown } from "./harness.mjs";
 
 test('页头删去调试文本；机位保存、修改标记、切换应用与撤销，参数、图层与右栏同步', async t => {
-  await workspace(t); const map = await readyTerrain();
+  await workspace(t); const map = await readyPreview();
   const header = document.querySelector('.topbar').textContent;
   for (const removed of ['工作区原型', 'P3', '天文构图', '摄影规划', '光影之间']) assert.ok(!header.includes(removed), removed);
   assert.equal(shotButton().textContent.trim(), '未保存的机位');
@@ -28,13 +28,13 @@ test('页头删去调试文本；机位保存、修改标记、切换应用与�
   await settle(() => document.querySelector('[aria-label="显示星空"]').click());
   assert.ok(document.querySelector('.shot-modified')); assert.match(shotButton().getAttribute('aria-label'), /已修改/);
   await saveShotAs('富士 B');
-  assert.equal(shotButton().textContent.trim(), '富士 B'); assert.equal(document.querySelector('.shot-modified'), null);
+  assert.equal(shotButton().textContent.trim(), '富士 B'); assert.equal(document.querySelector('.shot-modified') === null, true);
   assert.deepEqual(savedShots().map((entry) => entry.shot.name), ['富士 B', '富士 A']);
   // Apply A: every control, the layer switches and the information groups follow.
   await openShots();
   assert.match(document.querySelector(`[data-shot-id="${first.id}"]`).textContent, /富士 A.*35 mm · 全画幅 · 横幅 3:2/s);
   await settle(() => document.querySelector(`[data-shot-id="${first.id}"] .shot-apply`).click());
-  assert.equal(document.querySelector('.shot-panel'), null); assert.equal(document.activeElement, shotButton());
+  assert.equal(document.querySelector('.shot-panel') === null, true); assert.equal(document.activeElement, shotButton());
   assert.equal(value('焦距'), 35); assert.equal(document.querySelector('[aria-label="显示星空"]').checked, false);
   assert.equal(document.querySelector('#info-stars').getAttribute('aria-expanded'), 'false');
   assert.equal(shotButton().textContent.trim(), '富士 A');
@@ -42,11 +42,11 @@ test('页头删去调试文本；机位保存、修改标记、切换应用与�
   await settle(() => [...document.querySelectorAll('.shot-toast button')].find((b) => b.textContent === '撤销').click());
   assert.equal(value('焦距'), 85); assert.equal(document.querySelector('[aria-label="显示星空"]').checked, true);
   assert.equal(document.querySelector('#info-stars').getAttribute('aria-expanded'), 'true');
-  assert.equal(shotButton().textContent.trim(), '富士 B'); assert.equal(document.querySelector('.shot-toast'), null);
+  assert.equal(shotButton().textContent.trim(), '富士 B'); assert.equal(document.querySelector('.shot-toast') === null, true);
   // Saving changes overwrites the bound entry and moves it to the top.
   await settle(() => setControl(input('焦距'), 50));
   await openShots(); await settle(() => panelButton('保存修改').click());
-  assert.equal(savedShots()[0].shot.camera.focalLength, 50); assert.equal(document.querySelector('.shot-modified'), null);
+  assert.equal(savedShots()[0].shot.camera.focalLength, 50); assert.equal(document.querySelector('.shot-modified') === null, true);
   // Rename, then delete with undo.
   const second = savedShots()[0];
   await settle(() => document.querySelector(`[data-shot-id="${second.id}"] .shot-more`).click());
@@ -60,12 +60,12 @@ test('页头删去调试文本；机位保存、修改标记、切换应用与�
   await settle(() => panelButton('撤销').click());
   assert.equal(savedShots().length, 2); assert.equal(shotButton().textContent.trim(), '富士 · 星空');
   await settle(() => keydown(document.querySelector('.shot-panel'), 'Escape'));
-  assert.equal(document.querySelector('.shot-panel'), null);
-  assert.equal(terrainMap(), map);
+  assert.equal(document.querySelector('.shot-panel') === null, true);
+  assert.equal(currentPreview(), map);
 });
 
 test('导入机位：错误带字段路径，部分 JSON 补默认值，任意时区与保存并应用，分享码往返', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   await openShots(); await settle(() => panelButton('导入机位').click());
   const dialog = document.querySelector('.shot-dialog[open]'), field = dialog.querySelector('textarea');
   await settle(() => setControl(field, '{"format":"tamatamatori.shot","version":1,"view":{"azimuth":"西南"}}'));
@@ -103,7 +103,7 @@ test('导入机位：错误带字段路径，部分 JSON 补默认值，任意�
 });
 
 test('时区选择：常用分组标出当前时区，中文城市搜索与键盘选择，Escape 不改时区，只改显示不改拍摄时刻', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   const instant = document.querySelector('input[type="time"]').value, trigger = document.querySelector('.timezone-trigger');
   // New sessions follow the position's own zone ("当地时区").
   assert.match(trigger.textContent, /当地.*东京.*UTC\+9/);
@@ -131,7 +131,7 @@ test('时区选择：常用分组标出当前时区，中文城市搜索与键�
   await settle(() => setControl(document.querySelector('[aria-label="搜索时区"]'), 'utc-3'));
   assert.ok([...document.querySelectorAll('.timezone-list [role="option"]')].some((o) => o.dataset.zone === 'America/Sao_Paulo'));
   await settle(() => keydown(document.querySelector('[aria-label="搜索时区"]'), 'Escape'));
-  assert.equal(document.querySelector('.timezone-picker'), null); assert.match(trigger.textContent, /悉尼/);
+  assert.equal(document.querySelector('.timezone-picker') === null, true); assert.match(trigger.textContent, /悉尼/);
   await settle(() => trigger.click());
   await settle(() => setControl(document.querySelector('[aria-label="搜索时区"]'), 'zzzz'));
   assert.match(document.querySelector('.timezone-note').textContent, /没有匹配的时区/);
@@ -140,18 +140,18 @@ test('时区选择：常用分组标出当前时区，中文城市搜索与键�
 test('新会话的拍摄时刻取打开页面的那一分钟，按机位时区显示；刷新恢复的会话保持原时刻', async t => {
   globalThis.__testNow = '2026-12-01T10:23:00Z';
   t.after(() => { delete globalThis.__testNow; });
-  const first = await workspace(t); await readyTerrain();
+  const first = await workspace(t); await readyPreview();
   assert.equal(shootingDateTime(), '2026-12-01T19:23');
   assert.match(document.querySelector('.timezone-trigger').textContent, /东京/);
   await act(async () => { await delay(350); });
   await first.unmount();
   globalThis.__testNow = '2027-01-05T00:00:00Z';
-  await workspace(t, undefined, { keepStorage: true }); await readyTerrain();
+  await workspace(t, undefined, { keepStorage: true }); await readyPreview();
   assert.equal(shootingDateTime(), '2026-12-01T19:23', 'the restored session keeps its instant');
 });
 
 test('地图显示已保存机位：名称标签与当前机位，单击打开卡片，应用可撤销，改名、删除随之更新，地图范围外不显示', async t => {
-  await workspace(t); const map = await readyTerrain();
+  await workspace(t); const map = await readyPreview();
   const markers = () => TestMarker.instances.filter((marker) => marker.getElement().isConnected && marker.getElement().classList.contains('map-shot-marker'));
   const marker = (name) => markers().find((item) => item.getElement().textContent === name);
   assert.equal(markers().length, 0);
@@ -197,7 +197,7 @@ test('地图显示已保存机位：名称标签与当前机位，单击打开�
   await settle(() => panelButton('删除').click());
   assert.equal(markers().length, 1); assert.ok(!marker('山中湖'));
   await settle(() => keydown(document.querySelector('.shot-panel'), 'Escape'));
-  assert.ok(terrainMap() === map, 'the preview was not rebuilt');
+  assert.ok(currentPreview() === map, 'the preview was not rebuilt');
   // Beyond the map's latitude range the shot is kept but not drawn.
   await settle(() => setControl(input('纬度'), 88));
   await saveShotAs('北极');
@@ -205,7 +205,7 @@ test('地图显示已保存机位：名称标签与当前机位，单击打开�
 });
 
 test('刷新后恢复上次工作状态与关联机位，损坏的会话安静回退到默认机位', async t => {
-  const first = await workspace(t); await readyTerrain();
+  const first = await workspace(t); await readyPreview();
   await settle(() => setControl(input('焦距'), 120));
   await chooseTimeZone('Asia/Shanghai', '北京');
   await saveShotAs('恢复测试');
@@ -214,13 +214,13 @@ test('刷新后恢复上次工作状态与关联机位，损坏的会话安静�
   const session = JSON.parse(dom.window.localStorage.getItem('tamatamatori.session.v1'));
   assert.equal(session.shot.camera.focalLength, 120); assert.equal(session.shot.view.azimuth, 200); assert.equal(session.activeId, savedShots()[0].id);
   await first.unmount();
-  const second = await workspace(t, undefined, { keepStorage: true }); await readyTerrain();
+  const second = await workspace(t, undefined, { keepStorage: true }); await readyPreview();
   assert.equal(value('焦距'), 120); assert.equal(value('方位角'), 200);
   assert.match(document.querySelector('.timezone-trigger').textContent, /北京/);
   assert.equal(shotButton().textContent.trim(), '恢复测试'); assert.ok(document.querySelector('.shot-modified'), 'azimuth changed after saving');
   await second.unmount();
   dom.window.localStorage.setItem('tamatamatori.session.v1', '{"version":1,"shot":{"format":"tamatamatori.shot"}}');
-  await workspace(t, undefined, { keepStorage: true }); await readyTerrain();
+  await workspace(t, undefined, { keepStorage: true }); await readyPreview();
   assert.equal(value('焦距'), 35); assert.equal(shotButton().textContent.trim(), '未保存的机位');
   assert.equal(savedShots().length, 1, 'saved shots are untouched');
 });
@@ -230,7 +230,7 @@ test('本地存储不可用时说明无法保存、禁用保存，分享与仅�
   const own = Object.getOwnPropertyDescriptor(dom.window, 'localStorage');
   Object.defineProperty(dom.window, 'localStorage', { configurable: true, get() { throw new Error('blocked'); } });
   t.after(() => { if (own) Object.defineProperty(dom.window, 'localStorage', own); else delete dom.window.localStorage; });
-  await workspace(t, undefined, { keepStorage: true }); await readyTerrain();
+  await workspace(t, undefined, { keepStorage: true }); await readyPreview();
   await openShots();
   assert.match(document.querySelector('.shot-warning').textContent, /无法使用本地存储/);
   assert.equal(panelButton('保存为机位').disabled, true);
@@ -247,7 +247,7 @@ test('本地存储不可用时说明无法保存、禁用保存，分享与仅�
 });
 
 test('拍摄时间：微调按钮跨午夜，前后一天保留钟点，夏令时缺失钟点报错并保留原时刻', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   const press = (label) => settle(() => document.querySelector(`[aria-label="${label}"]`).click());
   await setShootingDateTime('2026-11-04T23:55');
   await press('推后 10 分钟');
@@ -273,7 +273,7 @@ test('拍摄时间：微调按钮跨午夜，前后一天保留钟点，夏令�
 });
 
 test('时间轴只标注已开启图层的事件：点击刻度跳转，上一/下一事件逐个移动，夜空图层改为中午到次日中午，极夜说明缺少的日出日落', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   await setShootingDateTime('2026-11-04T12:00');
   const plan = { latitude: value('纬度'), longitude: value('经度'), timeZone: 'Asia/Tokyo', refraction: 'standard', instant: '2026-11-04T03:00:00Z' };
   const expected = Object.fromEntries(dayEvents(plan).map((event) => [event.id, event]));
@@ -323,7 +323,7 @@ test('时间轴只标注已开启图层的事件：点击刻度跳转，上一/�
 });
 
 test('当地时区随机位变化并提示一次，拍摄时刻不变；改选固定时区后不再跟随', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   const trigger = document.querySelector('.timezone-trigger');
   const before = shootingDateTime();
   const latitude = input('纬度');
@@ -351,7 +351,7 @@ test('当地时区随机位变化并提示一次，拍摄时刻不变；改选�
 });
 
 test('离地高度滑条按对数刻度同步数值框，方向键按 0.1 m / 1 m 微调', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   const slider = document.querySelector('input[aria-label="离地高度滑块"]');
   await settle(() => setControl(slider, cameraHeightSlider.toPosition(10)));
   assert.equal(value('离地高度'), 10);
@@ -373,7 +373,7 @@ test('离地高度滑条按对数刻度同步数值框，方向键按 0.1 m / 1 
 });
 
 test('机位条位于地图下方：粘贴“纬度, 经度”一次填入两项，单个数值照常输入，地面高程来自预览', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   const latitude = input('纬度');
   assert.ok(latitude.closest('.panel-map .position-bar'));
   assert.match(document.querySelector('.ground-elevation').textContent, /1000\.0/);
@@ -394,7 +394,7 @@ test('机位条位于地图下方：粘贴“纬度, 经度”一次填入两项
 });
 
 test('预览双指捏合按两指间距比例调焦，不改方向；松开一指后不再转动', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   const frame = document.querySelector('.viewfinder');
   frame.getBoundingClientRect = () => ({ width: 600, height: 400 });
   const touch = (type, pointerId, clientX, clientY) => frame.dispatchEvent(new dom.window.PointerEvent(type, {
@@ -422,13 +422,13 @@ test('窄屏：预览与时间轴常驻，相机条移入“相机”标签，�
   const original = window.matchMedia;
   window.matchMedia = (query) => query === '(max-width: 1099px)' ? narrow : { matches: false, addEventListener() {}, removeEventListener() {} };
   t.after(() => { window.matchMedia = original; });
-  const { map } = await workspace(t); const terrain = await readyTerrain();
+  const { map } = await workspace(t); const terrain = await readyPreview();
   const layout = document.querySelector('.app-layout');
   const tabs = () => [...document.querySelectorAll('.mobile-tabs [role="tab"]')];
   const tab = (name) => tabs().find((element) => element.textContent.trim() === name);
   assert.deepEqual(tabs().map((element) => element.textContent.trim()), ['地图', '相机', '图层']);
   assert.equal(layout.dataset.mobileTab, 'map');
-  assert.equal(document.querySelector('.panel-preview .camera-bar'), null);
+  assert.equal(document.querySelector('.panel-preview .camera-bar') === null, true);
   assert.ok(input('焦距').closest('.mobile-camera'));
   assert.ok(document.querySelector('.panel-preview .timeline'));
   await settle(() => tab('相机').click());
@@ -439,10 +439,10 @@ test('窄屏：预览与时间轴常驻，相机条移入“相机”标签，�
   assert.equal(layout.dataset.mobileTab, 'layers');
   assert.equal(await waitForMap(), map);
   assert.ok(!map.removed);
-  assert.equal(await readyTerrain(), terrain);
+  assert.equal(await readyPreview(), terrain);
   await settle(() => { narrow.matches = false; for (const listener of listeners) listener(); });
   assert.ok(input('焦距').closest('.panel-preview .camera-bar'));
-  assert.equal(document.querySelector('.mobile-camera'), null);
+  assert.equal(document.querySelector('.mobile-camera') === null, true);
   assert.equal(value('焦距'), 85);
-  assert.equal(await readyTerrain(), terrain);
+  assert.equal(await readyPreview(), terrain);
 });

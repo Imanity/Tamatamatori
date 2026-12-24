@@ -1,0 +1,91 @@
+// What the page is told about the picture: loading, failure and "nothing here" must stay apart.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { flatSkyline } from "keshiki-engine/core/terrain/skyline";
+import { initialScene } from "keshiki-engine/state/scene";
+import { initialPlan } from "../../src/domain/core/plan.ts";
+import { buildingKey } from "../../src/domain/buildings/buildings.ts";
+import { horizonKey } from "../../src/domain/core/visibility.ts";
+import { outlookOf, placeOf } from "../../src/render/preview/plan-scene.ts";
+import { isSameReport, reportOf } from "../../src/render/preview/scene-report.ts";
+import { createSceneStore } from "../../src/render/preview/scene-store.ts";
+
+const plan = initialPlan, outlook = outlookOf(plan), skyline = flatSkyline(outlook);
+const blank = initialScene(placeOf(plan));
+/** Everything loaded: 120 buildings, 30 of them at an estimated height. */
+const items = { count: 120, guessed: 30, modelled: 4, farCount: 7, reachM: 2000, landmarks: [{ id: "tokyo-tower", elevationM: 18 }] };
+const loaded = {
+  ...blank, outlook,
+  terrain: { ...blank.terrain, status: "ready", outlook, skyline, elevationM: 981, ground: {} },
+  buildings: { status: "ready", items }, water: { status: "ready", items: [] }, snow: { status: "ready", items: null },
+  sources: { stars: "ready", milkyWay: "ready", ground: "ready" },
+};
+const report = (change = {}, landmarks = []) => reportOf({ ...loaded, ...change }, plan, landmarks);
+const terrain = (change) => ({ terrain: { ...loaded.terrain, ...change } });
+const layers = (change) => ({ layers: { ...loaded.layers, ...change } });
+
+test("全部载入后没有提示，给出机位海拔、天际线与建筑统计", () => {
+  const { ground, horizon, buildings, notice, retained, milkyWay, deepSky } = report({}, [{ id: "tokyo-tower", phase: "loading" }, { id: "tokyo-skytree", phase: "failed" }]);
+  assert.equal(ground, 981); assert.equal(notice, null); assert.equal(retained, false);
+  assert.deepEqual([horizon.key, horizon.phase, horizon.skyline], [horizonKey(plan), "ready", skyline]);
+  assert.equal(horizon.townscape, items);
+  assert.deepEqual([buildings.key, buildings.phase, buildings.count, buildings.estimated, buildings.reach, buildings.distant, buildings.surveyed],
+    [buildingKey(plan), "ready", 120, 30, 2000, 7, 4]);
+  assert.deepEqual(buildings.landmarks, [{ id: "tokyo-tower", phase: "applied", ground: 18 }, { id: "tokyo-skytree", phase: "failed" }]);
+  assert.equal(milkyWay.phase, "ready"); assert.equal(deepSky.phase, "ready");
+});
+
+test("地形：载入中没有海拔，换机位时说明仍是上一处的画面，失败按平地显示且遮挡未知", () => {
+  const loading = report(terrain({ status: "loading", skyline: null, ground: null }));
+  assert.equal(loading.ground, null); assert.equal(loading.horizon.phase, "waiting"); assert.equal(loading.retained, false);
+  assert.deepEqual(loading.notice.phase, "loading");
+  assert.equal(report(terrain({ status: "loading" })).retained, true);
+  const failed = report(terrain({ status: "unavailable" }));
+  assert.equal(failed.ground, null); assert.equal(failed.horizon.phase, "error"); assert.equal(failed.buildings.phase, "error");
+  assert.match(failed.notice.message, /按平地显示/); assert.equal(failed.notice.phase, "error");
+  // The eye height has changed and the skyline has not followed yet.
+  assert.equal(report({ outlook: { ...outlook } }).horizon.phase, "waiting");
+});
+
+test("建筑：关闭、载入中、失败、此处没有各不相同；只有要看建筑时才影响遮挡", () => {
+  const off = report({ ...layers({ buildings: false }), buildings: { status: "unavailable", items: null } });
+  assert.equal(off.buildings.phase, "off"); assert.equal(off.horizon.phase, "ready"); assert.equal(off.horizon.townscape, null);
+  const failed = report({ buildings: { status: "unavailable", items: null } });
+  assert.equal(failed.buildings.phase, "error"); assert.equal(failed.horizon.phase, "error");
+  const loading = report({ buildings: { status: "loading", items: null }, downloads: { buildings: 0.4 } });
+  assert.equal(loading.buildings.phase, "loading"); assert.equal(loading.horizon.phase, "waiting");
+  assert.deepEqual(loading.buildings.progress, { stage: "map", share: 0.4 });
+  assert.deepEqual(report({ downloads: { models: 0.7, buildings: 0.9 } }).buildings.progress, { stage: "models", share: 0.7 });
+  assert.equal(report({ buildings: { status: "ready", items: { ...items, count: 0, modelled: 0, farCount: 0, landmarks: [] } } }).buildings.phase, "empty");
+});
+
+test("影像与提示：图层关闭、载入与失败各有说法，缺水面或积雪时明说", () => {
+  assert.equal(report(layers({ milkyWay: false })).milkyWay.phase, "off");
+  assert.equal(report(layers({ survey: false })).deepSky.phase, "off");
+  assert.equal(report({ sources: { ...loaded.sources, milkyWay: "unavailable" } }).milkyWay.phase, "error");
+  assert.equal(report({ survey: { pending: 2, stalled: false } }).deepSky.phase, "loading");
+  assert.equal(report({ survey: { pending: 2, stalled: true } }).deepSky.phase, "error");
+  const notice = (change) => { const { phase, message } = report(change).notice; return [phase, message]; };
+  assert.match(notice({ sources: { ...loaded.sources, stars: "unavailable" } })[1], /缺少恒星/);
+  assert.match(notice({ water: { status: "unavailable", items: null } })[1], /缺少水面/);
+  assert.match(notice({ snow: { status: "unavailable", items: null } })[1], /未计积雪/);
+  assert.equal(notice({ downloads: { imagery: 0.5 } })[0], "loading");
+  assert.equal(notice({ downloads: { snow: 0.5 } })[0], "loading");
+  // A failure outranks what is still loading.
+  assert.equal(notice({ water: { status: "unavailable", items: null }, downloads: { imagery: 0.5 } })[0], "error");
+});
+
+test("内容相同的报告视为同一份，天际线换了则不是", () => {
+  assert.ok(isSameReport(report(), report({ timeMs: 1 })));
+  assert.ok(!isSameReport(report(), report({ downloads: { imagery: 0.5 } })));
+  assert.ok(!isSameReport(report(), report(terrain({ skyline: flatSkyline(outlook) }))));
+});
+
+test("场景状态：通知带前后两份，无改动不通知，退订后不再收到", () => {
+  const store = createSceneStore(blank), seen = [];
+  const stop = store.subscribe((state, previous) => seen.push([state.timeMs, previous.timeMs]));
+  store.setState({ timeMs: 5 }); store.setState((state) => ({ timeMs: state.timeMs + 1 })); store.setState((state) => state);
+  assert.deepEqual(seen, [[5, blank.timeMs], [6, 5]]);
+  stop(); store.setState({ timeMs: 9 });
+  assert.equal(seen.length, 2); assert.equal(store.getState().timeMs, 9);
+});

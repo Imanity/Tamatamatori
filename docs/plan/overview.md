@@ -1,10 +1,10 @@
 # 全局规划
 
-本轮接入 ISS 与天宫空间站的构图标记、短轨迹和轨道更新状态，执行范围及验收见[空间站首步](space-stations.md)。
+2026-12-24 拍摄预览换用渲染库 KeshikiEngine，与 HoshizoraMieru 的渲染结果保持一致，推算与读数同时换用同一套折射、地形与峰顶，见[换用渲染库](keshiki-engine.md)。
 
-本轮按用户要求将版权与来源收束到 header 的 About，解决小窗口深空署名挤压预览的问题，验收见[About 计划](about.md)。巴纳德环与蛇夫座星云复合体已完成本地验收，资料边界见[大范围星云记录](wide-clouds.md)。
+空间站、About 与大范围星云的执行记录见[空间站首步](space-stations.md)、[About 计划](about.md)与[大范围星云记录](wide-clouds.md)。
 
-状态：默认预览已修正实际地形与水体的空间投影，P3 日月、亮星、金木星及银河共享曲面深度；实景数据精度与真实网络失败恢复仍有待验项。更新：2026-11-06。
+状态：P0–P4 的主要功能已实现；实景数据精度仍有待验项。更新：2026-12-24。
 
 工作区按用户要求分三轮改版（布局、时间轴、结论化文案），见[工作区交互改版](workspace-redesign.md)；随后补充地图方位线、地点搜索、我的位置、黄金/蓝调时刻与自定义传感器，见[规划辅助增强](planning-aids.md)。日食与月食的本地食况、中心食带与预览见[日食与月食](eclipses.md)；潮汐与极光图层见[潮汐](tides.md)与[极光](aurora.md)。外部服务的用量限制与 Open-Meteo 用量显示见[外部服务用量](api-usage.md)。
 
@@ -48,9 +48,9 @@
 
 P2 才是基础最小可用版本；P1 用于验证操作和技术路线，不能作为地形与天空能力已经完成的依据。P3 按用户要求先交付日月构图辅助，再逐项推进银河与深空天体；P4 同样先位置、后轨迹等附加能力。
 
-P1 已建立工作区、可调布局、地图手势和统一参数。P2 沿用独立 MapLibre 实例，接入 Mapterhorn DEM、OpenFreeMap 水体边界与固定机位相机；离地高度、焦距和横竖幅参与实际渲染。水面高度暂按 DEM 近似，尚未校准独立水位。既有 Chrome 地形与昼夜检查见[地形验收](terrain-validation.md)与[时间天空验收](time-sky-validation.md)。
+P1、P2 已实现：工作区、可调布局、地图手势、统一参数与基础预览。预览的现状见[拍摄预览](../architecture/preview.md)；水面高度仍按地形近似，不显示真实水位。最初用独立 MapLibre 实例完成的检查见[地形验收](terrain-validation.md)与[时间天空验收](time-sky-validation.md)，作为历史保留。
 
-日月圆盘、月相近似、独立开关和主动朝向已接入，基础星历见[日月验收](sun-moon-validation.md)，遮挡与折射见[相关验收](occlusion-refraction-validation.md)。[相机校准](camera-calibration.md)修复近地避让后的日月及读数联动；[远山 DEM 验收](terrain-detail.md)统一下载和网格细节策略，在固定长焦场景中恢复原生 z12 采样一致性。后续[曲率对照](curvature-validation.md)建立独立椭球方向基准并完成 Chrome 模型差异检查；既有自动检查及构建通过，本轮隔离全新安装与补丁幂等检查通过，尚未完成实景山脊精度验收。[高程基准核查](elevation-datum-audit.md)已结束，现有证据不足以启用正式转换；[空间投影修正](terrain-perspective.md)已将实际网格修正和水体/日月共享深度接入默认预览；本轮继续接入亮星及银河，真实网络恢复仍保留待办；不将 P2 或 P3 整体标记完成。
+日月、亮星、银河、深空天体与空间站均已接入。基础星历见[日月验收](sun-moon-validation.md)，与实拍的对照见[推算实景对照](alignment-validation.md)。换库之前围绕旧预览的[相机校准](camera-calibration.md)、[远山 DEM](terrain-detail.md)、[曲率对照](curvature-validation.md)与[空间投影修正](terrain-perspective.md)作为历史保留；[高程基准核查](elevation-datum-audit.md)的结论仍有效，现有证据不足以启用正式转换。
 
 ## 4. 基础版验收场景
 

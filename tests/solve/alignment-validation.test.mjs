@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DAY, afternoon, dayStart, local, minute, nearestRange, passesOf, seasons } from "../../scripts/lib/alignment-validation.mjs";
+import { DAY, dayStart, local, minute, nearestRange, passesOf, yearSeasons } from "../../scripts/lib/alignment-validation.mjs";
 
 // Recorded by scripts/alignment-validation.mjs (online: GSI elevations and DEM,
 // the summit middle as seen from each place). Offline, the 找时间 solver is run
@@ -45,9 +45,7 @@ const explained = {
 test("实景对照·国交省日期：由记录的山顶正中重算 2026 年各季最佳日一致；未解释的季节与日期表相差不超过 2 天", () => {
   for (const schedule of data.schedules) {
     const { observer, mark } = schedule.eye;
-    const passes = passesOf(observer, mark, dayStart("2026-01-01"), dayStart("2027-01-01"), 1)
-      .filter((found) => afternoon(found.instant) === (schedule.event === "sunset"));
-    const found = seasons(passes).map((season) => ({ ...season, ...nearestRange(schedule.ranges, season.best.slice(0, 10)) }));
+    const found = yearSeasons(observer, mark, schedule.event, schedule.year).map((season) => ({ ...season, ...nearestRange(schedule.ranges, season.best.slice(0, 10)) }));
     assert.deepEqual(found.map((season) => [season.best, season.days]), schedule.eye.seasons.map((season) => [season.best, season.days]), schedule.place);
     for (const season of found) {
       const key = explained[schedule.place] ? schedule.place : explained[`${schedule.place}/${season.best.slice(5, 7)}`] ? `${schedule.place}/${season.best.slice(5, 7)}` : null;

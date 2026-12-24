@@ -4,7 +4,7 @@ import type { Observer } from "astronomy-engine";
 import type { ShootingPlan } from "../core/plan.ts";
 import type { Vector3 } from "../core/ephemeris.ts";
 import { add, direction, dot, observerContext, scale, topocentric } from "../core/ephemeris.ts";
-import { refractDirection } from "../core/refraction.ts";
+import { airKey, refractDirection } from "../core/refraction.ts";
 import type { View } from "../core/celestial-projection.ts";
 import { cameraBasis, projectDirection } from "../core/celestial-projection.ts";
 
@@ -16,7 +16,7 @@ const hour = 3_600_000;
 const searchHalf = PATH_SEARCH_HOURS * hour;
 const step = PATH_STEP_MINUTES * 60_000;
 
-type PathInput = Pick<ShootingPlan, "latitude" | "longitude" | "instant" | "timeZone" | "refraction">;
+type PathInput = Pick<ShootingPlan, "latitude" | "longitude" | "instant" | "timeZone" | "refraction" | "eyeElevation">;
 
 /**
  * Which pass above the sea-level horizon is drawn: the one containing the
@@ -69,7 +69,7 @@ function geometric(id: PathBodyId, observer: Observer, site: string, time: numbe
  */
 export function bodyPath(plan: PathInput, id: PathBodyId): BodyPath {
   // The preview layer and the labels ask for the same path; results are immutable.
-  const memoKey = [id, plan.latitude, plan.longitude, plan.instant, plan.timeZone, plan.refraction].join("/");
+  const memoKey = [id, plan.latitude, plan.longitude, plan.instant, plan.timeZone, airKey(plan)].join("/");
   const hit = recent.find((entry) => entry.key === memoKey);
   if (hit) return hit.path;
   const path = computePath(plan, id);
@@ -83,7 +83,7 @@ function computePath(plan: PathInput, id: PathBodyId): BodyPath {
   const { date, observer } = observerContext(plan);
   const site = `${plan.latitude}/${plan.longitude}`;
   const centre = date.getTime();
-  const apparent = (time: number) => refractDirection(geometric(id, observer, site, time), plan.refraction);
+  const apparent = (time: number) => refractDirection(geometric(id, observer, site, time), plan);
   const grid: number[] = [];
   for (let time = Math.ceil((centre - searchHalf) / step) * step; time <= centre + searchHalf; time += step) grid.push(time);
   const times = [...new Set([...grid, centre])].sort((a, b) => a - b);

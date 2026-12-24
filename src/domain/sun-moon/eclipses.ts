@@ -10,7 +10,7 @@ import type { Vector3 } from "../core/ephemeris.ts";
 import { MOON_RADIUS_KM, SUN_RADIUS_KM, earthShadow } from "../core/eclipse-geometry.ts";
 import { apparentElevation } from "../core/refraction.ts";
 
-type Place = Pick<ShootingPlan, "latitude" | "longitude" | "refraction">;
+type Place = Pick<ShootingPlan, "latitude" | "longitude" | "refraction" | "eyeElevation">;
 type Span = { start: string; end: string };
 
 export type SolarKind = "partial" | "annular" | "total";
@@ -72,8 +72,8 @@ function sky(place: Place, body: "sun" | "moon", time: number) {
   const target = bodies[body];
   return {
     bodies,
-    elevation: apparentElevation(target.elevation, place.refraction),
-    above: apparentElevation(Math.min(90, target.elevation + target.angularRadius), place.refraction) > 0,
+    elevation: apparentElevation(target.elevation, place),
+    above: apparentElevation(Math.min(90, target.elevation + target.angularRadius), place) > 0,
   };
 }
 

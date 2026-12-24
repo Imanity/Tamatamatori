@@ -9,7 +9,7 @@ import { OpenMeteoUsage } from "./ApiUsage";
 import type { useLightPollution } from "./useLightPollution";
 import type { useWeather } from "./useWeather";
 
-export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon, pollution, weatherFeed, view, fov }: {
+export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon, pollution, weatherFeed, fov }: {
   plan: ShootingPlan;
   update: (patch: Partial<ShootingPlan>) => void;
   phase: string;
@@ -18,7 +18,6 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
   moon: { elevation: number; illuminatedFraction: number } | null;
   pollution: ReturnType<typeof useLightPollution>;
   weatherFeed: ReturnType<typeof useWeather>;
-  view: { azimuth: number; pitch: number };
   fov: { horizontal: number; vertical: number };
 }) {
   const artificialMcd = pollution.phase === "ready" ? pollution.sample?.artificialMcd : undefined;
@@ -75,9 +74,9 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
       <section className="info-section info-detail-section">
         <h3>{t("取景参数")}</h3>
         <div className="preview-readout info-detail">
-          <span>{t("方位 ")}<strong>{t(view.azimuth.toFixed(1))}°</strong>
+          <span>{t("方位 ")}<strong>{t(plan.azimuth.toFixed(1))}°</strong>
           </span>
-          <span>{t("俯仰 ")}<strong>{t(view.pitch.toFixed(1))}°</strong>
+          <span>{t("俯仰 ")}<strong>{t(plan.pitch.toFixed(1))}°</strong>
           </span>
           <span>{t("水平视场 ")}<strong>{t(fov.horizontal.toFixed(1))}°</strong>
           </span>

@@ -7,6 +7,7 @@ import type { View } from "../core/celestial-projection.ts";
 import { direction } from "../core/ephemeris.ts";
 import { fieldOfView, frameAspectRatio } from "../core/plan.ts";
 import type { ShootingPlan } from "../core/plan.ts";
+import type { Vector3 } from "../core/ephemeris.ts";
 import { lineOfSight, pointPlan, SKYLINE_RADIUS, skyAt, toRay, topHeight } from "./position-alignment.ts";
 import type { GroundSampler, GroundTarget, PositionPoint } from "./position-alignment.ts";
 import type { GroundPlace } from "./ground-pair.ts";
@@ -203,8 +204,8 @@ export interface Conditions {
 }
 /** Sun and Moon at an instant and place: geometric elevations, as the timeline's sky conditions. */
 export function conditionsAt(time: number, latitude: number, longitude: number): Conditions {
-  const sun = skyAt("sun", time, latitude, longitude, "none").elevation;
-  const moon = skyAt("moon", time, latitude, longitude, "none");
+  const sun = skyAt("sun", time, latitude, longitude).elevation;
+  const moon = skyAt("moon", time, latitude, longitude);
   return { sunElevation: sun, sky: skyCondition(sun), moonAzimuth: moon.azimuth, moonElevation: moon.elevation, moonLit: Illumination(Body.Moon, new Date(time)).phase_fraction };
 }
 
@@ -268,19 +269,20 @@ export interface ExtraContext {
 export function extraGap(extras: readonly TargetSpec[], camera: { latitude: number; longitude: number; ground?: number | null }, time: number, aim: { azimuth: number; pitch: number }, context: ExtraContext) {
   const view = { ...context.lens, ...aim };
   let worst = 0, sun: number | null = null;
+  const sampler = context.sampler;
+  const own = camera.ground ?? sampler?.(camera.latitude, camera.longitude) ?? null;
+  const air = { refraction: context.refraction, eyeElevation: own === null ? null : own + context.cameraHeight };
   for (const extra of extras) {
-    let ray: [number, number, number];
+    let ray: Vector3;
     if (extra.kind === "sky") {
-      const seen = skyAt(extra.body, time, camera.latitude, camera.longitude, context.refraction);
-      if (isFixedBody(extra.body) && sun === null) sun = skyAt("sun", time, camera.latitude, camera.longitude, "none").elevation;
+      const seen = skyAt(extra.body, time, camera.latitude, camera.longitude, air);
+      if (isFixedBody(extra.body) && sun === null) sun = skyAt("sun", time, camera.latitude, camera.longitude).elevation;
       if (!visible(extra.body, seen.elevation, sun ?? -90)) return null;
-      ray = direction(seen.azimuth, seen.elevation) as [number, number, number];
+      ray = direction(seen.azimuth, seen.elevation);
     } else {
-      const sampler = context.sampler;
       const ground = sampler?.(extra.latitude, extra.longitude) ?? null;
-      const own = camera.ground ?? sampler?.(camera.latitude, camera.longitude) ?? null;
       if (ground === null || own === null) return null;
-      const eye = { latitude: camera.latitude, longitude: camera.longitude, ellipsoidalHeight: own + context.cameraHeight };
+      const eye = { latitude: camera.latitude, longitude: camera.longitude, ellipsoidalHeight: own + context.cameraHeight, refraction: context.refraction };
       const top = { latitude: extra.latitude, longitude: extra.longitude, ellipsoidalHeight: topHeight({ latitude: extra.latitude, longitude: extra.longitude, height: extra.height, absolute: extra.reference === "sea" }, ground) };
       ray = toRay(eye, top).ray;
       const placed = projectDirection(view, ray);
@@ -357,10 +359,10 @@ export const visible = (body: AlignmentBody, elevation: number, sun: number) => 
 
 /** Gap of the second body from its place with the first aimed at its own; null while either cannot be drawn. */
 export function pairGap(input: PairInput, time: number) {
-  const a = skyAt(input.first.body, time, input.latitude, input.longitude, input.refraction);
-  const b = skyAt(input.second.body, time, input.latitude, input.longitude, input.refraction);
+  const a = skyAt(input.first.body, time, input.latitude, input.longitude, input);
+  const b = skyAt(input.second.body, time, input.latitude, input.longitude, input);
   const fixed = isFixedBody(input.first.body) || isFixedBody(input.second.body);
-  const sun = fixed ? skyAt("sun", time, input.latitude, input.longitude, "none").elevation : -90;
+  const sun = fixed ? skyAt("sun", time, input.latitude, input.longitude).elevation : -90;
   if (!visible(input.first.body, a.elevation, sun) || !visible(input.second.body, b.elevation, sun)) return null;
   const aim = aimAt(input.lens, a, ndc(input.first.frame));
   const seen = projectDirection({ ...input.lens, ...aim }, direction(b.azimuth, b.elevation));
@@ -391,7 +393,7 @@ export function scanPair(input: PairInput, from: number, to: number): PairWindow
   const check = (time: number) => {
     const gap = pairGap(input, time);
     if (gap === null || gap > limit || !extras.length) return gap;
-    const first = skyAt(input.first.body, time, input.latitude, input.longitude, input.refraction);
+    const first = skyAt(input.first.body, time, input.latitude, input.longitude, input);
     const other = extraGap(extras, input, time, aimAt(input.lens, first, firstPlace), { lens: input.lens, refraction: input.refraction, cameraHeight: 0 });
     return other === null ? null : Math.max(gap, other);
   };
@@ -637,7 +639,7 @@ export function tryPatch(item: ResultItem, basis: SearchBasis, layers: ShootingP
     return { ...patch, layers: { ...patch.layers, ...Object.fromEntries(basis.bodies.map((body) => [bodyLayer(body), true])) } };
   }
   const aim = basis.follow
-    ? aimAt(basis.lens, skyAt(basis.follow.body, time, item.camera.latitude, item.camera.longitude, basis.follow.refraction), ndc(basis.follow.frame))
+    ? aimAt(basis.lens, skyAt(basis.follow.body, time, item.camera.latitude, item.camera.longitude, basis.follow), ndc(basis.follow.frame))
     : item.aim;
   return {
     latitude: round(item.camera.latitude, 6), longitude: round(item.camera.longitude, 6), instant: iso(time),

@@ -5,7 +5,7 @@ import { initializeLanguage } from "./ui/common/Language";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./styles/index.css";
 import "./ui/map/map.css";
-import "./render/scene/terrain.css";
+import "./ui/preview/preview.css";
 
 await initializeLanguage();
 createRoot(document.getElementById("root")!).render(

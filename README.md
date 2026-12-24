@@ -16,9 +16,9 @@
 | 功能 | 可以做什么 |
 | --- | --- |
 | 地图与摄影相机 | 搜索地点、输入坐标、定位和放置机位；调整方位、俯仰、离地高度、焦距、传感器和横竖画幅，地图同步显示水平视场与方位线。 |
-| 地面构图 | 预览真实高程生成的山体、静态水面、附近建筑体块和已收录的 22 处地标精模，查看地形与已加载建筑的遮挡。 |
+| 地面构图 | 预览真实高程生成的山体、水面、推算的积雪、附近的建筑（日本部分城市为实测模型）和已收录的 22 处地标精模，查看地形与已加载建筑的遮挡。 |
 | 时间与日月 | 拖动时间轴观察昼夜、暮光和月光变化；查看日月位置、角尺寸、月相、运行轨迹、黄金与蓝调时刻，以及日月食信息。 |
-| 星空构图 | 亮星、金星与木星、88 星座、银河与银拱、15 个深空目标；支持目标搜索、一键朝向和未改机／Hα 天文改机的外观参考。 |
+| 星空构图 | 亮星、金星与木星、88 星座、银河与银拱、15 个深空目标；支持目标搜索、一键朝向和未改机／天文改机的外观对比。 |
 | 环境与天象 | 天气预报与云雨示意、当地光污染、流星雨辐射点与整晚数量估算、彗星及彗尾、ISS 与天宫轨迹、极光和潮汐信息。 |
 | 构图推算 | 指定最多 4 个地面或天体目标在画面中的位置，按机位、日期、月相、天空条件和星空可见性搜索；可试看、检查机位、保存和导出日历。 |
 | 机位管理 | 保存与切换拍摄计划，在地图上查看已保存机位，分享链接或分享码，导入／导出机位库，刷新后恢复上次工作状态。 |
@@ -151,22 +151,22 @@ MCP 服务器使用 stdio，提供三个工具：
 
 ## 当前状况
 
-截至 2026-11-29，核心摄影规划流程已实现，GitHub Pages 已上线；本地文件机位库、页面内聊天和命令行／MCP 求解器已接入。当前应用版本为 `0.1.0`。
+截至 2026-12-24，核心摄影规划流程已实现，GitHub Pages 已上线；本地文件机位库、页面内聊天和命令行／MCP 求解器已接入。拍摄预览改由渲染库 [KeshikiEngine](https://github.com/Imanity/KeshikiEngine) 绘制，与 [HoshizoraMieru](https://github.com/Imanity/HoshizoraMieru) 共用，见[记录](docs/plan/keshiki-engine.md)。当前应用版本为 `0.1.0`。
 
 - **已有验证**：地形、摄影相机、日月与星空经过自动数值检查和部分真实 Chrome GPU 场景核对。构图推算与钻石富士实拍及公开时刻做过对照，参考样本的时刻中位差约 1.1 分钟，适用范围见[实景对照记录](docs/plan/alignment-validation.md)。
 - **AI 状态**：2026-11-18 已完成 Codex（ChatGPT 登录）的单机位、多独立机位、区间结果及原生会话恢复验收；Claude 仅完成协议替身检查，尚未完成真实登录与模型往返验收。见[本地部署验收](docs/plan/local-deployment.md#10-三类聊天结果与-codex-真实验收2026-11-18)。
-- **自动检查**：最近一次功能验收记录为 542 项检查通过。CI 配置在 Node.js 22.18.0 与 24 上执行测试、Pages 子路径构建和本地构建；自动检查不代替真实浏览器画面验收。
+- **自动检查**：最近一次功能验收记录为 472 项检查中 471 项通过、1 项跳过。CI 配置在 Node.js 22.18.0 与 24 上执行测试、Pages 子路径构建和本地构建；自动检查不代替真实浏览器画面验收。
 - **尚未覆盖**：实体手机、Firefox 与 Safari 未完成系统验收；手机布局已有浏览器窄屏检查。模拟精度与各类数据的限制仍按对应验收文档保留。
 
 使用时需要了解以下边界：
 
-- **构图与成像**：天空、银河、深空、云雨和彗尾用于位置、结构与外观参考，不模拟具体相机的曝光、实测亮度或最终成片。
-- **地形与遮挡**：高程基准尚未统一核定，近景与长焦细节受源数据分辨率限制。水面高度按地形近似，不显示真实水位、波纹或倒影；潮汐是独立读数。建筑加载范围有限，树木、缺失建筑与道路可达性不在完整遮挡判断内；超过 75 km 的地面点不在预览绘制范围内。
+- **构图与成像**：天空与地面按物理亮度计算、自动曝光，云的形状、雨雪、波浪、流星与窗户灯光是示意；不模拟具体相机的曝光或最终成片。
+- **地形与遮挡**：高程基准尚未统一核定，近景与长焦细节受源数据分辨率限制。水面高度按地形近似，不显示真实水位；潮汐是独立读数。建筑加载范围有限，没有高度资料的按占地估计；树木、缺失建筑与道路可达性不在遮挡判断内。地标精模没有颜色与夜间灯光。集成显卡上显示大城市的建筑时不够流畅，可以先关闭建筑。
 - **覆盖与时效**：地图和地形预览约限于南北纬 85.05°；光污染采用历史图集。天气受预报时段限制，空间站与彗星依赖已发布快照。CI 配置每 3 小时检查更新；网络失败会沿用有效数据，页面会提示过期或暂停状态。
 
 ## 开发与部署
 
-技术栈为 **React + TypeScript + Vite + MapLibre GL JS + Astronomy Engine**，空间站轨道使用 satellite.js；本地版后端使用 Node.js。
+技术栈为 **React + TypeScript + Vite + Astronomy Engine**，地图用 MapLibre GL JS，拍摄预览用 [KeshikiEngine](https://github.com/Imanity/KeshikiEngine)，空间站轨道使用 satellite.js；本地版后端使用 Node.js。
 
 ```sh
 npm run dev          # 静态前端开发，默认 http://127.0.0.1:5173/
@@ -178,11 +178,11 @@ npm run build:local  # 构建本地前端到 dist-local/
 
 已构建本地版可用 `node --experimental-strip-types server/local.mjs` 直接启动。`npm run dev` 用于静态前端调试；文件机位库和页面聊天使用 `npm run local`。
 
-源码按职责分层：`src/domain/` 为数值与业务模型，`src/io/` 为数据读取，`src/render/` 为渲染，`src/ui/` 为 React 界面；`server/` 为本地服务，`scripts/` 为数据与工具脚本，`tests/` 为自动检查。结构说明见[代码整理记录](docs/plan/code-structure.md)。
+源码按职责分层：`src/domain/` 为数值与业务模型，`src/io/` 为数据读取，`src/render/` 把计划交给渲染库，`src/ui/` 为 React 界面；`server/` 为本地服务，`scripts/` 为数据与工具脚本，`tests/` 为自动检查。结构说明见[代码整理记录](docs/plan/code-structure.md)。
 
 三语词典位于 `src/data/locales/`。新增文案同步补齐中文、英语和日语的词条及占位符，目录名称修改后运行 `npm run locales` 更新搜索别名；`npm run locales:verify` 在构建时检查三语一致性和别名漂移。用户名称、聊天原文、JSON 字段与原始版权文本保持原文，详见[三语界面](docs/plan/i18n.md)。
 
-MapLibre 固定为 6.16.0，`npm ci` 自动应用本项目的地形与空间投影补丁，开发与构建时再次校验。升级 SDK 需同步验证补丁。可参考 [`.env.example`](.env.example) 替换兼容的地图、高程和水体数据源；`VITE_` 配置会公开到浏览器，不应放保密凭据。
+可参考 [`.env.example`](.env.example) 替换兼容的地图、高程和水体数据源；其中高程与水体只影响推算，预览的数据由渲染库读取。`VITE_` 配置会公开到浏览器，不应放保密凭据。
 
 GitHub Pages 仅发布 `dist/`，不发布本地后端、聊天或文件机位库。当前仓库推送 `main` 后，在 CI 通过且仓库变量 `PAGES_ENABLED=true` 时自动部署。自行部署到仓库子路径时可使用：
 
@@ -194,9 +194,9 @@ npm run build -- --base /Tamatamatori/
 
 ## 数据来源与许可
 
-底图与建筑来自 OpenFreeMap／OpenStreetMap，高程来自 Mapterhorn，天气与潮汐来自 Open-Meteo，光污染来自 World Atlas 2015；星表、银河、深空影像、地标模型及其他天象资料各有独立来源与许可。
+底图与建筑来自 OpenFreeMap／OpenStreetMap，高程来自 Mapterhorn，天气与潮汐来自 Open-Meteo，光污染来自 World Atlas 2015；星表、地标模型及其他天象资料各有独立来源与许可。预览画面另外读取的地表影像、星空影像与城市模型由渲染库登记，在 About 的“预览画面”中列出。
 
-**部分数据、模型和免费服务仅限非商业用途**，包括现用光污染图集、COBS 彗星衍生数据、部分地标模型与 Open-Meteo 免费服务。再分发或更换数据源时需遵守相应许可、署名和服务条件。
+**部分数据、模型和免费服务仅限非商业用途**，包括现用光污染图集、COBS 彗星衍生数据、部分地标模型、预览使用的 DSS 星空影像与地表影像，以及 Open-Meteo 免费服务。再分发或更换数据源时需遵守相应许可、署名和服务条件。
 
 完整作者、许可、修改说明与衍生资源下载位于应用 About 和[第三方许可清单](THIRD_PARTY_NOTICES.md)。
 
@@ -207,6 +207,6 @@ npm run build -- --base /Tamatamatori/
 | [全局规划](docs/plan/overview.md) · [全局设计](docs/design/overview.md) · [全局架构](docs/architecture/overview.md) | 项目目标、工作区交互与技术约定。 |
 | [构图约束搜索](docs/plan/composition-search.md) · [推算工具](docs/plan/solver-tool.md) | 搜索规则、实现、命令行与 MCP。 |
 | [本地部署](docs/plan/local-deployment.md) · [机位保存与分享](docs/plan/shot-presets.md) | 两种部署方式、AI 链路、数据存储与迁移。 |
-| [地形验收](docs/plan/terrain-validation.md) · [相机校准](docs/plan/camera-calibration.md) · [推算实景对照](docs/plan/alignment-validation.md) | 数值检查、真实画面证据与精度边界。 |
+| [拍摄预览](docs/architecture/preview.md) · [换用渲染库](docs/plan/keshiki-engine.md) · [推算实景对照](docs/plan/alignment-validation.md) | 预览的分工、换用过程、数值检查与精度边界。 |
 | [地标制作流程](docs/plan/landmark-pipeline.md) · [地标批量验收](docs/plan/landmark-batch.md) | 模型配方、来源核查、构建校验与画面验收。 |
 | [整体评估与后续方向](docs/plan/review.md) · [协作规则](AGENTS.md) | 已记录的改进方向与项目维护约定。 |

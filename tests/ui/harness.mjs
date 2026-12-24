@@ -1,5 +1,5 @@
 // Shared setup for the workspace interaction tests (tests/ui/*.test.mjs):
-// the map SDK and GPU layer doubles, jsdom globals, a Vite SSR server that
+// the map SDK and preview doubles, jsdom globals, a Vite SSR server that
 // loads the real App, and helpers to drive it.
 import { before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -8,13 +8,11 @@ import { readFileSync } from "node:fs";
 import { createElement, act } from "react";
 import { JSDOM } from "jsdom";
 import { createServer } from "vite";
-import { skyReference } from "../../src/domain/sky/starfield.ts";
-import { constellationScene } from "../../src/domain/sky/constellations.ts";
-import { deepSkyScene } from "../../src/domain/sky/deep-sky.ts";
 import { weatherResponse } from "../fixtures/weather.mjs";
 import { parseWeather } from "../../src/domain/environment/weather.ts";
 import { projectDirection } from "../../src/domain/core/celestial-projection.ts";
-import { activeShowers } from "../../src/domain/sky/meteor-showers.ts";
+import { emptyReport } from "../../src/domain/core/preview-report.ts";
+import { horizonKey } from "../../src/domain/core/visibility.ts";
 
 // Exercise real React handlers and state with an SDK test double; no WebGL is
 // simulated, and these checks do not claim browser rendering verification.
@@ -35,13 +33,6 @@ export class TestMap extends Events {
   static instances = [];
   sources = new Map();
   transitions = [];
-  cameraSolutions = [];
-  cameraViews = [];
-  environments = [];
-  paint = new Map();
-  resizes = 0;
-  renderedHeight = 0;
-  customLayers = [];
   constructor(options) {
     super();
     this.options = options;
@@ -74,8 +65,8 @@ export class TestMap extends Events {
   getSource(id) {
     return this.sources.get(id);
   }
-  addLayer(layer) { if (layer.type === "custom") this.customLayers.push(layer); }
-  triggerRepaint() {}
+  addLayer() {}
+  setPaintProperty() {}
   getCenter() {
     return this.center;
   }
@@ -85,45 +76,12 @@ export class TestMap extends Events {
   getBearing() {
     return this.bearing;
   }
-  getPitch() { return this.pitch ?? 90; }
-  setSourceTileLodParams(levels, ratio, id) {
-    this.detail = { levels, ratio, id };
-    this.detailWrites = (this.detailWrites ?? 0) + 1;
-    this.sources.get(id).calculateTileZoom = () => 12;
-  }
   getBounds() {
     return { contains: () => true };
   }
-  areTilesLoaded() {
-    return this.tilesLoaded ?? true;
-  }
-  isSourceLoaded(id) {
-    return this.sources.has(id);
-  }
-  queryTerrainElevation() {
-    return this.renderedHeight;
-  }
-  setVerticalFieldOfView(value) {
-    this.verticalFov = value;
-  }
-  setSky(value) {
-    this.environments.push(structuredClone(value));
-  }
-  setPaintProperty(layer, property, value) {
-    this.paint.set(`${layer}/${property}`, structuredClone(value));
-  }
-  calculateCameraOptionsFromTo(eye, altitude, target, targetAltitude) {
-    this.cameraSolutions.push({ eye, altitude, target, targetAltitude });
-    return {
-      center: [target.lng, target.lat],
-      elevation: targetAltitude,
-      zoom: 18,
-    };
-  }
   jumpTo(options) {
-    this.cameraViews.push(options);
-    if (options.pitch !== undefined) this.pitch = options.pitch;
-    if (options.bearing !== undefined) this.bearing = options.bearing;
+    if (options.center) this.center = { lng: options.center[0], lat: options.center[1] };
+    if (options.zoom !== undefined) this.zoom = options.zoom;
   }
   easeTo(options) {
     this.transitions.push(options);
@@ -140,58 +98,85 @@ export class TestMap extends Events {
     this.emit("move");
     this.emit("moveend");
   }
-  resize() { this.resizes++; }
+  resize() {}
   remove() {
-    this.customLayers.forEach((layer) => layer.onRemove?.());
     this.removed = true;
     this.handlers.clear();
   }
 }
 
-// GPU state is a component test double; actual depth clipping is browser-tested.
-export class TestCelestialLayer {
-  type = "custom";
-  constructor(report, onCamera) { this.report = report; this.onCamera = onCamera; }
-  setVisible(visible) { this.visible = visible; }
-  setScene(frame) {
-    this.frame = frame;
-    this.report({ planKey: frame.planKey, states: { sun: frame.ready ? "clear" : "waiting", moon: frame.ready ? "clear" : "waiting" } });
+/**
+ * Stands in for the rendering library. It keeps what the page asks it to draw
+ * and reports a finished picture; `set` replaces parts of that report. What is
+ * really drawn is checked in a browser.
+ */
+export class TestPreview {
+  static instances = [];
+  inputs = [];
+  buildingLoads = 0;
+  #place = "";
+  #ground = null;
+  #phase = "waiting";
+  #override = {};
+  constructor(container, input, events) {
+    if (stubs.previewFailure) throw stubs.previewFailure;
+    this.container = container;
+    this.events = events;
+    TestPreview.instances.push(this);
+    this.update(input);
   }
-  invalidate() { if (this.frame) this.report({ planKey: this.frame.planKey, states: { sun: "waiting", moon: "waiting" } }); }
-  onRemove() { this.removed = true; }
-}
-
-export class TestStarfieldLayer {
-  type = "custom";
-  constructor(report) { this.report=report; }
-  setContrast(percent=100) { this.contrast=percent; }
-  setCameraResponse(response='stock') { this.cameraResponse=response; }
-  setScene(frame) {
-    this.frame=frame;
-    const sky=skyReference(frame.plan);
-    const figures=frame.plan.layers.constellations?constellationScene(frame.plan).anchors:[];
-    const deep=frame.plan.layers.deepSky?deepSkyScene(frame.plan).objects:[];
-    const stations=frame.plan.layers.stations?(frame.stations?.points??[]):[];
-    const radiants=frame.plan.layers.meteors?activeShowers(frame.plan).map(a=>a.point):[];
-    const heads=frame.plan.layers.comets?(frame.comets?.views??[]).map(v=>v.point):[];
-    this.report({planKey:frame.planKey,orbitKey:frame.stations?.key,ready:frame.ready,view:{azimuth:frame.plan.azimuth,pitch:frame.plan.pitch},states:Object.fromEntries([...sky.points,sky.core,...figures,...deep,...stations,...radiants,...heads,...deep.map(p=>({...p,id:p.id+':label'}))].map(p=>[p.id,frame.ready?'clear':'waiting'])),deepSky:{phase:frame.plan.layers.deepSky?'ready':'off'}});
+  get input() { return this.inputs.at(-1); }
+  get plan() { return this.input.plan; }
+  update(input) {
+    const known = this.inputs.at(-1);
+    this.inputs.push(input);
+    if (!!input.plan.layers.buildings !== !!known?.plan.layers.buildings && input.plan.layers.buildings) this.buildingLoads++;
+    const place = `${input.plan.longitude}/${input.plan.latitude}`;
+    if (place !== this.#place) { this.#place = place; void this.#load(); }
+    else this.report();
   }
-  invalidate() { if(this.frame)this.report({planKey:this.frame.planKey,ready:false,view:null,states:{}}); }
-  onRemove() { this.removed=true; }
-}
-
-export class TestBuildingLayer {
-  id="preview-buildings";type="custom";loads=0;key="";
-  constructor(report){this.report=report;}
-  setVisible(visible){this.visible=visible;}
-  setScene(plan,_environment,_sun,_visibility,retry=0){
-    const key=`${!!plan.layers.buildings}/${plan.longitude}/${plan.latitude}/${retry}`;
-    if(key===this.key)return;this.key=key;this.loads++;
-    this.status={key:`${plan.longitude}/${plan.latitude}`,phase:plan.layers.buildings?"ready":"off",limited:false,tiles:4,polygons:200,triangles:2400,bytes:172800,skipped:0,version:"test-fixture"};
-    this.report(this.status);
+  async #load() {
+    this.request?.abort();
+    const request = this.request = new AbortController();
+    const { longitude, latitude } = this.plan;
+    this.retained = this.#ground !== null;
+    this.#phase = "waiting";
+    // The page takes a report as soon as the preview exists, not during its own update.
+    queueMicrotask(() => this.report());
+    groundRequests.push({ point: { longitude, latitude }, signal: request.signal });
+    try {
+      const { height } = await stubs.groundResponse({ longitude, latitude }, request.signal);
+      if (request.signal.aborted) return;
+      this.#ground = height; this.#phase = "ready"; this.retained = false;
+    } catch {
+      if (request.signal.aborted) return;
+      this.#ground = null; this.#phase = "error"; this.retained = false;
+    }
+    this.report();
   }
-  onRemove(){this.removed=true;}
+  /** Replaces parts of the report until called with other values for them. */
+  set(override) { this.#override = { ...this.#override, ...override }; this.report(); }
+  report() {
+    if (this.disposed) return;
+    const { plan } = this, { layers } = plan, phase = this.#phase;
+    const on = (enabled) => ({ phase: enabled ? "ready" : "off" });
+    const { horizon, buildings, milkyWay, deepSky, ...rest } = this.#override;
+    this.events.onReport({
+      ...emptyReport,
+      ground: phase === "ready" ? this.#ground : null,
+      horizon: { key: horizonKey(plan), phase, skyline: null, townscape: null, ...horizon },
+      buildings: { ...emptyReport.buildings, key: `${plan.longitude}/${plan.latitude}`,
+        phase: !layers.buildings ? "off" : phase === "waiting" ? "loading" : phase, ...(layers.buildings && phase === "ready" ? { count: 200, estimated: 50, reach: 3000 } : {}), ...(layers.buildings ? buildings : {}) },
+      milkyWay: { ...on(layers.milkyWay), ...(layers.milkyWay ? milkyWay : {}) }, deepSky: { ...on(layers.deepSky), ...(layers.deepSky ? deepSky : {}) },
+      notice: phase === "error" ? { phase: "error", message: "地形数据加载失败，画面按平地显示，请重试。" } : phase === "waiting" ? { phase: "loading", message: "正在加载地形…" } : null,
+      retained: this.retained, ...rest,
+    });
+  }
+  reloadBuildings() { this.buildingLoads++; this.report(); }
+  dispose() { this.disposed = true; this.request?.abort(); }
 }
+/** A horizon of one height all around, in degrees. */
+export const ridge = (altitude) => ({ azimuthCount: 4, top: new Float32Array(4).fill(altitude * Math.PI / 180), foot: new Float32Array(4).fill(-0.1) });
 
 export class TestMarker extends Events {
   static instances = [];
@@ -229,10 +214,9 @@ export class TestMarker extends Events {
 export let server, App, createRoot, dom;
 export let sequence = 0;
 // Loaders a test may replace (stubs.weatherLoader = …).
-export const stubs = { groundResponse: undefined, pollutionResponse: undefined, weatherLoader: undefined };
+export const stubs = { groundResponse: undefined, pollutionResponse: undefined, weatherLoader: undefined, previewFailure: undefined };
 export const weatherRequests = [];
 export const pollutionRequests = [];
-export const terrainSize = { width: 600, height: 400 };
 export const resizeObservers = [];
 export const groundRequests = [];
 export const frames = new Map();
@@ -250,9 +234,7 @@ export function installGlobal(name, value) {
 
 before(async () => {
   installGlobal("__testWeatherLoader", (point, signal, now, model, onRetry) => { weatherRequests.push({ point, signal, model }); return stubs.weatherLoader(point, signal, now, model, onRetry); });
-  installGlobal("__testCelestialLayer", TestCelestialLayer);
-  installGlobal("__testStarfieldLayer", TestStarfieldLayer);
-  installGlobal("__testBuildingLayer", TestBuildingLayer);
+  installGlobal("__testPreview", TestPreview);
   dom = new JSDOM("<!doctype html><html><body></body></html>", {
     url: "http://localhost/",
   });
@@ -278,25 +260,9 @@ before(async () => {
     this.open = false;
     this.dispatchEvent(new dom.window.Event("close"));
   };
-  Object.defineProperty(dom.window.HTMLElement.prototype, "clientWidth", {
-    configurable: true,
-    get() {
-      return this.classList.contains("terrain-canvas") ? terrainSize.width : 0;
-    },
-  });
-  Object.defineProperty(dom.window.HTMLElement.prototype, "clientHeight", {
-    configurable: true,
-    get() {
-      return this.classList.contains("terrain-canvas") ? terrainSize.height : 0;
-    },
-  });
   installGlobal("__testPollutionLoader", (point, signal) => {
     pollutionRequests.push({ point, signal });
     return stubs.pollutionResponse(point, signal);
-  });
-  installGlobal("__testGroundLoader", (point, _url, signal) => {
-    groundRequests.push({ point, signal });
-    return stubs.groundResponse(point, signal);
   });
   installGlobal("requestAnimationFrame", (callback) => {
     frames.set(++sequence, callback);
@@ -345,12 +311,10 @@ before(async () => {
         async load(id) {
           if (/\/src\/data\/locales\/(en|ja)\.ts$/.test(id.replaceAll("\\", "/")))
             await stubs.beforeDictionaryLoad?.();
-          if (id.replaceAll("\\", "/").endsWith("/src/render/sky/starfield-layer.ts"))
-            return "export const StarfieldLayer = globalThis.__testStarfieldLayer;";
-          if (id.replaceAll("\\", "/").endsWith("/src/render/scene/building-layer.ts"))
-            return "export const BuildingLayer = globalThis.__testBuildingLayer;";
-          if (id.replaceAll("\\", "/").endsWith("/src/render/sky/celestial-layer.ts"))
-            return "export const CelestialLayer = globalThis.__testCelestialLayer;";
+          if (id.replaceAll("\\", "/").endsWith("/src/render/preview/preview.ts")) {
+            await stubs.beforePreviewLoad?.();
+            return "export const Preview = globalThis.__testPreview;";
+          }
           if (id.replaceAll("\\", "/").endsWith("/src/io/light-pollution.ts"))
             return "export { lightPollutionAtlas, lightPollutionCells } from '/src/domain/environment/light-pollution.ts';\n" +
               "export const sampleLightPollution = (...args) => globalThis.__testPollutionLoader(...args);";
@@ -365,9 +329,8 @@ before(async () => {
           if (id.replaceAll("\\", "/").endsWith("/src/io/geocode.ts"))
             return "export const searchPlaces = (...args) => globalThis.__testPlaceSearch(...args);";
           if (id.replaceAll("\\", "/").endsWith("/src/io/elevation.ts"))
-            return "export const groundElevation = (...args) => globalThis.__testGroundLoader(...args);\n" +
-              // Line sampling for 推算 · 找机位: flat ground at 0 m unless a test installs another.
-              "export const elevationTiles = (...args) => (globalThis.__testElevationTiles ?? (async (points, url, signal, progress) => { progress?.(1, 1); return () => 0; }))(...args);";
+            // Line sampling for 推算 · 找机位: flat ground at 0 m unless a test installs another.
+            return "export const elevationTiles = (...args) => (globalThis.__testElevationTiles ?? (async (points, url, signal, progress) => { progress?.(1, 1); return Object.assign(() => 0, { raised: 0 }); }))(...args);";
           if (id.replaceAll("\\", "/").endsWith("/src/io/feasibility.ts"))
             return "export const loadFeatures = (...args) => (globalThis.__testFeatures ?? (async () => ({ features: { water: [], buildings: [] }, tiles: 0, fetched: 0 })))(...args);";
           // The page clock: the default plan's instant unless a test sets another.
@@ -437,6 +400,8 @@ export async function workspace(
   groundRequests.length = 0;
   resizeObservers.length = 0;
   TestMap.instances.length = 0;
+  TestPreview.instances.length = 0;
+  stubs.previewFailure = undefined;
   TestMarker.instances.length = 0;
   // Saved shots and the restored session must not leak between tests;
   // `keepStorage` simulates a page reload within one test.
@@ -528,7 +493,7 @@ export function geometry(map) {
   return map.getSource("tamatamatori-view").data;
 }
 
-export async function waitUntil(predicate, { attempts = 200, message = "Terrain state did not settle" } = {}) {
+export async function waitUntil(predicate, { attempts = 200, message = "The page did not settle" } = {}) {
   for (let index = 0; index < attempts; index++) {
     await act(async () => {
       await delay(5);
@@ -538,10 +503,6 @@ export async function waitUntil(predicate, { attempts = 200, message = "Terrain 
     if (result) return result;
   }
   throw new Error(message);
-}
-/** The star layer once it has a frame: it is read and added when a sky layer is first turned on. */
-export async function starfieldLayer(map) {
-  return waitUntil(() => map.customLayers.find((layer) => layer instanceof TestStarfieldLayer && layer.frame));
 }
 /** Enters the 推算 mode and waits for its panel (the module is read on the first entry). */
 export async function enterSolve() {
@@ -557,20 +518,9 @@ export async function openAbout() {
   await waitUntil(() => dialog.querySelector('[aria-labelledby="about-software-title"]'));
   return dialog;
 }
-export function terrainMap() {
-  return TestMap.instances
-    .filter((map) => !map.removed && typeof map.options.style === "object")
-    .at(-1);
-}
-export async function readyTerrain() {
-  return waitUntil(() => {
-    const map = terrainMap();
-    return map?.cameraSolutions.length &&
-      document.querySelector(".terrain-canvas")?.dataset.ready === "true"
-      ? map
-      : null;
-  });
-}
+export const currentPreview = () => TestPreview.instances.filter((preview) => !preview.disposed).at(-1);
+export const readyPreview = () => waitUntil(() =>
+  document.querySelector(".terrain-canvas")?.dataset.ready === "true" ? currentPreview() : null);
 
 export const shotButton = () => document.querySelector('.shot-button');
 export const panelButton = (text) => [...document.querySelectorAll('.shot-panel button')].find((b) => b.textContent.trim() === text);

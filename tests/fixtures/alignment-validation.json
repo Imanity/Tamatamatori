@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-12",
+  "generated": "2026-12-24",
   "method": {
     "summit": {
       "latitude": 35.360625,
@@ -223,12 +223,12 @@
       },
       "mark": {
         "azimuth": 251.511,
-        "elevation": 8.8176,
+        "elevation": 8.8272,
         "topWidth": 3.51,
         "distance": 17509,
         "peak": {
           "azimuth": 250.9122,
-          "elevation": 8.8474
+          "elevation": 8.857
         },
         "cell": {
           "latitude": 35.364311,
@@ -237,24 +237,24 @@
         }
       },
       "pass": {
-        "instant": "2025-10-15T07:17:58Z",
+        "instant": "2025-10-15T07:17:54Z",
         "local": "2025-10-15T16:17",
-        "minutes": 4.03,
-        "ratio": 1.881,
+        "minutes": 4.1,
+        "ratio": 1.858,
         "offset": "偏右上"
       },
       "best": {
         "date": "2025-10-18",
-        "ratio": 0.166,
+        "ratio": 0.189,
         "days": -3
       },
       "line": {
-        "distance": 426,
-        "along": -57,
+        "distance": 428,
+        "along": -72,
         "across": 422,
         "sight": "clear",
-        "latitude": 35.40913,
-        "longitude": 138.911452
+        "latitude": 35.409171,
+        "longitude": 138.911615
       }
     },
     {
@@ -273,12 +273,12 @@
       },
       "mark": {
         "azimuth": 249.7261,
-        "elevation": 10.9821,
+        "elevation": 10.99,
         "topWidth": 4.14,
         "distance": 14714,
         "peak": {
           "azimuth": 248.9727,
-          "elevation": 11.014
+          "elevation": 11.0219
         },
         "cell": {
           "latitude": 35.364381,
@@ -287,24 +287,24 @@
         }
       },
       "pass": {
-        "instant": "2025-10-17T07:06:19Z",
+        "instant": "2025-10-17T07:06:16Z",
         "local": "2025-10-17T16:06",
-        "minutes": 3.68,
-        "ratio": 0.529,
+        "minutes": 3.73,
+        "ratio": 0.511,
         "offset": "偏右上"
       },
       "best": {
         "date": "2025-10-18",
-        "ratio": 0.149,
+        "ratio": 0.167,
         "days": -1
       },
       "line": {
-        "distance": 669,
-        "along": -637,
+        "distance": 686,
+        "along": -655,
         "across": 204,
         "sight": "clear",
-        "latitude": 35.408517,
-        "longitude": 138.885967
+        "latitude": 35.408572,
+        "longitude": 138.886157
       }
     },
     {
@@ -323,12 +323,12 @@
       },
       "mark": {
         "azimuth": 248.0972,
-        "elevation": 9.3902,
+        "elevation": 9.3996,
         "topWidth": 3.62,
         "distance": 17105,
         "peak": {
           "azimuth": 247.4333,
-          "elevation": 9.4228
+          "elevation": 9.4322
         },
         "cell": {
           "latitude": 35.364381,
@@ -337,24 +337,24 @@
         }
       },
       "pass": {
-        "instant": "2025-10-24T07:06:00Z",
-        "local": "2025-10-24T16:06",
-        "minutes": -1,
-        "ratio": 0.08,
+        "instant": "2025-10-24T07:05:57Z",
+        "local": "2025-10-24T16:05",
+        "minutes": -0.95,
+        "ratio": 0.059,
         "offset": "偏右上"
       },
       "best": {
         "date": "2025-10-24",
-        "ratio": 0.08,
+        "ratio": 0.059,
         "days": 0
       },
       "line": {
-        "distance": 356,
-        "along": 355,
+        "distance": 326,
+        "along": 325,
         "across": 26,
         "sight": "clear",
-        "latitude": 35.418829,
-        "longitude": 138.897617
+        "latitude": 35.418932,
+        "longitude": 138.897926
       }
     },
     {
@@ -373,12 +373,12 @@
       },
       "mark": {
         "azimuth": 246.655,
-        "elevation": 7.5073,
+        "elevation": 7.5183,
         "topWidth": 3.189,
         "distance": 19766,
         "peak": {
           "azimuth": 246.0389,
-          "elevation": 7.5522
+          "elevation": 7.5632
         },
         "cell": {
           "latitude": 35.364591,
@@ -387,24 +387,24 @@
         }
       },
       "pass": {
-        "instant": "2025-11-01T07:07:37Z",
+        "instant": "2025-11-01T07:07:33Z",
         "local": "2025-11-01T16:07",
-        "minutes": -0.62,
-        "ratio": 0.586,
+        "minutes": -0.55,
+        "ratio": 0.615,
         "offset": "偏左下"
       },
       "best": {
         "date": "2025-10-31",
-        "ratio": 0.008,
+        "ratio": 0.021,
         "days": 1
       },
       "line": {
-        "distance": 1475,
-        "along": -1471,
+        "distance": 1740,
+        "along": -1737,
         "across": 107,
         "sight": "clear",
-        "latitude": 35.439143,
-        "longitude": 138.940744
+        "latitude": 35.440105,
+        "longitude": 138.943425
       }
     },
     {
@@ -423,12 +423,12 @@
       },
       "mark": {
         "azimuth": 241.1903,
-        "elevation": 10.7419,
+        "elevation": 10.7499,
         "topWidth": 4.162,
         "distance": 14988,
         "peak": {
           "azimuth": 240.7871,
-          "elevation": 10.8035
+          "elevation": 10.8115
         },
         "cell": {
           "latitude": 35.364871,
@@ -437,24 +437,24 @@
         }
       },
       "pass": {
-        "instant": "2025-11-06T06:43:01Z",
-        "local": "2025-11-06T15:43",
-        "minutes": 1.98,
-        "ratio": 0.203,
+        "instant": "2025-11-06T06:42:58Z",
+        "local": "2025-11-06T15:42",
+        "minutes": 2.03,
+        "ratio": 0.184,
         "offset": "偏右上"
       },
       "best": {
         "date": "2025-11-06",
-        "ratio": 0.203,
+        "ratio": 0.184,
         "days": 0
       },
       "line": {
-        "distance": 328,
-        "along": -310,
+        "distance": 340,
+        "along": -323,
         "across": 108,
         "sight": "clear",
-        "latitude": 35.427494,
-        "longitude": 138.874703
+        "latitude": 35.427548,
+        "longitude": 138.874825
       }
     },
     {
@@ -473,12 +473,12 @@
       },
       "mark": {
         "azimuth": 241.1903,
-        "elevation": 10.7419,
+        "elevation": 10.7499,
         "topWidth": 4.162,
         "distance": 14988,
         "peak": {
           "azimuth": 240.7871,
-          "elevation": 10.8035
+          "elevation": 10.8115
         },
         "cell": {
           "latitude": 35.364871,
@@ -487,24 +487,24 @@
         }
       },
       "pass": {
-        "instant": "2025-11-07T06:43:04Z",
+        "instant": "2025-11-07T06:43:01Z",
         "local": "2025-11-07T15:43",
-        "minutes": -1.07,
-        "ratio": 0.345,
+        "minutes": -1.02,
+        "ratio": 0.365,
         "offset": "偏左下"
       },
       "best": {
         "date": "2025-11-06",
-        "ratio": 0.203,
+        "ratio": 0.184,
         "days": 1
       },
       "line": {
-        "distance": 125,
-        "along": 103,
+        "distance": 107,
+        "along": 80,
         "across": 72,
         "sight": "clear",
-        "latitude": 35.427132,
-        "longitude": 138.869756
+        "latitude": 35.427232,
+        "longitude": 138.869975
       }
     },
     {
@@ -523,12 +523,12 @@
       },
       "mark": {
         "azimuth": 238.2412,
-        "elevation": 8.7402,
+        "elevation": 8.7491,
         "topWidth": 3.862,
         "distance": 16324,
         "peak": {
           "azimuth": 237.8501,
-          "elevation": 8.7973
+          "elevation": 8.8062
         },
         "cell": {
           "latitude": 35.365011,
@@ -537,24 +537,24 @@
         }
       },
       "pass": {
-        "instant": "2025-11-19T06:42:46Z",
+        "instant": "2025-11-19T06:42:42Z",
         "local": "2025-11-19T15:42",
-        "minutes": 1.23,
-        "ratio": 0.289,
+        "minutes": 1.3,
+        "ratio": 0.262,
         "offset": "偏右上"
       },
       "best": {
         "date": "2025-11-20",
-        "ratio": 0.132,
+        "ratio": 0.159,
         "days": -1
       },
       "line": {
-        "distance": 1038,
-        "along": -1034,
+        "distance": 1047,
+        "along": -1043,
         "across": 86,
         "sight": "blocked",
-        "latitude": 35.443308,
-        "longitude": 138.889657
+        "latitude": 35.443348,
+        "longitude": 138.889738
       }
     },
     {
@@ -573,12 +573,12 @@
       },
       "mark": {
         "azimuth": 238.151,
-        "elevation": 7.2092,
+        "elevation": 7.2195,
         "topWidth": 3.396,
         "distance": 18681,
         "peak": {
           "azimuth": 237.4046,
-          "elevation": 7.2633
+          "elevation": 7.2736
         },
         "cell": {
           "latitude": 35.364871,
@@ -587,24 +587,24 @@
         }
       },
       "pass": {
-        "instant": "2025-11-23T06:48:17Z",
+        "instant": "2025-11-23T06:48:13Z",
         "local": "2025-11-23T15:48",
-        "minutes": -1.28,
-        "ratio": 0.713,
+        "minutes": -1.22,
+        "ratio": 0.681,
         "offset": "偏右上"
       },
       "best": {
         "date": "2025-11-25",
-        "ratio": 0.024,
+        "ratio": 0.057,
         "days": -2
       },
       "line": {
-        "distance": 282,
-        "along": 280,
+        "distance": 263,
+        "along": 261,
         "across": 34,
-        "sight": "blocked",
-        "latitude": 35.448904,
-        "longitude": 138.898936
+        "sight": "clear",
+        "latitude": 35.448995,
+        "longitude": 138.899116
       }
     },
     {
@@ -623,12 +623,12 @@
       },
       "mark": {
         "azimuth": 232.8768,
-        "elevation": 11.33,
+        "elevation": 11.3376,
         "topWidth": 4.241,
         "distance": 14372,
         "peak": {
           "azimuth": 232.2846,
-          "elevation": 11.3789
+          "elevation": 11.3865
         },
         "cell": {
           "latitude": 35.365361,
@@ -637,24 +637,24 @@
         }
       },
       "pass": {
-        "instant": "2025-11-30T06:22:25Z",
+        "instant": "2025-11-30T06:22:22Z",
         "local": "2025-11-30T15:22",
-        "minutes": 0.58,
-        "ratio": 0.049,
+        "minutes": 0.63,
+        "ratio": 0.069,
         "offset": "偏左下"
       },
       "best": {
         "date": "2025-11-30",
-        "ratio": 0.049,
+        "ratio": 0.069,
         "days": 0
       },
       "line": {
-        "distance": 124,
-        "along": -122,
+        "distance": 143,
+        "along": -142,
         "across": 17,
         "sight": "clear",
-        "latitude": 35.44009,
-        "longitude": 138.854031
+        "latitude": 35.440196,
+        "longitude": 138.854202
       }
     },
     {
@@ -673,12 +673,12 @@
       },
       "mark": {
         "azimuth": 241.1903,
-        "elevation": 10.7419,
+        "elevation": 10.7499,
         "topWidth": 4.162,
         "distance": 14988,
         "peak": {
           "azimuth": 240.7871,
-          "elevation": 10.8035
+          "elevation": 10.8115
         },
         "cell": {
           "latitude": 35.364871,
@@ -687,24 +687,24 @@
         }
       },
       "pass": {
-        "instant": "2026-02-04T07:13:15Z",
+        "instant": "2026-02-04T07:13:12Z",
         "local": "2026-02-04T16:13",
-        "minutes": -0.25,
-        "ratio": 0.027,
+        "minutes": -0.2,
+        "ratio": 0.047,
         "offset": "偏左下"
       },
       "best": {
         "date": "2026-02-04",
-        "ratio": 0.027,
+        "ratio": 0.047,
         "days": 0
       },
       "line": {
-        "distance": 40,
-        "along": 39,
+        "distance": 28,
+        "along": 28,
         "across": 6,
         "sight": "clear",
-        "latitude": 35.426895,
-        "longitude": 138.870722
+        "latitude": 35.426944,
+        "longitude": 138.870831
       }
     },
     {
@@ -723,12 +723,12 @@
       },
       "mark": {
         "azimuth": 246.655,
-        "elevation": 7.5073,
+        "elevation": 7.5183,
         "topWidth": 3.189,
         "distance": 19766,
         "peak": {
           "azimuth": 246.0389,
-          "elevation": 7.5522
+          "elevation": 7.5632
         },
         "cell": {
           "latitude": 35.364591,
@@ -737,24 +737,24 @@
         }
       },
       "pass": {
-        "instant": "2026-02-11T07:38:11Z",
+        "instant": "2026-02-11T07:38:06Z",
         "local": "2026-02-11T16:38",
-        "minutes": -1.18,
-        "ratio": 0.425,
+        "minutes": -1.1,
+        "ratio": 0.397,
         "offset": "偏右上"
       },
       "best": {
         "date": "2026-02-10",
-        "ratio": 0.178,
+        "ratio": 0.207,
         "days": 1
       },
       "line": {
-        "distance": 279,
-        "along": 279,
+        "distance": 262,
+        "along": 262,
         "across": 3,
         "sight": "clear",
-        "latitude": 35.431899,
-        "longitude": 138.923571
+        "latitude": 35.431959,
+        "longitude": 138.92374
       }
     },
     {
@@ -773,12 +773,12 @@
       },
       "mark": {
         "azimuth": 248.0972,
-        "elevation": 9.3902,
+        "elevation": 9.3996,
         "topWidth": 3.62,
         "distance": 17105,
         "peak": {
           "azimuth": 247.4333,
-          "elevation": 9.4228
+          "elevation": 9.4322
         },
         "cell": {
           "latitude": 35.364381,
@@ -787,24 +787,24 @@
         }
       },
       "pass": {
-        "instant": "2026-02-16T07:35:51Z",
+        "instant": "2026-02-16T07:35:48Z",
         "local": "2026-02-16T16:35",
-        "minutes": -1.85,
-        "ratio": 0.709,
+        "minutes": -1.8,
+        "ratio": 0.731,
         "offset": "偏左下"
       },
       "best": {
         "date": "2026-02-17",
-        "ratio": 0.065,
+        "ratio": 0.087,
         "days": -1
       },
       "line": {
-        "distance": 223,
-        "along": 157,
+        "distance": 203,
+        "along": 125,
         "across": 159,
         "sight": "clear",
-        "latitude": 35.420602,
-        "longitude": 138.899082
+        "latitude": 35.42071,
+        "longitude": 138.899402
       }
     },
     {
@@ -823,12 +823,12 @@
       },
       "mark": {
         "azimuth": 249.7261,
-        "elevation": 10.9821,
+        "elevation": 10.99,
         "topWidth": 4.14,
         "distance": 14714,
         "peak": {
           "azimuth": 248.9727,
-          "elevation": 11.014
+          "elevation": 11.0219
         },
         "cell": {
           "latitude": 35.364381,
@@ -837,24 +837,24 @@
         }
       },
       "pass": {
-        "instant": "2026-02-22T07:34:28Z",
+        "instant": "2026-02-22T07:34:25Z",
         "local": "2026-02-22T16:34",
-        "minutes": 0.53,
-        "ratio": 0.924,
+        "minutes": 0.58,
+        "ratio": 0.942,
         "offset": "偏左下"
       },
       "best": {
         "date": "2026-02-23",
-        "ratio": 0.246,
+        "ratio": 0.265,
         "days": -1
       },
       "line": {
-        "distance": 587,
-        "along": -583,
+        "distance": 610,
+        "along": -606,
         "across": 68,
         "sight": "clear",
-        "latitude": 35.410758,
-        "longitude": 138.884351
+        "latitude": 35.41083,
+        "longitude": 138.884587
       }
     },
     {
@@ -873,12 +873,12 @@
       },
       "mark": {
         "azimuth": 251.511,
-        "elevation": 8.8176,
+        "elevation": 8.8272,
         "topWidth": 3.51,
         "distance": 17509,
         "peak": {
           "azimuth": 250.9122,
-          "elevation": 8.8474
+          "elevation": 8.857
         },
         "cell": {
           "latitude": 35.364311,
@@ -887,24 +887,24 @@
         }
       },
       "pass": {
-        "instant": "2026-02-24T07:45:25Z",
+        "instant": "2026-02-24T07:45:21Z",
         "local": "2026-02-24T16:45",
-        "minutes": -0.42,
-        "ratio": 0.429,
+        "minutes": -0.35,
+        "ratio": 0.406,
         "offset": "偏右上"
       },
       "best": {
         "date": "2026-02-23",
-        "ratio": 0.252,
+        "ratio": 0.276,
         "days": 1
       },
       "line": {
-        "distance": 175,
-        "along": 171,
+        "distance": 162,
+        "along": 157,
         "across": 39,
         "sight": "clear",
-        "latitude": 35.411789,
-        "longitude": 138.907831
+        "latitude": 35.411828,
+        "longitude": 138.907975
       }
     }
   ],
@@ -927,12 +927,12 @@
       "eye": {
         "mark": {
           "azimuth": 241.1903,
-          "elevation": 10.7419,
+          "elevation": 10.7499,
           "topWidth": 4.162,
           "distance": 14988,
           "peak": {
             "azimuth": 240.7871,
-            "elevation": 10.8035
+            "elevation": 10.8115
           },
           "cell": {
             "latitude": 35.364871,
@@ -943,7 +943,7 @@
         "seasons": [
           {
             "best": "2026-02-04T16:13",
-            "bestRatio": 0.027,
+            "bestRatio": 0.047,
             "quarter": [
               "2026-02-04"
             ],
@@ -958,7 +958,7 @@
           },
           {
             "best": "2026-11-07T15:43",
-            "bestRatio": 0.212,
+            "bestRatio": 0.232,
             "quarter": [
               "2026-11-07"
             ],
@@ -986,12 +986,12 @@
       "sea": {
         "mark": {
           "azimuth": 241.2335,
-          "elevation": 14.5086,
+          "elevation": 14.5164,
           "topWidth": 4.048,
           "distance": 14988,
           "peak": {
             "azimuth": 240.8143,
-            "elevation": 14.5662
+            "elevation": 14.574
           },
           "cell": {
             "latitude": 35.365081,
@@ -1002,7 +1002,7 @@
         "seasons": [
           {
             "best": "2026-02-12T16:02",
-            "bestRatio": 0.121,
+            "bestRatio": 0.131,
             "quarter": [
               "2026-02-12"
             ],
@@ -1018,7 +1018,7 @@
           },
           {
             "best": "2026-10-29T15:31",
-            "bestRatio": 0.237,
+            "bestRatio": 0.227,
             "quarter": [
               "2026-10-29"
             ],
@@ -1062,12 +1062,12 @@
       "eye": {
         "mark": {
           "azimuth": 246.655,
-          "elevation": 7.5073,
+          "elevation": 7.5183,
           "topWidth": 3.189,
           "distance": 19766,
           "peak": {
             "azimuth": 246.0389,
-            "elevation": 7.5522
+            "elevation": 7.5632
           },
           "cell": {
             "latitude": 35.364591,
@@ -1078,7 +1078,7 @@
         "seasons": [
           {
             "best": "2026-02-10T16:38",
-            "bestRatio": 0.178,
+            "bestRatio": 0.207,
             "quarter": [
               "2026-02-10"
             ],
@@ -1094,7 +1094,7 @@
           },
           {
             "best": "2026-10-31T16:07",
-            "bestRatio": 0.155,
+            "bestRatio": 0.127,
             "quarter": [
               "2026-10-31"
             ],
@@ -1122,12 +1122,12 @@
       "sea": {
         "mark": {
           "azimuth": 246.6477,
-          "elevation": 10.942,
+          "elevation": 10.9527,
           "topWidth": 3.135,
           "distance": 19766,
           "peak": {
             "azimuth": 246.0506,
-            "elevation": 10.9782
+            "elevation": 10.9889
           },
           "cell": {
             "latitude": 35.364591,
@@ -1137,8 +1137,8 @@
         },
         "seasons": [
           {
-            "best": "2026-02-17T16:27",
-            "bestRatio": 0.101,
+            "best": "2026-02-17T16:26",
+            "bestRatio": 0.088,
             "quarter": [
               "2026-02-17"
             ],
@@ -1153,7 +1153,7 @@
           },
           {
             "best": "2026-10-25T15:57",
-            "bestRatio": 0.231,
+            "bestRatio": 0.244,
             "quarter": [
               "2026-10-25"
             ],
@@ -1197,12 +1197,12 @@
       "eye": {
         "mark": {
           "azimuth": 238.2412,
-          "elevation": 8.7402,
+          "elevation": 8.7491,
           "topWidth": 3.862,
           "distance": 16324,
           "peak": {
             "azimuth": 237.8501,
-            "elevation": 8.7973
+            "elevation": 8.8062
           },
           "cell": {
             "latitude": 35.365011,
@@ -1213,7 +1213,7 @@
         "seasons": [
           {
             "best": "2026-01-22T16:08",
-            "bestRatio": 0.058,
+            "bestRatio": 0.032,
             "quarter": [
               "2026-01-22"
             ],
@@ -1230,7 +1230,7 @@
           },
           {
             "best": "2026-11-20T15:42",
-            "bestRatio": 0.031,
+            "bestRatio": 0.058,
             "quarter": [
               "2026-11-20"
             ],
@@ -1259,12 +1259,12 @@
       "sea": {
         "mark": {
           "azimuth": 238.3015,
-          "elevation": 13.3086,
+          "elevation": 13.3173,
           "topWidth": 3.733,
           "distance": 16324,
           "peak": {
             "azimuth": 237.8742,
-            "elevation": 13.3585
+            "elevation": 13.3671
           },
           "cell": {
             "latitude": 35.365151,
@@ -1275,7 +1275,7 @@
         "seasons": [
           {
             "best": "2026-02-03T15:57",
-            "bestRatio": 0.006,
+            "bestRatio": 0.017,
             "quarter": [
               "2026-02-03"
             ],
@@ -1290,7 +1290,7 @@
           },
           {
             "best": "2026-11-08T15:27",
-            "bestRatio": 0.172,
+            "bestRatio": 0.183,
             "quarter": [
               "2026-11-08"
             ],
@@ -1334,12 +1334,12 @@
       "eye": {
         "mark": {
           "azimuth": 251.511,
-          "elevation": 8.8176,
+          "elevation": 8.8272,
           "topWidth": 3.51,
           "distance": 17509,
           "peak": {
             "azimuth": 250.9122,
-            "elevation": 8.8474
+            "elevation": 8.857
           },
           "cell": {
             "latitude": 35.364311,
@@ -1350,7 +1350,7 @@
         "seasons": [
           {
             "best": "2026-02-23T16:45",
-            "bestRatio": 0.252,
+            "bestRatio": 0.276,
             "quarter": [],
             "half": [
               "2026-02-23",
@@ -1364,7 +1364,7 @@
           },
           {
             "best": "2026-10-18T16:17",
-            "bestRatio": 0.004,
+            "bestRatio": 0.027,
             "quarter": [
               "2026-10-18"
             ],
@@ -1391,12 +1391,12 @@
       "sea": {
         "mark": {
           "azimuth": 251.4771,
-          "elevation": 12.4089,
+          "elevation": 12.4183,
           "topWidth": 3.393,
           "distance": 17509,
           "peak": {
             "azimuth": 250.9035,
-            "elevation": 12.4254
+            "elevation": 12.4348
           },
           "cell": {
             "latitude": 35.364241,
@@ -1407,7 +1407,7 @@
         "seasons": [
           {
             "best": "2026-03-01T16:33",
-            "bestRatio": 0.236,
+            "bestRatio": 0.247,
             "quarter": [
               "2026-03-01"
             ],
@@ -1423,7 +1423,7 @@
           },
           {
             "best": "2026-10-12T16:07",
-            "bestRatio": 0.026,
+            "bestRatio": 0.037,
             "quarter": [
               "2026-10-12"
             ],
@@ -1466,12 +1466,12 @@
       "eye": {
         "mark": {
           "azimuth": 249.7261,
-          "elevation": 10.9821,
+          "elevation": 10.99,
           "topWidth": 4.14,
           "distance": 14714,
           "peak": {
             "azimuth": 248.9727,
-            "elevation": 11.014
+            "elevation": 11.0219
           },
           "cell": {
             "latitude": 35.364381,
@@ -1482,10 +1482,8 @@
         "seasons": [
           {
             "best": "2026-02-23T16:34",
-            "bestRatio": 0.246,
-            "quarter": [
-              "2026-02-23"
-            ],
+            "bestRatio": 0.265,
+            "quarter": [],
             "half": [
               "2026-02-23",
               "2026-02-24"
@@ -1498,7 +1496,7 @@
           },
           {
             "best": "2026-10-18T16:06",
-            "bestRatio": 0.013,
+            "bestRatio": 0.006,
             "quarter": [
               "2026-10-18"
             ],
@@ -1525,12 +1523,12 @@
       "sea": {
         "mark": {
           "azimuth": 249.6863,
-          "elevation": 14.8085,
+          "elevation": 14.8162,
           "topWidth": 4.002,
           "distance": 14714,
           "peak": {
             "azimuth": 249.0795,
-            "elevation": 14.8247
+            "elevation": 14.8323
           },
           "cell": {
             "latitude": 35.364311,
@@ -1541,7 +1539,7 @@
         "seasons": [
           {
             "best": "2026-03-02T16:20",
-            "bestRatio": 0.144,
+            "bestRatio": 0.135,
             "quarter": [
               "2026-03-02"
             ],
@@ -1555,8 +1553,8 @@
             "days": 6
           },
           {
-            "best": "2026-10-12T15:55",
-            "bestRatio": 0.344,
+            "best": "2026-10-11T15:55",
+            "bestRatio": 0.351,
             "quarter": [],
             "half": [
               "2026-10-11",
@@ -1566,7 +1564,7 @@
               "10-18",
               "10-19"
             ],
-            "days": -6
+            "days": -7
           }
         ],
         "observer": {
@@ -1598,12 +1596,12 @@
       "eye": {
         "mark": {
           "azimuth": 248.0972,
-          "elevation": 9.3902,
+          "elevation": 9.3996,
           "topWidth": 3.62,
           "distance": 17105,
           "peak": {
             "azimuth": 247.4333,
-            "elevation": 9.4228
+            "elevation": 9.4322
           },
           "cell": {
             "latitude": 35.364381,
@@ -1614,7 +1612,7 @@
         "seasons": [
           {
             "best": "2026-02-17T16:35",
-            "bestRatio": 0.065,
+            "bestRatio": 0.087,
             "quarter": [
               "2026-02-17"
             ],
@@ -1628,8 +1626,8 @@
             "days": 2
           },
           {
-            "best": "2026-10-24T16:06",
-            "bestRatio": 0.237,
+            "best": "2026-10-24T16:05",
+            "bestRatio": 0.215,
             "quarter": [
               "2026-10-24"
             ],
@@ -1657,12 +1655,12 @@
       "sea": {
         "mark": {
           "azimuth": 248.0897,
-          "elevation": 12.7008,
+          "elevation": 12.7099,
           "topWidth": 3.534,
           "distance": 17105,
           "peak": {
             "azimuth": 247.4478,
-            "elevation": 12.7258
+            "elevation": 12.7349
           },
           "cell": {
             "latitude": 35.364451,
@@ -1673,7 +1671,7 @@
         "seasons": [
           {
             "best": "2026-02-23T16:24",
-            "bestRatio": 0.008,
+            "bestRatio": 0.019,
             "quarter": [
               "2026-02-23"
             ],
@@ -1688,7 +1686,7 @@
           },
           {
             "best": "2026-10-18T15:56",
-            "bestRatio": 0.262,
+            "bestRatio": 0.251,
             "quarter": [],
             "half": [
               "2026-10-18",
@@ -1726,12 +1724,12 @@
       "eye": {
         "mark": {
           "azimuth": 232.8768,
-          "elevation": 11.33,
+          "elevation": 11.3376,
           "topWidth": 4.241,
           "distance": 14372,
           "peak": {
             "azimuth": 232.2846,
-            "elevation": 11.3789
+            "elevation": 11.3865
           },
           "cell": {
             "latitude": 35.365361,
@@ -1742,9 +1740,8 @@
         "seasons": [
           {
             "best": "2026-01-12T15:41",
-            "bestRatio": 0.055,
+            "bestRatio": 0.036,
             "quarter": [
-              "2026-01-11",
               "2026-01-12"
             ],
             "half": [
@@ -1760,7 +1757,7 @@
           },
           {
             "best": "2026-11-30T15:22",
-            "bestRatio": 0.024,
+            "bestRatio": 0.004,
             "quarter": [
               "2026-11-30"
             ],
@@ -1789,12 +1786,12 @@
       "sea": {
         "mark": {
           "azimuth": 232.9479,
-          "elevation": 15.1704,
+          "elevation": 15.1778,
           "topWidth": 4.19,
           "distance": 14372,
           "peak": {
             "azimuth": 232.2846,
-            "elevation": 15.2037
+            "elevation": 15.2112
           },
           "cell": {
             "latitude": 35.365571,
@@ -1805,7 +1802,7 @@
         "seasons": [
           {
             "best": "2026-01-25T15:34",
-            "bestRatio": 0.211,
+            "bestRatio": 0.221,
             "quarter": [
               "2026-01-25",
               "2026-01-26"
@@ -1822,7 +1819,7 @@
           },
           {
             "best": "2026-11-16T15:07",
-            "bestRatio": 0.157,
+            "bestRatio": 0.147,
             "quarter": [
               "2026-11-16"
             ],
@@ -1866,12 +1863,12 @@
       "eye": {
         "mark": {
           "azimuth": 234.8196,
-          "elevation": 8.1645,
+          "elevation": 8.1746,
           "topWidth": 3.386,
           "distance": 18408,
           "peak": {
             "azimuth": 234.4176,
-            "elevation": 8.2118
+            "elevation": 8.2219
           },
           "cell": {
             "latitude": 35.365221,
@@ -1882,13 +1879,12 @@
         "seasons": [
           {
             "best": "2026-01-06T15:54",
-            "bestRatio": 0.106,
+            "bestRatio": 0.078,
             "quarter": [
               "2026-01-05",
               "2026-01-06"
             ],
             "half": [
-              "2026-01-03",
               "2026-01-04",
               "2026-01-05",
               "2026-01-06",
@@ -1902,7 +1898,7 @@
           },
           {
             "best": "2026-12-06T15:40",
-            "bestRatio": 0.085,
+            "bestRatio": 0.057,
             "quarter": [
               "2026-12-06",
               "2026-12-07"
@@ -1933,12 +1929,12 @@
       "sea": {
         "mark": {
           "azimuth": 234.8666,
-          "elevation": 11.7758,
+          "elevation": 11.7857,
           "topWidth": 3.291,
           "distance": 18408,
           "peak": {
             "azimuth": 234.4381,
-            "elevation": 11.817
+            "elevation": 11.8269
           },
           "cell": {
             "latitude": 35.365291,
@@ -1949,7 +1945,7 @@
         "seasons": [
           {
             "best": "2026-01-21T15:49",
-            "bestRatio": 0.143,
+            "bestRatio": 0.13,
             "quarter": [
               "2026-01-21"
             ],
@@ -1965,7 +1961,7 @@
           },
           {
             "best": "2026-11-21T15:23",
-            "bestRatio": 0.07,
+            "bestRatio": 0.057,
             "quarter": [
               "2026-11-21"
             ],
@@ -2006,12 +2002,12 @@
       "eye": {
         "mark": {
           "azimuth": 238.183,
-          "elevation": 3.0209,
+          "elevation": 3.0527,
           "topWidth": 1.134,
           "distance": 55261,
           "peak": {
             "azimuth": 238.5494,
-            "elevation": 3.0499
+            "elevation": 3.0818
           },
           "cell": {
             "latitude": 35.364731,
@@ -2022,14 +2018,17 @@
         "seasons": [
           {
             "best": "2026-12-22T16:12",
-            "bestRatio": 0.224,
+            "bestRatio": 0.168,
             "quarter": [
+              "2026-12-19",
               "2026-12-20",
               "2026-12-21",
               "2026-12-22",
-              "2026-12-23"
+              "2026-12-23",
+              "2026-12-24"
             ],
             "half": [
+              "2026-12-15",
               "2026-12-16",
               "2026-12-17",
               "2026-12-18",
@@ -2041,7 +2040,8 @@
               "2026-12-24",
               "2026-12-25",
               "2026-12-26",
-              "2026-12-27"
+              "2026-12-27",
+              "2026-12-28"
             ],
             "range": [
               "12-17",
@@ -2063,12 +2063,12 @@
       "sea": {
         "mark": {
           "azimuth": 238.183,
-          "elevation": 3.6481,
+          "elevation": 3.6799,
           "topWidth": 1.134,
           "distance": 55261,
           "peak": {
             "azimuth": 238.5494,
-            "elevation": 3.6751
+            "elevation": 3.707
           },
           "cell": {
             "latitude": 35.364731,
@@ -2078,24 +2078,8 @@
         },
         "seasons": [
           {
-            "best": "2026-01-01T16:15",
-            "bestRatio": 0.247,
-            "quarter": [
-              "2026-01-01"
-            ],
-            "half": [
-              "2026-01-01",
-              "2026-01-02"
-            ],
-            "range": [
-              "12-17",
-              "12-26"
-            ],
-            "days": 6
-          },
-          {
-            "best": "2026-12-13T16:06",
-            "bestRatio": 0.039,
+            "best": "2026-12-31T16:14",
+            "bestRatio": 0.032,
             "quarter": [
               "2026-12-11",
               "2026-12-12",
@@ -2103,7 +2087,8 @@
               "2026-12-14",
               "2026-12-29",
               "2026-12-30",
-              "2026-12-31"
+              "2026-12-31",
+              "2027-01-01"
             ],
             "half": [
               "2026-12-10",
@@ -2114,20 +2099,21 @@
               "2026-12-15",
               "2026-12-16",
               "2026-12-17",
-              "2026-12-18",
-              "2026-12-25",
               "2026-12-26",
               "2026-12-27",
               "2026-12-28",
               "2026-12-29",
               "2026-12-30",
-              "2026-12-31"
+              "2026-12-31",
+              "2027-01-01",
+              "2027-01-02",
+              "2027-01-03"
             ],
             "range": [
               "12-17",
               "12-26"
             ],
-            "days": -4
+            "days": 5
           }
         ],
         "observer": {
@@ -2159,12 +2145,12 @@
       "eye": {
         "mark": {
           "azimuth": 282.8707,
-          "elevation": 1.43,
+          "elevation": 1.4903,
           "topWidth": 0.584,
           "distance": 103630,
           "peak": {
             "azimuth": 282.6845,
-            "elevation": 1.4361
+            "elevation": 1.4968
           },
           "cell": {
             "latitude": 35.362561,
@@ -2174,13 +2160,12 @@
         },
         "seasons": [
           {
-            "best": "2026-04-19T18:06",
-            "bestRatio": 0.203,
+            "best": "2026-04-19T18:05",
+            "bestRatio": 0.12,
             "quarter": [
               "2026-04-19"
             ],
             "half": [
-              "2026-04-18",
               "2026-04-19"
             ],
             "range": [
@@ -2191,7 +2176,7 @@
           },
           {
             "best": "2026-08-24T18:09",
-            "bestRatio": 0.162,
+            "bestRatio": 0.246,
             "quarter": [
               "2026-08-24"
             ],
@@ -2219,12 +2204,12 @@
       "sea": {
         "mark": {
           "azimuth": 282.8707,
-          "elevation": 1.6123,
+          "elevation": 1.6726,
           "topWidth": 0.584,
           "distance": 103630,
           "peak": {
             "azimuth": 282.6845,
-            "elevation": 1.6175
+            "elevation": 1.6782
           },
           "cell": {
             "latitude": 35.362561,
@@ -2235,7 +2220,7 @@
         "seasons": [
           {
             "best": "2026-04-19T18:05",
-            "bestRatio": 0.01,
+            "bestRatio": 0.08,
             "quarter": [
               "2026-04-19"
             ],
@@ -2249,8 +2234,8 @@
             "days": 0
           },
           {
-            "best": "2026-08-23T18:09",
-            "bestRatio": 0.249,
+            "best": "2026-08-23T18:08",
+            "bestRatio": 0.179,
             "quarter": [
               "2026-08-23"
             ],
@@ -2294,12 +2279,12 @@
       "eye": {
         "mark": {
           "azimuth": 279.0013,
-          "elevation": 2.0648,
+          "elevation": 2.1128,
           "topWidth": 0.749,
           "distance": 82748,
           "peak": {
             "azimuth": 278.7741,
-            "elevation": 2.0689
+            "elevation": 2.1173
           },
           "cell": {
             "latitude": 35.362771,
@@ -2310,7 +2295,7 @@
         "seasons": [
           {
             "best": "2026-04-11T17:57",
-            "bestRatio": 0.016,
+            "bestRatio": 0.046,
             "quarter": [
               "2026-04-11"
             ],
@@ -2324,8 +2309,8 @@
             "days": 0
           },
           {
-            "best": "2026-09-01T17:56",
-            "bestRatio": 0.286,
+            "best": "2026-08-31T17:56",
+            "bestRatio": 0.319,
             "quarter": [],
             "half": [
               "2026-08-31",
@@ -2351,12 +2336,12 @@
       "sea": {
         "mark": {
           "azimuth": 279.0013,
-          "elevation": 2.2333,
+          "elevation": 2.2813,
           "topWidth": 0.749,
           "distance": 82748,
           "peak": {
             "azimuth": 278.7741,
-            "elevation": 2.2362
+            "elevation": 2.2846
           },
           "cell": {
             "latitude": 35.362771,
@@ -2366,8 +2351,8 @@
         },
         "seasons": [
           {
-            "best": "2026-04-11T17:57",
-            "bestRatio": 0.176,
+            "best": "2026-04-11T17:56",
+            "bestRatio": 0.231,
             "quarter": [
               "2026-04-11"
             ],
@@ -2383,13 +2368,12 @@
           },
           {
             "best": "2026-08-31T17:56",
-            "bestRatio": 0.188,
+            "bestRatio": 0.133,
             "quarter": [
               "2026-08-31"
             ],
             "half": [
-              "2026-08-31",
-              "2026-09-01"
+              "2026-08-31"
             ],
             "range": [
               "08-31",
@@ -2427,12 +2411,12 @@
       "eye": {
         "mark": {
           "azimuth": 275.3985,
-          "elevation": 3.6413,
+          "elevation": 3.6718,
           "topWidth": 1.164,
           "distance": 52987,
           "peak": {
             "azimuth": 275.3554,
-            "elevation": 3.6456
+            "elevation": 3.6762
           },
           "cell": {
             "latitude": 35.362911,
@@ -2443,12 +2427,11 @@
         "seasons": [
           {
             "best": "2026-04-06T17:46",
-            "bestRatio": 0.228,
+            "bestRatio": 0.19,
             "quarter": [
               "2026-04-06"
             ],
             "half": [
-              "2026-04-05",
               "2026-04-06"
             ],
             "range": [
@@ -2459,7 +2442,7 @@
           },
           {
             "best": "2026-09-06T17:42",
-            "bestRatio": 0.022,
+            "bestRatio": 0.06,
             "quarter": [
               "2026-09-06"
             ],
@@ -2486,12 +2469,12 @@
       "sea": {
         "mark": {
           "azimuth": 275.3985,
-          "elevation": 3.8377,
+          "elevation": 3.8682,
           "topWidth": 1.164,
           "distance": 52987,
           "peak": {
             "azimuth": 275.3554,
-            "elevation": 3.842
+            "elevation": 3.8725
           },
           "cell": {
             "latitude": 35.362911,
@@ -2502,7 +2485,7 @@
         "seasons": [
           {
             "best": "2026-04-06T17:45",
-            "bestRatio": 0.01,
+            "bestRatio": 0.024,
             "quarter": [
               "2026-04-06"
             ],
@@ -2517,10 +2500,8 @@
           },
           {
             "best": "2026-09-06T17:41",
-            "bestRatio": 0.241,
-            "quarter": [
-              "2026-09-06"
-            ],
+            "bestRatio": 0.275,
+            "quarter": [],
             "half": [
               "2026-09-05",
               "2026-09-06"
@@ -2561,12 +2542,12 @@
       "eye": {
         "mark": {
           "azimuth": 278.5287,
-          "elevation": 4.1655,
+          "elevation": 4.1932,
           "topWidth": 1.256,
           "distance": 47991,
           "peak": {
             "azimuth": 278.5157,
-            "elevation": 4.1656
+            "elevation": 4.1932
           },
           "cell": {
             "latitude": 35.362701,
@@ -2577,7 +2558,7 @@
         "seasons": [
           {
             "best": "2026-04-13T17:50",
-            "bestRatio": 0.28,
+            "bestRatio": 0.313,
             "quarter": [],
             "half": [
               "2026-04-13",
@@ -2591,7 +2572,7 @@
           },
           {
             "best": "2026-08-29T17:50",
-            "bestRatio": 0.069,
+            "bestRatio": 0.036,
             "quarter": [
               "2026-08-29"
             ],
@@ -2618,12 +2599,12 @@
       "sea": {
         "mark": {
           "azimuth": 278.5287,
-          "elevation": 4.2909,
+          "elevation": 4.3185,
           "topWidth": 1.256,
           "distance": 47991,
           "peak": {
             "azimuth": 278.5157,
-            "elevation": 4.291
+            "elevation": 4.3186
           },
           "cell": {
             "latitude": 35.362701,
@@ -2634,8 +2615,10 @@
         "seasons": [
           {
             "best": "2026-04-14T17:49",
-            "bestRatio": 0.253,
-            "quarter": [],
+            "bestRatio": 0.222,
+            "quarter": [
+              "2026-04-14"
+            ],
             "half": [
               "2026-04-13",
               "2026-04-14"
@@ -2648,7 +2631,7 @@
           },
           {
             "best": "2026-08-29T17:50",
-            "bestRatio": 0.07,
+            "bestRatio": 0.101,
             "quarter": [
               "2026-08-29"
             ],
@@ -2691,12 +2674,12 @@
       "eye": {
         "mark": {
           "azimuth": 265.1266,
-          "elevation": 5.8445,
+          "elevation": 5.8612,
           "topWidth": 2.084,
           "distance": 29312,
           "peak": {
             "azimuth": 264.9389,
-            "elevation": 5.8659
+            "elevation": 5.8826
           },
           "cell": {
             "latitude": 35.363611,
@@ -2707,7 +2690,7 @@
         "seasons": [
           {
             "best": "2026-03-19T17:21",
-            "bestRatio": 0.282,
+            "bestRatio": 0.253,
             "quarter": [],
             "half": [
               "2026-03-18",
@@ -2720,12 +2703,13 @@
             "days": 0
           },
           {
-            "best": "2026-09-24T17:06",
-            "bestRatio": 0.25,
-            "quarter": [],
+            "best": "2026-09-24T17:05",
+            "bestRatio": 0.221,
+            "quarter": [
+              "2026-09-24"
+            ],
             "half": [
-              "2026-09-24",
-              "2026-09-25"
+              "2026-09-24"
             ],
             "range": [
               "09-24",
@@ -2747,12 +2731,12 @@
       "sea": {
         "mark": {
           "azimuth": 265.1119,
-          "elevation": 7.27,
+          "elevation": 7.2865,
           "topWidth": 2.024,
           "distance": 29312,
           "peak": {
             "azimuth": 264.9389,
-            "elevation": 7.2909
+            "elevation": 7.3074
           },
           "cell": {
             "latitude": 35.363611,
@@ -2763,7 +2747,7 @@
         "seasons": [
           {
             "best": "2026-03-21T17:16",
-            "bestRatio": 0.2,
+            "bestRatio": 0.182,
             "quarter": [
               "2026-03-21"
             ],
@@ -2778,7 +2762,7 @@
           },
           {
             "best": "2026-09-22T17:01",
-            "bestRatio": 0.149,
+            "bestRatio": 0.13,
             "quarter": [
               "2026-09-22"
             ],
@@ -2821,12 +2805,12 @@
       "eye": {
         "mark": {
           "azimuth": 268.5686,
-          "elevation": 4.0466,
+          "elevation": 4.0739,
           "topWidth": 1.309,
           "distance": 47489,
           "peak": {
             "azimuth": 268.4653,
-            "elevation": 4.0563
+            "elevation": 4.0836
           },
           "cell": {
             "latitude": 35.363401,
@@ -2837,7 +2821,7 @@
         "seasons": [
           {
             "best": "2026-03-23T17:33",
-            "bestRatio": 0.032,
+            "bestRatio": 0.003,
             "quarter": [
               "2026-03-23"
             ],
@@ -2852,7 +2836,7 @@
           },
           {
             "best": "2026-09-20T17:20",
-            "bestRatio": 0.062,
+            "bestRatio": 0.097,
             "quarter": [
               "2026-09-20"
             ],
@@ -2879,12 +2863,12 @@
       "sea": {
         "mark": {
           "azimuth": 268.5639,
-          "elevation": 4.336,
+          "elevation": 4.3632,
           "topWidth": 1.3,
           "distance": 47489,
           "peak": {
             "azimuth": 268.4653,
-            "elevation": 4.3456
+            "elevation": 4.3729
           },
           "cell": {
             "latitude": 35.363401,
@@ -2895,7 +2879,7 @@
         "seasons": [
           {
             "best": "2026-03-23T17:32",
-            "bestRatio": 0.282,
+            "bestRatio": 0.312,
             "quarter": [],
             "half": [
               "2026-03-23",
@@ -2909,7 +2893,7 @@
           },
           {
             "best": "2026-09-19T17:19",
-            "bestRatio": 0.346,
+            "bestRatio": 0.316,
             "quarter": [],
             "half": [
               "2026-09-19",
@@ -2950,13 +2934,13 @@
       "year": 2026,
       "eye": {
         "mark": {
-          "azimuth": 263.5511,
-          "elevation": 2.1674,
-          "topWidth": 0.762,
+          "azimuth": 263.5484,
+          "elevation": 2.2162,
+          "topWidth": 0.756,
           "distance": 84141,
           "peak": {
             "azimuth": 263.3565,
-            "elevation": 2.1766
+            "elevation": 2.2258
           },
           "cell": {
             "latitude": 35.363891,
@@ -2967,7 +2951,7 @@
         "seasons": [
           {
             "best": "2026-03-10T17:30",
-            "bestRatio": 0.188,
+            "bestRatio": 0.136,
             "quarter": [
               "2026-03-10"
             ],
@@ -2982,11 +2966,12 @@
           },
           {
             "best": "2026-10-03T17:09",
-            "bestRatio": 0.252,
-            "quarter": [],
+            "bestRatio": 0.2,
+            "quarter": [
+              "2026-10-03"
+            ],
             "half": [
-              "2026-10-03",
-              "2026-10-04"
+              "2026-10-03"
             ],
             "range": [
               "10-03",
@@ -3007,13 +2992,13 @@
       },
       "sea": {
         "mark": {
-          "azimuth": 263.5511,
-          "elevation": 2.1776,
-          "topWidth": 0.762,
+          "azimuth": 263.5484,
+          "elevation": 2.2264,
+          "topWidth": 0.756,
           "distance": 84141,
           "peak": {
             "azimuth": 263.3565,
-            "elevation": 2.1868
+            "elevation": 2.2359
           },
           "cell": {
             "latitude": 35.363891,
@@ -3024,7 +3009,7 @@
         "seasons": [
           {
             "best": "2026-03-10T17:30",
-            "bestRatio": 0.177,
+            "bestRatio": 0.125,
             "quarter": [
               "2026-03-10"
             ],
@@ -3039,13 +3024,12 @@
           },
           {
             "best": "2026-10-03T17:09",
-            "bestRatio": 0.241,
+            "bestRatio": 0.189,
             "quarter": [
               "2026-10-03"
             ],
             "half": [
-              "2026-10-03",
-              "2026-10-04"
+              "2026-10-03"
             ],
             "range": [
               "10-03",
@@ -3082,24 +3066,24 @@
       "year": 2026,
       "eye": {
         "mark": {
-          "azimuth": 247.8804,
-          "elevation": 1.6195,
-          "topWidth": 0.626,
+          "azimuth": 247.8787,
+          "elevation": 1.6789,
+          "topWidth": 0.623,
           "distance": 100547,
           "peak": {
             "azimuth": 247.7731,
-            "elevation": 1.6321
+            "elevation": 1.6909
           },
           "cell": {
             "latitude": 35.364451,
-            "longitude": 138.733506,
-            "height": 3722.1
+            "longitude": 138.733678,
+            "height": 3723.1
           }
         },
         "seasons": [
           {
             "best": "2026-02-01T16:56",
-            "bestRatio": 0.092,
+            "bestRatio": 0.166,
             "quarter": [
               "2026-02-01"
             ],
@@ -3114,8 +3098,8 @@
             "days": 0
           },
           {
-            "best": "2026-11-09T16:27",
-            "bestRatio": 0.228,
+            "best": "2026-11-09T16:26",
+            "bestRatio": 0.154,
             "quarter": [
               "2026-11-09"
             ],
@@ -3143,12 +3127,12 @@
       "sea": {
         "mark": {
           "azimuth": 247.8804,
-          "elevation": 1.6836,
+          "elevation": 1.742,
           "topWidth": 0.626,
           "distance": 100547,
           "peak": {
-            "azimuth": 248.082,
-            "elevation": 1.6959
+            "azimuth": 247.7731,
+            "elevation": 1.7544
           },
           "cell": {
             "latitude": 35.364451,
@@ -3159,7 +3143,7 @@
         "seasons": [
           {
             "best": "2026-02-01T16:56",
-            "bestRatio": 0.169,
+            "bestRatio": 0.24,
             "quarter": [
               "2026-02-01"
             ],
@@ -3175,7 +3159,7 @@
           },
           {
             "best": "2026-11-09T16:26",
-            "bestRatio": 0.15,
+            "bestRatio": 0.08,
             "quarter": [
               "2026-11-09"
             ],
@@ -3218,13 +3202,13 @@
       "year": 2026,
       "eye": {
         "mark": {
-          "azimuth": 97.5031,
-          "elevation": 5.0636,
-          "topWidth": 2.029,
+          "azimuth": 97.4966,
+          "elevation": 5.0801,
+          "topWidth": 2.016,
           "distance": 28533,
           "peak": {
             "azimuth": 98.1602,
-            "elevation": 5.1174
+            "elevation": 5.1339
           },
           "cell": {
             "latitude": 35.363681,
@@ -3235,7 +3219,7 @@
         "seasons": [
           {
             "best": "2026-03-13T06:29",
-            "bestRatio": 0.353,
+            "bestRatio": 0.307,
             "quarter": [],
             "half": [
               "2026-03-12",
@@ -3249,7 +3233,7 @@
           },
           {
             "best": "2026-10-01T06:09",
-            "bestRatio": 0.332,
+            "bestRatio": 0.285,
             "quarter": [],
             "half": [
               "2026-10-01",
@@ -3274,13 +3258,13 @@
       },
       "sea": {
         "mark": {
-          "azimuth": 97.508,
-          "elevation": 7.3485,
-          "topWidth": 2.025,
+          "azimuth": 97.5111,
+          "elevation": 7.3649,
+          "topWidth": 2.018,
           "distance": 28533,
           "peak": {
             "azimuth": 98.1625,
-            "elevation": 7.3952
+            "elevation": 7.4116
           },
           "cell": {
             "latitude": 35.363681,
@@ -3291,7 +3275,7 @@
         "seasons": [
           {
             "best": "2026-03-16T06:36",
-            "bestRatio": 0.023,
+            "bestRatio": 0.009,
             "quarter": [
               "2026-03-16"
             ],
@@ -3306,7 +3290,7 @@
           },
           {
             "best": "2026-09-28T06:18",
-            "bestRatio": 0.044,
+            "bestRatio": 0.058,
             "quarter": [
               "2026-09-28"
             ],
@@ -3349,12 +3333,12 @@
       },
       "mark": {
         "azimuth": 248.8832,
-        "elevation": 1.3686,
+        "elevation": 1.4299,
         "topWidth": 0.591,
         "distance": 105541,
         "peak": {
           "azimuth": 248.7789,
-          "elevation": 1.381
+          "elevation": 1.4427
         },
         "cell": {
           "latitude": 35.364381,
@@ -3365,14 +3349,14 @@
       "passes": [
         {
           "local": "2026-11-08T16:30",
-          "instant": "2026-11-08T07:30:26Z",
-          "ratio": 0.368,
+          "instant": "2026-11-08T07:30:11Z",
+          "ratio": 0.458,
           "offset": "偏左下"
         }
       ],
       "best": {
         "local": "2026-11-07T16:30",
-        "ratio": 0.153
+        "ratio": 0.065
       }
     },
     {
@@ -3391,12 +3375,12 @@
       },
       "mark": {
         "azimuth": 248.8832,
-        "elevation": 1.3141,
+        "elevation": 1.3754,
         "topWidth": 0.591,
         "distance": 105541,
         "peak": {
           "azimuth": 248.7789,
-          "elevation": 1.3268
+          "elevation": 1.3885
         },
         "cell": {
           "latitude": 35.364381,
@@ -3407,14 +3391,14 @@
       "passes": [
         {
           "local": "2026-11-08T16:30",
-          "instant": "2026-11-08T07:30:37Z",
-          "ratio": 0.302,
+          "instant": "2026-11-08T07:30:21Z",
+          "ratio": 0.396,
           "offset": "偏左下"
         }
       ],
       "best": {
         "local": "2026-11-07T16:30",
-        "ratio": 0.219
+        "ratio": 0.127
       }
     },
     {
@@ -3438,12 +3422,12 @@
       },
       "mark": {
         "azimuth": 238.183,
-        "elevation": 3.0209,
+        "elevation": 3.0527,
         "topWidth": 1.134,
         "distance": 55261,
         "peak": {
           "azimuth": 238.5494,
-          "elevation": 3.0499
+          "elevation": 3.0818
         },
         "cell": {
           "latitude": 35.364731,
@@ -3454,80 +3438,80 @@
       "passes": [
         {
           "local": "2025-12-17T16:10",
-          "instant": "2025-12-17T07:10:19Z",
-          "ratio": 0.355,
+          "instant": "2025-12-17T07:10:10Z",
+          "ratio": 0.299,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-18T16:10",
-          "instant": "2025-12-18T07:10:49Z",
-          "ratio": 0.301,
+          "instant": "2025-12-18T07:10:40Z",
+          "ratio": 0.245,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-19T16:11",
-          "instant": "2025-12-19T07:11:19Z",
-          "ratio": 0.26,
+          "instant": "2025-12-19T07:11:10Z",
+          "ratio": 0.205,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-20T16:11",
-          "instant": "2025-12-20T07:11:49Z",
-          "ratio": 0.235,
+          "instant": "2025-12-20T07:11:40Z",
+          "ratio": 0.179,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-21T16:12",
-          "instant": "2025-12-21T07:12:19Z",
-          "ratio": 0.223,
+          "instant": "2025-12-21T07:12:10Z",
+          "ratio": 0.167,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-22T16:12",
-          "instant": "2025-12-22T07:12:49Z",
-          "ratio": 0.225,
+          "instant": "2025-12-22T07:12:40Z",
+          "ratio": 0.169,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-23T16:13",
-          "instant": "2025-12-23T07:13:19Z",
-          "ratio": 0.242,
+          "instant": "2025-12-23T07:13:10Z",
+          "ratio": 0.186,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-24T16:13",
-          "instant": "2025-12-24T07:13:48Z",
-          "ratio": 0.273,
+          "instant": "2025-12-24T07:13:39Z",
+          "ratio": 0.217,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-25T16:14",
-          "instant": "2025-12-25T07:14:18Z",
-          "ratio": 0.318,
+          "instant": "2025-12-25T07:14:09Z",
+          "ratio": 0.262,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-26T16:14",
-          "instant": "2025-12-26T07:14:47Z",
-          "ratio": 0.377,
+          "instant": "2025-12-26T07:14:38Z",
+          "ratio": 0.321,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-27T16:15",
-          "instant": "2025-12-27T07:15:16Z",
-          "ratio": 0.45,
+          "instant": "2025-12-27T07:15:07Z",
+          "ratio": 0.394,
           "offset": "偏右上"
         },
         {
           "local": "2025-12-28T16:15",
-          "instant": "2025-12-28T07:15:45Z",
-          "ratio": 0.538,
+          "instant": "2025-12-28T07:15:36Z",
+          "ratio": 0.482,
           "offset": "偏右上"
         }
       ],
       "best": {
         "local": "2025-12-21T16:12",
-        "ratio": 0.223
+        "ratio": 0.167
       }
     },
     {
@@ -3546,12 +3530,12 @@
       },
       "mark": {
         "azimuth": 248.0972,
-        "elevation": 9.3902,
+        "elevation": 9.3996,
         "topWidth": 3.62,
         "distance": 17105,
         "peak": {
           "azimuth": 247.4333,
-          "elevation": 9.4228
+          "elevation": 9.4322
         },
         "cell": {
           "latitude": 35.364381,
@@ -3562,14 +3546,14 @@
       "passes": [
         {
           "local": "2026-02-22T16:35",
-          "instant": "2026-02-22T07:35:13Z",
-          "ratio": 3.245,
+          "instant": "2026-02-22T07:35:10Z",
+          "ratio": 3.225,
           "offset": "偏右上"
         }
       ],
       "best": {
         "local": "2026-02-17T16:35",
-        "ratio": 0.065
+        "ratio": 0.087
       }
     }
   ]

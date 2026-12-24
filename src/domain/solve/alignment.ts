@@ -1,7 +1,8 @@
-import { KM_PER_AU, MakeTime, Observer, Refraction, SearchAltitude, SearchHourAngle } from "astronomy-engine";
+import { KM_PER_AU, MakeTime, Observer, SearchAltitude, SearchHourAngle } from "astronomy-engine";
 import { celestialBodies, degrees, direction, dot, sunPosition, topocentric, unit } from "../core/ephemeris.ts";
 import type { Vector3 } from "../core/ephemeris.ts";
-import { apparentElevation } from "../core/refraction.ts";
+import { apparentElevation, geometricElevation } from "../core/refraction.ts";
+import type { Air } from "../core/refraction.ts";
 import { cameraBasis } from "../core/celestial-projection.ts";
 import type { View } from "../core/celestial-projection.ts";
 import { lightPeriodBounds } from "../time/timeline.ts";
@@ -52,6 +53,8 @@ export interface AlignmentInput {
   latitude: number;
   longitude: number;
   refraction: ShootingPlan["refraction"];
+  /** Elevation of the eye, metres, where the terrain is known. */
+  eyeElevation?: number | null;
   target: AlignmentTarget;
   /** How far the centre may sit from the mark, in diameters of the body at that time. */
   tolerance: number;
@@ -114,18 +117,10 @@ const radiusKm = { sun: 695700, moon: 1737.4 } as const;
 const cross = (a: Vector3, b: Vector3): Vector3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const clampUnit = (value: number) => Math.max(-1, Math.min(1, value));
 
-/** Geometric elevation whose apparent elevation (the preview's refraction) is `apparent`. */
-export function geometricElevation(apparent: number, refraction: ShootingPlan["refraction"]) {
-  if (refraction === "none") return apparent;
-  let elevation = apparent;
-  for (let pass = 0; pass < 12; pass++) elevation = apparent - Math.max(0, Refraction("normal", elevation));
-  return elevation;
-}
-
 /** Apparent direction of the body for the camera's ground point, as the preview draws it. */
-function place(body: AlignmentBody, time: number, observer: Observer, refraction: ShootingPlan["refraction"]) {
+function place(body: AlignmentBody, time: number, observer: Observer, air: Air) {
   const { equator, horizon } = topocentric(astroBody(body), new Date(time), observer);
-  const elevation = apparentElevation(horizon.altitude, refraction);
+  const elevation = apparentElevation(horizon.altitude, air);
   return {
     ray: direction(horizon.azimuth, elevation),
     azimuth: horizon.azimuth,
@@ -163,7 +158,7 @@ const MAX_JUMP = 45 * 60_000;
 
 /** Closest approach of the body's path to the mark near the seed (Newton steps on a locally straight path). */
 function closest(input: AlignmentInput, frame: MarkFrame, observer: Observer, seed: number): AlignmentCandidate {
-  const at = (time: number) => place(input.target.body, time, observer, input.refraction);
+  const at = (time: number) => place(input.target.body, time, observer, input);
   let time = seed;
   for (let pass = 0; pass < 10; pass++) {
     const a = tangent(frame, at(time).ray), b = tangent(frame, at(time + STEP).ray);
@@ -181,7 +176,7 @@ function closest(input: AlignmentInput, frame: MarkFrame, observer: Observer, se
 /** Crossings of the mark's elevation and both culminations inside [from, to). */
 function seeds(input: AlignmentInput, observer: Observer, from: number, to: number) {
   const body = astroBody(input.target.body);
-  const altitude = geometricElevation(input.target.elevation, input.refraction);
+  const altitude = geometricElevation(input.target.elevation, input);
   const times: number[] = [];
   for (const way of [1, -1] as const) {
     let start = from;
@@ -205,7 +200,7 @@ function seeds(input: AlignmentInput, observer: Observer, from: number, to: numb
       const time = SearchHourAngle(body, observer, hourAngle, MakeTime(new Date(start)), +1).time.date.getTime();
       if (time >= to) break;
       times.push(time);
-      const elevation = place(input.target.body, time, observer, input.refraction).elevation;
+      const elevation = place(input.target.body, time, observer, input).elevation;
       if (hourAngle === 0) reach.max = Math.max(reach.max, elevation);
       else reach.min = Math.min(reach.min, elevation);
       start = time + 3_600_000;
@@ -264,7 +259,7 @@ const second = (time: number) => new Date(Math.round(time / 1000) * 1000).toISOS
 export function finishAlignment(input: AlignmentInput, scans: readonly AlignmentScan[], from: number, to: number): AlignmentResult {
   const observer = observerOf(input);
   const frame = markFrame(input.target);
-  const at = (time: number) => place(input.target.body, time, observer, input.refraction);
+  const at = (time: number) => place(input.target.body, time, observer, input);
   // Seeds of one pass converge on the same approach; keep the closest per 20 minutes.
   const sorted = scans.flatMap((scan) => scan.candidates)
     .filter((candidate) => candidate.time >= from && candidate.time < to)

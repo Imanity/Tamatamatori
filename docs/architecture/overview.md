@@ -1,6 +1,6 @@
 # 全局架构
 
-状态：P2 地形与晴空环境采用 MapLibre；P3 日月、亮星、金木星、银河与深空采用本地星历/星表、参考折射与共享地形深度。空间站首步采用同源 GP 快照与 SGP4。更新：2026-11-06。
+状态：地图采用 MapLibre，拍摄预览采用与 HoshizoraMieru 共用的渲染库 KeshikiEngine；日月、星表、彗星与空间站在本地计算。更新：2026-12-24。
 
 本文定义职责与约定，不是完整技术规格。产品范围见[全局规划](../plan/overview.md)，交互含义见[全局设计](../design/overview.md)。
 
@@ -11,12 +11,11 @@
 | 状态 | 内容 |
 | --- | --- |
 | 已确定 | React 界面；地图、预览、参数与图层侧栏；开源地图引擎；统一拍摄计划；按阶段增量实现 |
-| 当前采用 | TypeScript + Vite；React 内置状态；Temporal polyfill；地图和独立三维预览采用 MapLibre GL JS；Mapterhorn DEM 与 OpenFreeMap 水体边界；Astronomy Engine 本地计算天体方向，HYG 亮星子集、OpenNGC 深空子集与轮廓、CelesTrak 静态轨道快照与 satellite.js 7.1.0 |
-| 后续可选 | 极区、独立水平水面或更高精度三维需求出现时，再评估 CesiumJS 或其他渲染器，不在本轮增加第二套引擎 |
-| 待验证 | 近地与长焦实景构图精度、极区覆盖、实际 GPU 性能和水面高程；远端定时轨道更新运行记录、深空外观光度与真实星空可见度 |
+| 当前采用 | TypeScript + Vite；React 内置状态；Temporal polyfill；MapLibre GL JS 只画地图；拍摄预览采用 [KeshikiEngine](https://github.com/Imanity/KeshikiEngine)（three.js）；推算用 Mapterhorn DEM；Astronomy Engine 本地计算天体方向，HYG 亮星子集、OpenNGC 深空目录、CelesTrak 静态轨道快照与 satellite.js |
+| 待验证 | 近地与长焦实景构图精度、手机真机性能；远端定时轨道更新运行记录、真实星空可见度 |
 | 暂不引入 | Pages 版不引入专用后端、数据库、账户服务、通用插件系统或云端渲染；本地部署另有 Node 文件机位库和官方 Agent 适配，见[双部署模式](../plan/local-deployment.md#9-实施记录2026-11-17) |
 
-P2 首步采用 MapLibre 地形与第一人称相机能力，复用已有引擎、Worker 和参数模型。以自动检查验证几何与状态流，实际视觉与精度仍需浏览器验收。参见 [MapLibre 文档](https://maplibre.org/maplibre-gl-js/docs/)、[地形示例](https://maplibre.org/maplibre-gl-js/docs/examples/3d-terrain/)、[第一人称示例](https://maplibre.org/maplibre-gl-js/docs/examples/walk-around-a-map-in-first-person/)（查阅：2026-11-04）。
+预览采用什么、由谁负责，见[拍摄预览](preview.md)。
 
 ## 2. 概念模块与数据流
 
@@ -39,7 +38,7 @@ flowchart TD
 | 拍摄计划 | 保存机位、拍摄方向、时间、镜头与图层选择；对外以带版本的机位格式保存与分享 | 不存渲染器实例、瓦片内容或逐帧中间结果 |
 | 地图适配 | 将机位和水平视场映射到地图，接收选点与方向操作 | 地图平移、缩放不自动等于改变拍摄计划 |
 | 场景计算 | 根据统一输入计算视场、地面与天空所需信息 | 相同输入和相同数据版本产生可复现的场景 |
-| 预览渲染 | 从摄影机位显示地面、天空及已接入图层 | 引擎相机参数必须转换为项目统一约定 |
+| 预览渲染 | 从摄影机位显示地面、天空及已接入图层，由渲染库完成 | 应用只交出机位、相机、时间与自己的天体数据 |
 | 数据适配 | 按需加载地理、星表、轨道等数据，返回来源与可用状态 | 服务地址、认证和数据格式不渗入业务界面 |
 
 这里的模块是职责划分，不要求立即建立对应目录、抽象接口或服务。先用小规模实现验证边界，再在确有替换或复杂度需要时提取。
@@ -48,9 +47,9 @@ flowchart TD
 
 | 目录 | 内容 | 可引用 |
 | --- | --- | --- |
-| `src/domain/` | 纯函数：`core`（计划、坐标、地形取样、星历、折射、投影）、`time`、`sun-moon`、`sky`、`comets`、`stations`、`environment`、`buildings`、`shots`、`solve` | `domain`、`data` |
-| `src/io/` | 联网或读文件的加载器与后台线程 | 以上与 `io` |
-| `src/render/` | MapLibre 自定义图层、着色器与纹理：`scene`（地形、相机、建筑）、`sky`（星空、日月、天体与天气效果） | 以上与 `render` |
+| `src/domain/` | 纯函数：`core`（计划、坐标、地形取样、星历、折射、投影、遮挡）、`time`、`sun-moon`、`sky`、`comets`、`stations`、`environment`、`buildings`、`shots`、`solve` | `domain`、`data`、渲染库的 `core` |
+| `src/io/` | 联网或读文件的加载器与后台线程 | 以上与 `io`、渲染库的 `data` |
+| `src/render/` | `preview`：把计划与数据交给渲染库，把结果交回界面 | 以上与 `render`、渲染库全部 |
 | `src/ui/` | React 组件与数据钩子：`common`、`map`、`preview`、`workspace` 与各分组 | 全部 |
 | `src/data/` | 静态数据 | — |
 | `src/styles/` | 全局样式，按区域分文件，由 `index.css` 按层叠顺序引入 | — |
@@ -59,13 +58,13 @@ flowchart TD
 - 领域层要能在浏览器、Worker、命令行与 Node 测试中直接加载，因此不引用加载、绘制与界面。
 - 测试按同样的功能分在 `tests/` 的子目录中，界面交互测试在 `tests/ui/`。
 
-工作区的右栏折叠状态与定位请求由 React 界面保存，与拍摄计划分开。地图与预览的左右顺序、宽度比例和窄屏标签同样只属于界面状态；对调只改变 CSS 排列，不重新挂载地图或预览。预览把地面高程回传给工作区，供地图下方的机位条显示。图层分组的初始展开状态取自当时的图层开关，之后左栏开关发出带展开/折叠标记的定位请求，不移动焦点；滚动在展开内容提交后进行，信息栏隐藏时延后到其获得尺寸，期间关闭图层会撤销待定位。预览继续共享既有场景计算，将分组读数通过现有 portal 输出到右栏。地形通过结构化回调向预览信息条提供高程、实际相机与等待状态，保留最后一次有效画布，持续等待才显示加载反馈。画幅和容器尺寸变更在应用摄影姿态前同步渲染器尺寸。详见[工作区调整](../plan/workspace-ui.md)。
+工作区的右栏折叠状态与定位请求由 React 界面保存，与拍摄计划分开。地图与预览的左右顺序、宽度比例和窄屏标签同样只属于界面状态；对调只改变 CSS 排列，不重新挂载地图或预览。预览把地面高程回传给工作区，供地图下方的机位条显示。图层分组的初始展开状态取自当时的图层开关，之后左栏开关发出带展开/折叠标记的定位请求，不移动焦点；滚动在展开内容提交后进行，信息栏隐藏时延后到其获得尺寸，期间关闭图层会撤销待定位。预览继续共享既有场景计算，将分组读数通过现有 portal 输出到右栏。预览通过 `PreviewReport` 向信息条提供高程、载入与失败状态，换机位时保留上一处的画面。详见[工作区调整](../plan/workspace-ui.md)。
 
 机位格式是拍摄计划的对外表示：`src/domain/shots/shot.ts` 负责编解码、校验与分享码，读取函数穷举计划全部字段；`src/domain/shots/shot-library.ts` 读写浏览器本地存储中的机位库与会话，存储以参数注入便于测试不可用、配额不足与损坏。应用机位整体替换计划、关联机位与各参数输入框的草稿，并发出右栏同步请求；会话在计划变化后 300 ms 写入、页面隐藏时补写。构图线、面板布局和地图浏览状态不进入机位。详见[机位保存与分享](../plan/shot-presets.md)。
 
 双部署通过 Vite `desktop` 模式选择：默认构建不包含本地聊天模块；本地构建输出 `dist-local/`，由 `server/local.mjs` 同源托管。`useShotLibrary` 的变更操作统一异步返回，本地模式经 `/api/shots` 读写带 revision 的 JSON 库，多实例事件和 5 秒轮询同步，后端串行原子替换并保留备份，冲突必须重新读取。`server/agents.mjs` 适配官方程序事件；每轮独立令牌的 MCP 桥接只能调用摄影工具，数值仍走现有 `composition-run`，候选不自动修改网页计划。未保存会话继续使用浏览器。部署与验收边界见[实施记录](../plan/local-deployment.md#9-实施记录2026-11-17)。
 
-推算（第一轮“找时间”）的求解器在 `src/domain/solve/alignment.ts`，为不依赖 DOM 的纯函数：期望位置是视方位与视高度，天体位置与预览共用参考椭球观察者、`topocentric` 与折射；以期望高度的穿越和上下中天为种子，在切平面上迭代求最接近时刻。扫描可按时间段切分后合并，界面在主线程每 30 天让出一次事件循环，旧推算作废；以后需要时可原样移入 Worker 或供 AI 工具调用。
+推算（第一轮“找时间”）的求解器在 `src/domain/solve/alignment.ts`，为不依赖 DOM 的纯函数：期望位置是视方位与视高度，天体位置与读数共用参考椭球观察者、`topocentric` 与折射；以期望高度的穿越和上下中天为种子，在切平面上迭代求最接近时刻。扫描可按时间段切分后合并，界面在主线程每 30 天让出一次事件循环，旧推算作废；以后需要时可原样移入 Worker 或供 AI 工具调用。
 
 第二轮“找机位”的求解器在 `src/domain/solve/position-alignment.ts`，DEM 以同步取样函数注入：每分钟一次星历得到天体在地心坐标中的位置，再换到候选机位自己的地平；沿目标反方位扫描并二分出距离，按视线方位修正经线收敛，最后沿眼点到目标顶部的弦检查 DEM 通视。取样函数由 `src/io/elevation.ts` 的 `elevationTiles` 先读入对齐线经过的 z12 瓦片（单次最多 40 块、独立缓存）后提供，求解按 60 分钟一段让出事件循环。
 
@@ -75,7 +74,7 @@ flowchart TD
 
 推算状态由 App 中的 `useComposition`（`src/ui/solve/useComposition.ts`）保存，地图、预览标记（`CompositionMarks.tsx`）、时间轴与面板共用；不进入拍摄计划、机位与会话。搜索显式触发，结果属于发起搜索时的条件快照，条件改变只标为过期。多日机位线经 `solve-runner.ts` 交给模块 Worker。面板经 portal 输出到右栏，时间轴通过 `extraEvents` 接收“对齐”刻度，地图用独立 GeoJSON 源画地面点、范围与结果线。试看只经同一 `update` 修改拍摄计划。详见[构图约束搜索](../plan/composition-search.md)。
 
-第十八轮起，推算的计算、面板、预览标记、链接对话框与地图几何合为推算模块（`src/ui/solve/solve-module.ts`），在首次进入推算或打开 `#solve=` 链接时用 `import()` 读取。`useComposition` 只持有状态，并接收这个模块，模块读到前返回空。About 的来源列表同样在首次打开时读取。读取与重试由 `src/ui/common/lazy-module.ts` 负责。首屏不含这些文件，由 `tests/core/boundaries.test.mjs` 沿静态引用检查。第十九轮起，不含目录的天球坐标框架在 `src/domain/sky/sky-frame.ts`，亮星目录 `starfield.ts` 建在它上面；星表（亮星、星座、深空、目标搜索）经 `src/ui/sky/star-catalogs.ts` 在星空类图层开启或搜索时读取，星空 WebGL 图层在任一星空类图层开启时才由 `TerrainScene` 读取并加到日月图层之下。第二十轮起，流星雨模块与空间站计算（SGP4、`src/domain/stations/station-passes.ts` 的过境）经 `src/ui/sky/layer-modules.ts` 在开启对应图层时读取，`timelineEvents` 由 `showers`、`passes` 输入接收它们；光污染索引随加载器读取。见[按需加载](../plan/lazy-loading.md)。推算沿对齐线读取地形时以地面目标为中心分层（`lineTiles` 的 `focus`）：30 km 内按原规则读取，30 km 外另选较粗的一档，`tileSampler` 对每个点取最细的瓦片，见[离地高度与推算距离上限](../plan/limits.md)。
+第十八轮起，推算的计算、面板、预览标记、链接对话框与地图几何合为推算模块（`src/ui/solve/solve-module.ts`），在首次进入推算或打开 `#solve=` 链接时用 `import()` 读取。`useComposition` 只持有状态，并接收这个模块，模块读到前返回空。About 的来源列表同样在首次打开时读取。读取与重试由 `src/ui/common/lazy-module.ts` 负责。首屏不含这些文件，由 `tests/core/boundaries.test.mjs` 沿静态引用检查。第十九轮起，不含目录的天球坐标框架在 `src/domain/sky/sky-frame.ts`，亮星目录 `starfield.ts` 建在它上面；星表（亮星、星座、深空、目标搜索）经 `src/ui/sky/star-catalogs.ts` 在星空类图层开启或搜索时读取；预览模块在页面打开后读取。第二十轮起，流星雨模块与空间站计算（SGP4、`src/domain/stations/station-passes.ts` 的过境）经 `src/ui/sky/layer-modules.ts` 在开启对应图层时读取，`timelineEvents` 由 `showers`、`passes` 输入接收它们；光污染索引随加载器读取。见[按需加载](../plan/lazy-loading.md)。推算沿对齐线读取地形时以地面目标为中心分层（`lineTiles` 的 `focus`）：30 km 内按原规则读取，30 km 外另选较粗的一档，`tileSampler` 对每个点取最细的瓦片，见[离地高度与推算距离上限](../plan/limits.md)。
 
 推算请求是推算条件的对外表示（`src/domain/solve/solve.ts`，格式 `tamatamatori.solve` v1），与机位格式并列：请求只描述意图，数值总在本机求解，求出的结果经试看成为普通机位，因此机位格式不加意图字段。`solvePlan` 给出载入后的计划，`solveRequestOf` 把面板状态写回请求，`useAlignment.load` 写入面板状态。App 在载入与 hash 改变时读取 `#shot=`、`#solve=`，经预览确认后才改计划，关闭预览即以 `history.replaceState` 清除 hash；hash 不发送给服务器。链接与 `$schema` 按页面自身地址生成（`src/domain/core/site.ts`）。对外说明 `public/llms.txt`、两份格式说明与 JSON Schema 由 `scripts/formats.mjs` 按代码常量生成，构建时校验不漂移；应用解析器仍是格式的权威，schema 只镜像其规则。
 
@@ -85,13 +84,9 @@ flowchart TD
 
 “检查机位”（第七轮）按需运行：`src/domain/solve/feasibility.ts` 只做几何判断（点在带洞多边形内、射线与轮廓求交、含曲率视线高度、按瓦片上限截取对象），`src/io/feasibility.ts` 读取与预览同源的 OpenFreeMap z14 矢量瓦片，只解码 `water` 与 `building` 并按页面缓存。建筑基底取推算用的 DEM 采样器。检查结果由推算面板持有，按列出的机位与离地高度判定是否仍然有效，不进入拍摄计划、导出或地图。
 
-当地光污染开关属于拍摄计划，固定图集按经纬度异步采样，数据状态与天文几何分开。CPU 读数与 GPU 显示共用同一天空对比度计算，数据更新不重建地形或重新获取 DEM。静态数据、许可与显示近似边界见[光污染首步](../plan/light-pollution.md)。
+当地光污染开关属于拍摄计划，固定图集按经纬度异步采样，数据状态与天文几何分开；采样结果同时用于读数与预览的天空亮度。静态数据与许可见[光污染首步](../plan/light-pollution.md)。
 
-天气使用 Open-Meteo 七天 UTC 小时序列，按机位与所选模型按需请求，客户端缓存 30 分钟与最多四个机位/模型组合。天气状态与拍摄计划分开，云层在既有日月自定义图层末尾合成，使用实际摄影相机射线与 DEM 天空深度。CPU 标记与 GPU 云层采用一致的方向覆盖模型，降水合成到前景。标注保留的方向遮挡状态与当前视场测量状态分开，转向重投影，新观测条件清空。时效、缺测与标注连续性见[天气首步](../plan/weather.md)和[环境优化](../plan/environment-refinement.md)。
-
-低、中、高云的示意距离、尺度、透光和云形参数集中维护，CPU 采样与生成的 GLSL 共用，按远近合成并在地平线平滑收敛。雨雪使用独立播放时钟和有界重绘定时器，宿主可见性、页面可见性与减少动态偏好共同控制暂停，资源随图层卸载释放。逐帧复用已准备的天气与光照数据。
-
-建筑首步按机位读取有限范围 MVT，以公开自定义图层复用摄影 ENU 与对数主深度，数据与网格预算独立于 DEM。建筑数据变化使旧标注遮挡失效，纯转向和调焦复用几何；失败保留地形并明确建筑遮挡未知。实现边界见[建筑架构](buildings.md)。
+天气使用 Open-Meteo 七天 UTC 小时序列，按机位与所选模型按需请求，客户端缓存 30 分钟与最多四个机位/模型组合。预报与拍摄计划分开，按拍摄时刻插值后交给预览画云；云的位置与形状是示意。时效与缺测见[天气首步](../plan/weather.md)。
 
 P1 首步仅建立工作区组件与少量可测试的领域函数。布局状态（分区比例、面板位置、窄屏当前标签）与拍摄计划分开，布局调整保留时间、机位和镜头。该阶段的示意地图与示意取景用于验证方向和视场联动。
 
@@ -99,23 +94,15 @@ P1 第二步替换示意地图，接入真实底图、可拖动机位、方向�
 
 P1 交互完善阶段增加地图与预览的连续手势联动。地图几何更新合并到动画帧，浏览状态增加地图旋转角；默认空白点击不改计划，放置机位使用一次性明确操作。参数扩展至 8—1000 mm 焦距、横竖幅和当地日期内的时间滑杆。
 
-P2 首步以 DEM 三维场景替换预览平面，独立获取机位高程，再按摄影视场定位相机。水体边界贴附 DEM 表面，明确显示高度近似与无独立水位校准的限制。模块与数据流详见[山体与水体预览](terrain-preview.md)。
+太阳高度驱动光照阶段的文字与时间轴，见[时间与天色](time-sky.md)。
 
-P2 时间天空由机位与 UTC 驱动天空、雾、地表配色与坡面阴影。通过现有实例的样式接口更新环境，时间修改不重建预览、不重新取高程或移动相机；算法、误差与范围见[时间天空设计](time-sky.md)。
-
-P3 日月接入 Astronomy Engine 后，太阳位置与基础环境统一算法。日月开关和折射模型属于拍摄计划；圆盘及月相按同一摄影相机的三维针孔模型投影，再由公开的 MapLibre 自定义三维图层共享地形深度。异步 GPU 查询区分当前 DEM 的无遮挡、部分遮挡和完全遮挡，数据更新使旧结果失效；不新增通用图层框架。详见[日月设计](sun-moon.md)与[遮挡和折射设计](occlusion-refraction.md)。日食与月食不新增数据源：本地食况用 Astronomy Engine，中心食带与地影几何在 `src/domain/sun-moon/eclipses.ts`、`src/domain/core/eclipse-geometry.ts` 自行计算；日月位置带出遮挡比例与等效太阳高度，各明暗模型共用，见[日食与月食](../plan/eclipses.md)。潮汐读取 Open-Meteo Marine（`src/io/tides.ts`），极光读取 NOAA SWPC（`src/io/aurora.ts`），二者都由浏览器直连、无密钥，数据在应用层读取一次，供右栏、时间轴与地图共用；模型与口径见[潮汐](../plan/tides.md)、[极光](../plan/aurora.md)。
-
-近地相机校准已发现引擎避让可能改变实际眼点和俯仰。预览读取公开绘制矩阵和相机角度，按实际姿态同步日月及读数，计划参数独立保留。开发校准器及模型精度边界见[相机校准设计](camera-calibration.md)。
-
-独立 WGS84 ECEF → ENU 对照后，默认预览已对实际地形与水体网格应用机位局部投影，使用对数主深度与日月共享遮挡。固定 SDK 的本地桥接、数值稳定性和后续天体接口见[摄影空间投影](terrain-perspective.md)；[初始曲率对照](curvature-reference.md)保留历史模型差异。
+日月开关和折射模型属于拍摄计划；日月、恒星、读数与预览使用同一折射，见[日月设计](sun-moon.md)与[拍摄预览](preview.md#遮挡)。日食与月食不新增数据源：本地食况用 Astronomy Engine，中心食带与地影几何在 `src/domain/sun-moon/eclipses.ts`、`src/domain/core/eclipse-geometry.ts` 自行计算；日月位置带出遮挡比例与等效太阳高度，供读数使用，见[日食与月食](../plan/eclipses.md)。潮汐读取 Open-Meteo Marine（`src/io/tides.ts`），极光读取 NOAA SWPC（`src/io/aurora.ts`），二者都由浏览器直连、无密钥，数据在应用层读取一次，供右栏、时间轴与地图共用；模型与口径见[潮汐](../plan/tides.md)、[极光](../plan/aurora.md)。
 
 现用高程尚无可证明的统一垂直基准，不自动转换为椭球高；正式转换准入与条件原型边界见[高度基准决策](elevation-datum.md)。
 
-远山 DEM 下载和网格覆盖采用同一屏幕细节策略，SDK 固定为 6.16.0 并在安装时应用签名校验的最小兼容修正；最高原生 DEM 仍为 z12。策略、资源限制和升级边界见[远山地形细节](terrain-detail.md)。
-
 本轮使用 [React 内置状态](https://react.dev/reference/react/useState)、[Vite](https://vite.dev/guide/) 与 [Temporal polyfill](https://github.com/js-temporal/temporal-polyfill)（查阅：2026-11-04）；依赖版本记录于 `package.json`，可复现安装记录于 `package-lock.json`。
 
-P3 亮星、金木星、银河与星座参考沿用实际摄影相机、参考折射与地形主深度。固定 HYG 子集本地计算位置，银河为有界解析轮廓；银心方向独立标识，数据许可和异步名称遮挡见[星空架构](starfield.md)。
+亮星、金木星与星座的目录供搜索与读数，画面中的星由渲染库按自己的星表画出，见[亮星与银河](starfield.md)。
 
 ## 3. 统一领域约定
 
@@ -139,7 +126,7 @@ P3 亮星、金木星、银河与星座参考沿用实际摄影相机、参考�
 1. **摄影相机**：从机位、地形高度、相机离地高度、方向与视场建立观察关系。地图缩放级别不能替代焦距。
 2. **地面**：从有来源的高程与地表信息建立可解释的地面参考；数据缺失时显式降级。选点覆盖全球不等于全球都拥有精细三维场景。
 3. **基础天空**：根据机位与 UTC 时刻计算太阳位置、月亮亮面比例与几何高度，驱动昼夜、暮光和夜间月光的近似配色；不能只按固定当地钟点切换颜色。细则见[环境架构](time-sky.md)。
-4. **天文图层**：把目标方向转换到同一观察坐标系并投影进视场；银河、深空天体、太阳/月亮与空间站分别逐项接入。流星雨（`src/domain/sky/meteor-showers.ts`）由工作表数据按 J2000 太阳黄经换算辐射点与 ZHR。辐射点和示意流星复用星空图层的深度与遮挡查询；数量估算和示意抽样共用同一速率模型，按 10 分钟 UTC 网格缓存，时段为拍摄时刻所在的整晚（地方平太阳时正午到次日正午中的天文暗夜）；两者都按固定机位拍摄、再用天球旋转对齐到拍摄时刻的叠加方式取舍。示意流星只随相机朝向与焦距重建，不重建星点；流星条带与辐射点符号在着色器中按设备像素距离做抗锯齿，不依赖画布多重采样。见[流星雨计划](../plan/meteor-showers.md)。彗星（`src/domain/comets/comet-orbit.ts`、`src/domain/comets/comets.ts`）读取站点静态目录 `comets/catalog.json`（`src/domain/comets/comet-catalog.ts` 校验，开启图层时由 `useCometCatalog` 读取）。目录与空间站快照一样由 CI 定时增量更新并随站点发布：`scripts/update-comets.mjs` 只重新处理观测窗口未结束的回归，2 小时冷却（定时任务每 3 小时一次），失败保留原目录并暂停。界面层算出彗星场景后经 `TerrainScene` 交给星空图层。计算上，JPL Horizons 近日点密切根数按普适变量二体传播，计入光行时与测站视差；COBS 目视星等拟合的近日点前/后亮度定律给出星等，Kammerer 经验公式给出彗尾物理长度。离子尾沿太阳风相对彗星的方向伸直，尘埃尾取同动力曲线（β = 0.5），两者以三维点列投影为天球方向的条带，在星空图层中与地形共享深度；网格只随地点、时刻、折射和光污染重建，转动与变焦不重建。见[彗星计划](../plan/comets.md)。
+4. **天文图层**：把目标方向转换到同一观察坐标系并投影进视场；银河、深空天体、太阳/月亮与空间站分别逐项接入。流星雨（`src/domain/sky/meteor-showers.ts`）由工作表数据按 J2000 太阳黄经换算辐射点与 ZHR。示意流星由渲染库画出，辐射点由应用标注；数量估算和示意抽样共用同一速率模型，按 10 分钟 UTC 网格缓存，时段为拍摄时刻所在的整晚（地方平太阳时正午到次日正午中的天文暗夜）；两者都按固定机位拍摄、再用天球旋转对齐到拍摄时刻的叠加方式取舍。见[流星雨计划](../plan/meteor-showers.md)。彗星（`src/domain/comets/comet-orbit.ts`、`src/domain/comets/comets.ts`）读取站点静态目录 `comets/catalog.json`（`src/domain/comets/comet-catalog.ts` 校验，开启图层时由 `useCometCatalog` 读取）。目录与空间站快照一样由 CI 定时增量更新并随站点发布：`scripts/update-comets.mjs` 只重新处理观测窗口未结束的回归，2 小时冷却（定时任务每 3 小时一次），失败保留原目录并暂停。界面层算出彗星场景后经 `TerrainScene` 交给预览。计算上，JPL Horizons 近日点密切根数按普适变量二体传播，计入光行时与测站视差；COBS 目视星等拟合的近日点前/后亮度定律给出星等，Kammerer 经验公式给出彗尾物理长度。离子尾沿太阳风相对彗星的方向伸直，尘埃尾取同动力曲线（β = 0.5），两者以三维点列投影到天球后交给渲染库。见[彗星计划](../plan/comets.md)。
 
 地形遮挡、几何地平线判断、目标亮度与真实成像可见性是不同层次。尚未具备的能力以状态说明，不用视觉效果代替计算结论。
 
@@ -163,4 +150,4 @@ OpenStreetMap 公共标准瓦片服务有署名、缓存和访问限制，也不
 
 实现阶段优先验证跨模块的一致性：同一机位、时间和镜头得到一致视场；跨时区或日期变更线不会错误改变时刻；焦距变化影响取景范围；缺数据、过期请求与图层关闭都得到正确反馈。精度阈值和性能预算在对应阶段建立基准后确定，本轮不作未经验证的数值承诺。
 
-深空首步采用固定 OpenNGC 位置/角尺寸/轮廓和三分量示意 atlas，未改机与 Hα 改机仅切换发射分量响应，扩展形状共享地形深度。数据、资源边界和遮挡查询见[深空架构](deep-sky.md)。
+深空目录与相机响应见[深空天体](deep-sky.md)。

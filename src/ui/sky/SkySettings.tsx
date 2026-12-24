@@ -74,7 +74,7 @@ export function CameraResponseSelect({ plan, update }: Props) {
   return (
     <label
       className="subsetting-select"
-      title={t("未改机仍保留红色，改机额外增强红光。两模式沿用处理后的源图，非同机型实拍对比。")}
+      title={t("未改机仍保留红色，改机额外增强红光。强弱为示意，不对应具体机型。")}
     >
       <span>{t("相机响应")}</span>
       <select

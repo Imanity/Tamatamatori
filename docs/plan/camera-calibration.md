@@ -1,5 +1,7 @@
 # 山峰投影与近地相机校准
 
+> 本文记录的是 2026-12-24 以前的 MapLibre 预览，已由渲染库取代，见[换用渲染库](keshiki-engine.md)。保留作为历史依据。
+
 本记录保留远山 LOD 修正前的相机校准。后续已修复下载与绘制细节策略不一致的问题，当前结果见[远山 DEM 验收](terrain-detail.md)；下表的 SDK 采样值描述当时版本。
 
 更新：2026-11-04。状态：本轮相机测量与姿态联动修复已完成；真实地理精度尚未达标验收。
@@ -19,7 +21,7 @@
 
 富士山参考：北纬 35°21′39″、东经 138°43′39″、高程 3776 m（剣ヶ峰测定点），[日本气象厅](https://www.data.jma.go.jp/vois/data/tokyo/314_Fujisan/314_index.html)。DEM 垂直基准仍须单独核对，不将该高程直接当作 DEM 的正确值。
 
-测量实现见[相机校准设计](../architecture/camera-calibration.md)，既有结果见[地形验收](terrain-validation.md)。
+测量实现见[相机校准设计](../architecture/preview.md)，既有结果见[地形验收](terrain-validation.md)。
 
 ## 自动检查
 

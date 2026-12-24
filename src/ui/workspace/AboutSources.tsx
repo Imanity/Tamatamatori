@@ -1,29 +1,27 @@
 import { t } from "../../domain/i18n/locale";
 // The About dialog's sources: data, imagery, models and software with their
 // licences. Read when the dialog is first opened (About.tsx, docs/plan/lazy-loading.md).
+import { CREDITS } from "keshiki-engine/data/credits";
 import { landmarks } from "../../domain/buildings/landmarks";
 import { LOCAL_MODE } from "../../io/local-client";
 import starCatalogUrl from "../../data/bright-stars.json?url";
 import constellationCatalogUrl from "../../data/constellations.json?url";
 import constellationStarsUrl from "../../data/constellation-stars.json?url";
 import deepSkyCatalogUrl from "../../data/deep-sky.json?url";
-import { deepSkyCatalog, deepSkyImageCredits } from "../../domain/sky/deep-sky";
-import { deepSkyImageUrl } from "../../render/sky/deep-sky-texture";
 import lightPollutionUrl from "../../data/light-pollution.json?url";
 import { lightPollutionAtlas } from "../../domain/environment/light-pollution";
 
-const sourceLicenseLabels: Record<string, string> = {
-  "Public-Domain": "公有领域",
-  "CC0-1.0": "CC0 1.0",
-  "CC-BY-SA-4.0": "CC BY-SA 4.0",
-  "CC-BY-4.0": "CC BY 4.0",
-};
+// The library's data the preview does without: this application reads its own, credited further down.
+const ownData = new Set(["彗星轨道根数", "空间站的轨道根数", "流星雨参数", "天气预报与往年云量", "潮汐"]);
+const previewSources = CREDITS.map(({ title, credits }) => ({ title, credits: credits.filter(({ use }) => !ownData.has(use)) }))
+  .filter(({ credits }) => credits.length > 0);
 
 const libraries = [
   { name: "React / React DOM", license: "MIT", url: "https://github.com/facebook/react" },
   { name: "MapLibre GL JS", license: "BSD-3-Clause", url: "https://github.com/maplibre/maplibre-gl-js" },
   { name: "Astronomy Engine", license: "MIT", url: "https://github.com/cosinekitty/astronomy" },
-  { name: "Earcut", license: "ISC", url: "https://github.com/mapbox/earcut" },
+  { name: "KeshikiEngine", license: "MIT", url: "https://github.com/Imanity/KeshikiEngine" },
+  { name: "three.js", license: "MIT", url: "https://github.com/mrdoob/three.js" },
   { name: "Temporal polyfill", license: "ISC", url: "https://github.com/js-temporal/temporal-polyfill" },
   { name: "satellite.js 7.1.0", license: "MIT", url: "https://github.com/shashwatak/satellite-js" },
   { name: "@photostructure/tz-lookup 11.7.0", license: "CC0-1.0", url: "https://github.com/photostructure/tz-lookup" },
@@ -65,8 +63,28 @@ export function AboutSources() {
             <span>{t("；“我的位置”只在本机使用，不发送到任何服务")}</span>
           </li>
         </ul>
-        <p>{t("地形按曲面构图绘制；高程数据的垂直基准尚未核定，水面高度按地形高程近似，不含倒影、波纹或实际水位。")}</p>
-        <p>{t("建筑以周边有限范围的轮廓和渲染高度生成体块；高度可能来自楼层换算或缺省值，不含完整屋顶、实景材质或灯光。基座高度取同一份地形高程，不保证建筑完整覆盖或楼顶日月对齐精度。")}</p>
+        <p>{t("预览与对齐推算都计入地球曲率与所选的大气折射，并把山峰抬高到 OpenStreetMap 记载的实测海拔。高程数据的垂直基准尚未核定；水面高度取自地形高程，波浪为示意，水位不随潮汐变化。")}</p>
+        <p>{t("建筑按地图中的轮廓、高度与屋顶资料立起；没有高度的按类别与占地估计，外墙、窗户与灯光为示意。日本部分城市采用 PLATEAU 的实测模型。不保证建筑完整覆盖或楼顶日月对齐精度；对齐推算不含建筑。")}</p>
+      </section>
+
+      <section aria-labelledby="about-preview-title">
+        <h3 id="about-preview-title">{t("预览画面")}</h3>
+        <p>{t("预览由渲染库 KeshikiEngine 绘制：天空、地形、水面、积雪、云与建筑的光照都按拍摄时刻计算，仍是模拟，不是实景。以下是它读取的数据，部分仅限非商业使用。")}</p>
+        {previewSources.map(({ title, credits }) => (
+          <details className="about-more" key={title}>
+            <summary>{t(title)}</summary>
+            <ul>
+              {credits.map(({ use, name, url, terms, changes, statement, language = "en" }) => (
+                <li key={use}>
+                  <span>{t(use)}{t(" · ")}</span>
+                  <a href={url} target="_blank" rel="noreferrer">{t(name)}</a>
+                  <p>{t(terms)}{changes && <>{t(" · ")}{t(changes)}</>}</p>
+                  {statement && <p lang={language}>{statement}</p>}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
       </section>
 
       <section aria-labelledby="about-zone-title">
@@ -127,12 +145,12 @@ export function AboutSources() {
           <a href={lightPollutionAtlas.download} target="_blank" rel="noreferrer">{t("原始全球图集")}</a>
         </div>
         <p>{t("原始 30 角秒栅格按 3×3 平均为约 2.8 km 格网，保留原格网注册，去掉北部覆盖外填充值，再对数编码并按需加载分块。衍生数据继续采用 CC BY-NC 4.0。")}</p>
-        <p>{t("覆盖约南纬 60° 至北纬 75°。数值为历史模型的天顶人工亮度，天空颜色与对比度为显示近似，不提供实时光污染、城市光穹方向、波特尔等级或曝光预测。")}</p>
+        <p>{t("覆盖约南纬 60° 至北纬 75°。数值为历史模型的天顶人工亮度，天空颜色与对比度为显示近似，不提供实时光污染、波特尔等级或曝光预测。预览中各方向的光穹由图集给出的各地亮度累加近似，天顶与上述数值一致。")}</p>
       </section>
 
       <section aria-labelledby="about-landmarks-title">
         <h3 id="about-landmarks-title">{t("地标模型")}</h3>
-        <p>{t("地标包含社区模型与自制模型。位置和朝向为近似值。模型使用无纹理、不透明的统一光照，未模拟玻璃透光或夜景灯光。")}</p>
+        <p>{t("地标包含社区模型与自制模型。位置和朝向为近似值。模型没有纹理与颜色，在预览中按当时的日光与天光着色，不含玻璃透光与夜间灯光；它占地范围内的地图建筑由模型代替。")}</p>
         <ul className="about-image-credits">
           {landmarks.map((model) => (
             <li key={model.id} data-landmark-credit={model.id}>
@@ -186,12 +204,12 @@ export function AboutSources() {
           </li>
           <li>
             <a href="https://github.com/mattiaverga/OpenNGC" target="_blank" rel="noreferrer">OpenNGC · Mattia Verga · CC BY-SA 4.0</a>
-            <p>{t("深空目录及轮廓，含新增目标的独立来源、影像注册和处理记录。")}</p>
+            <p>{t("深空目录：位置、大小与名称，另补两处大范围星云。")}</p>
             <a href={deepSkyCatalogUrl} download="tamatamatori-deep-sky.json">{t("下载深空数据及来源清单")}</a>
           </li>
         </ul>
-        <p>{t("日月位置、出没时刻与运行轨迹由 Astronomy Engine 在本机计算。轨迹取拍摄时刻所在的一次出没，在地平线下时取前后 36 小时内最近的一次；每 5 分钟取一点连线，中心落到海平面地平以下的部分不绘制。整点标注按所选时区，只标方向、不判断遮挡；山体或建筑后方的轨迹以淡色虚线表示。")}</p>
-        <p>{t("日食与月食的本地食况（初亏至复圆的时刻、食分与遮挡比例）由 Astronomy Engine 计算，可见与否按海平面地平与所选折射判断，不含地形遮挡。全食、环食的中心食带按日、月几何自行计算，与 NASA（Fred Espenak）路径表对照的差距约 1—4 km，不含月面边缘地形。日食时天空按未遮挡的日面比例变暗，全食按太阳在地平线下 6° 的暮光近似；月食的地影红色深浅取决于地球大气、无法预报，画面为示意色。")}</p>
+        <p>{t("日月位置、出没时刻与运行轨迹由 Astronomy Engine 在本机计算。轨迹取拍摄时刻所在的一次出没，在地平线下时取前后 36 小时内最近的一次；每 5 分钟取一点连线，中心落到海平面地平以下的部分不绘制。整点标注按所选时区；山体或建筑后方的轨迹以淡色虚线表示，整点时刻照常标出，颜色较淡。")}</p>
+        <p>{t("日食与月食的本地食况（初亏至复圆的时刻、食分与遮挡比例）由 Astronomy Engine 计算，可见与否按海平面地平与所选折射判断，不含地形遮挡。全食、环食的中心食带按日、月几何自行计算，与 NASA（Fred Espenak）路径表对照的差距约 1—4 km，不含月面边缘地形。日食时天空沿视线逐段按当地的食分变暗，全食时的天光取自辐射传输计算（Emde 与 Mayer，2007），日冕只有平均亮度、没有射线状结构；月食的颜色按无云、无火山灰的大气计算，实际深浅每次不同、无法预报。")}</p>
       </section>
 
       <section aria-labelledby="about-meteors-title">
@@ -228,7 +246,7 @@ export function AboutSources() {
           </li>
         </ul>
         <p>{t("收录 1990 年起近日点、COBS 目视星等夜间中位最亮不暗于 10 等的回归。目录随站点每 3 小时自动检查一次：观测期仍未结束的回归重新拟合，新达到条件的彗星加入，已结束的回归保持不变；周期彗星的新回归与旧回归并存。更新失败时沿用上一份目录并暂停自动更新，预览中会提示。观测夜以外的亮度为外推；仍在回归中的彗星按已有观测外推，实际亮度常有 1 等以上出入，爆发、碎裂与前向散射增亮都不预测。")}</p>
-        <p>{t("彗尾按暗夜长曝光口径：离子尾取经验长度，沿太阳风方向（计入彗星运动造成的偏折）伸直；尘埃尾取一半长度（不超过约 4500 万 km），沿辐射压力为引力一半的尘埃粒子轨迹弯曲，形态与长度比离子尾更近似。两条彗尾都按日、彗、地的实际三维位置投影到画面，因此指向或背向观察者时会缩短，并随焦距缩放。暮光、月光与光污染使天空比自然暗夜每亮 1 等，彗尾末端约少显示 30%。彗尾的亮度、宽度与颜色只作示意。")}</p>
+        <p>{t("彗尾按暗夜长曝光口径：离子尾取经验长度，沿太阳风方向（计入彗星运动造成的偏折）伸直；尘埃尾取一半长度（不超过约 4500 万 km），沿辐射压力为引力一半的尘埃粒子轨迹弯曲，形态与长度比离子尾更近似。两条彗尾都按日、彗、地的实际三维位置投影到画面，因此指向或背向观察者时会缩短，并随焦距缩放。暮光、月光与光污染使天空比自然暗夜每亮 1 等，彗尾末端约少显示 30%。以上是图层读数的口径；预览按同一经验长度绘制彗发与彗尾，随天空变亮而隐没，亮度、宽度与颜色只作示意。")}</p>
       </section>
 
       <section aria-labelledby="about-stations-title">
@@ -236,35 +254,6 @@ export function AboutSources() {
         <a href="https://celestrak.org/NORAD/documentation/gp-data-formats.php" target="_blank" rel="noreferrer">{t("CelesTrak · GP 轨道数据 · T.S. Kelso")}</a>
         <p>{t("选取 ISS 与天宫目录条目，使用 SGP4 推算并生成构图轨迹。快照保留上游历元及检查时间。变轨后的新解发布存在延迟。")}</p>
         <a href={`${import.meta.env.BASE_URL}orbits/stations.json`} download="tamatamatori-space-stations.json">{t("下载已发布轨道快照及状态")}</a>
-      </section>
-
-      <section aria-labelledby="about-milky-way-title">
-        <h3 id="about-milky-way-title">{t("银河影像")}</h3>
-        <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noreferrer">ESO/S. Brunier · CC BY 4.0</a>
-        <p>{t("全景经裁切、缩放、星点压低、降噪、黑位和接缝处理，作为银河结构参考。")}</p>
-      </section>
-
-      <section aria-labelledby="about-deep-sky-title">
-        <h3 id="about-deep-sky-title">{t("深空影像")}</h3>
-        <p>{t("以下保留原作者署名与原图许可。影像经天球重投影、缩放及背景处理，部分提取扩散结构、红光增量或暗区对比。衍生 PNG 按 CC BY-SA 4.0 提供，亮度和颜色用于构图参考。")}</p>
-        <ul className="about-image-credits">
-          {deepSkyImageCredits.map((source) => {
-            const targets = deepSkyCatalog.filter(
-              (entry) => (entry.imageReference ?? entry.catalogId) === source.catalogId,
-            );
-            return (
-              <li key={source.catalogId} data-credit-source={source.catalogId}>
-                <h4>{targets.map((entry) => entry.name).join(" / ")}</h4>
-                <a href={source.page} target="_blank" rel="noreferrer">{t(source.credit)}</a>
-                <p>{t(sourceLicenseLabels[source.license] ?? source.license)}{t(" · 结构与色彩衍生")}</p>
-                <a
-                  href={deepSkyImageUrl(source.catalogId).href}
-                  download={`tamatamatori-${source.catalogId.toLowerCase()}.png`}
-                >{t("下载衍生 PNG · CC BY-SA 4.0")}</a>
-              </li>
-            );
-          })}
-        </ul>
       </section>
 
       <section aria-labelledby="about-storage-title">
@@ -285,7 +274,7 @@ export function AboutSources() {
             </li>
           ))}
         </ul>
-        <p>{t("MapLibre 的摄影预览投影与地形补丁修改说明随第三方许可文件分发。")}</p>
+        <a href={`${import.meta.env.BASE_URL}licenses.txt`} target="_blank" rel="noreferrer">{t("全部软件的许可证原文")}</a>
       </section>
     </>
   );

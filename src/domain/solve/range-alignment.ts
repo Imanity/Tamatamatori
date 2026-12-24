@@ -1,7 +1,7 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { Body, Illumination } from "astronomy-engine";
 import { celestialBodies, degrees, sunPosition } from "../core/ephemeris.ts";
-import { ellipsoidalRay } from "../core/geodesy.ts";
+import { sightRay } from "../core/sight.ts";
 import { fieldOfView } from "../core/plan.ts";
 import { aimAt } from "./alignment.ts";
 import { projectDirection } from "../core/celestial-projection.ts";
@@ -116,18 +116,18 @@ const SEPARATION_MARGIN = 0.3;
 export function prefilterPasses(filter: Prefilter, time: number, latitude: number, longitude: number, body?: AlignmentBody, reach = 30_000) {
   const margin = PREFILTER_MARGIN * Math.max(1, reach / 30_000);
   if (filter.separations?.length && body) {
-    const own = skyAt(body, time, latitude, longitude, "none");
+    const own = skyAt(body, time, latitude, longitude);
     for (const other of filter.separations) {
-      const seen = skyAt(other.body, time, latitude, longitude, "none");
+      const seen = skyAt(other.body, time, latitude, longitude);
       if (seen.elevation < -1 || Math.abs(skySeparation(own, seen) - other.angle) > other.tolerance + SEPARATION_MARGIN) return false;
     }
   }
   if (filter.sky || filter.night) {
-    const sun = skyAt("sun", time, latitude, longitude, "none").elevation;
+    const sun = skyAt("sun", time, latitude, longitude).elevation;
     if (filter.sky && ![sun - margin, sun, sun + margin].some((elevation) => filter.sky!.includes(skyCondition(elevation)))) return false;
     if (filter.night && sun - margin >= -18) return false;
   }
-  if (filter.moonDown && skyAt("moon", time, latitude, longitude, "none").elevation > margin) return false;
+  if (filter.moonDown && skyAt("moon", time, latitude, longitude).elevation > margin) return false;
   if (filter.moonLit) {
     const lit = Illumination(Body.Moon, new Date(time)).phase_fraction;
     if (lit < filter.moonLit[0] - 0.01 || lit > filter.moonLit[1] + 0.01) return false;
@@ -235,7 +235,7 @@ export function solveRangeDay(input: RangeInput, day: { day: string; start: numb
   const low = input.share === null ? 0 : input.share * (1 - SHARE_TOLERANCE), high = input.share === null ? Infinity : input.share * (1 + SHARE_TOLERANCE);
   const points: RangePoint[] = [];
   for (const point of result.points) {
-    const ray = ellipsoidalRay({ latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: point.cameraGround + input.cameraHeight }, foot);
+    const ray = sightRay({ latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: point.cameraGround + input.cameraHeight, refraction: input.refraction }, foot);
     if (input.base && input.frames) {
       // The foot where the camera, aimed so the top sits at its place, actually shows it.
       const aim = aimAt(input.frames.lens, point, input.frames.target);

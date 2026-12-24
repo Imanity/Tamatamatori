@@ -7,19 +7,15 @@ import {
   Horizon,
   Illumination,
   Body,
-  RotateVector,
-  Rotation_GAL_EQJ,
-  Vector,
 } from "astronomy-engine";
 import catalog from "../../data/bright-stars.json" with { type: "json" };
 import type { ShootingPlan } from "../core/plan.ts";
-import { degrees, direction } from "../core/ephemeris.ts";
-import { refractDirection } from "../core/refraction.ts";
+import { direction } from "../core/ephemeris.ts";
 import { skyFrame } from "./sky-frame.ts";
-import type { Row, SkyPoint } from "./sky-frame.ts";
+import type { Row } from "./sky-frame.ts";
 
-export { emptySkyVisibility, skyFrame, skyPointView } from "./sky-frame.ts";
-export type { Row, SkyPoint, SkyVisibility } from "./sky-frame.ts";
+export { skyFrame, skyPointView } from "./sky-frame.ts";
+export type { Row, SkyPoint } from "./sky-frame.ts";
 
 export const primarySkyNames = ["北极星", "牛郎星", "织女星", "金星", "木星"];
 export const starCount = catalog.stars.length;
@@ -66,56 +62,4 @@ export function skyReference(plan: Input) {
     cachedKey = key;
   }
   return cached;
-}
-
-export const skyPointSize = (point: SkyPoint) =>
-  point.id === "galactic-center"
-    ? 8
-    : Math.max(1.2, Math.min(6, 4.8 - 0.65 * (point.magnitude + 1.5)));
-
-let bandKey = "",
-  bandCache: { vertices: Float32Array; indices: Uint16Array } | undefined;
-export function milkyWayMesh(plan: ShootingPlan) {
-  const key = [
-    plan.latitude,
-    plan.longitude,
-    plan.instant,
-    plan.refraction,
-  ].join("/");
-  if (key === bandKey && bandCache) return bandCache;
-  const sky = skyFrame(plan),
-    rotation = Rotation_GAL_EQJ();
-  const vertices: number[] = [],
-    indices: number[] = [];
-  for (let l = 0; l <= 360; l++)
-    for (let b = -24; b <= 24; b++) {
-      const latitude = b * degrees,
-        longitude = l * degrees;
-      const p = RotateVector(
-        rotation,
-        new Vector(
-          Math.cos(latitude) * Math.cos(longitude),
-          Math.cos(latitude) * Math.sin(longitude),
-          Math.sin(latitude),
-          sky.time,
-        ),
-      );
-      const ray = refractDirection(
-        sky.horizontal([p.x, p.y, p.z]),
-        plan.refraction,
-      );
-      vertices.push(...ray, longitude, latitude);
-    }
-  for (let l = 0; l < 360; l++)
-    for (let b = 0; b < 48; b++) {
-      const a = l * 49 + b,
-        c = a + 49;
-      indices.push(a, c, a + 1, a + 1, c, c + 1);
-    }
-  bandKey = key;
-  bandCache = {
-    vertices: new Float32Array(vertices),
-    indices: new Uint16Array(indices),
-  };
-  return bandCache;
 }

@@ -58,53 +58,92 @@ function tangent(ra, dec, ra0, dec0) {
   const z = Math.sin(d0)*Math.sin(d)+Math.cos(d0)*Math.cos(d)*Math.cos(a);
   return [Math.cos(d)*Math.sin(a)/z, (Math.cos(d0)*Math.sin(d)-Math.sin(d0)*Math.cos(d)*Math.cos(a))/z];
 }
-const objects = selected.map(([id, name, model, aliases], index) => {
+/** A square of the longer axis when the angle is unknown. */
+function ellipse(major, minor, positionAngle) {
+  const pa = (positionAngle ?? 0)*degrees, a = Math.tan(major/120*degrees), b = Math.tan((positionAngle === null ? major : minor)/120*degrees);
+  return Array.from({length:128},(_,i)=>{const t=i*Math.PI/64;return [a*Math.cos(t)*Math.sin(pa)+b*Math.sin(t)*Math.cos(pa),a*Math.cos(t)*Math.cos(pa)-b*Math.sin(t)*Math.sin(pa)];});
+}
+function boundsOf(xy) {
+  const minX=Math.min(...xy.map(p=>p[0])),maxX=Math.max(...xy.map(p=>p[0])),minY=Math.min(...xy.map(p=>p[1])),maxY=Math.max(...xy.map(p=>p[1]));
+  const padX=(maxX-minX)*0.12,padY=(maxY-minY)*0.12;
+  return [minX-padX,minY-padY,maxX+padX,maxY+padY];
+}
+const objects = selected.map(([id, name, model, aliases]) => {
   const row = rows.get(id); if (!row) throw new Error(`Missing ${id}`);
   const ra = sexagesimal(row.RA)*15, dec = sexagesimal(row.Dec);
   const major = Number(row.MajAx), minor = Number(row.MinAx) || major;
   const positionAngle = row.PosAng === '' ? null : Number(row.PosAng);
   const rings = outlines.get(id) ?? [];
-  let xy;
-  if (rings.length) xy = rings.flatMap(ring => ring.points.map(([r,d]) => tangent(r,d,ra,dec)));
-  else {
-    // A photographic source supplies the final bounds. An unknown catalogue
-    // angle stays null; use a conservative square for this intermediate step.
-    const pa = (positionAngle ?? 0)*degrees, a = Math.tan(major/120*degrees), b = Math.tan((positionAngle === null ? major : minor)/120*degrees);
-    xy = Array.from({length:128},(_,i)=>{const t=i*Math.PI/64;return [a*Math.cos(t)*Math.sin(pa)+b*Math.sin(t)*Math.cos(pa),a*Math.cos(t)*Math.cos(pa)-b*Math.sin(t)*Math.sin(pa)];});
-  }
-  let minX=Math.min(...xy.map(p=>p[0])),maxX=Math.max(...xy.map(p=>p[0])),minY=Math.min(...xy.map(p=>p[1])),maxY=Math.max(...xy.map(p=>p[1]));
-  const padX=(maxX-minX)*0.12,padY=(maxY-minY)*0.12;
-  return {id:`dso-${id.toLowerCase()}`,catalogId:id,name,aliases,model,catalogType:row.Type,ra,dec,majorArcmin:major,minorArcmin:minor,positionAngle,magnitude:row['V-Mag'] ? Number(row['V-Mag']) : row['B-Mag'] ? Number(row['B-Mag']) : null,tile:index,bounds:[minX-padX,minY-padY,maxX+padX,maxY+padY],outlines:rings};
+  return {id:`dso-${id.toLowerCase()}`,catalogId:id,name,aliases,model,catalogType:row.Type,ra,dec,majorArcmin:major,minorArcmin:minor,positionAngle,magnitude:row['V-Mag'] ? Number(row['V-Mag']) : row['B-Mag'] ? Number(row['B-Mag']) : null,
+    bounds:boundsOf(rings.length ? rings.flatMap(ring => ring.points.map(([r,d]) => tangent(r,d,ra,dec))) : ellipse(major,minor,positionAngle))};
 });
-const hyg = JSON.parse(await readFile(new URL('../src/data/bright-stars.json', import.meta.url), 'utf8'));
-const imageSources = JSON.parse(await readFile(new URL('./deep-sky-image-sources.json', import.meta.url), 'utf8'));
-for (const source of imageSources.filter(source => source.target)) {
-  objects.push({
-    ...source.target,
-    id: `dso-${source.catalogId.toLowerCase()}`,
-    catalogId: source.catalogId,
-    tile: objects.length,
-    bounds: [-0.01, -0.01, 0.01, 0.01],
-    outlines: [],
-  });
-}
-// The registered IC434 photograph already contains the Flame Nebula.
-// Keep its own catalogue centre and query footprint, with one visible image.
-objects.find(object => object.catalogId === 'NGC2024').imageReference = 'IC0434';
-const cluster = objects.find(object=>object.catalogId==='Mel022');
-cluster.starIds = hyg.stars.filter(([,r,d])=>{
-  const xy=tangent(r*15,d,cluster.ra,cluster.dec);return Math.atan(Math.hypot(...xy))/degrees < cluster.majorArcmin/120;
-}).map(([id])=>`hyg-${id}`);
+// Clouds wider than OpenNGC's own entries, from the sources stored with each.
+const wide = [
+  {
+    "catalogId": "Sh2-276",
+    "name": "巴纳德环",
+    "aliases": [
+      "Sh2-276",
+      "Sh 2-276",
+      "Barnard Loop",
+      "Barnard's Loop",
+      "Barnards Loop",
+      "巴纳德环",
+      "巴纳德弧"
+    ],
+    "model": "emission",
+    "catalogType": "HII",
+    "ra": 81.88,
+    "dec": -3.97,
+    "majorArcmin": 1200,
+    "minorArcmin": 1200,
+    "positionAngle": null,
+    "magnitude": null,
+    "positionSource": {
+      "url": "https://raw.githubusercontent.com/Stellarium/stellarium/230f2bd84b7827fb16be2a54c2ebdae07edf17a6/nebulae/default/catalog.txt",
+      "sha256": "23a8f0b0b5a53e0cd93de8b64cff429ee5ae633d42c6e9430e96f5a9ee7d2477",
+      "recordId": 13841,
+      "reference": "Sharpless 1959 via Stellarium fixed catalogue, SH2 cross-index 276; coordinate/size facts"
+    },
+    "sizeSource": "Catalogue full angular size"
+  },
+  {
+    "catalogId": "RhoOph",
+    "name": "蛇夫座星云复合体",
+    "aliases": [
+      "Rho Oph",
+      "Rho Ophiuchi",
+      "Rho Ophiuchi Cloud Complex",
+      "蛇夫座星云",
+      "蛇夫座ρ",
+      "天蝎调色盘",
+      "IC4604区域"
+    ],
+    "model": "mixed",
+    "catalogType": "CloudComplex",
+    "ra": 247.0317,
+    "dec": -25.7212,
+    "majorArcmin": 480,
+    "minorArcmin": 480,
+    "positionAngle": null,
+    "magnitude": null,
+    "positionSource": {
+      "url": "https://raw.githubusercontent.com/Stellarium/stellarium/230f2bd84b7827fb16be2a54c2ebdae07edf17a6/nebulae/default/textures.json",
+      "reference": "Shared published sky-quad vertex at the four-panel mosaic centre, a composition anchor"
+    },
+    "sizeSource": "Approximate eight-degree source footprint, not a single-nebula catalogue diameter"
+  }
+];
+for (const {catalogId, ...target} of wide)
+  objects.push({id:`dso-${catalogId.toLowerCase()}`,catalogId,...target,bounds:boundsOf(ellipse(target.majorArcmin,target.minorArcmin,target.positionAngle))});
 const data = {
   source:`https://github.com/mattiaverga/OpenNGC/tree/${commit}`,commit,
   authors:'Mattia Verga / OpenNGC; outlines traced with Aladin from DSS2 Color',
   license:'CC-BY-SA-4.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/',
   inputs:inputs.map(({path,sha256})=>({path,sha256})),
-  fields:'ICRS/J2000 RA/Dec in degrees; major/minor axes are full diameters in arcminutes; position angle north through east, null if absent; bounds are gnomonic east/north coordinates.',
-  modifications:'Thirteen-object OpenNGC subset plus two explicitly sourced wide-cloud targets. Chinese names and search aliases added; original contour levels preserved. Supplementary position/size provenance is stored per target. IC0434 is the Horsehead region, not a separate measurement of Barnard 33. NGC2024 shares the IC0434 photograph with its own catalogue centre and query footprint. Photographic bounds override catalogue envelopes for image owners. Rendering components/classification are qualitative display models, not measured line fluxes.',
-  clusterStarSource:{source:hyg.source,license:'CC-BY-SA-4.0',note:'M45 stars use existing HYG catalogue positions and magnitudes at runtime; IDs only are stored here.'},
-  imageSources,
-  atlas:{width:4096,height:4096,layout:'atlasRect is assigned by build-deep-sky-atlas.py',channels:'RGB baseline colour; A = 1 - additive red enhancement. Alpha is data, not display opacity; not spectral fluxes.'},objects
+  fields:'ICRS/J2000 RA/Dec in degrees; major/minor axes are full diameters in arcminutes; position angle north through east, null if absent; bounds are gnomonic east/north coordinates of the outline, or of the catalogue ellipse, plus 12%.',
+  modifications:'Thirteen-object OpenNGC subset plus two explicitly sourced wide clouds. Chinese names and search aliases added. Supplementary position/size provenance is stored per target. IC0434 is the Horsehead region, not a separate measurement of Barnard 33.',
+  objects
 };
 await writeFile(new URL('../src/data/deep-sky.json',import.meta.url),JSON.stringify(data)+'\n');
-console.log(objects.map(o=>({id:o.catalogId,outlineRings:o.outlines.length,bounds:o.bounds,starIds:o.starIds})));
+console.log(objects.map(o=>({id:o.catalogId,bounds:o.bounds})));

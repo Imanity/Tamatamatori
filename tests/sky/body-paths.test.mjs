@@ -5,7 +5,6 @@ import { bodyPath, pathView, PATH_SEARCH_HOURS } from "../../src/domain/sun-moon
 import { celestialBodies } from "../../src/domain/core/ephemeris.ts";
 import { refractDirection } from "../../src/domain/core/refraction.ts";
 import { instantFromLocal } from "../../src/domain/core/plan.ts";
-import { strokeRun } from "../../src/render/sky/celestial-layer.ts";
 
 const rad = Math.PI / 180;
 const fuji = { latitude: 35.4172, longitude: 138.8729, timeZone: "Asia/Tokyo", refraction: "standard" };
@@ -14,7 +13,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const lens = { focalLength: 24, sensor: "full-frame", aspectRatio: "3:2", orientation: "landscape" };
 const apparent = (plan, id, time) =>
-  refractDirection(celestialBodies({ ...plan, instant: new Date(time).toISOString() })[id].direction, plan.refraction);
+  refractDirection(celestialBodies({ ...plan, instant: new Date(time).toISOString() })[id].direction, plan);
 
 test("轨迹经过拍摄时刻的日月圆面中心，与圆面共用星历、观察者和折射", () => {
   for (const refraction of ["standard", "none"]) {
@@ -24,7 +23,7 @@ test("轨迹经过拍摄时刻的日月圆面中心，与圆面共用星历、�
       assert.equal(path.pass, "current", `${id} ${local} is above the horizon`);
       const index = path.times.indexOf(Date.parse(plan.instant));
       assert.ok(index > 0, "the shooting instant is a vertex");
-      const expected = refractDirection(celestialBodies(plan)[id].direction, refraction);
+      const expected = refractDirection(celestialBodies(plan)[id].direction, plan);
       path.points[index].forEach((value, axis) => assert.ok(Math.abs(value - expected[axis]) < 1e-12));
     }
   }
@@ -129,25 +128,4 @@ test("投影在地平线和画框外扩边界处裁切，标注只取画面内�
   // With no roll the apparent horizon is the screen line y = tan(pitch) / tan(vertical half-angle).
   assert.ok(Math.abs(low.runs[0][0].y - Math.tan(5 * rad) / (12 / 14)) < 1e-9, "the run starts at the horizon crossing");
   assert.ok(low.runs.flat().every((point) => point.y <= Math.tan(5 * rad) / (12 / 14) + 1e-9), "nothing below the horizon");
-});
-
-test("线条按设备像素扩成等宽三角带，相邻线段共用斜接边，距离单调递增", () => {
-  const out = [];
-  strokeRun([{ x: -0.5, y: 0 }, { x: 0, y: 0 }, { x: 0.5, y: 0.5 }], 400, 200, 2, out);
-  assert.equal(out.length, 2 * 6 * 3);
-  const vertices = Array.from({ length: out.length / 3 }, (_, i) => out.slice(i * 3, i * 3 + 3));
-  // Straight first segment: offsets are ±2 px vertically, i.e. ±0.02 in NDC on a 200 px tall buffer.
-  assert.ok(Math.abs(Math.abs(vertices[0][1]) - 0.02) < 1e-12);
-  // Segment 1 ends where segment 2 starts (shared miter vertices, no overlap).
-  assert.deepEqual(vertices[2], vertices[6]);
-  assert.deepEqual(vertices[4], vertices[7]);
-  // The joint is mitred: both sides sit on the bisector, further out than the half width.
-  assert.ok(Math.hypot((vertices[2][0] - 0) * 200, vertices[2][1] * 100) > 2);
-  const distances = vertices.map((vertex) => vertex[2]);
-  assert.equal(distances[0], 0);
-  assert.equal(Math.max(...distances), 100 + Math.hypot(100, 50));
-  // Duplicate points are skipped; a single point draws nothing.
-  const none = [];
-  strokeRun([{ x: 0.2, y: 0.2 }, { x: 0.2, y: 0.2 }], 400, 200, 2, none);
-  assert.equal(none.length, 0);
 });

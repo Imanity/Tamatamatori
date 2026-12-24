@@ -17,9 +17,9 @@ import {
 import { bodyTrack } from "../../src/domain/solve/position-alignment.ts";
 import { projectDirection } from "../../src/domain/core/celestial-projection.ts";
 import { direction } from "../../src/domain/core/ephemeris.ts";
-import { ellipsoidalRay } from "../../src/domain/core/geodesy.ts";
 import { terrainTile, tileKey } from "../../src/domain/core/terrain.ts";
 import { rangeWorker } from "../../src/io/range-worker.ts";
+import { bentRay } from "./air.mjs";
 
 const rad = Math.PI / 180, R = 6_371_008.8;
 const skytree = { latitude: 35.71004508243534, longitude: 139.81071889400482, height: 634 };
@@ -44,7 +44,7 @@ test("两者都找：主体占比与独立的投影一致；距离带两端在�
   for (const point of points) {
     // Aim at the top, as a try-out does, and project the base: its offset from the centre is the share.
     const view = { ...lens, azimuth: point.azimuth, pitch: point.elevation };
-    const ray = ellipsoidalRay({ latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: point.cameraGround + 1.6 }, { ...skytree, ellipsoidalHeight: 0 });
+    const ray = bentRay({ latitude: point.latitude, longitude: point.longitude, ellipsoidalHeight: point.cameraGround + 1.6 }, { ...skytree, ellipsoidalHeight: 0 });
     const base = projectDirection(view, [ray[0], ray[1], ray[2]].map((v) => v / Math.hypot(...ray)));
     // The ellipsoid normal at the target tilts the base by ~1e-5° sideways; negligible.
     assert.ok(Math.abs(base.x) < 1e-4, "base straight below the top");
@@ -54,7 +54,7 @@ test("两者都找：主体占比与独立的投影一致；距离带两端在�
   const band = shareBand(634, 0.3, lens);
   for (const [distance, expected] of [[band.near, 0.36], [band.far, 0.24]]) {
     const eye = { latitude: skytree.latitude - distance / 111_000, longitude: skytree.longitude, ellipsoidalHeight: 1.6 };
-    const top = ellipsoidalRay(eye, { ...skytree, ellipsoidalHeight: 634 }), bottom = ellipsoidalRay(eye, { ...skytree, ellipsoidalHeight: 0 });
+    const top = bentRay(eye, { ...skytree, ellipsoidalHeight: 634 }), bottom = bentRay(eye, { ...skytree, ellipsoidalHeight: 0 });
     const angle = (Math.asin(top[2] / Math.hypot(...top)) - Math.asin(bottom[2] / Math.hypot(...bottom))) / rad;
     assert.ok(Math.abs(shareOf(angle, lens) - expected) < 0.01, `${distance}: ${shareOf(angle, lens)}`);
   }

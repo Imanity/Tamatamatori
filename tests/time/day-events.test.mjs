@@ -78,7 +78,7 @@ test("跳转时刻与预览中的日月一致：上缘在所选折射模式下�
           continue;
         }
         const body = event.id.startsWith("sun") ? bodies.sun : bodies.moon;
-        const limb = apparentElevation(body.elevation, refraction) + body.angularRadius;
+        const limb = apparentElevation(body.elevation, { refraction }) + body.angularRadius;
         // Solved with the preview's refraction and the radius at the event; rounding to the second leaves < 0.005°.
         assert.ok(Math.abs(limb) < 0.005, `${site.name} ${refraction} ${event.id} limb ${limb}`);
         assert.match(event.definition, refraction === "standard" ? /标准折射/ : /无折射/);

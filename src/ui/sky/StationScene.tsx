@@ -2,55 +2,29 @@ import { t, message } from "../../domain/i18n/locale";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { where } from "../common/readout";
 import type { StationScene } from "../../domain/stations/stations";
-import type { SkyVisibility } from "../../domain/sky/sky-frame";
 import type { OrbitFeed } from "./useOrbits";
 import { skyPointView } from "../../domain/sky/sky-frame";
-import { celestialPlanKey, skyLabelKey, occlusionText } from "../../domain/core/visibility";
+import { occlusionOf, occlusionText } from "../../domain/core/visibility";
+import type { Horizon } from "../../domain/core/visibility";
 import { apparentElevation } from "../../domain/core/refraction";
 import { matchingStations, stationCatalog } from "../../domain/stations/orbit-data";
 import type { ModuleLoad } from "../common/lazy-module";
 import { ModuleStatus } from "../common/ModuleStatus";
-import type { WeatherSample } from "../../domain/environment/weather";
-import { cloudOpacity, weatherClouds } from "../../domain/environment/weather-appearance";
-import { refractDirection } from "../../domain/core/refraction";
 
 const utc = (instant: string | null) => instant
   ? `${new Date(instant.endsWith("Z") ? instant : `${instant}Z`).toISOString().slice(0, 19).replace("T", " ")} UTC`
   : "未记录";
 
-function stationView(plan: ShootingPlan, scene: StationScene, visibility: SkyVisibility, point: StationScene["points"][number]) {
-  const planCurrent = visibility.planKey === celestialPlanKey(plan);
-  const current = planCurrent && visibility.orbitKey === scene.key;
-  const view = current && visibility.view ? { ...plan, ...visibility.view } : plan;
-  const projected = skyPointView(view, point);
-  const occlusion = planCurrent && (visibility.message || visibility.occlusionUnavailable) ? "error" : current && visibility.ready
-    ? visibility.states[point.id] ?? "waiting" : "waiting";
-  return { ...projected, occlusion };
-}
-
-export function StationLabels({ plan, scene, visibility, weather }: { plan: ShootingPlan; scene: StationScene; visibility: SkyVisibility; weather?: WeatherSample }) {
-  if (!plan.layers.stations) return null;
-  return scene.points.map((point) => {
-    const view = stationView(plan, scene, visibility, point);
-    const labelOcclusion = visibility.labelKey === skyLabelKey(plan) && visibility.orbitKey === scene.key && !visibility.message
-      ? visibility.labelStates?.[point.id] : view.occlusion;
-    if (view.state !== "画面内" || labelOcclusion !== "clear" || !view.pixel) return null;
-    const opacity = 1 - cloudOpacity(refractDirection(point.direction, plan.refraction), weather ? weatherClouds(weather, plan) : undefined);
-    if (opacity < 0.05) return null;
-    return (
-      <span key={point.id} className="sky-label station-label" data-station-label={point.noradId}
-        style={{ opacity, left: `${(view.pixel.x + 1) * 50}%`, top: `${(view.pixel.y + 1) * 50}%` }}>
-        {t(point.name)}<small>{t("位置参考")}</small>
-      </span>
-    );
-  });
+function stationView(plan: ShootingPlan, horizon: Horizon, point: StationScene["points"][number]) {
+  const projected = skyPointView(plan, point);
+  return { ...projected, occlusion: occlusionOf(horizon, plan, projected.ray) };
 }
 
 /** The stations before the SGP4 module is read: no positions yet. */
 export const waitingStations: StationScene = { key: "", points: [], trail: [], rows: stationCatalog.map((station) => ({ ...station, message: "等待轨道计算" })) };
 
-export function StationReadout({ plan, scene, visibility, feed, query, update, load }: {
-  plan: ShootingPlan; scene: StationScene; visibility: SkyVisibility; feed: OrbitFeed;
+export function StationReadout({ plan, scene, horizon, feed, query, update, load }: {
+  plan: ShootingPlan; scene: StationScene; horizon: Horizon; feed: OrbitFeed;
   query: string; update: (patch: Partial<ShootingPlan>) => void;
   /** The SGP4 module (layer-modules.ts): its loading or failure is shown above the rows. */
   load?: ModuleLoad<unknown>;
@@ -85,7 +59,7 @@ export function StationReadout({ plan, scene, visibility, feed, query, update, l
       </div>
       {rows.map((row) => {
         const point = row.point;
-        const projected = point ? stationView(plan, scene, visibility, point) : null;
+        const projected = point ? stationView(plan, horizon, point) : null;
         const state = projected?.state === "画面内" ? occlusionText(projected.occlusion,plan) : projected?.state;
         const action = point && point.elevation > 0 ? (plan.layers.stations ? "朝向" : "开启并朝向") : "开启图层";
         return (
@@ -102,7 +76,7 @@ export function StationReadout({ plan, scene, visibility, feed, query, update, l
               disabled={!!plan.layers.stations && (!point || point.elevation <= 0)}
               onClick={() => update(point && point.elevation > 0 ? {
                 layers: { ...plan.layers, stations: true }, azimuth: point.azimuth,
-                pitch: apparentElevation(point.elevation, plan.refraction),
+                pitch: apparentElevation(point.elevation, plan),
               } : { layers: { ...plan.layers, stations: true } })}>
               {t(action)}
             </button>

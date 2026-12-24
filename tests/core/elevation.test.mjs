@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initialPlan } from "../../src/domain/core/plan.ts";
-import { groundElevation } from "../../src/io/elevation.ts";
+import { elevationTiles } from "../../src/io/elevation.ts";
 
 function imageEnvironment(t, { transparent = false } = {}) {
   const pixels = new Uint8ClampedArray(512 * 512 * 4);
@@ -50,118 +50,59 @@ function metadata(id, encoding = "terrarium") {
   };
 }
 
-test("机位高程读取并缓存解码瓦片，释放位图资源", async (t) => {
-  const image = imageEnvironment(t),
-    urls = [];
-  t.mock.method(globalThis, "fetch", async (url) => {
-    urls.push(url);
-    return url.endsWith(".json")
-      ? Response.json(metadata("cache"))
-      : new Response(new Blob([new Uint8Array([1])]));
-  });
-  const signal = new AbortController().signal;
-  const first = await groundElevation(
-    initialPlan,
-    "https://terrain.test/cache.json",
-    signal,
-  );
-  const second = await groundElevation(
-    initialPlan,
-    "https://terrain.test/cache.json",
-    signal,
-  );
-  assert.ok(Math.abs(first.height - 1000) < 1e-8);
-  assert.deepEqual(second, first);
-  assert.equal(urls.length, 2);
-  assert.ok(urls[1].includes("/12/"));
-  assert.equal(image.closed(), 1);
-});
+const tileOf = (id, change = {}) => async (url) => String(url).endsWith(".json")
+  ? Response.json({ ...metadata(id), ...change })
+  : new Response(new Blob([new Uint8Array([1])]));
+const signal = () => new AbortController().signal;
 
-test("逐级 DEM 采样按层级缓存，不请求超出基础来源的级别", async (t) => {
-  imageEnvironment(t);const urls=[];
-  t.mock.method(globalThis,'fetch',async(url)=>{urls.push(url);return url.endsWith('.json')?Response.json(metadata('levels')):new Response(new Blob([new Uint8Array([1])]));});
-  const signal=new AbortController().signal,url='https://terrain.test/levels.json';
-  for(const zoom of [9,12,9])assert.equal((await groundElevation(initialPlan,url,signal,zoom)).zoom,zoom);
-  assert.equal(urls.length,3);assert.ok(urls[1].includes('/9/'));assert.ok(urls[2].includes('/12/'));
-  await assert.rejects(groundElevation(initialPlan,url,signal,13),RangeError);
-  assert.equal(urls.length,3);
+test("沿线高程按瓦片读取并缓存，进度从零到齐，释放位图资源", async (t) => {
+  const image = imageEnvironment(t), url = "https://terrain.test/cache.json";
+  const fetch = t.mock.method(globalThis, "fetch", tileOf("cache"));
+  const progress = [];
+  const sampler = await elevationTiles([initialPlan], url, signal(), (done, total) => progress.push([done, total]));
+  assert.ok(Math.abs(sampler(initialPlan.latitude, initialPlan.longitude) - 1000) < 1e-8);
+  assert.equal(sampler.zoom, 12); assert.equal(sampler.raised, 0);
+  assert.deepEqual(progress, [[0, 1], [1, 1]]);
+  assert.ok(String(fetch.mock.calls[1].arguments[0]).includes("/12/"));
+  await elevationTiles([initialPlan], url, signal());
+  assert.equal(fetch.mock.callCount(), 2);
+  assert.equal(image.closed(), 1);
+  // Outside the loaded tiles there is no elevation to report.
+  assert.equal(sampler(0, 0), null);
 });
 
 test("地形请求已取消时不发出请求，覆盖外和编码错误不会伪造高程", async (t) => {
+  imageEnvironment(t);
   const controller = new AbortController();
   controller.abort();
   const fetch = t.mock.method(globalThis, "fetch", async (url) =>
-    Response.json(
-      metadata(
-        url.includes("wrong") ? "wrong" : "bounds",
-        url.includes("wrong") ? "mapbox" : "terrarium",
-      ),
-    ),
-  );
-  await assert.rejects(
-    groundElevation(
-      initialPlan,
-      "https://terrain.test/canceled.json",
-      controller.signal,
-    ),
-    { name: "AbortError" },
-  );
+    tileOf("bounds", String(url).includes("wrong") ? { encoding: "mapbox" } : {})(url));
+  await assert.rejects(elevationTiles([initialPlan], "https://terrain.test/canceled.json", controller.signal), { name: "AbortError" });
   assert.equal(fetch.mock.callCount(), 0);
-  await assert.rejects(
-    groundElevation(
-      initialPlan,
-      "https://terrain.test/wrong.json",
-      new AbortController().signal,
-    ),
-    /Terrarium/,
-  );
-  await assert.rejects(
-    groundElevation(
-      { longitude: 0, latitude: 89 },
-      "https://terrain.test/bounds.json",
-      new AbortController().signal,
-    ),
-    /覆盖范围/,
-  );
+  await assert.rejects(elevationTiles([initialPlan], "https://terrain.test/wrong.json", signal()), /Terrarium/);
+  const pole = { longitude: 0, latitude: 89 };
+  const sampler = await elevationTiles([pole], "https://terrain.test/bounds.json", signal());
+  assert.equal(sampler(pole.latitude, pole.longitude), null);
 });
 
-test("元数据返回后检查取消状态，不继续解码过期机位", async (t) => {
+test("元数据返回后检查取消状态，不继续下载过期范围的瓦片", async (t) => {
   let resolveMetadata;
-  const fetch = t.mock.method(
-    globalThis,
-    "fetch",
-    () =>
-      new Promise((resolve) => {
-        resolveMetadata = resolve;
-      }),
-  );
+  const fetch = t.mock.method(globalThis, "fetch", () => new Promise((resolve) => { resolveMetadata = resolve; }));
   const controller = new AbortController();
-  const result = groundElevation(
-    initialPlan,
-    "https://terrain.test/inflight.json",
-    controller.signal,
-  );
+  const result = elevationTiles([initialPlan], "https://terrain.test/inflight.json", controller.signal);
   controller.abort();
   resolveMetadata(Response.json(metadata("inflight")));
   await assert.rejects(result, { name: "AbortError" });
   assert.equal(fetch.mock.callCount(), 1);
 });
 
-test("透明高程不作为海平面，失败瓦片可在重试时重新下载", async (t) => {
+test("透明高程不作为海平面，失败的瓦片可在重试时重新下载", async (t) => {
   imageEnvironment(t, { transparent: true });
-  const fetch = t.mock.method(globalThis, "fetch", async (url) =>
-    url.endsWith(".json")
-      ? Response.json(metadata("missing"))
-      : new Response(new Blob([new Uint8Array([1])])),
-  );
-  const signal = new AbortController().signal;
-  await assert.rejects(
-    groundElevation(initialPlan, "https://terrain.test/missing.json", signal),
-    /缺失/,
-  );
-  await assert.rejects(
-    groundElevation(initialPlan, "https://terrain.test/missing.json", signal),
-    /缺失/,
-  );
-  assert.equal(fetch.mock.callCount(), 3);
+  let broken = true;
+  const url = "https://terrain.test/missing.json", answer = tileOf("missing");
+  t.mock.method(globalThis, "fetch", async (address) =>
+    broken && String(address).endsWith(".webp") ? new Response("", { status: 503 }) : answer(address));
+  await assert.rejects(elevationTiles([initialPlan], url, signal()), /503/);
+  broken = false;
+  assert.equal((await elevationTiles([initialPlan], url, signal()))(initialPlan.latitude, initialPlan.longitude), null);
 });

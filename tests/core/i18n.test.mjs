@@ -6,6 +6,7 @@ import { initialPlan } from '../../src/domain/core/plan.ts';
 import { shotFromPlan, shareCode } from '../../src/domain/shots/shot.ts';
 import { zoneCity, zoneGenericName, searchTimeZones } from '../../src/domain/time/time-zones.ts';
 import { searchTargets } from '../../src/domain/sky/target-search.ts';
+import { CREDITS } from 'keshiki-engine/data/credits';
 import { displaySolveValue, solveReport } from '../../src/domain/solve/solve-report.ts';
 
 const read = locale => JSON.parse(readFileSync(new URL(`../../src/data/locales/${locale}.json`, import.meta.url), 'utf8'));
@@ -22,6 +23,18 @@ test('三语词典完整且保留相同变量，英语没有残留中文', () =>
       assert.deepEqual(placeholders(value), placeholders(key), `${locale}: ${key}`);
       if (locale === 'en') assert.doesNotMatch(value, /\p{Script=Han}/u, key);
     }
+  }
+});
+
+test('预览画面的数据来源来自渲染库，每一条说明都有英日译文', () => {
+  // Comets, stations, meteors, forecast and tides come from the application's own feeds, credited in its own words.
+  const own = ['彗星轨道根数', '空间站的轨道根数', '流星雨参数', '天气预报与往年云量', '潮汐'];
+  const texts = CREDITS.flatMap(({ title, credits }) => [title, ...credits.filter(({ use }) => !own.includes(use)).flatMap(({ use, name, terms, changes }) => [use, name, terms, changes])]);
+  const chinese = texts.filter(text => text && /\p{Script=Han}/u.test(text));
+  assert.ok(chinese.length > 30, `${chinese.length}`);
+  for (const locale of ['en', 'ja']) {
+    const dict = read(locale);
+    assert.deepEqual(chinese.filter(text => !dict[text]), [], locale);
   }
 });
 

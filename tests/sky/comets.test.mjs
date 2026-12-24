@@ -12,7 +12,6 @@ import { validateCometCatalog } from '../../src/domain/comets/comet-catalog.ts';
 const catalog = validateCometCatalog(JSON.parse(readFileSync(new URL('../../public/comets/catalog.json', import.meta.url), 'utf8')));
 const comets = catalog.comets;
 const cometScene = (plan, mcd = 0) => sceneOf(plan, catalog, mcd);
-import { cometMesh, COMET_ATTRIBUTES, COMET_STRIDE, tailOpacity, headOpacity, tailPeak } from '../../src/render/sky/comet-tails.ts';
 import { direction } from '../../src/domain/core/ephemeris.ts';
 
 const norm = (v) => Math.hypot(...v);
@@ -113,30 +112,6 @@ test('彗星场景：回归窗口内才列出，彗尾从彗核出发，离子�
   assert.ok(visibleTailDegrees(full.ion, polluted.visibleShare) < visibleTailDegrees(full.ion, later.visibleShare));
   assert.ok(Math.abs(visibleTailDegrees(full.ion, 1) - full.ionDegrees) < 1e-9);
   assert.equal(visibleTailDegrees(full.ion, 0), 0);
-});
-
-test('彗星网格：属性铺满步长，方向为单位向量，彗核与两条彗尾都有顶点；白昼无网格；不透明度随长度与天光单调减弱', () => {
-  assert.deepEqual(COMET_ATTRIBUTES.map(([, size, offset]) => [offset, size]).reduce((end, [offset, size]) => (assert.equal(offset, end * 4), end + size), 0), COMET_STRIDE);
-  const scene = cometScene({ ...neowise, instant: '2020-07-15T13:30:00Z' });
-  const mesh = cometMesh(scene.views, 'standard', scene.skyFade);
-  assert.equal(mesh.length % COMET_STRIDE, 0);
-  const kinds = new Set();
-  for (let i = 0; i < mesh.length; i += COMET_STRIDE) {
-    assert.ok(Math.abs(Math.hypot(mesh[i], mesh[i + 1], mesh[i + 2]) - 1) < 1e-6 && Math.abs(Math.hypot(mesh[i + 3], mesh[i + 4], mesh[i + 5]) - 1) < 1e-6);
-    // A segment fading out ends at zero opacity; nothing exceeds the head's 0.9.
-    assert.ok(mesh[i + 8] >= 0 && mesh[i + 8] <= 0.9);
-    kinds.add(mesh[i + 9]);
-  }
-  assert.deepEqual([...kinds].sort(), [0, 1, 2]);
-  const noon = cometScene({ ...neowise, instant: '2020-07-15T03:00:00Z' });
-  assert.equal(cometMesh(noon.views, 'standard', noon.skyFade).length, 0);
-  let previous = Infinity;
-  for (let at = 0; at <= 1; at += 0.05) { const a = tailOpacity(0.5, at, 0); assert.ok(a <= previous + 1e-12); previous = a; }
-  assert.equal(tailOpacity(0.5, 1, 0), 0);
-  assert.equal(tailOpacity(0.5, 0.5, TAIL_FADE_MAGNITUDES * 0.5), 0);
-  assert.ok(headOpacity(6, 0) > headOpacity(6, 2) && headOpacity(6, 2) > headOpacity(6, 4));
-  assert.ok(headOpacity(3, 2) >= headOpacity(6, 2));
-  assert.ok(tailPeak(1) > tailPeak(6) && tailPeak(12) === 0.1);
 });
 
 test('位置：与 JPL Horizons 无折射测站方位/高度对照（32 个时刻，含近日点前后 400 天与近地掠过）', () => {

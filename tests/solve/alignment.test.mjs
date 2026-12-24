@@ -4,17 +4,17 @@ import { Body, Equator, Horizon, Observer } from "astronomy-engine";
 import {
   finishAlignment,
   frameDirection,
-  geometricElevation,
   markOutline,
   scanAlignment,
   skyCondition,
   solveAlignment,
 } from "../../src/domain/solve/alignment.ts";
 import { celestialBodies, direction } from "../../src/domain/core/ephemeris.ts";
-import { apparentElevation } from "../../src/domain/core/refraction.ts";
+import { apparentElevation, geometricElevation } from "../../src/domain/core/refraction.ts";
 import { projectDirection } from "../../src/domain/core/celestial-projection.ts";
 import { ellipsoidalRay } from "../../src/domain/core/geodesy.ts";
 import { lightPeriodBounds } from "../../src/domain/time/timeline.ts";
+import { standardAir } from "./air.mjs";
 
 const DAY = 86_400_000;
 const rad = Math.PI / 180;
@@ -42,7 +42,7 @@ function sampled(input, from, to) {
   const at = (time) => {
     const date = new Date(time), equator = Equator(body, date, observer, true, true);
     const horizon = Horizon(date, observer, equator.ra, equator.dec);
-    const ray = direction(horizon.azimuth, apparentElevation(horizon.altitude, input.refraction));
+    const ray = direction(horizon.azimuth, apparentElevation(horizon.altitude, input));
     const radius = Math.asin((input.target.body === "sun" ? 695700 : 1737.4) / (equator.dist * 149597870.7)) / rad;
     return { separation: angle(mark, ray), radius };
   };
@@ -81,7 +81,7 @@ function compare(input, from, to) {
     // The preview's own disc (celestialBodies + refraction) lands on the mark at the listed instant.
     const bodies = celestialBodies({ latitude: input.latitude, longitude: input.longitude, instant: found.instant });
     const disc = bodies[input.target.body];
-    const drawn = direction(disc.azimuth, apparentElevation(disc.elevation, input.refraction));
+    const drawn = direction(disc.azimuth, apparentElevation(disc.elevation, input));
     assert.ok(Math.abs(angle(drawn, direction(input.target.azimuth, input.target.elevation)) - found.separation) < 0.003);
   });
   return result;
@@ -172,9 +172,9 @@ test("画面点与方向互逆，标记轮廓以期望位置为中心，视高�
   const meanX = outline.reduce((sum, p) => sum + p.x, 0) / outline.length, meanY = outline.reduce((sum, p) => sum + p.y, 0) / outline.length;
   assert.ok(Math.abs(meanX - middle.x) < 1e-4 && Math.abs(meanY - middle.y) < 1e-4);
   assert.equal(markOutline({ ...view, azimuth: 64 }, { body: "moon", azimuth: 244.2, elevation: 8.1 }), null);
-  for (const apparent of [-0.2, 0, 1, 5, 30]) {
-    const geometric = geometricElevation(apparent, "standard");
-    assert.ok(Math.abs(apparentElevation(geometric, "standard") - apparent) < 1e-6, `${apparent}`);
+  for (const eyeElevation of [0, 3000]) for (const apparent of [-0.2, 0, 1, 5, 30]) {
+    const air = { ...standardAir, eyeElevation };
+    assert.ok(Math.abs(apparentElevation(geometricElevation(apparent, air), air) - apparent) < 1e-6, `${apparent}`);
   }
-  assert.equal(geometricElevation(3, "none"), 3);
+  assert.equal(geometricElevation(3, { refraction: "none" }), 3);
 });

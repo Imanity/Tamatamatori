@@ -1,6 +1,6 @@
 # 第三方许可
 
-MapLibre GL JS 6.16.0 的本地修改还包括：为带有本项目 LOD 回调标记的 DEM/地形覆盖遍历克隆远裁剪范围，补齐远景地标下方的真实 DEM 网格；不修改实际相机及普通地图。版本/签名校验与修改源码随仓库提供，继续保留原 BSD-3-Clause 许可，详见[远景校准](docs/plan/landmark-ground-calibration.md)。
+随应用发布的全部软件许可证原文由构建生成，见站点的 `licenses.txt`；预览读取的数据与许可由渲染库 KeshikiEngine 登记，见 About 的“预览画面”。
 
 ## Open-Meteo 天气
 
@@ -42,9 +42,7 @@ ISS（25544）与天宫天和核心舱（48274）的 GP JSON 由 CelesTrak 提�
 
 ## 巴纳德环与蛇夫座区域
 
-巴纳德环采用 Sun Shuwei 的 `barnard_loop-1..4.png`。固定上游 CREDITS 4.29 声明这些影像为公有领域，保留原作者署名及声明。Sh2-276 的中心和角径事实引用同版本合并目录的 Sharpless 条目，源文件哈希与记录标识存于目标数据。[固定影像与声明](https://github.com/Stellarium/stellarium/blob/230f2bd84b7827fb16be2a54c2ebdae07edf17a6/CREDITS.md)
-
-蛇夫座复合体采用 `rho-a00/a10/a11/a01.png`，署名 **ESO/S. Guisard (www.eso.org/~sguisard)**。参考来自 ESO0934a 的 B/V/R 光学拼接，上游 CREDITS 4.94 及 ESO 按 CC BY 4.0 使用。两目标依公开四角拼接为派生 TAN 影像，保留原生分辨率说明、源 RGB 及作者处理的有限覆盖。巴纳德环采用显示信号亮度，蛇夫座红光增量排除黄色和蓝色反射结构。生成 PNG 按 CC BY-SA 4.0 提供，制作与输入哈希保存在来源清单。[ESO 资料](https://www.eso.org/public/images/eso0934a/)，[使用条款](https://www.eso.org/public/outreach/copyright/)
+两处大范围星云的目录条目为本项目补充：Sh2-276 的中心和角径取自 Stellarium 固定版本合并目录的 Sharpless 条目，蛇夫座复合体的中心取自同一版本中 ESO0934a 拼图的公共角点，大小为约 8° 的影像范围。应用只保留位置与范围，不再分发影像。[固定目录与声明](https://github.com/Stellarium/stellarium/blob/230f2bd84b7827fb16be2a54c2ebdae07edf17a6/CREDITS.md)，[ESO 资料](https://www.eso.org/public/images/eso0934a/)
 
 ## Astronomy Engine 2.1.19
 
@@ -58,45 +56,17 @@ David Nash / Astronexus 的亮星目录，使用 [CC BY-SA 4.0](https://creative
 
 ## OpenNGC 深空数据与轮廓
 
-使用 Mattia Verga / OpenNGC 固定提交，按 CC BY-SA 4.0 分发 12 个目标的衍生目录与独立分量图。轮廓由原项目使用 CDS Aladin 从 DSS2 Color 描绘。已增加中文名称、搜索别名、切平面边界和定性显示分量。摄影参考资料包含九份 CC BY 4.0、两份 CC0 1.0 与一份 CC BY-SA 4.0 来源。来源哈希、历元和修改记录随数据分发。独立 PNG 衍生数据按 CC BY-SA 4.0 提供下载。[OpenNGC 固定版本](https://github.com/mattiaverga/OpenNGC/tree/be3cd6c5498806a2fbb2f7e0452ef802dbb02be0)，[衍生数据](src/data/deep-sky.json)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+使用 Mattia Verga / OpenNGC 固定提交，按 CC BY-SA 4.0 分发衍生目录。轮廓由原项目使用 CDS Aladin 从 DSS2 Color 描绘。已增加中文名称、搜索别名与切平面边界。[OpenNGC 固定版本](https://github.com/mattiaverga/OpenNGC/tree/be3cd6c5498806a2fbb2f7e0452ef802dbb02be0)，[衍生数据](src/data/deep-sky.json)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
 ## 深空宽幅影像与色彩参考
 
-- M31：[heic1112f](https://www.astropix.org/image/esahubble/heic1112f)，完整署名 **ESA/Hubble & Digitized Sky Survey 2. Acknowledgment: Davide De Martin (ESA/Hubble)**。这是 ESA/Hubble 已发布并按 CC BY 4.0 提供的成品合成图，不是原始 DSS 数据服务；[ESA/Hubble 使用政策](https://esahubble.org/copyright/)。
-- M42：[noao-m42steinberg](https://www.astropix.org/image/noirlab/noao-m42steinberg)，完整署名 **KPNO/NOIRLab/NSF/AURA/Ryan Steinberg and Family/Adam Block**，发布方 NOIRLab 的 AstroPix 存档明确标为 CC BY 4.0，使用可见光 LRGB。
-- M45：[noao-m45denton](https://www.astropix.org/image/noirlab/noao-m45denton)，完整署名 **KPNO/NOIRLab/NSF/AURA/Tad Denton/Adam Block**，可见光 RGB。
-- M8：[noao-m8wideblock](https://www.astropix.org/image/noirlab/noao-m8wideblock)；NGC7000：[noao-n7000mosblock](https://www.astropix.org/image/noirlab/noao-n7000mosblock)。两幅完整署名均为 **KPNO/NOIRLab/NSF/AURA/Adam Block**，可见光 LRGB。三份新增资料均按 NOIRLab/AstroPix 明示的 CC BY 4.0 使用。
-- NGC1499：[noao-n1499block](https://www.astropix.org/image/noirlab/noao-n1499block)，**KPNO/NOIRLab/NSF/AURA/Adam Block**，光学 LRGB、CC BY 4.0；完整 TIFF/AVM 重投影，保留 RGB 细节并加入扩散光支持和独立红色增量。
-- IC1805/IC1848：**Giuseppe Donatiello, post-processing: Sun Shuwei**；使用 [Stellarium 固定提交的纹理](https://github.com/Stellarium/stellarium/tree/230f2bd84b7827fb16be2a54c2ebdae07edf17a6/nebulae/default)。[固定 CREDITS 的 4.63 项](https://github.com/Stellarium/stellarium/blob/230f2bd84b7827fb16be2a54c2ebdae07edf17a6/CREDITS.md)及[作者原页](https://www.flickr.com/photos/133259498@N05/54332176110/)明确按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。保留上游去星外观、四角数值注册、重投影、线性化与独立红色增强；不把原图或处理宣称为实测去星/相机定标。未引入 Stellarium 程序代码。
-
-修改：完整可用覆盖的 AVM/TAN 或四角数值注册重投影、缩放、部分星点抑制、线性化及背景扣除；保留基础 RGB，并将定性的额外红色结构单独打包。不用椭圆截断或目录外壳，本项目不生成或扩展资料外的影像；上游去星外观按发布资料保留。原图保留各自 CC BY 4.0 / CC0 1.0，组合 atlas 继续按 CC BY-SA 4.0 提供。不是实测谱线、相机曝光或原始天球精度承诺。完整来源和输入/输出哈希见 [deep-sky.json](src/data/deep-sky.json)。
-
-M45/M8/北美使用同一发布资料的原尺寸 TIFF，最终 RGB 保留高频结构；背景与扩散光支持分别滤波，不对最终 RGB 整体去星或模糊；颜色支持的形态重建抑制外围照片星场并填补白色星核支持孔洞。三图采样边缘为 40 工作像素，M31/M42 为 3 像素。照片星点与光刺保留为参考，不是新增星历或光度定标。
-
-历史验收截图仍包含上一版 eso1103a（ESO/Igor Chekalin）与 heic0512d（÷ 2002 R. Gendler, Photo by R. Gendler）的结构衍生外观，按当时发布方 CC BY 4.0 保留署名；它们不再用于当前运行时图集。
-
-## 四个新增深空参考
-
-- M20 署名 KPNO/NOIRLab/NSF/AURA/Lawrence Johnson and Kathy Ortega/Adam Block，光学 LRGB、CC BY 4.0。使用原尺寸 TIFF、AVM 重投影和联合红蓝扩散结构支持。[发布资料](https://www.astropix.org/image/noirlab/noao-m20johnson)
-- M33 署名 KPNO/NOIRLab/NSF/AURA/Ken Hotelling/Flynn Haase，光学 LRGB、CC BY 4.0。使用原尺寸 TIFF、AVM 重投影和连续谱结构支持。[发布资料](https://www.astropix.org/image/noirlab/noao-m33hotelling)
-- 玫瑰署名 Kees Scherer，采用 Stellarium 固定版本的 `n2244.png` 与四角坐标。原资料为 Hα+RGB，按 CC BY-SA 4.0 使用。已重投影、缩放并提取定性红光增量。许可依据为上游 CREDITS 第 4.58 项。[来源页](https://commons.wikimedia.org/wiki/File:2244_and_the_Rosette_Nebula.jpg)，[固定许可记录](https://github.com/Stellarium/stellarium/blob/230f2bd84b7827fb16be2a54c2ebdae07edf17a6/CREDITS.md)
-- 马头区域署名 Manuel Peitsch, post-processing: Sun Shuwei，采用同一固定版本的 `ic434.png` 与四角坐标。作者资料采用 ASI2600MC-Pro、Optolong L-Pro 和可见光拼接，按 CC BY 4.0 使用。已重投影、提取扩散结构并估计暗区背景对比。许可依据为上游 CREDITS 第 4.132 项。[作者资料](https://manuel-astro.ch/project/south-of-orions-belt/)，[固定纹理与坐标](https://github.com/Stellarium/stellarium/tree/230f2bd84b7827fb16be2a54c2ebdae07edf17a6/nebulae/default)
-
-四份参考的输入/输出 SHA256、原许可、派生处理及注册字段均保存在 `deep-sky.json`。四角资料的 TAN 拟合误差单独记录，既有心脏/灵魂继续使用原来的半像素验收界限。应用采用 12 份独立纹理，并按 CC BY-SA 4.0 提供生成后的 PNG。NGC2024 火树星云共享上述 IC434 参考的注册与像素，新增目录位置、别名和局部查询范围；马头暗区显示权重已减弱。两目标共享一次可见绘制，原作者及许可沿用。[完整数据](src/data/deep-sky.json)
-
-## ESO 银河全景
-
-银河外观衍生自 [ESO eso0932a](https://www.eso.org/public/images/eso0932a/)，署名 **ESO/S. Brunier**，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。已裁切银河平面、缩放、压低星点/光晕、降噪、调整黑位及接缝，转换为 WebP；未使用 AI 修改。原始与输出 SHA-256、坐标约定和改动详见 [milky-way.json](src/data/milky-way.json)，生成入口为 `scripts/build-milky-way.py`。全景不作为星历或光度标定，完整署名在 header 的 About 中按银河影像列出，不依赖图层开关。
-
-## Earcut 3.2.4
-
-用于日月凹多边形及建筑屋顶（含孔洞）三角化，使用 ISC 许可。版权与许可同样包含在 [third-party-notices.txt](public/third-party-notices.txt)。
+应用原有的深空影像已停止分发。`docs/plan/` 中的历史验收截图仍包含它们的外观，署名如下：**ESA/Hubble & Digitized Sky Survey 2. Acknowledgment: Davide De Martin (ESA/Hubble)**；**KPNO/NOIRLab/NSF/AURA/Ryan Steinberg and Family/Adam Block**；**KPNO/NOIRLab/NSF/AURA/Tad Denton/Adam Block**；**KPNO/NOIRLab/NSF/AURA/Adam Block**；**KPNO/NOIRLab/NSF/AURA/Lawrence Johnson and Kathy Ortega/Adam Block**；**KPNO/NOIRLab/NSF/AURA/Ken Hotelling/Flynn Haase**；**ESO/S. Guisard (www.eso.org/~sguisard)**；ESO/Igor Chekalin；÷ 2002 R. Gendler, Photo by R. Gendler；Manuel Peitsch, post-processing: Sun Shuwei（以上 CC BY 4.0）；Kees Scherer（CC BY-SA 4.0）；Giuseppe Donatiello, post-processing: Sun Shuwei（CC0 1.0）；Sun Shuwei（公有领域）。银河的外观来自 **ESO/S. Brunier**（CC BY 4.0）。各幅的链接与改动见[深空首步](docs/plan/deep-sky.md)等记录。
 
 ## OpenFreeMap / OpenStreetMap 建筑及 MVT 解码
 
-建筑按当前机位周边有限范围读取 OpenFreeMap 的版本化 MVT，源数据采用 ODbL，署名为 © OpenStreetMap contributors 与 © OpenMapTiles。渲染高度可能由层数换算或缺省生成，应用未将其作为实测楼高；具体版本和体块近似在右栏表达，来源完整说明集中于 About。地图已有来源署名继续保留。[数据来源](https://openfreemap.org/)、[OSM 版权与许可](https://www.openstreetmap.org/copyright)。
+“检查机位”按需读取 OpenFreeMap 的版本化矢量瓦片，查水体与建筑轮廓；源数据采用 ODbL，署名为 © OpenStreetMap contributors 与 © OpenMapTiles。高度可能由层数换算或缺省生成，不作为实测楼高。[数据来源](https://openfreemap.org/)、[OSM 版权与许可](https://www.openstreetmap.org/copyright)。
 
-建筑解码直接使用 @mapbox/vector-tile 3.0.0、pbf 5.1.2 及其 @mapbox/point-geometry 1.1.0 依赖，均为 BSD-3-Clause。完整版权及许可随 [third-party-notices.txt](public/third-party-notices.txt) 提供。运行时建筑不写入仓库；评估抽样记录保留来源 URL、版本与校验值。
+解码使用 @mapbox/vector-tile、pbf 与 @mapbox/point-geometry，均为 BSD-3-Clause，版权及许可随 [third-party-notices.txt](public/third-party-notices.txt) 提供。
 
 ## 晴空塔无纹理地标
 
@@ -116,9 +86,13 @@ M45/M8/北美使用同一发布资料的原尺寸 TIFF，最终 RGB 保留高频
 
 使用 Olaf Frohn 项目的固定版本数据（BSD-3-Clause），不引入其渲染库。中文星名按 Hipparcos ID 匹配；星座名称转简体，巨蛇座分为两片，连线端点匹配 HYG v4.1。原始 BSD 许可和修改说明见 [third-party-notices.txt](public/third-party-notices.txt)，[数据说明](src/data/README.md)保留固定来源与导出方式。
 
+## KeshikiEngine
+
+拍摄预览由 [KeshikiEngine](https://github.com/Imanity/KeshikiEngine) 绘制，MIT 许可；它依赖 [three.js](https://github.com/mrdoob/three.js)（MIT）。它读取的地形、影像、星表与城市模型各有许可，部分仅限非商业使用，完整清单随库的 `CREDITS` 提供，并在 About 的“预览画面”中显示。
+
 ## MapLibre GL JS 6.16.0
 
-地形与地图渲染，使用 BSD-3-Clause 许可。本项目为地形绘制补充公开 LOD 函数的传递，并增加按 WebGL 上下文启用的摄影地形 ENU 顶点投影及对数主深度；修改由 `scripts/patch-maplibre.mjs`、`scripts/patch-terrain-perspective.mjs` 和 `scripts/patch-terrain-depth.mjs` 在安装后校验并应用。以上是本项目修改，不代表上游接口。完整版权与许可见 [third-party-notices.txt](public/third-party-notices.txt)。
+只用于地图，采用 BSD-3-Clause 许可，未作修改。完整版权与许可见 [third-party-notices.txt](public/third-party-notices.txt)。
 
 ## 地标批量资源清单
 

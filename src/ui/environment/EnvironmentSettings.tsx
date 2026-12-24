@@ -48,11 +48,11 @@ export function EnvironmentSettings({ plan, update, children, autoSource = null 
             <option key={id} value={id}>{t(id === "best_match" ? `${name}${autoNote}` : name)}</option>)}
         </select>
       </label>
-      <label className="environment-model" title={t("标准折射为固定海平面参考大气；无折射显示几何位置")}>
+      <label className="environment-model" title={t("标准折射取标准大气，按机位海拔减弱，同时抬升天体与远处的地面；无折射显示几何位置")}>
         <span>{t("大气折射")}</span>
         <select aria-label={t("大气折射模型")} value={plan.refraction}
           onChange={event => update({ refraction: event.target.value as ShootingPlan["refraction"] })}>
-          <option value="standard">{t("标准折射 · 海平面近似")}</option>
+          <option value="standard">{t("标准折射 · 按机位海拔")}</option>
           <option value="none">{t("无折射 · 几何位置")}</option>
         </select>
       </label>

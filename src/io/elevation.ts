@@ -1,14 +1,14 @@
-import { sampleElevationTile, terrainTile, tileSampler, TERRAIN_ZOOM } from "../domain/core/terrain.ts";
+import { terrainTile, tileSampler, TERRAIN_ZOOM } from "../domain/core/terrain.ts";
 import type { ElevationTile } from "../domain/core/terrain.ts";
 import type { MapPoint } from "../domain/core/map.ts";
 import { groundDistance } from "../domain/solve/position-alignment.ts";
+import { raiseSummits } from "./summits.ts";
 
 interface Metadata {
   tiles: string[];
   bounds?: number[];
 }
 const metadataCache = new Map<string, Promise<Metadata>>();
-const tileCache = new Map<string, ElevationTile>();
 
 function checkAbort(signal: AbortSignal) {
   if (signal.aborted) throw new DOMException("请求已取消", "AbortError");
@@ -100,49 +100,6 @@ async function decodeImage(blob: Blob): Promise<ElevationTile> {
   }
 }
 
-export async function groundElevation(
-  point: MapPoint,
-  url: string,
-  signal: AbortSignal,
-  zoom = TERRAIN_ZOOM,
-) {
-  checkAbort(signal);
-  if (!Number.isInteger(zoom) || zoom < 0 || zoom > TERRAIN_ZOOM)
-    throw new RangeError("地形采样级别超出当前来源范围");
-  const info = await metadata(url);
-  checkAbort(signal);
-  if (
-    info.bounds &&
-    (point.latitude < info.bounds[1] || point.latitude > info.bounds[3])
-  )
-    throw new RangeError("当前机位超出地形数据覆盖范围");
-  const position = terrainTile(point, zoom);
-  const tileUrl = info.tiles[0]
-    .replace("{z}", String(position.z))
-    .replace("{x}", String(position.x))
-    .replace("{y}", String(position.y));
-  let tile = tileCache.get(tileUrl);
-  if (!tile) {
-    const blob = await request(tileUrl, (response) => response.blob(), signal);
-    tile = await decodeImage(blob);
-    checkAbort(signal);
-    tileCache.set(tileUrl, tile);
-    if (tileCache.size > 8) tileCache.delete(tileCache.keys().next().value!);
-  } else {
-    tileCache.delete(tileUrl);
-    tileCache.set(tileUrl, tile);
-  }
-  try {
-    return {
-      height: sampleElevationTile(tile, position.u, position.v),
-      zoom: position.z,
-    };
-  } catch (error) {
-    tileCache.delete(tileUrl);
-    throw error;
-  }
-}
-
 // Decoded tiles kept for line sampling (推算 · 找机位); each is 1 MiB of RGBA.
 const lineCache = new Map<string, ElevationTile>();
 /** Tiles of one tier: the whole read, or the near or far part around a focus. */
@@ -208,6 +165,8 @@ export async function elevationTiles(
   decode: TileDecoder = decodeImage,
   /** The ground target: the terrain within LINE_NEAR_DISTANCE of it stays fine in a wide read. */
   focus?: MapPoint,
+  /** Ground targets: summits near them are raised to their surveyed elevation, as in the preview. */
+  targets: readonly MapPoint[] = [],
 ) {
   checkAbort(signal);
   const info = await metadata(url);
@@ -236,6 +195,8 @@ export async function elevationTiles(
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
+  const raised = targets.length ? await raiseSummits(loaded, targets) : 0;
+  checkAbort(signal);
   // The tiles travel with the sampler so a worker can rebuild it (structured clone).
-  return Object.assign(tileSampler(loaded, info.bounds), { tiles: loaded as ReadonlyMap<string, ElevationTile>, bounds: info.bounds, zoom, zooms });
+  return Object.assign(tileSampler(loaded, info.bounds), { tiles: loaded as ReadonlyMap<string, ElevationTile>, bounds: info.bounds, zoom, zooms, raised });
 }

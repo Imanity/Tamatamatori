@@ -62,6 +62,8 @@ export interface ShootingPlan {
     aurora?: boolean;
   };
   refraction: "standard" | "none";
+  /** Elevation of the eye in metres once the terrain is read; derived, never saved. Thinner air refracts less. */
+  eyeElevation?: number | null;
   milkyWayContrast: number;
   cameraResponse: "stock" | "ha-modified";
   lightPollution?: boolean;

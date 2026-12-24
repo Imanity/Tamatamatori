@@ -145,7 +145,7 @@ export function useComposition(plan: ShootingPlan, update: UpdatePlan, active: b
     try {
       const elevation = await import("../../io/elevation");
       const ring = [0, 45, 90, 135, 180, 225, 270, 315].map((bearing) => travel(target, bearing, SNAP_RADIUS));
-      const sampler = await elevation.elevationTiles([target, ...ring], terrainUrl, new AbortController().signal);
+      const sampler = await elevation.elevationTiles([target, ...ring], terrainUrl, new AbortController().signal, undefined, undefined, undefined, [target]);
       const found = highestNear(target, SNAP_RADIUS, sampler);
       if (!found) return note("这里没有地形数据。");
       if (found.offset < 1) return note(`已在 ${SNAP_RADIUS} m 内的最高处（${Math.round(found.ground)} m）。`);
@@ -233,7 +233,7 @@ export function useComposition(plan: ShootingPlan, update: UpdatePlan, active: b
     try {
       // The search itself (src/domain/solve/composition-run.ts), with the browser's terrain and light pollution and the worker.
       const outcome = await runComposition(strategy, snapshot, now, {
-        terrain: async (points, signal, progress, focus) => (await import("../../io/elevation")).elevationTiles(points, terrainUrl, signal, progress, undefined, focus),
+        terrain: async (points, signal, progress, focus, targets) => (await import("../../io/elevation")).elevationTiles(points, terrainUrl, signal, progress, undefined, focus, targets),
         lightPollution: async (place, signal) => (await import("../../io/light-pollution")).sampleLightPollution(place, signal),
         solveDays: runRange,
         report: (patch) => set(id, patch),

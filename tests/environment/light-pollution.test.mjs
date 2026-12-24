@@ -6,7 +6,6 @@ import { gunzipSync } from "node:zlib";
 import { createServer } from "vite";
 import { lightPollutionAtlas as atlas, lightPollutionCells, decodePollutionValue, interpolatePollution } from "../../src/domain/environment/light-pollution.ts";
 import { skyAppearance, starOpacity } from "../../src/domain/sky/sky-appearance.ts";
-import { environmentForSky } from "../../src/render/scene/environment.ts";
 
 const reference = JSON.parse(readFileSync(new URL("../fixtures/light-pollution-reference.json", import.meta.url), "utf8"));
 const tileData = new Map();
@@ -63,7 +62,7 @@ test("日期变更线与纬度边界保持连续，缺测和真实零值分别�
   assert.throws(() => decodePollutionValue(256)); assert.throws(() => decodePollutionValue(1.5));
 });
 
-test("人工亮度线性叠加，暗星与银河单调减弱，白昼和地表配色保持既有模型", () => {
+test("人工亮度线性叠加，暗星与银河单调减弱，非法亮度明确拒绝", () => {
   const moon = { elevation: -30, illuminatedFraction: 0 };
   const dark = skyAppearance(-30, moon);
   const city = skyAppearance(-30, moon, 6.5);
@@ -78,11 +77,6 @@ test("人工亮度线性叠加，暗星与银河单调减弱，白昼和地表�
     before = next;
   }
   assert.equal(starOpacity({ id: "galactic-center", magnitude: 0 }, city), 1);
-  const sun = { elevation: -30, azimuth: 200 };
-  const base = environmentForSky(sun, moon), polluted = environmentForSky(sun, moon, 6.5);
-  assert.notDeepEqual(polluted.sky, base.sky);
-  for (const key of ["ground", "water", "landcover", "shading"]) assert.deepEqual(polluted[key], base[key]);
-  assert.deepEqual(environmentForSky({ ...sun, elevation: 20 }, moon, 333), environmentForSky({ ...sun, elevation: 20 }, moon));
   assert.throws(() => skyAppearance(-30, moon, -1)); assert.throws(() => skyAppearance(-30, moon, NaN));
 });
 

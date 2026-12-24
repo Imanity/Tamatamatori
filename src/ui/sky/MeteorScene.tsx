@@ -9,12 +9,10 @@ import type { ModuleLoad } from "../common/lazy-module";
 import { ModuleStatus } from "../common/ModuleStatus";
 import type { MeteorModule } from "./layer-modules";
 import { skyPointView } from "../../domain/sky/sky-frame";
-import type { SkyVisibility } from "../../domain/sky/sky-frame";
-import { celestialPlanKey, occlusionText, skyLabelKey } from "../../domain/core/visibility";
-import type { Occlusion } from "../../domain/core/visibility";
+import { occlusionOf, occlusionText } from "../../domain/core/visibility";
+import type { Horizon } from "../../domain/core/visibility";
 import { apparentElevation } from "../../domain/core/refraction";
 
-type View = ShootingPlan & { azimuth: number; pitch: number };
 export interface MeteorPollution {
   /** Light pollution used by the estimate, mcd/m²; 0 for the natural sky. */
   artificialMcd: number;
@@ -40,7 +38,7 @@ function darkRange(dark: { from: number; to: number }, timeZone: string) {
 }
 
 /** The meteor layer; `load` is the meteor module (layer-modules.ts), read when the layer is first turned on. */
-export function useMeteorScene(plan: ShootingPlan, view: View, pollution: MeteorPollution, load: ModuleLoad<MeteorModule>) {
+export function useMeteorScene(plan: ShootingPlan, pollution: MeteorPollution, load: ModuleLoad<MeteorModule>) {
   const on = !!plan.layers.meteors, density = on && !!plan.layers.meteorDensity;
   const model = load.module;
   const actives = useMemo(() => {
@@ -52,31 +50,26 @@ export function useMeteorScene(plan: ShootingPlan, view: View, pollution: Meteor
   const estimate = useMemo(() => {
     if (!density || !model || actives.error) return null;
     try {
-      const value = model.meteorEstimate(view, pollution.artificialMcd);
-      return { ...value, thinning: model.meteorSample(view, pollution.artificialMcd).thinning };
+      return { ...model.meteorEstimate(plan, pollution.artificialMcd), ...model.meteorSample(plan, pollution.artificialMcd) };
     } catch { return null; }
-  }, [density, model, actives.error, plan.latitude, plan.longitude, plan.instant, view.azimuth, view.pitch,
+  }, [density, model, actives.error, plan.latitude, plan.longitude, plan.instant, plan.azimuth, plan.pitch,
     plan.focalLength, sensorKey(plan), plan.aspectRatio, plan.orientation, pollution.artificialMcd]);
-  return { on, density, actives: actives.list, error: actives.error, estimate, pollution, load };
+  const drawn = useMemo(() => estimate ? { streaks: estimate.streaks, showers: actives.list } : undefined, [estimate, actives]);
+  return { on, density, actives: actives.list, error: actives.error, estimate, drawn, pollution, load };
 }
 type MeteorScene = ReturnType<typeof useMeteorScene>;
 
-function radiantState(plan: ShootingPlan, visibility: SkyVisibility, active: ActiveShower) {
-  const planCurrent = visibility.planKey === celestialPlanKey(plan);
-  const view = planCurrent && visibility.view ? { ...plan, ...visibility.view } : plan;
-  const projected = skyPointView(view, active.point);
-  const occlusion: Occlusion = planCurrent && (visibility.message || visibility.occlusionUnavailable) ? "error"
-    : planCurrent && visibility.ready ? visibility.states[active.point.id] ?? "waiting" : "waiting";
-  const label = visibility.labelKey === skyLabelKey(plan) && !visibility.message ? visibility.labelStates?.[active.point.id] : occlusion;
-  return { ...projected, occlusion, label };
+function radiantState(plan: ShootingPlan, horizon: Horizon, active: ActiveShower) {
+  const projected = skyPointView(plan, active.point);
+  return { ...projected, occlusion: occlusionOf(horizon, plan, projected.ray) };
 }
 
 /** Radiant names; hidden behind terrain like other sky labels. */
-export function MeteorLabels({ plan, scene, visibility }: { plan: ShootingPlan; scene: MeteorScene; visibility: SkyVisibility }) {
+export function MeteorLabels({ plan, scene, horizon }: { plan: ShootingPlan; scene: MeteorScene; horizon: Horizon }) {
   if (!scene.on) return null;
   return scene.actives.map((active) => {
-    const state = radiantState(plan, visibility, active);
-    if (state.state !== "画面内" || state.label !== "clear" || !state.pixel) return null;
+    const state = radiantState(plan, horizon, active);
+    if (state.state !== "画面内" || state.occlusion !== "clear" || !state.pixel) return null;
     return (
       <span key={active.shower.code} className="sky-label meteor-label" data-meteor-label={active.shower.code}
         style={{ left: `${(state.pixel.x + 1) * 50}%`, top: `calc(${(state.pixel.y + 1) * 50}% - 12px)` }}>
@@ -93,8 +86,8 @@ export function meteorFact(scene: MeteorScene) {
     : "流星示意 · 当晚无暗夜";
 }
 
-export function MeteorReadout({ plan, scene, visibility, update }: {
-  plan: ShootingPlan; scene: MeteorScene; visibility: SkyVisibility; update: (patch: Partial<ShootingPlan>) => void;
+export function MeteorReadout({ plan, scene, horizon, update }: {
+  plan: ShootingPlan; scene: MeteorScene; horizon: Horizon; update: (patch: Partial<ShootingPlan>) => void;
 }) {
   const estimate = scene.estimate;
   const estimable = scene.actives.some((active) => active.zhr !== null && active.zhr > 0);
@@ -125,8 +118,8 @@ export function MeteorReadout({ plan, scene, visibility, update }: {
       {scene.error && <p className="celestial-error" role="status">{t(scene.error)}</p>}
       {scene.on && scene.load.module && !scene.error && !scene.actives.length && <p className="info-empty">{t("拍摄日期没有工作表中的流星雨处于活动期")}</p>}
       {scene.actives.map((active) => {
-        const state = radiantState(plan, visibility, active);
-        const elevation = apparentElevation(active.point.elevation, plan.refraction);
+        const state = radiantState(plan, horizon, active);
+        const elevation = apparentElevation(active.point.elevation, plan);
         const days = active.daysFromMaximum;
         return (
           <div key={active.shower.code} className="celestial-row meteor-row" data-meteor-status={active.shower.code}>

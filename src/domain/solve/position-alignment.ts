@@ -1,7 +1,10 @@
 import { KM_PER_AU, Observer } from "astronomy-engine";
 import { degrees, direction, dot, topocentric } from "../core/ephemeris.ts";
 import { apparentElevation } from "../core/refraction.ts";
-import { ecefGeodetic, ellipsoidalRay, geodeticEcef } from "../core/geodesy.ts";
+import type { Air } from "../core/refraction.ts";
+import { airAt, bowHeight, groundDrop, sightRay } from "../core/sight.ts";
+import type { Eye } from "../core/sight.ts";
+import { ecefGeodetic, geodeticEcef } from "../core/geodesy.ts";
 import type { EllipsoidalPoint } from "../core/geodesy.ts";
 import { normalizeLongitude, signedAngle } from "../core/plan.ts";
 import type { ShootingPlan } from "../core/plan.ts";
@@ -14,10 +17,9 @@ import { astroBody, bodyLayer, DARK_SUN_ELEVATION, isFixedBody } from "../sky/sk
  * "Find the place" for a ground target and one time span: where must the
  * camera stand so that the Sun or Moon sits on the target's top? For each
  * minute the camera lies on the line from the target away from the body's
- * azimuth, at the distance where the straight (ellipsoidal) ray from the eye
- * to the top climbs at the body's apparent elevation. Heights are the DEM's
- * own numbers, as in the preview; the ray is geometric like the drawn terrain
- * and the body is apparent like the drawn disc.
+ * azimuth, at the distance where the sight line from the eye to the top
+ * climbs at the body's apparent elevation. Heights are the DEM's own numbers;
+ * the air bends the sight line and the body's light as in the preview.
  */
 
 export interface GroundTarget {
@@ -138,10 +140,10 @@ const SIGHT_STEP = 50;
 // The eye's own ground and the target's footprint are not obstructions.
 const NEAR_EYE = 20, NEAR_TARGET = 50, SIGHT_MARGIN = 0.5;
 
-/** Apparent direction of the body for an observer on the reference ellipsoid. */
-export function skyAt(body: AlignmentBody, time: number, latitude: number, longitude: number, refraction: ShootingPlan["refraction"]) {
+/** Direction of the body for an observer on the reference ellipsoid; without `air`, where it geometrically is. */
+export function skyAt(body: AlignmentBody, time: number, latitude: number, longitude: number, air?: Air) {
   const { horizon } = topocentric(astroBody(body), new Date(time), new Observer(latitude, longitude, 0));
-  return { azimuth: horizon.azimuth, elevation: apparentElevation(horizon.altitude, refraction) };
+  return { azimuth: horizon.azimuth, elevation: apparentElevation(horizon.altitude, air) };
 }
 
 // The local horizon tilts by about 0.27° over 30 km, so a camera far from the
@@ -154,11 +156,11 @@ export function bodyTrack(input: PositionInput): SkySample[] {
   const samples: SkySample[] = [];
   const lowest = targetElevationRange[0] - HORIZON_MARGIN * (input.maxDistance / 30_000);
   for (let time = Math.ceil(input.start / 60_000) * 60_000; time < input.end; time += 60_000) {
-    const sky = skyAt(input.body, time, input.target.latitude, input.target.longitude, input.refraction);
+    const sky = skyAt(input.body, time, input.target.latitude, input.target.longitude, { refraction: input.refraction });
     if (sky.elevation < lowest) continue;
     // A fixed body is only looked for in a dark enough sky.
     // (The geometric Sun elevation; Date-based, so the worker needs no Temporal.)
-    if (isFixedBody(input.body) && skyAt("sun", time, input.target.latitude, input.target.longitude, "none").elevation > DARK_SUN_ELEVATION) continue;
+    if (isFixedBody(input.body) && skyAt("sun", time, input.target.latitude, input.target.longitude).elevation > DARK_SUN_ELEVATION) continue;
     samples.push({ time, ...sky });
   }
   return samples;
@@ -180,14 +182,15 @@ function enu(latitude: number, longitude: number) {
  * (and, for the Moon, parallax). Observers sit on the ellipsoid like the
  * preview's; one ephemeris call serves the whole minute.
  */
-export function skyField(body: AlignmentBody, time: number, origin: { latitude: number; longitude: number }, refraction: ShootingPlan["refraction"]) {
+export function skyField(body: AlignmentBody, time: number, origin: { latitude: number; longitude: number }) {
   const { equator, horizon } = topocentric(astroBody(body), new Date(time), new Observer(origin.latitude, origin.longitude, 0));
   const range = equator.dist * KM_PER_AU * 1000;
   const [e, n, u] = direction(horizon.azimuth, horizon.altitude);
   const basis = enu(origin.latitude, origin.longitude);
   const base = geodeticEcef({ ...origin, ellipsoidalHeight: 0 });
   const position = [0, 1, 2].map((axis) => base[axis] + range * (e * basis.east[axis] + n * basis.north[axis] + u * basis.up[axis]));
-  return (latitude: number, longitude: number) => {
+  return (eye: Eye) => {
+    const { latitude, longitude } = eye;
     const at = geodeticEcef({ latitude, longitude, ellipsoidalHeight: 0 }), local = enu(latitude, longitude);
     const v = [position[0] - at[0], position[1] - at[1], position[2] - at[2]];
     const east = v[0] * local.east[0] + v[1] * local.east[1];
@@ -195,7 +198,7 @@ export function skyField(body: AlignmentBody, time: number, origin: { latitude: 
     const up = v[0] * local.up[0] + v[1] * local.up[1] + v[2] * local.up[2];
     return {
       azimuth: ((Math.atan2(east, north) / degrees) % 360 + 360) % 360,
-      elevation: apparentElevation(Math.atan2(up, Math.hypot(east, north)) / degrees, refraction),
+      elevation: apparentElevation(Math.atan2(up, Math.hypot(east, north)) / degrees, airAt(eye)),
     };
   };
 }
@@ -219,8 +222,8 @@ export function corridor(input: PositionInput, track: readonly SkySample[], spac
   return points;
 }
 
-export const toRay = (eye: EllipsoidalPoint, top: EllipsoidalPoint) => {
-  const ray = ellipsoidalRay(eye, top);
+export const toRay = (eye: Eye, top: EllipsoidalPoint) => {
+  const ray = sightRay(eye, top);
   const length = Math.hypot(...ray);
   return {
     ray,
@@ -229,8 +232,8 @@ export const toRay = (eye: EllipsoidalPoint, top: EllipsoidalPoint) => {
   };
 };
 
-/** Whether the straight line from the eye to the top passes above the DEM ground. */
-export function lineOfSight(eye: EllipsoidalPoint, top: EllipsoidalPoint, sampler: GroundSampler, step = SIGHT_STEP) {
+/** Whether the sight line from the eye to the top passes above the DEM ground. */
+export function lineOfSight(eye: Eye, top: EllipsoidalPoint, sampler: GroundSampler, step = SIGHT_STEP) {
   const from = geodeticEcef(eye), to = geodeticEcef(top);
   const length = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
   const count = Math.max(2, Math.ceil(length / step));
@@ -240,12 +243,12 @@ export function lineOfSight(eye: EllipsoidalPoint, top: EllipsoidalPoint, sample
     const share = index / count;
     const point = ecefGeodetic([from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share, from[2] + (to[2] - from[2]) * share]);
     const ground = sampler(point.latitude, point.longitude);
-    const distance = share * length;
-    profile.push({ distance, ground, sight: point.ellipsoidalHeight });
+    const distance = share * length, height = point.ellipsoidalHeight + bowHeight(eye.refraction, distance, length);
+    profile.push({ distance, ground, sight: height });
     if (distance < NEAR_EYE || length - distance < NEAR_TARGET) continue;
     if (ground === null) {
       if (sight === "clear") sight = "unknown";
-    } else if (ground > point.ellipsoidalHeight + SIGHT_MARGIN && sight !== "blocked") {
+    } else if (ground > height + SIGHT_MARGIN && sight !== "blocked") {
       sight = "blocked";
       blockedAt = distance;
     }
@@ -279,7 +282,7 @@ export function highestNear(center: { latitude: number; longitude: number }, rad
   return best ? { latitude: best.latitude, longitude: best.longitude, ground: best.ground, offset: Math.hypot(best.east, best.north) } : null;
 }
 
-const skylines = new WeakMap<GroundSampler, Map<string, ((eye: EllipsoidalPoint) => SkylinePoint) | null>>();
+const skylines = new WeakMap<GroundSampler, Map<string, ((eye: Eye) => SkylinePoint) | null>>();
 /**
  * The summit platform of the skyline counts this far (metres of height) below
  * its highest point, as in the field comparison (alignment-validation.md).
@@ -358,8 +361,8 @@ export function skylineTop(target: GroundTarget, sampler: GroundSampler) {
     const step = Math.log(1.1), lowest = Math.ceil(Math.log((radius + 250) / 1000) / step);
     return 1000 * 1.1 ** Math.max(lowest, Math.round(Math.log(distance / 1000) / step));
   };
-  const angle = (eye: EllipsoidalPoint, point: SkylinePoint) => toRay(eye, point).elevation;
-  const result = samples.length ? (eye: EllipsoidalPoint) => {
+  const angle = (eye: Eye, point: SkylinePoint) => toRay(eye, point).elevation;
+  const result = samples.length ? (eye: Eye) => {
     const east = (eye.longitude - target.longitude) * across, north = (eye.latitude - target.latitude) * METRES_PER_DEGREE;
     const distance = Math.hypot(east, north);
     if (distance < radius + 300) return samples.reduce((best, point) => (angle(eye, point) > angle(eye, best) ? point : best));
@@ -367,13 +370,14 @@ export function skylineTop(target: GroundTarget, sampler: GroundSampler) {
     // Each group is one direction: its skyline point by the planar slope (with the Earth's curvature) and
     // where it is seen across the line of sight; the caller measures the aimed point exactly.
     const groups = fansOf(bin, referenceFor(distance));
+    const drop = groundDrop(eye.refraction);
     const slopes = new Float64Array(groups.length), picks: Candidate[] = new Array(groups.length);
     let highest = 0;
     for (let at = 0; at < groups.length; at++) {
       let best = -Infinity, pick = groups[at].candidates[0];
       for (const candidate of groups[at].candidates) {
         const length = distance - candidate.along;
-        const value = (candidate.point.ellipsoidalHeight - eye.ellipsoidalHeight) / length - length / (2 * EARTH);
+        const value = (candidate.point.ellipsoidalHeight - eye.ellipsoidalHeight) / length - length * drop;
         if (value > best) { best = value; pick = candidate; }
       }
       slopes[at] = best;
@@ -410,22 +414,22 @@ export function solvePositions(input: PositionInput, track: readonly SkySample[]
   const fixed = { latitude: input.target.latitude, longitude: input.target.longitude, ellipsoidalHeight: topHeight(input.target, targetGround) };
   const skyline = input.target.skyline ? skylineTop(input.target, sampler) : null;
   // The top this eye sees: the target point, or the highest point of the skyline toward it.
-  const topFor = (eye: EllipsoidalPoint): EllipsoidalPoint => (skyline ? skyline(eye) : fixed);
+  const topFor = (eye: Eye): EllipsoidalPoint => (skyline ? skyline(eye) : fixed);
   const want = (ray: { azimuth: number; elevation: number }) => wantedDirection(ray, input.frames);
   const minimum = input.minDistance ?? MIN_DISTANCE;
   const eyeAt = (bearing: number, distance: number) => {
     const point = travel(input.target, bearing, distance);
     const ground = sampler(point.latitude, point.longitude);
-    return ground === null ? null : { ...point, ground, eye: { ...point, ellipsoidalHeight: ground + input.cameraHeight } };
+    return ground === null ? null : { ...point, ground, eye: { ...point, ellipsoidalHeight: ground + input.cameraHeight, refraction: input.refraction } };
   };
   for (const sample of track) {
-    const sky = skyField(input.body, sample.time, input.target, input.refraction);
+    const sky = skyField(input.body, sample.time, input.target);
     // While solving one bracket the top is held fixed (for a skyline, the point last seen as its top).
     let held: EllipsoidalPoint = fixed;
     // Elevation where the body should be (from the top seen at a point of the line), minus the body's there.
     const offset = (bearing: number, distance: number) => {
       const eye = eyeAt(bearing, distance);
-      return eye ? want(toRay(eye.eye, held)).elevation - sky(eye.latitude, eye.longitude).elevation : null;
+      return eye ? want(toRay(eye.eye, held)).elevation - sky(eye.eye).elevation : null;
     };
     const root = (bearing: number, low: number, high: number) => {
       let a = low, b = high, fa = offset(bearing, a);
@@ -450,7 +454,7 @@ export function solvePositions(input: PositionInput, track: readonly SkySample[]
       const ray = toRay(eye.eye, skyline ? scanTop : fixed);
       angles.min = Math.min(angles.min, ray.elevation);
       angles.max = Math.max(angles.max, ray.elevation);
-      const value = want(ray).elevation - sky(eye.latitude, eye.longitude).elevation;
+      const value = want(ray).elevation - sky(eye.eye).elevation;
       if (previous !== null && Math.sign(value) !== Math.sign(previous) && value !== 0)
         brackets.push([distance - SCAN_STEP, distance]);
       previous = value;
@@ -472,7 +476,7 @@ export function solvePositions(input: PositionInput, track: readonly SkySample[]
         for (let pass = 0; pass < 6 && distance !== null; pass++) {
           const eye = eyeAt(bearing, distance);
           if (!eye) { distance = null; break; }
-          const turn = signedAngle(sky(eye.latitude, eye.longitude).azimuth - want(toRay(eye.eye, held)).azimuth);
+          const turn = signedAngle(sky(eye.eye).azimuth - want(toRay(eye.eye, held)).azimuth);
           if (Math.abs(turn) < 1e-7) break;
           bearing += turn;
           const from = distance;
@@ -493,7 +497,7 @@ export function solvePositions(input: PositionInput, track: readonly SkySample[]
       const eye = eyeAt(bearing, distance);
       if (!eye) continue;
       // The disc is drawn only above the camera's own sea-level horizon.
-      const wanted = skyAt(input.body, sample.time, eye.latitude, eye.longitude, input.refraction);
+      const wanted = skyAt(input.body, sample.time, eye.latitude, eye.longitude, airAt(eye.eye));
       if (wanted.elevation < targetElevationRange[0]) continue;
       const top = topFor(eye.eye);
       const seen = toRay(eye.eye, top);
@@ -564,7 +568,7 @@ export function findPositions(input: PositionInput, sampler: GroundSampler) {
 }
 
 /** The top an eye sees of a target: the point itself, or its skyline top. Null without terrain data. */
-export function topSeen(target: GroundTarget, eye: EllipsoidalPoint, sampler: GroundSampler): (EllipsoidalPoint & { offset?: number }) | null {
+export function topSeen(target: GroundTarget, eye: Eye, sampler: GroundSampler): (EllipsoidalPoint & { offset?: number }) | null {
   if (target.skyline) {
     const skyline = skylineTop(target, sampler);
     if (skyline) return skyline(eye);
@@ -574,10 +578,10 @@ export function topSeen(target: GroundTarget, eye: EllipsoidalPoint, sampler: Gr
 }
 
 /** Profile from a camera point to the target's top (its skyline top when aimed so), for the panel's chart. */
-export function positionProfile(input: Pick<PositionInput, "target" | "cameraHeight">, camera: { latitude: number; longitude: number }, sampler: GroundSampler) {
+export function positionProfile(input: Pick<PositionInput, "target" | "cameraHeight" | "refraction">, camera: { latitude: number; longitude: number }, sampler: GroundSampler) {
   const cameraGround = sampler(camera.latitude, camera.longitude);
   if (cameraGround === null) return null;
-  const eye = { ...camera, ellipsoidalHeight: cameraGround + input.cameraHeight };
+  const eye = { latitude: camera.latitude, longitude: camera.longitude, ellipsoidalHeight: cameraGround + input.cameraHeight, refraction: input.refraction };
   const top = topSeen(input.target, eye, sampler);
   return top ? lineOfSight(eye, top, sampler) : null;
 }

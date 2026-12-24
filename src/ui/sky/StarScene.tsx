@@ -4,13 +4,14 @@ import { Detail, where } from "../common/readout";
 import { compassDirection } from "../../domain/core/plan";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { milkyWayArch } from "../../domain/sky/milky-way-arch";
-import { emptySkyVisibility, skyPointView } from "../../domain/sky/sky-frame";
-import type { SkyPoint, SkyVisibility } from "../../domain/sky/sky-frame";
+import { skyPointView } from "../../domain/sky/sky-frame";
+import type { SkyPoint } from "../../domain/sky/sky-frame";
 import type { WeatherSample } from "../../domain/environment/weather";
-import { cloudOpacity, weatherClouds } from "../../domain/environment/weather-appearance";
+import { cloudTransmission } from "../../domain/environment/clouds";
 import { refractDirection } from "../../domain/core/refraction";
 import type { DeepSkyTarget } from "../../domain/sky/deep-sky";
-import { celestialPlanKey, skyLabelKey, occlusionText } from "../../domain/core/visibility";
+import { occlusionOf, occlusionText } from "../../domain/core/visibility";
+import type { PreviewReport } from "../../domain/core/preview-report";
 import {
   skyAppearance,
   starOpacity,
@@ -20,8 +21,7 @@ import { useLazyModule } from "../common/lazy-module";
 import { ModuleStatus } from "../common/ModuleStatus";
 import { starCatalogs } from "./star-catalog-source";
 
-export { emptySkyVisibility };
-export function useStarScene(plan: ShootingPlan, visibility: SkyVisibility, artificialMcd?: number, weather?: WeatherSample, renderView?: { azimuth: number; pitch: number }) {
+export function useStarScene(plan: ShootingPlan, report: PreviewReport, artificialMcd?: number, weather?: WeatherSample) {
   // The catalogues are read when a star layer is first turned on (docs/plan/lazy-loading.md).
   const starLayers = !!(plan.layers.stars || plan.layers.milkyWay || plan.layers.constellations || plan.layers.deepSky);
   const catalogLoad = useLazyModule(starCatalogs, starLayers);
@@ -64,14 +64,10 @@ export function useStarScene(plan: ShootingPlan, visibility: SkyVisibility, arti
     plan.layers.constellations,
     plan.layers.deepSky,
     plan.refraction,
+    plan.eyeElevation,
     artificialMcd,
     catalogs,
   ]);
-  const current = visibility.planKey === celestialPlanKey(plan),
-    view = { ...plan, ...((current && visibility.ready ? visibility.view : null) ?? renderView) };
-  const labelStates = visibility.labelKey === skyLabelKey(plan) && !visibility.message
-    ? visibility.labelStates : current && visibility.ready ? visibility.states : undefined;
-  const clouds = weather ? weatherClouds(weather, plan) : undefined;
   const points = result.model
     ? [
         ...(plan.layers.stars
@@ -80,33 +76,18 @@ export function useStarScene(plan: ShootingPlan, visibility: SkyVisibility, arti
         ...(plan.layers.milkyWay ? [result.model.core] : []),
       ]
     : [];
-  const project = (point: SkyPoint, reference = false) => {
+  const project = (point: SkyPoint, { reference = false, radius = 0 } = {}) => {
     const isDeep = point.id.startsWith("dso-");
-    const resource = visibility.deepSkyTargets?.[point.id] ?? visibility.deepSky;
     // Deep-sky points exist only once the catalogues are read.
-    const projected = isDeep && catalogs
-        ? catalogs.deepSkyView(view, point as DeepSkyTarget)
-        : skyPointView(view, point),
-      occlusion =
-        current &&
-        (visibility.message || visibility.occlusionUnavailable ||
-          (isDeep && resource?.phase === "error"))
-          ? "error"
-          : current &&
-              visibility.ready &&
-              (!isDeep || resource?.phase === "ready")
-            ? (visibility.states[point.id] ?? "waiting")
-            : "waiting";
+    const projected = isDeep && catalogs ? catalogs.deepSkyView(plan, point as DeepSkyTarget) : skyPointView(plan, point);
+    const ray = refractDirection(point.direction, plan);
     const baseOpacity = reference ? 1 : isDeep ? (result.appearance?.galaxyStrength ?? 0)
       : result.appearance ? starOpacity(point, result.appearance) : 0;
-    const opacity = baseOpacity * (1 - cloudOpacity(refractDirection(point.direction, plan.refraction), clouds));
+    const opacity = baseOpacity * cloudTransmission(weather, ray);
     return {
       point,
       ...projected,
-      occlusion,
-      resource,
-      labelBodyOcclusion: !isDeep || resource?.phase === "ready" ? labelStates?.[point.id] ?? "waiting" : "waiting",
-      labelOcclusion: labelStates?.[isDeep ? `${point.id}:label` : point.id] ?? "waiting",
+      occlusion: occlusionOf(report.horizon, plan, ray, radius),
       partialFrame: "partialFrame" in projected && projected.partialFrame,
       opacity,
       cloudHidden: baseOpacity >= STAR_LABEL_ALPHA && opacity < STAR_LABEL_ALPHA,
@@ -115,21 +96,14 @@ export function useStarScene(plan: ShootingPlan, visibility: SkyVisibility, arti
   return {
     catalogs: catalogLoad,
     appearance: result.appearance,
-    milkyWay: !plan.layers.milkyWay
-      ? { phase: "off" as const }
-      : current && visibility.milkyWay
-        ? visibility.milkyWay
-        : { phase: "loading" as const },
-    deepSky: !plan.layers.deepSky
-      ? { phase: "off" as const }
-      : current && visibility.deepSky
-        ? visibility.deepSky
-        : { phase: "loading" as const },
-    error: result.error || (current ? (visibility.message ?? "") : ""),
+    milkyWay: report.milkyWay,
+    deepSky: report.deepSky,
+    error: result.error,
     targets: points.map((point) => project(point)),
-    figures: result.figures.map((point) => project(point, true)),
+    figures: result.figures.map((point) => project(point, { reference: true })),
+    // The disc of the same area as the outline.
     deep: result.deep.map((point) => ({
-      ...project(point),
+      ...project(point, { radius: Math.sqrt(point.entry.majorArcmin * point.entry.minorArcmin) / 120 }),
       entry: point.entry,
     })),
   };
@@ -146,72 +120,23 @@ function useDelayedLoading(phase: string) {
   return phase === "loading" && delayed;
 }
 
-export function StarLabels({ scene }: { scene: Scene }) {
-  const galaxyLoading = useDelayedLoading(scene.milkyWay.phase);
-  const deepLoading = useDelayedLoading(scene.deepSky.phase);
-  const placed: { x: number; y: number }[] = [];
-  const placedFigures: { x: number; y: number }[] = [];
+/** Loading and failures of the sky images, over the frame. */
+export function SkyFeedback({ milkyWay, deepSky }: Pick<PreviewReport, "milkyWay" | "deepSky">) {
+  const galaxyLoading = useDelayedLoading(milkyWay.phase);
+  const deepLoading = useDelayedLoading(deepSky.phase);
   return (
-    <>
-      <div className="sky-feedback-stack">
-        {(galaxyLoading ||
-          scene.milkyWay.phase === "error") && (
-          <p className="sky-texture-feedback" role="status">
-            {t(scene.milkyWay.phase === "error"
-              ? scene.milkyWay.message
-              : "正在加载银河细节…")}
-          </p>
-        )}
-        {(deepLoading ||
-          scene.deepSky.phase === "error") && (
-          <p className="deep-sky-feedback" role="status">
-            {t(scene.deepSky.phase === "error"
-              ? scene.deepSky.message
-              : "正在加载深空轮廓…")}
-          </p>
-        )}
-      </div>
-      {[...scene.targets, ...scene.figures, ...scene.deep].map(
-        ({ point, pixel, state, labelOcclusion, labelBodyOcclusion, opacity }) => {
-          const figure = point.id.startsWith("constellation-"),
-            occupied = figure ? placedFigures : placed;
-          if (
-            !pixel ||
-            state !== "画面内" ||
-            labelOcclusion !== "clear" ||
-            (labelBodyOcclusion !== "clear" && labelBodyOcclusion !== "partial") ||
-            Math.abs(pixel.x) > 1 ||
-            Math.abs(pixel.y) > 1 ||
-            opacity < STAR_LABEL_ALPHA ||
-            occupied.some(
-              (p) =>
-                Math.abs(p.x - pixel.x) < 0.18 && Math.abs(p.y - pixel.y) < 0.1,
-            )
-          )
-            return null;
-          occupied.push(pixel);
-          return (
-            <span
-              className={`sky-label ${point.id === "galactic-center" ? "sky-core-label" : ""} ${figure ? "constellation-label" : ""}`}
-              key={point.id}
-              data-sky-label={point.name}
-              data-dso-label={
-                point.id.startsWith("dso-") ? point.name : undefined
-              }
-              data-constellation-label={figure ? point.name : undefined}
-              style={{
-                opacity: Math.min(1, opacity / 0.35),
-                left: `clamp(50px, ${(pixel.x + 1) * 50}%, calc(100% - 50px))`,
-                top: `clamp(22px, calc(${(pixel.y + 1) * 50}% + ${figure ? 18 : -12}px), calc(100% - 20px))`,
-              }}
-            >
-              {t(point.name)}
-              {point.id === "galactic-center" && <small>{t("方向参考")}</small>}
-            </span>
-          );
-        },
+    <div className="sky-feedback-stack">
+      {(galaxyLoading || milkyWay.phase === "error") && (
+        <p className="sky-texture-feedback" role="status">
+          {t(milkyWay.phase === "error" ? milkyWay.message : "正在加载银河细节…")}
+        </p>
       )}
-    </>
+      {(deepLoading || deepSky.phase === "error") && (
+        <p className="deep-sky-feedback" role="status">
+          {t(deepSky.phase === "error" ? deepSky.message : "正在加载深空影像…")}
+        </p>
+      )}
+    </div>
   );
 }
 export function StarReadout({
@@ -231,7 +156,7 @@ export function StarReadout({
   // The arch needs no catalogue: only the sky frame (docs/plan/review.md §6).
   const arch = galaxy && plan.layers.milkyWay ? milkyWayArch(plan) : null;
   const deepRows = (targets: Scene["deep"]) =>
-    targets.map(({ point, entry, state, occlusion, partialFrame, opacity, cloudHidden, resource }) => (
+    targets.map(({ point, entry, state, occlusion, partialFrame, opacity, cloudHidden }) => (
                 <div
                   className="celestial-row"
                   key={point.id}
@@ -245,10 +170,8 @@ export function StarReadout({
                   </span>
                   <span>
                     {t(state === "画面内"
-                      ? resource?.phase === "error" ? "深空轮廓加载失败"
-                        : resource?.phase === "loading" ? "正在加载影像"
-                        : occlusion === "clear" && opacity < STAR_LABEL_ALPHA
-                        ? cloudHidden ? "云层遮蔽" : "天空较亮 · 轮廓隐藏"
+                      ? occlusion === "clear" && opacity < STAR_LABEL_ALPHA
+                        ? cloudHidden ? "云层遮蔽" : "天空较亮 · 难以拍到"
                         : `${partialFrame ? "部分入画 · " : ""}${occlusionText(occlusion,plan)}`
                       : state)}
                   </span>
@@ -321,7 +244,7 @@ export function StarReadout({
                   : occlusion !== "clear"
                     ? occlusionText(occlusion,plan)
                     : opacity < STAR_LABEL_ALPHA
-                      ? cloudHidden ? "云层遮蔽" : "天空较亮 · 星点隐藏"
+                      ? cloudHidden ? "云层遮蔽" : "天空较亮 · 难以看到"
                       : occlusionText(occlusion,plan))}
               </span>
               <span>

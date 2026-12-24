@@ -19,6 +19,7 @@ import type { CompositionState } from "./useComposition";
 /** Wind and terrain notes shared by results: a coarser terrain read for a wide search. */
 function CoarseNote({ sampler, latitude }: { sampler: LoadedSampler | null | undefined; latitude: number }) {
   if (!sampler?.zoom) return null;
+  if (sampler.raised === null) return <p className="alignment-hint">{t("没有读到山峰的实测海拔，山顶按地形数据计算，尖峰可能偏低几十米。")}</p>;
   const coarsest = Math.min(...(sampler.zooms ?? [sampler.zoom]));
   if (sampler.zoom < TERRAIN_ZOOM) return <p className="alignment-hint">{t("范围较大，地形按约 ")}{t(Math.round(tilePixel(sampler.zoom, latitude)))}{t(" m 像元读取。")}</p>;
   if (coarsest < TERRAIN_ZOOM) return <p className="alignment-hint">{t("离地面目标 30 km 外的地形按约 ")}{t(Math.round(tilePixel(coarsest, latitude)))}{t(" m 像元读取。")}</p>;
@@ -79,11 +80,11 @@ export function ResultsSection({ state, plan, occlusion, check }: {
   const profile = useMemo(() => {
     if (!ground || !run?.sampler || !current?.points) return null;
     try {
-      return positionProfile({ target: groundTarget(ground), cameraHeight: plan.cameraHeight }, plan, run.sampler);
+      return positionProfile({ target: groundTarget(ground), cameraHeight: plan.cameraHeight, refraction: plan.refraction }, plan, run.sampler);
     } catch {
       return null;
     }
-  }, [ground, run?.sampler, current, plan.latitude, plan.longitude, plan.cameraHeight]);
+  }, [ground, run?.sampler, current, plan.latitude, plan.longitude, plan.cameraHeight, plan.refraction]);
   if (!run) return null;
   const done = run.phase === "done";
   const minutes = new Set(run.items.flatMap((item) => (item.points ? item.points.map((point) => point.time) : [item.best]))).size;

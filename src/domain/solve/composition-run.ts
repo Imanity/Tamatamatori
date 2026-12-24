@@ -25,8 +25,11 @@ import type { ElevationTile } from "../core/terrain.ts";
  */
 
 /** Terrain tiles under points, as the solvers sample them. */
-/** `zoom`: the finest zoom read; `zooms`: all of them (finer near the ground target in a wide search). */
-export type LoadedSampler = GroundSampler & { zoom?: number; zooms?: number[]; tiles?: ReadonlyMap<string, ElevationTile>; bounds?: number[] };
+/**
+ * `zoom`: the finest zoom read; `zooms`: all of them (finer near the ground target in a wide search);
+ * `raised`: summits raised to their surveyed elevation, null when those could not be read.
+ */
+export type LoadedSampler = GroundSampler & { zoom?: number; zooms?: number[]; raised?: number | null; tiles?: ReadonlyMap<string, ElevationTile>; bounds?: number[] };
 export interface RangeDay {
   day: string;
   start: number;
@@ -42,9 +45,11 @@ export interface RangeHooks {
 export type SolveDays = (input: RangeInput, days: RangeDay[], signal: AbortSignal, hooks: RangeHooks) => Promise<LoadedSampler>;
 
 export interface RunEnvironment {
-  /** Terrain under the points; `progress` reports tiles read. */
-  /** `focus`: the ground target, near which a wide read keeps the finer terrain. */
-  terrain: (points: { latitude: number; longitude: number }[], signal: AbortSignal, progress?: (done: number, total: number) => void, focus?: { latitude: number; longitude: number }) => Promise<LoadedSampler>;
+  /**
+   * Terrain under the points; `progress` reports tiles read. `focus`: the ground target, near which a
+   * wide read keeps the finer terrain. `targets`: ground targets whose summits stand at their surveyed elevation.
+   */
+  terrain: (points: { latitude: number; longitude: number }[], signal: AbortSignal, progress?: (done: number, total: number) => void, focus?: { latitude: number; longitude: number }, targets?: readonly { latitude: number; longitude: number }[]) => Promise<LoadedSampler>;
   /** Artificial zenith brightness at a place, or null where the atlas has none. */
   lightPollution: (place: { latitude: number; longitude: number }, signal: AbortSignal) => Promise<{ artificialMcd: number } | null>;
   /** The camera line's days; the main thread when absent (the panel passes its worker). */
@@ -131,8 +136,9 @@ export async function runComposition(strategy: Strategy, composition: Compositio
     env.report?.(patch);
   };
   const lens = lensOf(plan);
+  const grounds = composition.targets.filter((target) => target.kind === "ground");
   const terrain = (points: { latitude: number; longitude: number }[], label = "读取地形", focus?: { latitude: number; longitude: number }) =>
-    env.terrain(points, signal, (done, total) => report({ stage: `${label} ${done}/${total} 块…` }), focus);
+    env.terrain(points, signal, (done, total) => report({ stage: `${label} ${done}/${total} 块…` }), focus, grounds);
 
   /** The cameras' light pollution for 星空可见性, read per ~1 km cell. */
   const pollutionAt = async (places: readonly { latitude: number; longitude: number }[]) => {
@@ -174,7 +180,7 @@ export async function runComposition(strategy: Strategy, composition: Compositio
     const rings = [{ ...center, radius: maxDistance }, ...(minDistance > MIN_DISTANCE ? [{ ...center, radius: minDistance }] : [])];
     const input: GroundPairInput = {
       first: groundTarget(first), firstFrame: ndc(first.frame), second: groundTarget(second), secondFrame: ndc(second.frame),
-      tolerance: second.tolerance, lens, cameraHeight: plan.cameraHeight, center, minDistance, maxDistance,
+      tolerance: second.tolerance, lens, cameraHeight: plan.cameraHeight, refraction: plan.refraction, center, minDistance, maxDistance,
     };
     // The terrain over the whole range, and around each ground point.
     const area = [center, ...Array.from({ length: 24 }, (_, index) => [0.25, 0.5, 0.75, 1].map((share) => travel(center, index * 15, maxDistance * share))).flat()];
@@ -262,7 +268,7 @@ export async function runComposition(strategy: Strategy, composition: Compositio
     const collected: RangePoint[] = [];
     // The target's own ground first: the altitude pre-filter then allows cameras far below a summit.
     report({ stage: "读取地形中…" });
-    const near = await env.terrain([target, ...around], signal);
+    const near = await env.terrain([target, ...around], signal, undefined, undefined, grounds);
     if (signal.aborted) return;
     // For a skyline target, its highest point bounds what any camera can see.
     const own = target.skyline ? highestNear(target, target.skyline, near)?.ground ?? null : near(target.latitude, target.longitude);
@@ -303,7 +309,7 @@ export async function runComposition(strategy: Strategy, composition: Compositio
     let artificial: ((place: { latitude: number; longitude: number }) => number | null) | undefined;
     if (darkSky(composition)) {
       report({ stage: "读取光污染…" });
-      const night = points.filter((point) => point.sight !== "blocked" && skyAt("sun", point.time, point.latitude, point.longitude, "none").elevation < -17.5);
+      const night = points.filter((point) => point.sight !== "blocked" && skyAt("sun", point.time, point.latitude, point.longitude).elevation < -17.5);
       artificial = await pollutionAt(night);
       if (signal.aborted) return;
     }
@@ -341,7 +347,7 @@ export async function runComposition(strategy: Strategy, composition: Compositio
       const ground = strategy.ground;
       const target: GroundTarget = groundTarget(ground);
       const cameraGround = sampler(camera.latitude, camera.longitude);
-      const eye = cameraGround === null ? null : { ...camera, ellipsoidalHeight: cameraGround + plan.cameraHeight };
+      const eye = cameraGround === null ? null : { ...camera, ellipsoidalHeight: cameraGround + plan.cameraHeight, refraction: plan.refraction };
       const top = eye && topSeen(target, eye, sampler);
       if (!eye || !top) throw new Error("机位或地面目标处没有地形数据。");
       aim = groundAim(ground, lens, toRay(eye, top));
@@ -351,7 +357,8 @@ export async function runComposition(strategy: Strategy, composition: Compositio
     if (!aim) throw new Error("缺少朝向");
     const sky = strategy.sky;
     const mark = windowMark(sky, lens, aim);
-    const input: AlignmentInput = { latitude: camera.latitude, longitude: camera.longitude, refraction: plan.refraction, target: { body: sky.body, ...mark }, tolerance: toleranceDiameters(sky, lens) };
+    const cameraGround = sampler?.(camera.latitude, camera.longitude) ?? null;
+    const input: AlignmentInput = { latitude: camera.latitude, longitude: camera.longitude, refraction: plan.refraction, eyeElevation: cameraGround === null ? null : cameraGround + plan.cameraHeight, target: { body: sky.body, ...mark }, tolerance: toleranceDiameters(sky, lens) };
     const night = nightSearch(composition, strategy);
     const span = searchRange(composition.time, plan.timeZone, night);
     const scans: AlignmentScan[] = [];
@@ -365,7 +372,6 @@ export async function runComposition(strategy: Strategy, composition: Compositio
     const vertical = fieldOfView(lens).vertical;
     const artificial = darkSky(composition) ? (await pollutionAt([camera]))(camera) : undefined;
     let filtered = 0, missing = 0, extraMissed = 0;
-    const cameraGround = sampler?.(camera.latitude, camera.longitude) ?? null;
     const items = result.alignments.flatMap((found) => {
       const best = Date.parse(found.instant);
       const verdict = filterResult(composition.filters, conditionsAt(best, camera.latitude, camera.longitude), artificial);
@@ -414,7 +420,7 @@ export async function runComposition(strategy: Strategy, composition: Compositio
         else missing++;
         return [];
       }
-      const aim = aimAt(lens, skyAt(strategy.first.body, window.best, camera.latitude, camera.longitude, plan.refraction), ndc(strategy.first.frame));
+      const aim = aimAt(lens, skyAt(strategy.first.body, window.best, camera.latitude, camera.longitude, { refraction: plan.refraction }), ndc(strategy.first.frame));
       return [windowItem(window, camera, aim, shootingDay(window.best, plan.timeZone, night))];
     });
     const note = items.length ? "" : filtered + missing ? `有 ${filtered + missing} 次到达相对位置，但都不满足筛选条件${missing ? `（其中 ${missing} 次缺少光污染数据）` : ""}。`

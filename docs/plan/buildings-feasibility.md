@@ -46,7 +46,7 @@ OSM 与 Overture 建筑主题采用 ODbL；不能把 Overture 其他主题的许
 
 以下为结合仓库代码的工程判断，具体路径待小规模原型验证。
 
-当前预览通过 WGS84 → 局部 ENU 计算地形，使用真实摄影相机与对数片元深度。已安装的 SDK 桥接只覆盖地形，不覆盖建筑。当前 `fill_extrusion` 顶点仍使用 MapLibre 的原投影，片元也没有摄影对数深度，因此不能只往 `terrainStyle` 增加普通 `fill-extrusion` 图层作为完成接入。[现有摄影投影](../architecture/terrain-perspective.md)
+当前预览通过 WGS84 → 局部 ENU 计算地形，使用真实摄影相机与对数片元深度。已安装的 SDK 桥接只覆盖地形，不覆盖建筑。当前 `fill_extrusion` 顶点仍使用 MapLibre 的原投影，片元也没有摄影对数深度，因此不能只往 `terrainStyle` 增加普通 `fill-extrusion` 图层作为完成接入。[现有摄影投影](../architecture/preview.md)
 
 可比较两种局部方案：扩展固定 SDK 的建筑顶点、片元及深度绘制桥接；或解码有限范围建筑瓦片，生成网格，通过公开 custom layer 绘制。前者可复用瓦片管理，需继续核验源码/ESM 签名、安装幂等和原地图不受影响；后者更便于精细地标共用摄影坐标，但要自行处理获取范围、三角化、分部、瓦片边缘及缓存。评估阶段不预先定案或新增通用框架。
 

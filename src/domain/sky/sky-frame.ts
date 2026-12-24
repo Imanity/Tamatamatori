@@ -23,7 +23,6 @@ import {
 import type { Vector3 } from "../core/ephemeris.ts";
 import { refractDirection } from "../core/refraction.ts";
 import { projectDirection } from "../core/celestial-projection.ts";
-import type { Occlusion } from "../core/visibility.ts";
 
 export interface SkyPoint {
   id: string;
@@ -34,26 +33,6 @@ export interface SkyPoint {
   magnitude: number;
   color: readonly [number, number, number];
 }
-export interface SkyVisibility {
-  occlusionUnavailable?: boolean;
-  planKey: string;
-  ready: boolean;
-  view: { azimuth: number; pitch: number } | null;
-  states: Record<string, Occlusion>;
-  labelKey?: string;
-  labelStates?: Record<string, Occlusion>;
-  message?: string;
-  orbitKey?: string;
-  milkyWay?: { phase: "off" | "loading" | "ready" | "error"; message?: string };
-  deepSky?: { phase: "off" | "loading" | "ready" | "error"; message?: string };
-  deepSkyTargets?: Record<string, { phase: "off" | "loading" | "ready" | "error"; message?: string }>;
-}
-export const emptySkyVisibility: SkyVisibility = {
-  planKey: "",
-  ready: false,
-  view: null,
-  states: {},
-};
 /** A catalogue star: id, RA (h), Dec (°), distance (pc), space velocity (pc/yr), magnitude, colour index. */
 export type Row = [
   number,
@@ -170,7 +149,7 @@ export function skyFrame(plan: Input) {
 }
 
 export function skyPointView(plan: ShootingPlan, point: SkyPoint) {
-  const ray = refractDirection(point.direction, plan.refraction),
+  const ray = refractDirection(point.direction, plan),
     pixel = projectDirection(plan, ray);
   const state =
     ray[2] <= 0

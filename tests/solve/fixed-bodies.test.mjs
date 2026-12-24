@@ -7,6 +7,7 @@ import { skyReference } from "../../src/domain/sky/starfield.ts";
 import { sunPosition } from "../../src/domain/core/ephemeris.ts";
 import { initialPlan } from "../../src/domain/core/plan.ts";
 import { parseSolve } from "../../src/domain/solve/solve.ts";
+import { standardAir } from "./air.mjs";
 
 const fuji = { latitude: 35.4172, longitude: 138.8729 };
 const angle = (a, b) => {
@@ -34,11 +35,11 @@ test("位置与预览一致：银心与亮星的方位、高度同 skyReference 
   for (const instant of ["2026-08-15T12:00:00Z", "2026-12-01T15:30:00Z"]) {
     const sky = skyReference({ ...fuji, instant });
     const time = Date.parse(instant);
-    const core = skyAt("galactic-center", time, fuji.latitude, fuji.longitude, "none");
+    const core = skyAt("galactic-center", time, fuji.latitude, fuji.longitude);
     assert.ok(angle(core, sky.core) < 0.005, `core ${angle(core, sky.core)}`);
     for (const id of ["hyg-32263", "hyg-90979", "hyg-11734", "hyg-80519", "hyg-97338"]) {
       const point = sky.points.find((item) => item.id === id);
-      const solved = skyAt(id, time, fuji.latitude, fuji.longitude, "none");
+      const solved = skyAt(id, time, fuji.latitude, fuji.longitude);
       assert.ok(angle(solved, point) < 0.02, `${id} ${angle(solved, point)}`);
     }
   }
@@ -46,7 +47,7 @@ test("位置与预览一致：银心与亮星的方位、高度同 skyReference 
 
 test("找时间：银心经过暗夜里的期望位置时给出该时刻，白天经过的被筛掉并计入天空条件", () => {
   const at = Date.parse("2026-08-15T12:00:00Z"); // 21:00 JST
-  const mark = skyAt("galactic-center", at, fuji.latitude, fuji.longitude, "standard");
+  const mark = skyAt("galactic-center", at, fuji.latitude, fuji.longitude, standardAir);
   assert.ok(mark.elevation > targetElevationRange[0]);
   const input = { ...fuji, refraction: "standard", target: { body: "galactic-center", ...mark }, tolerance: 0.25 };
   const result = solveAlignment(input, at - 3 * 86_400_000, at + 3 * 86_400_000);

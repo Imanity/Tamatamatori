@@ -1,6 +1,5 @@
 import { VectorTile, classifyRings } from "@mapbox/vector-tile";
 import { PbfReader } from "pbf";
-import { buildingHeights } from "../domain/buildings/buildings.ts";
 import { CHECK_TILE_LIMIT, CHECK_ZOOM } from "../domain/solve/feasibility.ts";
 import type { Area, Coordinate, Features, Footprint } from "../domain/solve/feasibility.ts";
 import { terrainTile } from "../domain/core/terrain.ts";
@@ -57,6 +56,13 @@ async function template(url: string, signal: AbortSignal) {
   if (!/^https?:/.test(value) || !["{x}", "{y}", "{z}"].every((key) => value.includes(key))) throw new Error("矢量瓦片地址无效");
   sources.set(url, { at: Date.now(), template: value });
   return value;
+}
+
+/** Height and base of a drawn building, m; null for those the map leaves out in 3D. */
+function buildingHeights(properties: Record<string, unknown>) {
+  const { hide_3d: hidden, render_height: height, render_min_height: base } = properties;
+  if (hidden === true || hidden === 1 || typeof height !== "number" || typeof base !== "number") return null;
+  return height > 0 && height <= 1500 && base >= 0 && base < height ? { height, base } : null;
 }
 
 /** Water polygons and building outlines of one tile, in latitude/longitude. */

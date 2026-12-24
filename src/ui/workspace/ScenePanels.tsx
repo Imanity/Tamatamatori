@@ -5,30 +5,27 @@ import { createPortal } from "react-dom";
 import { frameAspectRatio, fieldOfView } from "../../domain/core/plan";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { Icon } from "../common/Icon";
+import { Precipitation } from "../preview/Precipitation";
 import { TerrainScene } from "../preview/TerrainScene";
-import type { TerrainInfo } from "../preview/TerrainScene";
 import { InfoGroup } from "../common/InfoGroup";
 import type { InfoGroupId, InfoNavigation } from "../common/InfoGroup";
 import { solarPosition, daylightPhase } from "../../domain/sun-moon/solar";
 import { skyAppearanceLabel } from "../../domain/sky/sky-appearance";
 import {
-  CelestialDiscs,
-  CelestialPathLabels,
+  CelestialDirections,
   CelestialReadout,
   PathToggle,
   useCelestialScene,
 } from "../sky/CelestialScene";
-import { celestialPlanKey, emptyVisibility } from "../../domain/core/visibility";
-import type { RenderedCamera } from "../../render/scene/rendered-camera";
+import { emptyReport } from "../../domain/core/preview-report";
 import {
-  emptySkyVisibility,
-  StarLabels,
+  SkyFeedback,
   StarReadout,
   useStarScene,
 } from "../sky/StarScene";
 import { TargetSearchResults } from "../sky/TargetSearch";
 import { useOrbits } from "../sky/useOrbits";
-import { StationLabels, StationReadout, waitingStations } from "../sky/StationScene";
+import { StationReadout, waitingStations } from "../sky/StationScene";
 import { matchingStations } from "../../domain/stations/orbit-data";
 import { meteorModule, stationModule } from "../sky/layer-modules";
 import { useLazyModule } from "../common/lazy-module";
@@ -38,7 +35,7 @@ import { WeatherActions, weatherMessage } from "../environment/WeatherReadout";
 import { emptyBuildings, buildingKey } from "../../domain/buildings/buildings";
 import { BuildingReadout } from "../preview/BuildingReadout";
 import { MeteorLabels, MeteorReadout, meteorFact, useMeteorScene } from "../sky/MeteorScene";
-import { CometLabels, CometReadout, useCometScene } from "../sky/CometScene";
+import { CometReadout, useCometScene } from "../sky/CometScene";
 import { LunarEclipseReadout, SolarEclipseReadout, eclipseFact, moonInUmbra, useEclipses } from "../sky/EclipseReadout";
 import { TideReadout, tideFact } from "../environment/TideScene";
 import type { TideFeed } from "../environment/TideScene";
@@ -110,15 +107,11 @@ export function PreviewPanel({
   const viewfinder = useRef<HTMLDivElement>(null);
   const latestPlan = useRef(plan);
   latestPlan.current = plan;
-  const [terrainInfo, setTerrainInfo] = useState<TerrainInfo>({
-    ground: null,
-    actualHeight: null,
-    actualPitch: null,
-    adjusted: false,
-  });
+  const [report, setReport] = useState(emptyReport);
+  const { ground, horizon } = report;
   useEffect(() => {
-    onGroundChange?.(terrainInfo.ground);
-  }, [terrainInfo.ground, onGroundChange]);
+    onGroundChange?.(ground);
+  }, [ground, onGroundChange]);
   // Global information starts open; each layer group starts in step with its
   // layer and then follows the left switches (see App.toggleLayer).
   const [expanded, setExpanded] = useState<
@@ -182,11 +175,8 @@ export function PreviewPanel({
   };
   const [grid, setGrid] = useState(true);
   const { dragging, handlers: gestureHandlers } = usePreviewGestures(plan, update, latestPlan, viewfinder);
-  const [visibility, setVisibility] = useState(emptyVisibility);
-  const [skyVisibility, setSkyVisibility] = useState(emptySkyVisibility);
-  const [camera, setCamera] = useState<RenderedCamera | null>(null);
-  const [buildings,setBuildings] = useState(emptyBuildings);
   const [buildingAttempt,setBuildingAttempt] = useState(0);
+  const buildings = report.buildings;
   const buildingStatus = !plan.layers.buildings ? {...emptyBuildings,key:buildingKey(plan)} : buildings.key===buildingKey(plan)&&buildings.phase!=="off"
     ? buildings : {...emptyBuildings,key:buildingKey(plan),phase:"loading" as const};
   const stationMatches = matchingStations(infoQuery);
@@ -194,10 +184,9 @@ export function PreviewPanel({
   // SGP4 and the meteor model are read when their layer is first turned on (docs/plan/lazy-loading.md).
   const stationLoad = useLazyModule(stationModule, !!plan.layers.stations || stationMatches.length > 0);
   const meteorLoad = useLazyModule(meteorModule, !!plan.layers.meteors);
-  const observerAltitude =
-    camera?.planKey === celestialPlanKey(plan)
-      ? Math.round(camera.altitude * 1000) / 1000
-      : undefined;
+  const observerAltitude = ground === null ? undefined : Math.round((ground + plan.cameraHeight) * 1000) / 1000;
+  // The plan as the eye sees it: how high it stands decides how much the air bends the sky.
+  const view = useMemo(() => ({ ...plan, eyeElevation: observerAltitude }), [plan, observerAltitude]);
   const stations = useMemo(
     () => (stationLoad.module ? stationLoad.module.stationScene(plan, orbits.snapshot, observerAltitude) : waitingStations),
     [
@@ -212,15 +201,11 @@ export function PreviewPanel({
   );
   const fov = fieldOfView(plan);
   const sun = solarPosition(plan);
-  const view =
-    camera?.planKey === celestialPlanKey(plan)
-      ? { ...plan, azimuth: camera.azimuth, pitch: camera.pitch }
-      : plan;
-  const celestialScene = useCelestialScene(plan, visibility, view);
+  const celestialScene = useCelestialScene(view, horizon);
   // The try-out's first body (the Sun or the Moon has an occlusion reading).
   const triedBody = alignment?.run?.basis.bodies.find((body) => body === "sun" || body === "moon") ?? null;
   const alignedBody = triedBody ? celestialScene.views.find((entry) => entry.body.id === triedBody) : undefined;
-  const eclipses = useEclipses(plan);
+  const eclipses = useEclipses(view);
   const obscuration = celestialScene.bodies?.sun.obscuration ?? 0;
   const moonLight = celestialScene.bodies?.moon.brightness ?? 1;
   const umbral = celestialScene.bodies ? moonInUmbra(celestialScene.bodies.moon) : false;
@@ -233,8 +218,8 @@ export function PreviewPanel({
     pollution.phase === "ready" ? pollution.sample?.artificialMcd : undefined;
   const weatherFeed = useWeather(plan);
   const weather = weatherFeed.sample ?? undefined;
-  const starScene = useStarScene(plan, skyVisibility, artificialMcd, weather, view);
-  const meteorScene = useMeteorScene(plan, view, {
+  const starScene = useStarScene(view, report, artificialMcd, weather);
+  const meteorScene = useMeteorScene(view, {
     artificialMcd: artificialMcd ?? 0,
     note: !plan.lightPollution ? "光污染未开启，按自然天空"
       : pollution.phase === "ready" ? `已计光污染 ${artificialMcd!.toFixed(2)} mcd/m²`
@@ -242,7 +227,7 @@ export function PreviewPanel({
   }, meteorLoad);
   const meteorNote = meteorFact(meteorScene);
   const cometFeed = useCometCatalog(!!plan.layers.comets);
-  const comets = useCometScene(plan, cometFeed, artificialMcd ?? 0);
+  const comets = useCometScene(view, cometFeed, artificialMcd ?? 0);
   // The sky note repeats the lighting phase in daylight ("白昼 · 白昼 · …"); keep its remainder.
   const phase = daylightPhase(sun.elevation);
   const skyLabel = starScene.appearance ? skyAppearanceLabel(starScene.appearance) : "";
@@ -262,10 +247,6 @@ export function PreviewPanel({
           {auroraNote && <span className="aurora-fact" data-aurora-fact title={t(auroraNote)}>{t(auroraNote)}</span>}
           {tideNote && <span className="tide-fact" data-tide-fact title={t(tideNote)}>{t(tideNote)}</span>}
           {meteorNote && <span className="meteor-fact" data-meteor-fact title={t(meteorNote)}>{t(meteorNote)}</span>}
-          {terrainInfo.adjusted && (
-            <span className="camera-adjustment" role="status">{t("引擎避让 · 实际离地 ≈ ")}{t(terrainInfo.actualHeight?.toFixed(2))}{t(" m · 俯仰 ")}{t(terrainInfo.actualPitch?.toFixed(2))}°
-            </span>
-          )}
         </div>
         <div className="preview-tools" role="group" aria-label={t("预览显示设置")}>
           <button
@@ -320,29 +301,19 @@ export function PreviewPanel({
           <TerrainScene
             plan={plan}
             artificialMcd={artificialMcd}
-            weather={weather}
-            stations={plan.layers.stations ? stations : undefined}
+            forecast={weather && weatherFeed.forecast}
+            orbits={plan.layers.stations ? orbits.snapshot ?? undefined : undefined}
             comets={comets.scene ?? undefined}
-            onVisibilityChange={setVisibility}
-            onCameraChange={setCamera}
-            onSkyChange={setSkyVisibility}
-            onInfoChange={setTerrainInfo}
-            onBuildingsChange={setBuildings}
+            meteors={meteorScene.drawn}
+            onReport={setReport}
             buildingAttempt={buildingAttempt}
           />
-          <CelestialPathLabels scene={celestialScene} plan={plan} />
-          <CelestialDiscs scene={celestialScene} weather={weather} plan={plan} />
-          <StarLabels scene={starScene} />
-          <MeteorLabels plan={plan} scene={meteorScene} visibility={skyVisibility} />
-          <CometLabels plan={plan} comets={comets} visibility={skyVisibility} />
-          <StationLabels
-            plan={plan}
-            weather={weather}
-            scene={stations}
-            visibility={skyVisibility}
-          />
+          {weather && <Precipitation sample={weather} azimuth={plan.azimuth} />}
+          <CelestialDirections scene={celestialScene} />
+          <SkyFeedback milkyWay={report.milkyWay} deepSky={report.deepSky} />
+          <MeteorLabels plan={view} scene={meteorScene} horizon={horizon} />
           {alignment && <alignment.module.CompositionMarks state={alignment} view={view} frame={viewfinder} />}
-          <FrameGuides grid={grid} azimuth={view.azimuth} fov={fov} />
+          <FrameGuides grid={grid} azimuth={plan.azimuth} fov={fov} />
         </div>
       </div>
       {showCameraBar && <CameraBar key={`camera-${generation}`} plan={plan} update={update} />}
@@ -382,23 +353,21 @@ export function PreviewPanel({
           <>
             {infoQuery.trim() && (
               <TargetSearchResults
-                plan={plan}
-                view={view}
+                plan={view}
                 query={infoQuery}
                 additionalCount={stationMatches.length}
                 artificialMcd={artificialMcd}
                 weather={weather}
-                skyVisibility={skyVisibility}
-                visibility={visibility}
+                horizon={horizon}
                 update={update}
               />
             )}
             {infoQuery.trim() && stationMatches.length > 0 && (
               <StationReadout
                 load={stationLoad}
-                plan={plan}
+                plan={view}
                 scene={stations}
-                visibility={skyVisibility}
+                horizon={horizon}
                 feed={orbits}
                 query={infoQuery}
                 update={update}
@@ -418,12 +387,11 @@ export function PreviewPanel({
                     moon={celestialScene.bodies?.moon ?? null}
                     pollution={pollution}
                     weatherFeed={weatherFeed}
-                    view={view}
                     fov={fov}
                   />,
                 ))}
                 {t(group("buildings","建筑",<BuildingReadout status={buildingStatus} retry={()=>setBuildingAttempt(v=>v+1)}
-                  plan={plan} update={update} eyeAltitude={observerAltitude} cameraGround={terrainInfo.ground} />))}
+                  plan={plan} update={update} cameraGround={ground} />))}
                 {t(group(
                   "sun",
                   "太阳",
@@ -436,7 +404,7 @@ export function PreviewPanel({
                     />
                     <CelestialReadout
                       scene={celestialScene}
-                      plan={plan}
+                      plan={view}
                       update={update}
                       bodyId="sun"
                       weather={weather}
@@ -456,7 +424,7 @@ export function PreviewPanel({
                     />
                     <CelestialReadout
                       scene={celestialScene}
-                      plan={plan}
+                      plan={view}
                       update={update}
                       bodyId="moon"
                       weather={weather}
@@ -474,7 +442,7 @@ export function PreviewPanel({
                     ) : (
                       <StarReadout
                         scene={starScene}
-                        plan={plan}
+                        plan={view}
                         update={update}
                         section="stars"
                       />
@@ -491,7 +459,7 @@ export function PreviewPanel({
                     ) : (
                       <StarReadout
                         scene={starScene}
-                        plan={plan}
+                        plan={view}
                         update={update}
                         section="milkyWay"
                       />
@@ -508,7 +476,7 @@ export function PreviewPanel({
                     ) : (
                       <StarReadout
                         scene={starScene}
-                        plan={plan}
+                        plan={view}
                         update={update}
                         section="deepSky"
                       />
@@ -523,9 +491,9 @@ export function PreviewPanel({
                   ) : (
                     <StationReadout
                 load={stationLoad}
-                      plan={plan}
+                      plan={view}
                       scene={stations}
-                      visibility={skyVisibility}
+                      horizon={horizon}
                       feed={orbits}
                       query=""
                       update={update}
@@ -535,12 +503,12 @@ export function PreviewPanel({
                 {t(group(
                   "meteors",
                   "流星雨",
-                  <MeteorReadout plan={plan} scene={meteorScene} visibility={skyVisibility} update={update} />,
+                  <MeteorReadout plan={view} scene={meteorScene} horizon={horizon} update={update} />,
                 ))}
                 {t(group(
                   "comets",
                   "彗星",
-                  <CometReadout plan={plan} comets={comets} visibility={skyVisibility} update={update} />,
+                  <CometReadout plan={view} comets={comets} horizon={horizon} update={update} />,
                 ))}
                 {t(group("aurora", "极光", aurora ? <AuroraReadout plan={plan} feed={aurora} /> : null))}
                 {t(group("tides", "潮汐", tides ? <TideReadout plan={plan} feed={tides} /> : null))}

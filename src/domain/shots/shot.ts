@@ -190,7 +190,7 @@ export function planFromShot(shot: Shot): ShootingPlan {
     lightPollution: shot.environment.lightPollution,
     weather: shot.environment.weather,
     weatherModel: shot.environment.weatherModel,
-  } satisfies Required<ShootingPlan>;
+  } satisfies Required<Omit<ShootingPlan, "eyeElevation">>;
   return plan;
 }
 

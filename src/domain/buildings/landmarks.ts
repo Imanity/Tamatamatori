@@ -1,5 +1,4 @@
 import { ellipsoidalRay } from "../core/geodesy.ts";
-import type { EllipsoidalPoint } from "../core/geodesy.ts";
 import catalog from "../../data/landmarks.generated.json" with { type: "json" };
 
 export interface LandmarkDefinition {
@@ -36,14 +35,6 @@ export function decodeLandmark(bytes:Uint8Array,target:LandmarkDefinition=skytre
   return {vertices,indices};
 }
 
-/** Anchor ENU metres -> observer ENU, using WGS84 at both tangent frames. */
-export function landmarkFrame(eye:EllipsoidalPoint,anchor:EllipsoidalPoint) {
-  const axes=(p:EllipsoidalPoint)=>{const lat=p.latitude*Math.PI/180,lon=p.longitude*Math.PI/180,s=Math.sin(lat),c=Math.cos(lat),t=Math.sin(lon),u=Math.cos(lon);
-    return [[-t,u,0],[-s*u,-s*t,c],[c*u,c*t,s]];};
-  const a=axes(eye),b=axes(anchor);
-  return {base:ellipsoidalRay(eye,anchor),basis:b.flatMap(axis=>a.map(other=>axis.reduce((s,v,i)=>s+v*other[i],0)))};
-}
-
 // Full WGS84 chord length: projecting only to horizontal ENU would also admit
 // the antipode, whose horizontal offset is near zero but vertical offset huge.
 export function landmarkDistance(point:{longitude:number;latitude:number},target:LandmarkDefinition) {
@@ -53,11 +44,3 @@ export const landmarksInRange=(point:{longitude:number;latitude:number})=>landma
   .filter(item=>item.distance<=LANDMARK_RADIUS).sort((a,b)=>a.distance-b.distance||a.target.id.localeCompare(b.target.id));
 export const skytreeDistance=(point:{longitude:number;latitude:number})=>landmarkDistance(point,skytree);
 export const skytreeInRange=(point:{longitude:number;latitude:number})=>skytreeDistance(point)<=LANDMARK_RADIUS;
-
-/** Never replace neighbours or merely similarly tall buildings. */
-export function landmarkPart(target:LandmarkDefinition,tile:{z:number;x:number;y:number},id:number|undefined,height:number,base:number,point:{longitude:number;latitude:number}) {
-  return target.parts.some(p=>{const t=p.tile??target.tile;return tile.z===t.z&&tile.x===t.x&&tile.y===t.y&&p.id===id&&p.height===height&&p.base===base;})&&
-    landmarkDistance(point,target)<target.partRadius;
-}
-export const landmarkPartKey=(tile:{z:number;x:number;y:number},id:number)=>`${tile.z}/${tile.x}/${tile.y}/${id}`;
-export const skytreePart=(tile:{z:number;x:number;y:number},id:number|undefined,height:number,base:number,point:{longitude:number;latitude:number})=>landmarkPart(skytree,tile,id,height,base,point);

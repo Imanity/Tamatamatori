@@ -5,7 +5,7 @@ import { skyReference } from "./starfield.ts";
 import type { Row, SkyPoint } from "./starfield.ts";
 import { degrees, dot, unit } from "../core/ephemeris.ts";
 import type { Vector3 } from "../core/ephemeris.ts";
-import { refractDirection } from "../core/refraction.ts";
+import { airKey, refractDirection } from "../core/refraction.ts";
 
 export const constellationCount = 88;
 export const constellationFigureCount = figures.constellations.length;
@@ -47,7 +47,7 @@ export function constellationScene(plan: ShootingPlan) {
     plan.latitude,
     plan.longitude,
     plan.instant,
-    plan.refraction,
+    airKey(plan),
   ].join("/");
   if (cached && key === cachedKey) return cached;
   const sky = skyReference(plan),
@@ -65,7 +65,7 @@ export function constellationScene(plan: ShootingPlan) {
           b = points.get(`hyg-${path[i]}`);
         if (!a || !b) throw new Error("星座端点数据缺失");
         const samples = greatCircleSamples(a.direction, b.direction).map(
-          (ray) => refractDirection(ray, plan.refraction),
+          (ray) => refractDirection(ray, plan),
         );
         for (let j = 1; j < samples.length; j++)
           vertices.push(...samples[j - 1], ...samples[j]);

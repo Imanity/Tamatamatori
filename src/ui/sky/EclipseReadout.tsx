@@ -24,7 +24,7 @@ export function useEclipses(plan: ShootingPlan) {
   return useMemo(() => {
     if (!sun && !moon) return null;
     try {
-      const place = { latitude: plan.latitude, longitude: plan.longitude, refraction: plan.refraction };
+      const place = { latitude: plan.latitude, longitude: plan.longitude, refraction: plan.refraction, eyeElevation: plan.eyeElevation };
       const found = eclipsesInSpan(place, span, { sun, moon });
       const solar = (found.find((entry) => entry.body === "sun") ?? null) as LocalSolarEclipse | null;
       const lunar = (found.find((entry) => entry.body === "moon") ?? null) as LocalLunarEclipse | null;
@@ -41,7 +41,7 @@ export function useEclipses(plan: ShootingPlan) {
     } catch {
       return { error: "食况计算失败，请检查机位与拍摄时刻。" } as const;
     }
-  }, [plan.latitude, plan.longitude, plan.refraction, span.start, span.end, sun, moon]);
+  }, [plan.latitude, plan.longitude, plan.refraction, plan.eyeElevation, span.start, span.end, sun, moon]);
 }
 export type EclipseInfo = ReturnType<typeof useEclipses>;
 

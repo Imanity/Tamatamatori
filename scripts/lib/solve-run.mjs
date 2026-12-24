@@ -77,11 +77,11 @@ export async function search(prepared, { terrain = DEFAULT_TERRAIN_URL, environm
   const loaders = environment ?? nodeEnvironment(terrain);
   const env = {
     ...loaders, report,
-    terrain: async (points, abort, progress, focus) => {
+    terrain: async (points, abort, progress, focus, targets) => {
       let tiles = 0;
-      const sampler = await loaders.terrain(points, abort, (done, total) => { tiles = total; progress?.(done, total); }, focus);
+      const sampler = await loaders.terrain(points, abort, (done, total) => { tiles = total; progress?.(done, total); }, focus, targets);
       // A wide read keeps finer terrain near the ground target: all zooms then.
-      reads.push({ zoom: sampler.zoom ?? null, tiles, ...(sampler.zooms?.length > 1 ? { zooms: sampler.zooms } : {}) });
+      reads.push({ zoom: sampler.zoom ?? null, tiles, ...(sampler.zooms?.length > 1 ? { zooms: sampler.zooms } : {}), ...(sampler.raised === undefined ? {} : { raisedSummits: sampler.raised }) });
       return sampler;
     },
   };
@@ -138,7 +138,7 @@ function resultJson(item, index, context) {
   };
 }
 
-const LIMITS = '基于地理与天文数据的构图模拟，不含天气；遮挡只看地形起伏，不含建筑、树木与大气折射对视线的抬升，不代表实景一定可见。坐标目标未经核实，须在地图上确认。';
+const LIMITS = '基于地理与天文数据的构图模拟，不含天气；遮挡只看地形起伏，不含建筑与树木，不代表实景一定可见。坐标目标未经核实，须在地图上确认。';
 
 /**
  * The result JSON (format tamatamatori.solve-result v1). With `maxResults`,
@@ -178,6 +178,7 @@ export function resultObject(prepared, searched, { site = PUBLIC_SITE, terrain =
     terrainReads: searched.reads,
     sources: [
       ...(usedTerrain ? [`地形：Mapterhorn（${terrain}），署名见 https://mapterhorn.com/attribution`] : []),
+      ...(searched.reads.some((read) => read.raisedSummits) ? ['山峰海拔：© OpenStreetMap 贡献者（ODbL），经 OpenFreeMap 读取'] : []),
       ...(darkSky ? ['光污染：Falchi 等 World Atlas 2015（GFZ 数据，CC BY-NC 4.0，仅限非商业使用）'] : []),
       '星历：astronomy-engine',
     ],

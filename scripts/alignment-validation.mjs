@@ -6,9 +6,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ellipsoidalRay } from '../src/domain/core/geodesy.ts';
+import { sightRay } from '../src/domain/core/sight.ts';
 import { bodyTrack, corridor, solvePositions } from '../src/domain/solve/position-alignment.ts';
-import { DAY, ZONE, afternoon, dayNumber, dayStart, local, minute, nearestRange, passesOf, round, seasons } from './lib/alignment-validation.mjs';
+import { DAY, ZONE, afternoon, dayNumber, dayStart, local, minute, nearestRange, passesOf, round, yearSeasons } from './lib/alignment-validation.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cache = resolve(root, '.cache/alignment-validation');
@@ -187,7 +187,7 @@ const metresBetween = (a, b) => {
   return { east, north, distance: Math.hypot(east, north) };
 };
 const direction = (eye, point) => {
-  const [east, north, up] = ellipsoidalRay(eye, point);
+  const [east, north, up] = sightRay({ ...eye, refraction: 'standard' }, point);
   return { azimuth: ((Math.atan2(east, north) / degrees) % 360 + 360) % 360, elevation: Math.atan2(up, Math.hypot(east, north)) / degrees };
 };
 /** The summit platform seen from the eye: its middle azimuth, silhouette height there and the DEM cell that forms it. */
@@ -290,9 +290,7 @@ for (const schedule of schedules) {
     // "sea": the eye at the datum, as a calculation that leaves out the site's elevation.
     const observer = height === 'sea' ? { ...base, ellipsoidalHeight: 0, key: `${schedule.place}@0` } : base;
     const mark = await markFor(observer);
-    const passes = passesOf(observer, mark, dayStart(`${year}-01-01`), dayStart(`${year + 1}-01-01`), 1)
-      .filter((found) => afternoon(found.instant) === (schedule.event === 'sunset'));
-    const found = seasons(passes).map((season) => ({ ...season, ...nearestRange(schedule.ranges, season.best.slice(0, 10)) }));
+    const found = yearSeasons(observer, mark, schedule.event, year).map((season) => ({ ...season, ...nearestRange(schedule.ranges, season.best.slice(0, 10)) }));
     result[variant] = { mark: markRecord(mark), seasons: found, observer: observerRecord(base), ellipsoidalHeight: round(observer.ellipsoidalHeight, 1) };
   }
   records.schedules.push({ ...schedule, year, ...result });

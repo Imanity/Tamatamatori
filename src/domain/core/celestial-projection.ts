@@ -6,7 +6,7 @@ import { apparentElevation, refractDirection } from "./refraction.ts";
 import { discDifference, discIntersection } from "./eclipse-geometry.ts";
 import type { Disc, Loop } from "./eclipse-geometry.ts";
 
-export type View = Pick<ShootingPlan, "azimuth" | "pitch" | "focalLength" | "sensor" | "aspectRatio" | "orientation"> & Partial<Pick<ShootingPlan, "refraction">>;
+export type View = Pick<ShootingPlan, "azimuth" | "pitch" | "focalLength" | "sensor" | "aspectRatio" | "orientation"> & Partial<Pick<ShootingPlan, "refraction" | "eyeElevation">>;
 const cross = (a: Vector3, b: Vector3): Vector3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 export function cameraBasis(plan: View) {
@@ -55,7 +55,7 @@ function clipPolygon(points: Vector3[], plane: (point: Vector3) => number) {
 }
 
 function projectedPolygon(plan: View, points: Vector3[]) {
-  points = points.map((point) => refractDirection(point, plan.refraction));
+  points = points.map((point) => refractDirection(point, plan));
   const basis = cameraBasis(plan);
   const planes = [
     (p: Vector3) => p[2],
@@ -150,11 +150,11 @@ export function bodyPolygons(plan: View, body: SkyBody, moon?: Moon) {
     }
     illuminated = projectedPolygon(plan, [...limb, ...terminator]);
   }
-  const visualElevation = apparentElevation(body.elevation, plan.refraction);
-  const state = apparentElevation(Math.min(90, body.elevation + body.angularRadius), plan.refraction) <= 0
+  const visualElevation = apparentElevation(body.elevation, plan);
+  const state = apparentElevation(Math.min(90, body.elevation + body.angularRadius), plan) <= 0
     ? "地平线下"
     : outline.length < 3 ? "视场外" : "画面内";
-  const ray = refractDirection(body.direction, plan.refraction);
+  const ray = refractDirection(body.direction, plan);
   const eclipse = eclipseShape(plan, body, axes, moon);
   return { outline, illuminated, eclipse, centre: projectDirection(plan, ray), state, visualElevation,
     indicator: state === "视场外" ? frameEdgeDirection(plan,ray) : null };

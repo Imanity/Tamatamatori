@@ -26,7 +26,7 @@ export interface MilkyWayArch {
 const wrap = (azimuth: number) => ((azimuth % 360) + 360) % 360;
 
 export function milkyWayArch(
-  plan: Pick<ShootingPlan, "latitude" | "longitude" | "instant" | "refraction">,
+  plan: Pick<ShootingPlan, "latitude" | "longitude" | "instant" | "refraction" | "eyeElevation">,
 ): MilkyWayArch {
   const sky = skyFrame(plan);
   const pole = RotateVector(Rotation_GAL_EQJ(), new Vector(0, 0, 1, sky.time));
@@ -38,7 +38,7 @@ export function milkyWayArch(
   const poleHeight = Math.asin(Math.max(-1, Math.min(1, n[2]))) / degrees;
   const poleAzimuth = Math.hypot(n[0], n[1]) < 1e-12 ? 0 : Math.atan2(n[0], n[1]) / degrees;
   const azimuth = wrap(poleHeight > 0 ? poleAzimuth + 180 : poleAzimuth);
-  const elevation = apparentElevation(90 - Math.abs(poleHeight), plan.refraction);
+  const elevation = apparentElevation(90 - Math.abs(poleHeight), plan);
   return {
     apex: { azimuth, elevation },
     ends: [wrap(azimuth - 90), wrap(azimuth + 90)],

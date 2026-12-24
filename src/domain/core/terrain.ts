@@ -1,20 +1,10 @@
-import type { StyleSpecification } from "maplibre-gl";
 import type { MapPoint } from "./map.ts";
 import { isMapPosition } from "./map.ts";
 import { normalizeLongitude } from "./plan.ts";
 
-export const TERRAIN_SOURCE = "preview-terrain";
-export const WATER_SOURCE = "preview-surface";
 export const TERRAIN_ZOOM = 12;
-// Style tileSize is a minimum visual size, not the 512px image dimensions.
-// Smaller RTT textures bound memory while screen-space LOD retains geometry.
-export const TERRAIN_VISUAL_TILE_SIZE = 128;
 export const DEFAULT_TERRAIN_URL = "https://tiles.mapterhorn.com/tilejson.json";
 export const DEFAULT_WATER_URL = "https://tiles.openfreemap.org/planet";
-export const terrainColors = {
-  ground: "#c2cdb2", wood: "#9caf92", grass: "#b5c6a3", sand: "#d8cfb4",
-  ice: "#edf0e8", land: "#bfcbb0", water: "#739faa",
-};
 
 export interface ElevationTile {
   width: number;
@@ -50,6 +40,17 @@ export function decodeTerrarium(
   if (alpha === 0 || !Number.isFinite(value) || value < -12000 || value > 10000)
     throw new RangeError("地形像素缺失或高程无效");
   return value;
+}
+
+/** Heights as Terrarium pixels, the reverse of `decodeTerrarium`; NaN becomes a transparent (missing) pixel. */
+export function encodeTerrarium(heights: Float32Array) {
+  const pixels = new Uint8ClampedArray(heights.length * 4);
+  heights.forEach((height, index) => {
+    if (Number.isNaN(height)) return;
+    const value = Math.round((height + 32768) * 256);
+    pixels.set([value >> 16, (value >> 8) & 255, value & 255, 255], index * 4);
+  });
+  return pixels;
 }
 
 export function sampleElevationTile(tile: ElevationTile, u: number, v: number) {
@@ -134,100 +135,5 @@ export function tileSampler(tiles: ReadonlyMap<string, ElevationTile>, bounds?: 
       }
     }
     return null;
-  };
-}
-
-export function terrainStyle(
-  terrainUrl = DEFAULT_TERRAIN_URL,
-  waterUrl = DEFAULT_WATER_URL,
-): StyleSpecification {
-  return {
-    version: 8,
-    transition: { duration: 0, delay: 0 },
-    sources: {
-      [TERRAIN_SOURCE]: {
-        type: "raster-dem",
-        url: terrainUrl,
-        encoding: "terrarium",
-        tileSize: TERRAIN_VISUAL_TILE_SIZE,
-        maxzoom: TERRAIN_ZOOM,
-      },
-      "preview-shade": {
-        type: "raster-dem",
-        url: terrainUrl,
-        encoding: "terrarium",
-        tileSize: 512,
-        maxzoom: TERRAIN_ZOOM,
-      },
-      [WATER_SOURCE]: { type: "vector", url: waterUrl },
-    },
-    terrain: { source: TERRAIN_SOURCE, exaggeration: 1 },
-    sky: {
-      "sky-color": "#b9d1de",
-      "horizon-color": "#e7ede5",
-      "fog-color": "#d9e4db",
-      "sky-horizon-blend": 0.65,
-      "horizon-fog-blend": 0.2,
-      "fog-ground-blend": 0.06,
-    },
-    layers: [
-      {
-        id: "preview-ground",
-        type: "background",
-        paint: { "background-color": terrainColors.ground },
-      },
-      {
-        id: "preview-landcover",
-        type: "fill",
-        source: WATER_SOURCE,
-        "source-layer": "landcover",
-        paint: {
-          "fill-color": [
-            "match",
-            ["get", "class"],
-            "wood",
-            terrainColors.wood,
-            "grass",
-            terrainColors.grass,
-            "sand",
-            terrainColors.sand,
-            "ice",
-            terrainColors.ice,
-            terrainColors.land,
-          ],
-          "fill-opacity": 0.8,
-        },
-      },
-      {
-        id: "preview-shading",
-        type: "hillshade",
-        source: "preview-shade",
-        paint: {
-          "hillshade-shadow-color": "#586651",
-          "hillshade-highlight-color": "#f0edda",
-          "hillshade-accent-color": "#697b58",
-          "hillshade-exaggeration": 0.4,
-        },
-      },
-      {
-        id: "preview-water",
-        type: "fill",
-        source: WATER_SOURCE,
-        "source-layer": "water",
-        filter: ["!=", ["get", "brunnel"], "tunnel"],
-        paint: { "fill-color": terrainColors.water, "fill-opacity": 1 },
-      },
-      {
-        id: "preview-waterways",
-        type: "line",
-        source: WATER_SOURCE,
-        "source-layer": "waterway",
-        filter: ["!=", ["get", "brunnel"], "tunnel"],
-        paint: {
-          "line-color": terrainColors.water,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.4, 16, 1.8],
-        },
-      },
-    ],
   };
 }

@@ -6,10 +6,10 @@ import { parseSolveText2 } from "../../src/domain/solve/solve.ts";
 import { skyAt, toRay, travel } from "../../src/domain/solve/position-alignment.ts";
 import { direction } from "../../src/domain/core/ephemeris.ts";
 import { initialPlan } from "../../src/domain/core/plan.ts";
-import { stubs, dom, pollutionRequests, installGlobal, settle, workspace, input, inputIn, shootingDateTime, setShootingDateTime, value, button, clickMap, setControl, waitUntil, readyTerrain, shotButton, openShots, savedShots, panel, solvability, resultStatus, dayRows, rowItems, targetRow, searchNow, searched, tokyoTime, placed, fujiRequest, openSolveLink, enterSolve, appModule } from "./harness.mjs";
+import { stubs, dom, pollutionRequests, installGlobal, settle, workspace, input, inputIn, shootingDateTime, setShootingDateTime, value, button, clickMap, setControl, waitUntil, readyPreview, shotButton, openShots, savedShots, panel, solvability, resultStatus, dayRows, rowItems, targetRow, searchNow, searched, tokyoTime, placed, fujiRequest, openSolveLink, enterSolve, appModule } from "./harness.mjs";
 
 test('推算·固定机位与朝向：加天体、固定机位与朝向后搜索，结果按天列出并标在时间轴；试看只改时刻与图层，返回推算前只恢复这两类字段；改动条件后结果标为过期', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   const solveButton = () => document.querySelector('.solve-button');
   const sunSwitch = () => document.querySelector('[aria-label="显示太阳"]');
   const railTab = (name) => [...document.querySelectorAll('.rail-tabs [role="tab"]')].find((tab) => tab.textContent.trim() === name);
@@ -38,7 +38,7 @@ test('推算·固定机位与朝向：加天体、固定机位与朝向后搜索
   assert.ok(document.querySelector('[data-composition-marks] .alignment-mark-sun'), 'the Sun\'s place is drawn in the preview');
   await settle(() => setControl(document.querySelector('select[aria-label="跨度"]'), 365));
   // An explicit search: two passes in the next 12 months.
-  assert.equal(document.querySelector('.alignment-results'), null, 'nothing is searched before asking');
+  assert.equal(document.querySelector('.alignment-results') === null, true, 'nothing is searched before asking');
   await searchNow(); await searched();
   assert.match(resultStatus(), /12 个月内 2 天、2 段/);
   const days = dayRows().map((row) => row.querySelector('.composition-day-name strong').textContent);
@@ -59,7 +59,7 @@ test('推算·固定机位与朝向：加天体、固定机位与朝向后搜索
   const marker = document.querySelector('.time-marker[data-event="alignment"]');
   assert.ok(marker);
   // The Sun sits at the centre of the frame within the tolerance.
-  const sun = skyAt('sun', tokyoTime(), value('纬度'), value('经度'), 'standard');
+  const sun = skyAt('sun', tokyoTime(), value('纬度'), value('经度'), { refraction: 'standard' });
   const at = placed(direction(sun.azimuth, sun.elevation));
   assert.ok(Math.hypot(at.x * 1.5, at.y) / 2 < 0.03, `${at.x}, ${at.y}`);
   // The user's own edits survive "返回推算前"; the instant and the Sun switch go back.
@@ -80,10 +80,10 @@ test('推算·固定机位与朝向：加天体、固定机位与朝向后搜索
   // Leaving the mode removes the panel, the marks and the timeline instants.
   await settle(() => solveButton().click());
   assert.equal(panel(), null);
-  assert.equal(document.querySelector('[data-composition-marks]'), null);
-  assert.equal(document.querySelector('.time-marker[data-event="alignment"]'), null);
+  assert.equal(document.querySelector('[data-composition-marks]') === null, true);
+  assert.equal(document.querySelector('.time-marker[data-event="alignment"]') === null, true);
   assert.equal(document.querySelector('.info-body').hidden, false);
-  assert.equal(document.querySelector('.rail-tabs'), null);
+  assert.equal(document.querySelector('.rail-tabs') === null, true);
 });
 
 test('推算：可解性提示随目标、范围与筛选变化；高纬度冬季给出达不到的原因；窄屏进入模式时出现并选中“推算”标签，退出后移除', async t => {
@@ -92,7 +92,7 @@ test('推算：可解性提示随目标、范围与筛选变化；高纬度冬�
   const original = window.matchMedia;
   window.matchMedia = (query) => query === '(max-width: 1099px)' ? narrow : { matches: false, addEventListener() {}, removeEventListener() {} };
   t.after(() => { window.matchMedia = original; });
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   installGlobal('__testElevationTiles', async (points, url, signal, progress) => { progress?.(1, 1); return () => 0; });
   t.after(() => { delete globalThis.__testElevationTiles; });
   const layout = document.querySelector('.app-layout');
@@ -105,7 +105,7 @@ test('推算：可解性提示随目标、范围与筛选变化；高纬度冬�
   await enterSolve();
   assert.deepEqual(tabs(), ['地图', '相机', '图层', '推算']);
   assert.equal(layout.dataset.mobileTab, 'solve');
-  assert.equal(document.querySelector('.rail-tabs'), null, 'the bottom tabs choose the content on narrow screens');
+  assert.equal(document.querySelector('.rail-tabs') === null, true, 'the bottom tabs choose the content on narrow screens');
   assert.equal(document.querySelector('.solve-body').hidden, false);
   // A ground point from the landmark list.
   await settle(() => button('+ 地面点').click());
@@ -123,7 +123,7 @@ test('推算：可解性提示随目标、范围与筛选变化；高纬度冬�
   await settle(() => button('+ 天体').click());
   assert.equal(document.querySelectorAll('.composition-target-list > li').length, 3);
   assert.match(solvability(), /结果为机位线.*另有 1 个目标按容差逐分钟检查/);
-  assert.equal(document.querySelector('.composition-targets .alignment-hint'), null, 'no how-to once there are targets');
+  assert.equal(document.querySelector('.composition-targets .alignment-hint') === null, true, 'no how-to once there are targets');
   await settle(() => button('+ 地面点').click());
   await settle(() => setControl(document.querySelector('.composition-pending select[aria-label="选择地标"]'), 'tokyo-tower'));
   assert.match(targetRow('东京塔').textContent, /自左 30%、自上 78%/, 'a second ground point lower left');
@@ -163,7 +163,7 @@ test('推算：可解性提示随目标、范围与筛选变化；高纬度冬�
 });
 
 test('推算·地面点与天体（机位线）：地标与太阳各在画面位置，按天结果、地图与时间轴；试看让两者落在各自的位置，段内滑杆同时移动机位与时刻，返回推算前恢复；地图点选地面点与海拔', async t => {
-  const { map } = await workspace(t); await readyTerrain();
+  const { map } = await workspace(t); await readyPreview();
   const tiles = [];
   installGlobal('__testElevationTiles', async (points, url, signal, progress) => { tiles.push(points.length); progress?.(3, 3); return () => 0; });
   t.after(() => { delete globalThis.__testElevationTiles; });
@@ -204,7 +204,7 @@ test('推算·地面点与天体（机位线）：地标与太阳各在画面位
   const top = toRay({ latitude: value('纬度'), longitude: value('经度'), ellipsoidalHeight: 1.6 }, { latitude: 35.71004508243534, longitude: 139.81071889400482, ellipsoidalHeight: 634 });
   const topAt = placed(top.ray);
   assert.ok(Math.abs(topAt.x) < 2e-3 && Math.abs(topAt.y - 1 / 3) < 2e-3, `top at ${topAt.x}, ${topAt.y}`);
-  const sun = skyAt('sun', tokyoTime(), value('纬度'), value('经度'), 'standard');
+  const sun = skyAt('sun', tokyoTime(), value('纬度'), value('经度'), { refraction: 'standard' });
   const sunAt = placed(direction(sun.azimuth, sun.elevation));
   assert.ok(Math.hypot(sunAt.x, sunAt.y) < 3e-3, `Sun at ${sunAt.x}, ${sunAt.y}`);
   assert.match(document.querySelector('.alignment-current').textContent, /正在试看 \d+\/\d+ .* \d\d:\d\d · 距地面目标 [\d.]+ km（目标在.+）/);
@@ -240,7 +240,7 @@ test('推算·地面点与天体（机位线）：地标与太阳各在画面位
 });
 
 test('推算·底部位置定主体大小：“月亮落在塔尖”模板，多日结果的主体占比在容差内，试看时塔底落在底部位置；拖动底部改变条件；矮目标不能设底部', async t => {
-  const { map } = await workspace(t); await readyTerrain();
+  const { map } = await workspace(t); await readyPreview();
   const loads = [];
   installGlobal('__testElevationTiles', async (points, url, signal, progress) => { loads.push(points.length); progress?.(2, 2); return () => 0; });
   t.after(() => { delete globalThis.__testElevationTiles; });
@@ -280,11 +280,11 @@ test('推算·底部位置定主体大小：“月亮落在塔尖”模板，多
   await settle(() => setControl(inputIn(targetRow('晴空塔'), '距地表'), 5));
   assert.equal(targetRow('晴空塔').querySelector('.composition-check input').checked, false);
   assert.equal(targetRow('晴空塔').querySelector('.composition-check input').disabled, true);
-  assert.equal(document.querySelector('.composition-foot-handle'), null);
+  assert.equal(document.querySelector('.composition-foot-handle') === null, true);
 });
 
 test('推算·更多目标与星空可见性：第三个地面点随走廊读取地形并逐分钟检查，不在位置的分钟计数；星空可见性按机位读取光污染，没有数据的分钟单独计数', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   const loads = [];
   installGlobal('__testElevationTiles', async (points, url, signal, progress) => { loads.push(points); progress?.(2, 2); return () => 0; });
   t.after(() => { delete globalThis.__testElevationTiles; });
@@ -339,11 +339,11 @@ test('推算·更多目标与星空可见性：第三个地面点随走廊读取
   assert.doesNotMatch(resultStatus(), /缺少光污染数据/);
   assert.match(resultStatus(), /不满足筛选条件|不满足筛选/);
   await settle(() => document.querySelector('[aria-label="删除筛选 星空可见性"]').click());
-  assert.equal(document.querySelector('select[aria-label="星空可见性"]'), null);
+  assert.equal(document.querySelector('select[aria-label="星空可见性"]') === null, true);
 });
 
 test('机位链接：打开带 #shot= 的地址先预览，应用后清除 hash 并可撤销；关闭预览不改计划', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   t.after(() => dom.window.history.replaceState(null, '', '/'));
   const before = { focal: value('焦距'), azimuth: value('方位角') };
   const dialog = () => document.querySelector('.shot-dialog[open]');
@@ -374,7 +374,7 @@ test('机位链接：打开带 #shot= 的地址先预览，应用后清除 hash 
 });
 
 test('推算·机位最近距离：新建条件缺省 2 km，钻石富士模板 10 km 且不加筛选；结果都在最近距离之外，地图画出内圈', async t => {
-  const { map } = await workspace(t); await readyTerrain();
+  const { map } = await workspace(t); await readyPreview();
   // A 3000 m cone on flat ground at Fuji's summit.
   const cone = (latitude, longitude) => Math.max(0, 3000 - 0.3 * Math.hypot((latitude - 35.3606) * 111000, (longitude - 138.7274) * 111000 * Math.cos(35.36 * Math.PI / 180)));
   installGlobal('__testElevationTiles', async (points, url, signal, progress) => { progress?.(1, 1); return cone; });
@@ -403,7 +403,7 @@ test('推算·机位最近距离：新建条件缺省 2 km，钻石富士模板 
 });
 
 test('推算·看得见的山顶：山顶可勾选、塔不可；“移到附近最高点”把点移到最高处并说明距离', async t => {
-  const { map } = await workspace(t); await readyTerrain();
+  const { map } = await workspace(t); await readyPreview();
   // A 3000 m cone at Fuji's summit.
   const cone = (latitude, longitude) => Math.max(0, 3000 - 0.3 * Math.hypot((latitude - 35.3606) * 111195, (longitude - 138.7274) * 111195 * Math.cos(35.36 * Math.PI / 180)));
   installGlobal('__testElevationTiles', async (points, url, signal, progress) => { progress?.(1, 1); return cone; });
@@ -434,7 +434,7 @@ test('推算·看得见的山顶：山顶可勾选、塔不可；“移到附近
 });
 
 test('推算·两个地面点：结果为与时间无关的机位，地图画出机位与容差内范围；试看只改机位与朝向；导出日历不可用', async t => {
-  const { map } = await workspace(t); await readyTerrain();
+  const { map } = await workspace(t); await readyPreview();
   installGlobal('__testElevationTiles', async (points, url, signal, progress) => { progress?.(1, 1); return () => 0; });
   t.after(() => { delete globalThis.__testElevationTiles; });
   await enterSolve();
@@ -474,7 +474,7 @@ test('推算·两个地面点：结果为与时间无关的机位，地图画出
 });
 
 test('推算请求链接：先预览镜头、目标、范围与将改动的字段，取消不改计划；确认后载入条件并自动搜索，撤销恢复计划与模式；复制推算请求与结果；版本 1 转换；报错', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   t.after(() => dom.window.history.replaceState(null, '', '/'));
   const copied = [];
   Object.defineProperty(dom.window.navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { copied.push(text); } } });
@@ -544,7 +544,7 @@ test('推算请求链接：先预览镜头、目标、范围与将改动的字�
 });
 
 test('推算结果落地：试看后一键存为机位并成为当前机位，机位面板同步；导出日历每个结果一个事件，链接打开同一试看', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   t.after(() => dom.window.history.replaceState(null, '', '/'));
   const blobs = [], downloads = [];
   const { createObjectURL, revokeObjectURL } = URL, click = dom.window.HTMLAnchorElement.prototype.click;
@@ -560,7 +560,7 @@ test('推算结果落地：试看后一键存为机位并成为当前机位，�
   assert.match(document.querySelector('.alignment-export h3').textContent, /保存与导出/);
   assert.equal(button('存为机位').disabled, true, 'nothing tried out yet');
   assert.equal(button('存为机位').title, '先试看一个结果');
-  assert.equal(document.querySelector('.alignment-export .alignment-hint'), null, 'the buttons carry their own notes');
+  assert.equal(document.querySelector('.alignment-export .alignment-hint') === null, true, 'the buttons carry their own notes');
   // Try the first one and keep it.
   await settle(() => dayRows()[0].querySelector('.composition-day > button[aria-label^="试看"]').click());
   assert.equal(shootingDateTime(), '2027-02-12T16:22');
@@ -595,7 +595,7 @@ test('推算结果落地：试看后一键存为机位并成为当前机位，�
 });
 
 test('检查机位：按需读取水体与建筑，每段的试看机位标出水面与建筑遮挡并汇总；机位或离地高度改变后清空；失败可重试', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   installGlobal('__testElevationTiles', async (points, url, signal, progress) => { progress?.(2, 2); return () => 0; });
   const requests = [];
   // Water around the first listed position; a 500 m building 250 m along the second one's sight line.
@@ -633,7 +633,7 @@ test('检查机位：按需读取水体与建筑，每段的试看机位标出�
   assert.ok(document.querySelector('.feasibility-summary'));
   // A higher camera moves every position: the old tags go at once.
   await settle(() => setControl(input('离地高度'), 20));
-  assert.equal(document.querySelector('.feasibility-summary'), null);
+  assert.equal(document.querySelector('.feasibility-summary') === null, true);
   assert.equal(document.querySelectorAll('.feasibility-tag').length, 0);
   // A failure says so and can be retried.
   installGlobal('__testFeatures', async () => { throw new Error('矢量瓦片请求失败（503）'); });
@@ -643,10 +643,10 @@ test('检查机位：按需读取水体与建筑，每段的试看机位标出�
 });
 
 test('天体目标：银心在固定机位与朝向下只在天暗时给出结果，试看开启银河、返回推算前关闭；两个天体按相对位置求时刻；恒星与深空从列表选择', async t => {
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   t.after(() => dom.window.history.replaceState(null, '', '/'));
   const at = Date.parse('2026-08-15T12:00:00Z'); // 21:00 in Tokyo
-  const centre = skyAt('galactic-center', at, 35.4172, 138.8729, 'standard');
+  const centre = skyAt('galactic-center', at, 35.4172, 138.8729, { refraction: 'standard' });
   await openSolveLink({ format: 'tamatamatori.solve', version: 2, targets: [{ type: 'body', body: 'galactic-center', tolerance: 0.01 }],
     camera: { mode: 'fixed', aim: { azimuth: Math.round(centre.azimuth * 1000) / 1000, pitch: Math.round(centre.elevation * 1000) / 1000 } },
     time: { mode: 'range', date: '2026-08-10', days: 30 }, timeZone: 'Asia/Tokyo' });
@@ -676,7 +676,7 @@ test('天体目标：银心在固定机位与朝向下只在天暗时给出结�
   assert.ok(dayRows().length >= 1, resultStatus());
   await settle(() => dayRows()[0].querySelector('.composition-day > button[aria-label^="试看"]').click());
   const time = tokyoTime();
-  const pleiades = skyAt('dso-mel022', time, value('纬度'), value('经度'), 'standard'), moon = skyAt('moon', time, value('纬度'), value('经度'), 'standard');
+  const pleiades = skyAt('dso-mel022', time, value('纬度'), value('经度'), { refraction: 'standard' }), moon = skyAt('moon', time, value('纬度'), value('经度'), { refraction: 'standard' });
   const first = placed(direction(pleiades.azimuth, pleiades.elevation)), second = placed(direction(moon.azimuth, moon.elevation));
   assert.ok(Math.abs(first.x - 0.2) < 2e-3 && Math.abs(first.y + 0.2) < 2e-3, `Pleiades at ${first.x}, ${first.y}`);
   assert.ok(Math.hypot(((second.x + 0.2) / 2) * 1.5, (second.y - 0.2) / 2) <= 0.05, `Moon at ${second.x}, ${second.y}`);
@@ -689,7 +689,7 @@ test('天体目标：银心在固定机位与朝向下只在天暗时给出结�
   assert.ok(document.querySelector('[data-composition-marks] .alignment-mark-star'));
   assert.match(document.querySelector('[data-composition-marks] .alignment-mark-star .alignment-handle').getAttribute('aria-label'), /^织女星在画面中的位置/);
   await settle(() => targetRow('织女星').querySelector('input[value="moon"]').click());
-  assert.equal(document.querySelector('select[aria-label="恒星或深空目标"]'), null);
+  assert.equal(document.querySelector('select[aria-label="恒星或深空目标"]') === null, true);
 });
 
 test('推算模块按需读取：进入推算才读取，读取中与失败分别提示，重试后可用；条件从进入时的拍摄日期开始', async (t) => {
@@ -698,7 +698,7 @@ test('推算模块按需读取：进入推算才读取，读取中与失败分�
   let pending = null;
   t.mock.method(solveModule, 'loaded', () => null);
   const get = t.mock.method(solveModule, 'get', () => new Promise((resolve, reject) => { pending = { resolve, reject }; }));
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   await setShootingDateTime('2026-12-01T12:00');
   assert.equal(get.mock.callCount(), 0, 'not read before the mode is entered');
   await settle(() => document.querySelector('.solve-button').click());
@@ -706,7 +706,7 @@ test('推算模块按需读取：进入推算才读取，读取中与失败分�
   assert.match(document.querySelector('.solve-body .module-status').textContent, /^推算模块读取中…$/);
   assert.equal(panel(), null);
   // The map and the timeline draw nothing of the mode yet.
-  assert.equal(document.querySelector('.time-marker[data-event="alignment"]'), null);
+  assert.equal(document.querySelector('.time-marker[data-event="alignment"]') === null, true);
   await settle(() => pending.reject(new Error('网络中断')));
   const failed = document.querySelector('.solve-body .module-status.is-error');
   assert.match(failed.textContent, /推算模块读取失败：网络中断/);
@@ -716,7 +716,7 @@ test('推算模块按需读取：进入推算才读取，读取中与失败分�
   await settle(() => button('重试').click());
   await waitUntil(() => document.querySelector('.composition-templates'));
   assert.equal(get.mock.callCount(), 2);
-  assert.equal(document.querySelector('.module-status'), null);
+  assert.equal(document.querySelector('.module-status') === null, true);
   assert.equal(document.querySelector('input[aria-label="起始日期"]').value, '2026-12-01');
   // Leaving and entering again keeps the module: no further read.
   await settle(() => document.querySelector('.solve-button').click());
@@ -731,11 +731,11 @@ test('#solve= 链接等推算模块读到后才打开预览；模块读取失败
   let pending = null;
   t.mock.method(solveModule, 'loaded', () => null);
   t.mock.method(solveModule, 'get', () => new Promise((resolve, reject) => { pending = { resolve, reject }; }));
-  await workspace(t); await readyTerrain();
+  await workspace(t); await readyPreview();
   const link = `solve=json:${encodeURIComponent(JSON.stringify(fujiRequest))}`;
   await settle(() => { dom.window.location.hash = link; });
   await waitUntil(() => pending);
-  assert.equal(document.querySelector('.solve-dialog'), null);
+  assert.equal(document.querySelector('.solve-dialog') === null, true);
   await settle(() => pending.reject(new Error('网络中断')));
   assert.match(document.querySelector('.shot-toast').textContent, /无法打开推算链接：推算模块读取失败（网络中断）/);
   assert.equal(dom.window.location.hash, '');

@@ -4,14 +4,12 @@ import { readFileSync } from "node:fs";
 import {
   skyReference,
   skyPointView,
-  skyPointSize,
-  milkyWayMesh,
   starCount,
   primarySkyNames,
 } from "../../src/domain/sky/starfield.ts";
 import { initialPlan, signedAngle } from "../../src/domain/core/plan.ts";
 import { direction, dot } from "../../src/domain/core/ephemeris.ts";
-import { photoCameraMatrix } from "../../src/domain/core/terrain-perspective-math.ts";
+import { MakeTime, RotateVector, Rotation_GAL_EQJ, Vector } from "astronomy-engine";
 const catalog = JSON.parse(
   readFileSync(
     new URL("../../src/data/bright-stars.json", import.meta.url),
@@ -68,6 +66,13 @@ test("固定亮星子集保留许可、来源和真实数值，不含太阳或�
   for (const name of primarySkyNames) assert.ok(names.includes(name));
 });
 
+/** J2000 equatorial direction at a galactic longitude, latitude 0. */
+function onGalacticEquator(longitude, instant) {
+  const l = longitude * Math.PI / 180;
+  const { x, y, z } = RotateVector(Rotation_GAL_EQJ(), new Vector(Math.cos(l), Math.sin(l), 0, MakeTime(new Date(instant))));
+  return [x, y, z];
+}
+
 test("恒星、银心及银河坐标对照独立 ERFA：南北半球、J2000 至 2099，方向误差小于 0.02°", () => {
   let maximum = 0;
   for (const ref of fixture.records) {
@@ -76,11 +81,7 @@ test("恒星、银心及银河坐标对照独立 ERFA：南北半球、J2000 至
       ref.id === "galactic-center"
         ? sky.core.direction
         : ref.id.startsWith("galactic-")
-          ? (() => {
-              const mesh = milkyWayMesh({ ...plan, ...ref }),
-                i = (Number(ref.id.split("-")[1]) * 49 + 24) * 5;
-              return Array.from(mesh.vertices.slice(i, i + 3));
-            })()
+          ? sky.horizontal(onGalacticEquator(Number(ref.id.split("-")[1]), ref.instant))
           : sky.points.find((p) => p.id === ref.id).direction;
     const error = angle(ray, direction(ref.azimuth, ref.elevation));
     maximum = Math.max(maximum, error);
@@ -127,7 +128,7 @@ test("同一 UTC 保持位置；日期变更线、极点和时间范围边界有
   );
 });
 
-test("星点沿用摄影矩阵、折射与地平线判定，焦距和横竖幅不改变天体方向", () => {
+test("星点沿用取景投影、折射与地平线判定，焦距和横竖幅不改变天体方向", () => {
   const point = skyReference(plan).points.find((p) => p.name === "北极星");
   for (const orientation of ["landscape", "portrait"])
     for (const focalLength of [8, 35, 1000]) {
@@ -142,14 +143,6 @@ test("星点沿用摄影矩阵、折射与地平线判定，焦距和横竖幅�
       close(view.pixel.x, 0);
       close(view.pixel.y, 0);
       assert.equal(view.state, "画面内");
-      const m = photoCameraMatrix(p),
-        v = view.ray,
-        q = [0, 1, 2, 3].map(
-          (i) => m[i] * v[0] + m[i + 4] * v[1] + m[i + 8] * v[2],
-        );
-      close(q[0] / q[3], view.pixel.x, 3e-6);
-      close(-q[1] / q[3], view.pixel.y, 3e-6);
-      close(q[2] / q[3], 1);
       assert.equal(
         skyPointView(
           { ...p, azimuth: (p.azimuth + 180) % 360, pitch: -p.pitch },
@@ -173,28 +166,4 @@ test("星点沿用摄影矩阵、折射与地平线判定，焦距和横竖幅�
       .state,
     "画面内",
   );
-  for (const p of skyReference(plan).points)
-    assert.ok(skyPointSize(p) >= 1.2 && skyPointSize(p) <= 6);
-});
-
-test("银河网格有界、闭合、单位方向有限，姿态变化复用，折射变化更新", () => {
-  const mesh = milkyWayMesh(plan);
-  assert.equal(mesh.vertices.length, 17689 * 5);
-  assert.equal(mesh.indices.length, 103680);
-  assert.equal(
-    milkyWayMesh({ ...plan, azimuth: 1, pitch: 80, focalLength: 1000 }),
-    mesh,
-  );
-  for (let i = 0; i < mesh.vertices.length; i += 5)
-    close(Math.hypot(...mesh.vertices.slice(i, i + 3)), 1, 1e-6);
-  for (let b = 0; b < 49; b++)
-    for (let i = 0; i < 3; i++)
-      close(
-        mesh.vertices[b * 5 + i],
-        mesh.vertices[(360 * 49 + b) * 5 + i],
-        1e-6,
-      );
-  assert.ok(mesh.indices.every((i) => i < 17689));
-  assert.ok(mesh.vertices.every(Number.isFinite));
-  assert.notEqual(milkyWayMesh({ ...plan, refraction: "standard" }), mesh);
 });

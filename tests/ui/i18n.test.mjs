@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { act } from 'react';
-import { workspace, readyTerrain, waitUntil, stubs, setControl, appModule, saveShotAs, openShots, dom, groundRequests, camera, input, terrainMap } from './harness.mjs';
+import { workspace, readyPreview, waitUntil, stubs, setControl, appModule, saveShotAs, openShots, dom, groundRequests, camera, input, currentPreview } from './harness.mjs';
 
 test('三语切换更新控件、无障碍名称和文档语言，保留相机、机位名称与地图实例', async context => {
   await workspace(context);
-  const preview = await readyTerrain();
+  const preview = await readyPreview();
   await saveShotAs('地图');
   const originalPosition = camera().getLngLat();
   const originalRequests = groundRequests.length;
@@ -43,7 +43,7 @@ test('三语切换更新控件、无障碍名称和文档语言，保留相机�
   assert.equal(document.querySelector('.shot-button-label').textContent, '地图');
   assert.deepEqual(camera().getLngLat(), originalPosition);
   assert.equal(groundRequests.length, originalRequests);
-  assert.equal(terrainMap(), preview);
+  assert.equal(currentPreview(), preview);
   assert.equal(document.querySelector('input[type="date"]').value, originalDate);
   assert.equal(document.querySelector('input[type="time"]').value, originalTime);
   assert.equal(dictionaryLoads, 2, 'both dictionaries must exercise the delayed loader');

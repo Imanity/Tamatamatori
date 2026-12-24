@@ -1,8 +1,10 @@
 # 山体遮挡与大气折射验收
 
+> 本文记录的是 2026-12-24 以前的 MapLibre 预览，已由渲染库取代，见[换用渲染库](keshiki-engine.md)。保留作为历史依据。
+
 更新：2026-11-04。状态：数值、组件及 Chrome 基础 GPU 画面检查通过；真实大气与地理精度不属于通过项。
 
-本轮验收当前 DEM 的日月深度遮挡与标准参考折射，不验收真实天气、完整远地形覆盖或精确日出日落。技术边界见[遮挡与折射设计](../architecture/occlusion-refraction.md)，既有[日月验收](sun-moon-validation.md)与[地形验收](terrain-validation.md)继续保留各自的精度限制。
+本轮验收当前 DEM 的日月深度遮挡与标准参考折射，不验收真实天气、完整远地形覆盖或精确日出日落。技术边界见[遮挡与折射设计](../architecture/preview.md)，既有[日月验收](sun-moon-validation.md)与[地形验收](terrain-validation.md)继续保留各自的精度限制。
 
 ## 自动检查
 

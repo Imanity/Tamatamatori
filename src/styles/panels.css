@@ -35,10 +35,6 @@
 .station-row button {
   margin-top: 6px;
 }
-.station-label {
-  color: #cff4ff;
-  padding-bottom: 8px;
-}
 .app-layout {
   display: flex;
   flex: 1;

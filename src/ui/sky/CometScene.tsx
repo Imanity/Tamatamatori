@@ -7,9 +7,8 @@ import type { CometScene as Scene, CometView } from "../../domain/comets/comets"
 import { catalogFreshness } from "../../domain/comets/comet-catalog";
 import type { CometFeed } from "./useCometCatalog";
 import { skyPointView } from "../../domain/sky/sky-frame";
-import type { SkyVisibility } from "../../domain/sky/sky-frame";
-import { celestialPlanKey, occlusionText, skyLabelKey } from "../../domain/core/visibility";
-import type { Occlusion } from "../../domain/core/visibility";
+import { occlusionOf, occlusionText } from "../../domain/core/visibility";
+import type { Horizon } from "../../domain/core/visibility";
 import { apparentElevation } from "../../domain/core/refraction";
 
 export function useCometScene(plan: ShootingPlan, feed: CometFeed, artificialMcd: number) {
@@ -23,43 +22,15 @@ export function useCometScene(plan: ShootingPlan, feed: CometFeed, artificialMcd
 }
 type CometState = ReturnType<typeof useCometScene>;
 
-function headState(plan: ShootingPlan, visibility: SkyVisibility, view: CometView) {
-  const planCurrent = visibility.planKey === celestialPlanKey(plan);
-  const camera = planCurrent && visibility.view ? { ...plan, ...visibility.view } : plan;
-  const projected = skyPointView(camera, view.point);
-  const occlusion: Occlusion = planCurrent && (visibility.message || visibility.occlusionUnavailable) ? "error"
-    : planCurrent && visibility.ready ? visibility.states[view.point.id] ?? "waiting" : "waiting";
-  const label = visibility.labelKey === skyLabelKey(plan) && !visibility.message ? visibility.labelStates?.[view.point.id] : occlusion;
-  return { ...projected, occlusion, label };
+function headState(plan: ShootingPlan, horizon: Horizon, view: CometView) {
+  const projected = skyPointView(plan, view.point);
+  return { ...projected, occlusion: occlusionOf(horizon, plan, projected.ray) };
 }
 
 /** Designation without the discoverer in parentheses, which the name already carries. */
 const designation = (view: CometView) => view.comet.designation.replace(/\s*\([^)]*\)$/, "");
 const magnitudeText = (view: CometView) => `${view.magnitude.toFixed(1)} 等${view.extrapolated ? "（外推）" : ""}`;
 const degreesText = (value: number) => (value >= 10 ? `${Math.round(value)}°` : value >= 1 ? `${value.toFixed(1)}°` : `${Math.round(value * 60)}′`);
-
-/**
- * Comet names beside the heads; hidden behind terrain like other sky labels.
- * Views come brightest first, so a fainter comet next to a labelled one stays
- * unnamed in the preview and is still listed in the information group.
- */
-export function CometLabels({ plan, comets, visibility }: { plan: ShootingPlan; comets: CometState; visibility: SkyVisibility }) {
-  if (!comets.on || !comets.scene) return null;
-  const placed: { x: number; y: number }[] = [];
-  return comets.scene.views.map((view) => {
-    const state = headState(plan, visibility, view);
-    if (state.state !== "画面内" || state.label !== "clear" || !state.pixel) return null;
-    const { x, y } = state.pixel;
-    if (placed.some((other) => Math.abs(other.x - x) < 0.14 && Math.abs(other.y - y) < 0.08)) return null;
-    placed.push({ x, y });
-    return (
-      <span key={view.comet.key} className="sky-label comet-label" data-comet-label={view.comet.id}
-        style={{ left: `${(state.pixel.x + 1) * 50}%`, top: `calc(${(state.pixel.y + 1) * 50}% - 12px)` }}>
-        {t(view.comet.name)}<small>{t(view.magnitude.toFixed(1))}{t(" 等")}</small>
-      </span>
-    );
-  });
-}
 
 /** Brightness in words for photographers; the magnitude itself stays beside it. */
 function brightness(magnitude: number) {
@@ -68,8 +39,8 @@ function brightness(magnitude: number) {
   return "较暗，需长焦长曝光";
 }
 
-export function CometReadout({ plan, comets, visibility, update }: {
-  plan: ShootingPlan; comets: CometState; visibility: SkyVisibility; update: (patch: Partial<ShootingPlan>) => void;
+export function CometReadout({ plan, comets, horizon, update }: {
+  plan: ShootingPlan; comets: CometState; horizon: Horizon; update: (patch: Partial<ShootingPlan>) => void;
 }) {
   const scene = comets.scene, { catalog, phase, error, retry } = comets.feed;
   const fresh = catalog ? catalogFreshness(catalog) : null;
@@ -102,8 +73,8 @@ export function CometReadout({ plan, comets, visibility, update }: {
         </p>
       )}
       {scene?.views.map((view) => {
-        const state = headState(plan, visibility, view);
-        const elevation = apparentElevation(view.point.elevation, plan.refraction);
+        const state = headState(plan, horizon, view);
+        const elevation = apparentElevation(view.point.elevation, plan);
         const ion = visibleTailDegrees(view.ion, scene.visibleShare), dust = visibleTailDegrees(view.dust, scene.visibleShare);
         const dimmed = scene.visibleShare < 1;
         return (

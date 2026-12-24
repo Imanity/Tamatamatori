@@ -8,15 +8,17 @@ Tamatamatori 是摄影规划 Web App。用户通过地图确定机位与拍摄�
 - [全局设计](docs/design/overview.md)：工作区、操作流程与反馈原则。
 - [全局架构](docs/architecture/overview.md)：模块职责、数据流与技术决策边界。
 
-当前已有 P2 山体、静态水体与时间天空，按用户要求推进 P3 天文构图辅助。沿用独立 MapLibre 预览实例，使用 Mapterhorn DEM 和 OpenFreeMap 水体边界；相机由真实高程、离地高度与现有镜头视场共同驱动。水面高程暂按 DEM 近似并明确标注；不加入倒影、波纹或真实水位。地图浏览状态和拍摄计划继续分开；用户已明确授权公开仓库并启用 GitHub Pages 静态部署，只发布构建产物、不增加后端。
+当前地图、时间、天文构图辅助与机位推算均已实现。地图使用 MapLibre；拍摄预览自 2026-12-24 起由渲染库 [KeshikiEngine](https://github.com/Imanity/KeshikiEngine) 绘制，与 HoshizoraMieru 共用，分工见[拍摄预览](docs/architecture/preview.md)。地图浏览状态和拍摄计划继续分开；用户已明确授权公开仓库并启用 GitHub Pages 静态部署，只发布构建产物、不增加后端。
 
 2026-11-17 用户确认实施[双部署模式](docs/plan/local-deployment.md#9-实施记录2026-11-17)：Pages 仍保持上述纯前端边界且不带 AI 聊天、机位用 localStorage；`npm run local` 构建本地版并启动 Node 后端，以文件管理机位并调用官方 Codex app-server／Claude Code。流式聊天、会话恢复、停止、摄影 MCP、候选卡片与整库迁移已接入；后端故障显式报错，不静默切换另一份机位库。原浏览器自带密钥方案保留为历史。2026-11-18 已按用户授权完成 Codex（ChatGPT 登录）的单机位、多独立机位和机位区间真实输出验收，见[结果与验收](docs/plan/local-deployment.md#10-三类聊天结果与-codex-真实验收2026-11-18)。Claude 原生链路仍未验，不把 Codex 的结果写成两家均通过。
 
-地形预览验收与相机校准的固定场景和既有执行结果见 [验收记录](docs/plan/terrain-validation.md)。合成高程、SDK CPU 数值验证和真实 GPU 画面验收分别记录；浏览器连接不可用时不得把画面待验项标记为通过。
+预览画面的改动在渲染库中进行，本仓库只把拍摄计划换算成场景（`src/render/preview`）并叠加参考线、结论与控件；推算与读数须与预览使用同一套折射、地形与星历。同时改两边时，依赖可临时指向本机的 `../KeshikiEngine`，推送前须改回已发布的版本。自动检查、实景对照和真实 GPU 画面验收分别记录；浏览器连接不可用时不得把画面待验项标记为通过。
 
-地形、时间天空、日月与实际相机姿态已有基础验收；既有校准见[相机校准](docs/plan/camera-calibration.md)、[远山 DEM 验收](docs/plan/terrain-detail.md)及[曲率对照](docs/plan/curvature-validation.md)。既有空间投影修正已使地形、水体、相机和日月共享一致的方向与深度，提供继续接入其他天体的基础，见[空间投影修正](docs/plan/terrain-perspective.md)。允许扩展已固定 SDK 的安装补丁，必须校验源码与 ESM 签名、保持幂等、测试原始地图未受影响；应用不读取 SDK 运行时私有字段。高程数据仍沿用同源数值，未知基准见[核查记录](docs/plan/elevation-datum-audit.md)，不自动套 geoid 常数，不把几何误差修正宣称为实景精度校准。独立计算、SDK 数值和真实 GPU 分开验收；开发诊断不进入正常流程。
+换库之前的预览（独立 MapLibre 实例、SDK 安装补丁、相机校准与空间投影修正）已删除，相关计划与验收文档作为历史保留，不据此恢复。高程数据沿用同源数值，未知基准见[核查记录](docs/plan/elevation-datum-audit.md)，不自动套 geoid 常数，不把几何误差修正宣称为实景精度校准。
 
 ## 小步推进
+
+2026-12-24 按用户要求把拍摄预览换成与 HoshizoraMieru 共用的渲染库 KeshikiEngine（见[换用渲染库](docs/plan/keshiki-engine.md)）：画幅裁切、参考线、遮挡结论与各图层开关保留，推算与读数同时换用库的折射、地形与峰顶并重跑实拍对照，误差与原来相当；旧渲染代码、MapLibre 安装补丁与约 22 MB 旧影像已删除。472 项检查中 471 项通过、1 项跳过，两种构建通过。独立显卡约 144 fps；核显白天湖景 66 fps、东京 16 fps。未测手机真机、其他浏览器与 Node 22。地标精模暂无颜色与灯光。
 
 2026-12-09 用户取消 ChatGPT Sites 部署路线，回退 Sites 专用的构建、Worker MCP、登录与 D1 机位库、数据分发和监测实现，恢复 GitHub Pages 与本地版双部署。保留此次排查中与 Sites 无关的语言异步加载 CI 修复，以及生成资源固定 LF 换行的修复；542 项检查、Pages 子路径与本地构建通过，GitHub Sites 监测任务已停用，相关变量与服务访问密钥已移除。未经用户再次要求，不恢复 Sites 部署或继续其站内聊天接入。
 

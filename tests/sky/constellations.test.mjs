@@ -80,7 +80,7 @@ test("连线端点与恒星共享自行/时刻/折射，姿态和焦距不改变
         sky = skyReference(p);
       const id = figures.constellations[0].paths[0][0],
         row = [...catalog.stars, ...extra.stars].find((r) => r[0] === id);
-      const ray = refractDirection(sky.star(row).direction, refraction);
+      const ray = refractDirection(sky.star(row).direction, p);
       ray.forEach((v, i) => close(scene.vertices[i], v));
       assert.ok(scene.vertices.every(Number.isFinite));
       assert.equal(scene.vertices.length % 6, 0);
