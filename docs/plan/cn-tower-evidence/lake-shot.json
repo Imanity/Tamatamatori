@@ -1,0 +1,54 @@
+{
+  "format": "tamatamatori.shot",
+  "version": 1,
+  "name": "CN 塔 · 湖面",
+  "note": "用于新旧构图对照的合成机位，未核实可达性。",
+  "position": {
+    "latitude": 43.62285,
+    "longitude": -79.3784,
+    "heightAboveGround": 6
+  },
+  "view": {
+    "azimuth": 342.2763251517712,
+    "pitch": 6.662524404236295
+  },
+  "camera": {
+    "focalLength": 121,
+    "sensor": "full-frame",
+    "aspectRatio": "3:2",
+    "orientation": "portrait",
+    "response": "stock"
+  },
+  "time": {
+    "instant": "2026-05-11T17:00:00Z",
+    "local": "2026-05-11T13:00:00",
+    "timeZone": "America/Toronto",
+    "followLocalZone": true,
+    "refraction": "standard"
+  },
+  "layers": {
+    "buildings": true,
+    "sun": false,
+    "sunPath": false,
+    "moon": false,
+    "moonPath": false,
+    "stars": false,
+    "constellations": false,
+    "milkyWay": false,
+    "deepSky": false,
+    "stations": false,
+    "meteors": false,
+    "meteorDensity": false,
+    "comets": false,
+    "tides": false,
+    "aurora": false
+  },
+  "sky": {
+    "milkyWayContrast": 100
+  },
+  "environment": {
+    "lightPollution": false,
+    "weather": false,
+    "weatherModel": "best_match"
+  }
+}

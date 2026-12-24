@@ -1,15 +1,15 @@
 Tamatamatori 地标模型署名（自动生成）
 
-伊丽莎白塔（大本钟） / Clock Tower (Big Ben)
-作者：ManySince910
-作者页：https://sketchfab.com/noears6
-来源：https://sketchfab.com/3d-models/clock-tower-big-ben-9a1c691fac774bcca4e2ba565c4c9d9b
+伊丽莎白塔（大本钟） / Elizabeth Tower · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向，按参考尺寸修正造型（水平收窄至 0.80，使塔身约 12.4 m（官方底座 12 m 见方，OSM 塔身面积比约 0.80））并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。造型修正后重新做多高度层俯视轮廓 IoU 拟合，ENU 逆时针 353.00°，塔身各层 IoU 0.97，钟楼层 0.83（均值 0.81，修正前 0.58），地面层尺度比约 1.00；方形平面存在 90° 对称歧义，83°、173°、264.25° 得分相同，取与原登记同一象限。使用共享局部框架去除约 0.2° 倾斜；仅含钟楼，不含威斯敏斯特宫，保留宫殿 OSM 体块。源模型塔身外廓约 15.5 m，已水平收窄至 0.80（约 12.4 m，官方底座 12 m 见方），高度未改；模型钟楼加宽段约 51–65 m，比 OSM 48–61 m 略高，因钟盘仅为纹理无法定位，未作竖向修正。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；Wikipedia：Big Ben（底座 12 m 见方、钟盘中心 54.9 m） https://en.wikipedia.org/wiki/Big_Ben
-清单：big-ben-v2.json
-资源 SHA-256：8195d206baede79e7938c4cfcb285c1b8160d35b2f8af16b061fb096e2a85332
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：依据 OpenFreeMap 20261220_080001_pt，取钟楼和顶层三片方形轮廓中心的均值，按各边方向的四倍角加权平均确定从东向北逆时针 353.61°。四重对称，保留威斯敏斯特宫相邻分部。基础下延 2 m。位置及地面为近似值。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；英国议会，塔高、钟面直径与中心标高 https://www.parliament.uk/globalassets/documents/commons-information-office/Big-Ben.pdf
+清单：big-ben-v3.json
+资源 SHA-256：4fa73acd0d7c0fd84675902fa5b919e7b0673547e31cd71fed34f6b36094b268
 画面：已有独立验收记录
 
 帆船酒店 / Burj Al Arab · Blender
@@ -48,28 +48,28 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：feb86f03df22e2f3aca0b6e77a164c9579f84f0cdabced4f666819a90d9f99fb
 画面：已有独立验收记录
 
-加拿大国家电视塔 / CN Tower
-作者：zayshaa
-作者页：https://sketchfab.com/zayshaa
-来源：https://sketchfab.com/3d-models/cn-tower-532b6478637c4f6894d9070719a45aaa
-许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 312.75°，各层 IoU 0.27–0.89，地面层尺度比约 1.07；次优候选 194.90°（得分 0.732，最优 0.733）。已排除地面、地形与湖面网格；三支腿与 OSM 对齐，三重对称存在 120° 歧义。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：cn-tower-v1.json
-资源 SHA-256：cafaaa8a0c6ec84eebee83d385f9e3a1394bcd93e396236dfc4c8ab0538207a2
-画面：已有独立验收记录
-
-埃菲尔铁塔 / Eiffel Tower (night lit)
-作者：Dimiter
-作者页：https://sketchfab.com/Dimitera
-来源：https://sketchfab.com/3d-models/eiffel-tower-night-lit-ba8a39a7219447a0b734a3d17b076d4f
+加拿大国家电视塔 / CN Tower · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 134.90°，各层 IoU 0.31–0.83，地面层尺度比约 1.16；次优候选 45.20°（得分 0.625，最优 0.625）。四重对称，90° 旋转候选得分相同；保留塔下售票亭等低层 OSM 体块。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：eiffel-tower-v1.json
-资源 SHA-256：e9f2a9b0d10bbe481dc2d7c3bbbe716fff3357c2d215470552c25addf342ad6d
+注册：依据 OpenFreeMap 20261220_080001_pt，取五个同轴分部外接矩形中心的均值，以三条塔腿中心方向的三倍角平均确定局部 +X 从东向北逆时针 43.32°。三重对称，跨两片瓦片匹配，保留附近的低层建筑。基础下延 2 m。位置及地面为近似值。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；CN Tower，塔高与参观信息 https://www.cntower.ca/plan-your-visit/at-the-tower/common-questions；CN Tower，主观景层与上层观景台 https://www.cntower.ca/explore-the-tower
+清单：cn-tower-v2.json
+资源 SHA-256：1b0569f732188af5ea3661545c0d3ad2d7564591d069563f747bc57628761618
+画面：已有独立验收记录
+
+埃菲尔铁塔 / Eiffel Tower · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
+许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：取 OpenFreeMap 20261220_080001_pt 的四个塔脚包围盒中心求平均，以四条对角线方向估算底边从东向北逆时针 45.79°，四重对称。保留塔下售票亭等独立低层建筑。塔脚下延 2 m，地面按地形近似。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；埃菲尔铁塔官网，塔高与底边尺寸 https://www.toureiffel.paris/fr/le-monument/chiffres-cle；Gustave Eiffel，La tour Eiffel en 1900，基础与塔身 https://fr.wikisource.org/wiki/Page:Eiffel_-_La_tour_Eiffel_en_1900,_1902.djvu/40
+清单：eiffel-tower-v2.json
+资源 SHA-256：32faa75a3f70176e1fc5a2eae2c1773eac2c4acd40d74ad5897241d60043eb20
 画面：已有独立验收记录
 
 帝国大厦 / Empire State Building

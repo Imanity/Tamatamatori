@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "id": "cn-tower",
   "name": "加拿大国家电视塔",
-  "version": 1,
+  "version": 2,
   "source": {
-    "sha256": "2d590a01f72bb052e59e7841450a39a8996edf162cd4388af9cfc981a1abe20f",
-    "filename": "cn_tower.glb",
-    "title": "CN Tower",
-    "author": "zayshaa",
-    "authorPage": "https://sketchfab.com/zayshaa",
-    "page": "https://sketchfab.com/3d-models/cn-tower-532b6478637c4f6894d9070719a45aaa",
+    "sha256": "6b0953520edea18b7394fe7141b323b8fd0e878f03d8ea2ad61cc51d81118372",
+    "filename": "cn-tower.glb",
+    "title": "CN Tower · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-cn-tower.py 在 Blender 5.3.1 中独立建模。三翼塔身、环形观景舱、上层观景台和天线按外形近似。网页省略细栏杆与部分横撑。不含实拍贴图、室内或旧网格。"
   },
   "frame": {
     "space": "world",
@@ -22,32 +22,28 @@
       "+y"
     ],
     "center": [
-      2.72,
-      -1.65
+      0,
+      0
     ],
     "height": 553.3,
-    "heightReference": "https://en.wikipedia.org/wiki/CN_Tower",
-    "yawDegrees": 312.75,
+    "heightReference": "https://www.cntower.ca/plan-your-visit/at-the-tower/common-questions",
+    "yawDegrees": 43.32,
     "requireSharedTransform": false,
-    "normalizeNormals": true
+    "normalizeNormals": true,
+    "foundationDepth": 2
   },
   "processing": {
-    "targetTriangles": 40000,
-    "maxErrorMetres": 0.1,
+    "targetTriangles": 14008,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true,
-    "positionMergeTolerance": 0.0001,
-    "normalMergeTolerance": 0.001,
-    "permissive": true,
+    "weld": false,
     "excludeNodes": [
-      "Ground_Material #67_0",
-      "Untitled2_Material #95_0",
-      "Object001_Material #94_0"
+      "Secondary rails"
     ]
   },
   "geo": {
-    "latitude": 43.642593936,
-    "longitude": -79.387087553,
+    "latitude": 43.64258874,
+    "longitude": -79.38708687,
     "partRadius": 24,
     "parts": [
       {
@@ -216,11 +212,19 @@
         "base": 505
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 312.75°，各层 IoU 0.27–0.89，地面层尺度比约 1.07；次优候选 194.90°（得分 0.732，最优 0.733）。已排除地面、地形与湖面网格；三支腿与 OSM 对齐，三重对称存在 120° 歧义。属近似注册，不提供测绘精度。",
+    "registration": "依据 OpenFreeMap 20261220_080001_pt，取五个同轴分部外接矩形中心的均值，以三条塔腿中心方向的三倍角平均确定局部 +X 从东向北逆时针 43.32°。三重对称，跨两片瓦片匹配，保留附近的低层建筑。基础下延 2 m。位置及地面为近似值。",
     "references": [
       {
         "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
         "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "CN Tower，塔高与参观信息",
+        "url": "https://www.cntower.ca/plan-your-visit/at-the-tower/common-questions"
+      },
+      {
+        "title": "CN Tower，主观景层与上层观景台",
+        "url": "https://www.cntower.ca/explore-the-tower"
       }
     ]
   },

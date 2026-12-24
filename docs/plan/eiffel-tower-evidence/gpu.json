@@ -1,0 +1,398 @@
+{
+  "id": "eiffel-tower",
+  "assetSha256": "32faa75a3f70176e1fc5a2eae2c1773eac2c4acd40d74ad5897241d60043eb20",
+  "placementHash": "e012254992ab259956a2ef1948efc96d1b3b226ef735e8ea9e7d0712ac96895a",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/eiffel-tower-evidence/trocadero.jpg",
+    "docs/plan/eiffel-tower-evidence/champ.jpg",
+    "docs/plan/eiffel-tower-evidence/south.jpg",
+    "docs/plan/eiffel-tower-evidence/seine.jpg",
+    "docs/plan/eiffel-tower-evidence/north.jpg",
+    "docs/plan/eiffel-tower-evidence/arch.jpg",
+    "docs/plan/eiffel-tower-evidence/crown.jpg",
+    "docs/plan/eiffel-tower-evidence/far.jpg",
+    "docs/plan/eiffel-tower-evidence/low.jpg",
+    "docs/plan/eiffel-tower-evidence/mont.jpg",
+    "docs/plan/eiffel-tower-evidence/mobile.jpg",
+    "docs/plan/eiffel-tower-evidence/fail.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "trocadero",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.862654,
+        "longitude": 2.287835,
+        "heightAboveGround": 4
+      },
+      "view": {
+        "azimuth": 134.97232085188602,
+        "pitch": 10.456647380849109
+      },
+      "camera": {
+        "focalLength": 62,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T15:50:00Z"
+    },
+    {
+      "name": "champ",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.85248,
+        "longitude": 2.303015,
+        "heightAboveGround": 2
+      },
+      "view": {
+        "azimuth": 315.81385078278385,
+        "pitch": 9.728679153343844
+      },
+      "camera": {
+        "focalLength": 80,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T07:50:00Z"
+    },
+    {
+      "name": "south",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.85125,
+        "longitude": 2.29449,
+        "heightAboveGround": 39
+      },
+      "view": {
+        "azimuth": 0.04885657403161758,
+        "pitch": 8.746367779847578
+      },
+      "camera": {
+        "focalLength": 66,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T07:50:00Z",
+      "occluded": true
+    },
+    {
+      "name": "seine",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.86507,
+        "longitude": 2.30655,
+        "heightAboveGround": 78
+      },
+      "view": {
+        "azimuth": 229.42869387108541,
+        "pitch": 4.0267503178701745
+      },
+      "camera": {
+        "focalLength": 103,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T15:50:00Z",
+      "occluded": true
+    },
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.87019,
+        "longitude": 2.29444,
+        "heightAboveGround": 74
+      },
+      "view": {
+        "azimuth": 179.8128265153224,
+        "pitch": 2.48487483559738
+      },
+      "camera": {
+        "focalLength": 113,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T07:50:00Z",
+      "occluded": true
+    },
+    {
+      "name": "arch",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.861922,
+        "longitude": 2.288714,
+        "heightAboveGround": 2
+      },
+      "view": {
+        "azimuth": 133.803446392483,
+        "pitch": 5.481328629728092
+      },
+      "camera": {
+        "focalLength": 106,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T15:50:00Z"
+    },
+    {
+      "name": "crown",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.862654,
+        "longitude": 2.287835,
+        "heightAboveGround": 5
+      },
+      "view": {
+        "azimuth": 134.97232259103436,
+        "pitch": 20.581673734873366
+      },
+      "camera": {
+        "focalLength": 272,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T15:50:00Z"
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.86222,
+        "longitude": 2.3834,
+        "heightAboveGround": 169
+      },
+      "view": {
+        "azimuth": 266.17212142305294,
+        "pitch": -0.2653895553148083
+      },
+      "camera": {
+        "focalLength": 560,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T15:50:00Z"
+    },
+    {
+      "name": "low",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.856568,
+        "longitude": 2.29699,
+        "heightAboveGround": 2
+      },
+      "view": {
+        "azimuth": 315.84511044398215,
+        "pitch": 24.303137308896794
+      },
+      "camera": {
+        "focalLength": 24,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T07:50:00Z"
+    },
+    {
+      "name": "mont",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.845,
+        "longitude": 2.3159,
+        "heightAboveGround": 188
+      },
+      "view": {
+        "azimuth": 313.2043928303476,
+        "pitch": -1.3037764279472985
+      },
+      "camera": {
+        "focalLength": 175,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T15:50:00Z"
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 48.862654,
+        "longitude": 2.287835,
+        "heightAboveGround": 4
+      },
+      "view": {
+        "azimuth": 134.97232085188602,
+        "pitch": 10.456647380849109
+      },
+      "camera": {
+        "focalLength": 62,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T15:50:00Z"
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "eiffel-tower",
+          "phase": "fallback"
+        }
+      ],
+      "position": {
+        "latitude": 48.862654,
+        "longitude": 2.287835,
+        "heightAboveGround": 4
+      },
+      "view": {
+        "azimuth": 134.97232085188602,
+        "pitch": 10.456647380849109
+      },
+      "camera": {
+        "focalLength": 62,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T15:50:00Z",
+      "aborted": "eiffel-tower-v2.ttlm.gz"
+    }
+  ]
+}

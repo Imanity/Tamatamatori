@@ -1,0 +1,398 @@
+{
+  "id": "big-ben",
+  "assetSha256": "4fa73acd0d7c0fd84675902fa5b919e7b0673547e31cd71fed34f6b36094b268",
+  "placementHash": "586447c04409aa11aeb77e1b4883d97f3f99983bf0995b2f0558f3663fe0df5e",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/big-ben-evidence/bridge.jpg",
+    "docs/plan/big-ben-evidence/square.jpg",
+    "docs/plan/big-ben-evidence/north.jpg",
+    "docs/plan/big-ben-evidence/river.jpg",
+    "docs/plan/big-ben-evidence/eye.jpg",
+    "docs/plan/big-ben-evidence/street.jpg",
+    "docs/plan/big-ben-evidence/face.jpg",
+    "docs/plan/big-ben-evidence/crown.jpg",
+    "docs/plan/big-ben-evidence/west.jpg",
+    "docs/plan/big-ben-evidence/far.jpg",
+    "docs/plan/big-ben-evidence/mobile.jpg",
+    "docs/plan/big-ben-evidence/fail.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "bridge",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.500865,
+        "longitude": -0.11984,
+        "heightAboveGround": 6
+      },
+      "view": {
+        "azimuth": 266.8099246959242,
+        "pitch": 7.369920860927902
+      },
+      "camera": {
+        "focalLength": 99,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T07:20:00Z"
+    },
+    {
+      "name": "square",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.5009,
+        "longitude": -0.12658,
+        "heightAboveGround": 2
+      },
+      "view": {
+        "azimuth": 99.0560750715469,
+        "pitch": 17.415410087395166
+      },
+      "camera": {
+        "focalLength": 43,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T16:30:00Z"
+    },
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.50393,
+        "longitude": -0.125104,
+        "heightAboveGround": 39
+      },
+      "view": {
+        "azimuth": 174.13580589604248,
+        "pitch": 1.1370857083170949
+      },
+      "camera": {
+        "focalLength": 111,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T07:20:00Z",
+      "occluded": true
+    },
+    {
+      "name": "river",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.49864,
+        "longitude": -0.119664,
+        "heightAboveGround": 16
+      },
+      "view": {
+        "azimuth": 303.9226781052004,
+        "pitch": 4.673121711556233
+      },
+      "camera": {
+        "focalLength": 123,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T07:20:00Z",
+      "occluded": true
+    },
+    {
+      "name": "eye",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.503344,
+        "longitude": -0.119731,
+        "heightAboveGround": 117
+      },
+      "view": {
+        "azimuth": 228.8183489123582,
+        "pitch": -8.749082016635732
+      },
+      "camera": {
+        "focalLength": 142,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T07:20:00Z"
+    },
+    {
+      "name": "street",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.50142,
+        "longitude": -0.12355,
+        "heightAboveGround": 2
+      },
+      "view": {
+        "azimuth": 221.56376930555408,
+        "pitch": 23.50688384289065
+      },
+      "camera": {
+        "focalLength": 31,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T07:20:00Z"
+    },
+    {
+      "name": "face",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.500865,
+        "longitude": -0.11984,
+        "heightAboveGround": 6
+      },
+      "view": {
+        "azimuth": 266.8099246855469,
+        "pitch": 8.73515182146728
+      },
+      "camera": {
+        "focalLength": 448,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T07:20:00Z"
+    },
+    {
+      "name": "crown",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.500865,
+        "longitude": -0.11984,
+        "heightAboveGround": 6
+      },
+      "view": {
+        "azimuth": 266.80992465554857,
+        "pitch": 12.60011655354374
+      },
+      "camera": {
+        "focalLength": 277,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T07:20:00Z"
+    },
+    {
+      "name": "west",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.5005,
+        "longitude": -0.12766,
+        "heightAboveGround": 3
+      },
+      "view": {
+        "azimuth": 84.06514674947397,
+        "pitch": 11.472460400026955
+      },
+      "camera": {
+        "focalLength": 68,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T16:30:00Z"
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.50825,
+        "longitude": -0.09336,
+        "heightAboveGround": 166
+      },
+      "view": {
+        "azimuth": 248.82682121631274,
+        "pitch": -2.885215559766726
+      },
+      "camera": {
+        "focalLength": 700,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T07:20:00Z",
+      "occluded": true
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 51.500865,
+        "longitude": -0.11984,
+        "heightAboveGround": 6
+      },
+      "view": {
+        "azimuth": 266.8099246959242,
+        "pitch": 7.369920860927902
+      },
+      "camera": {
+        "focalLength": 99,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T07:20:00Z"
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "big-ben",
+          "phase": "fallback"
+        }
+      ],
+      "position": {
+        "latitude": 51.500865,
+        "longitude": -0.11984,
+        "heightAboveGround": 6
+      },
+      "view": {
+        "azimuth": 266.8099246959242,
+        "pitch": 7.369920860927902
+      },
+      "camera": {
+        "focalLength": 99,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T07:20:00Z",
+      "aborted": "big-ben-v3.ttlm.gz"
+    }
+  ]
+}

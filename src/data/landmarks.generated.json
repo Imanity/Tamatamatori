@@ -2,8 +2,8 @@
   {
     "id": "big-ben",
     "name": "伊丽莎白塔（大本钟）",
-    "latitude": 51.500700941,
-    "longitude": -0.124573856,
+    "latitude": 51.50070028,
+    "longitude": -0.12457252,
     "tile": {
       "z": 14,
       "x": 8186,
@@ -104,34 +104,35 @@
     "partRadius": 10,
     "bounds": {
       "horizontal": 8,
-      "height": 96
+      "height": 96,
+      "foundationDepth": 2
     },
     "asset": {
-      "file": "big-ben-v2.ttlm.gz",
-      "sha256": "8195d206baede79e7938c4cfcb285c1b8160d35b2f8af16b061fb096e2a85332",
-      "decodedSha256": "0f39f3cbc6e0f049383c7ed25ea7cc5d5eb253c1bc7f24ff3cfef6b281373d98",
-      "bytes": 402772,
-      "decodedBytes": 913760,
-      "vertices": 25572,
-      "triangles": 25000
+      "file": "big-ben-v3.ttlm.gz",
+      "sha256": "4fa73acd0d7c0fd84675902fa5b919e7b0673547e31cd71fed34f6b36094b268",
+      "decodedSha256": "f28ac627ec0920dfb1f12de2f18697fb5d86ec44ef542f9a03d337d9bba323cd",
+      "bytes": 452192,
+      "decodedBytes": 1458320,
+      "vertices": 42452,
+      "triangles": 36620
     },
     "credit": {
-      "title": "Clock Tower (Big Ben)",
-      "author": "ManySince910",
-      "authorPage": "https://sketchfab.com/noears6",
-      "page": "https://sketchfab.com/3d-models/clock-tower-big-ben-9a1c691fac774bcca4e2ba565c4c9d9b",
+      "title": "Elizabeth Tower · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向，按参考尺寸修正造型（水平收窄至 0.80，使塔身约 12.4 m（官方底座 12 m 见方，OSM 塔身面积比约 0.80））并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。造型修正后重新做多高度层俯视轮廓 IoU 拟合，ENU 逆时针 353.00°，塔身各层 IoU 0.97，钟楼层 0.83（均值 0.81，修正前 0.58），地面层尺度比约 1.00；方形平面存在 90° 对称歧义，83°、173°、264.25° 得分相同，取与原登记同一象限。使用共享局部框架去除约 0.2° 倾斜；仅含钟楼，不含威斯敏斯特宫，保留宫殿 OSM 体块。源模型塔身外廓约 15.5 m，已水平收窄至 0.80（约 12.4 m，官方底座 12 m 见方），高度未改；模型钟楼加宽段约 51–65 m，比 OSM 48–61 m 略高，因钟盘仅为纹理无法定位，未作竖向修正。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "依据 OpenFreeMap 20261220_080001_pt，取钟楼和顶层三片方形轮廓中心的均值，按各边方向的四倍角加权平均确定从东向北逆时针 353.61°。四重对称，保留威斯敏斯特宫相邻分部。基础下延 2 m。位置及地面为近似值。",
       "references": [
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
         },
         {
-          "title": "Wikipedia：Big Ben（底座 12 m 见方、钟盘中心 54.9 m）",
-          "url": "https://en.wikipedia.org/wiki/Big_Ben"
+          "title": "英国议会，塔高、钟面直径与中心标高",
+          "url": "https://www.parliament.uk/globalassets/documents/commons-information-office/Big-Ben.pdf"
         }
       ]
     },
@@ -547,8 +548,8 @@
   {
     "id": "cn-tower",
     "name": "加拿大国家电视塔",
-    "latitude": 43.642593936,
-    "longitude": -79.387087553,
+    "latitude": 43.64258874,
+    "longitude": -79.38708687,
     "tile": {
       "z": 14,
       "x": 4579,
@@ -723,31 +724,40 @@
     ],
     "partRadius": 24,
     "bounds": {
-      "horizontal": 32,
-      "height": 553.3
+      "horizontal": 30,
+      "height": 553.3,
+      "foundationDepth": 2
     },
     "asset": {
-      "file": "cn-tower-v1.ttlm.gz",
-      "sha256": "cafaaa8a0c6ec84eebee83d385f9e3a1394bcd93e396236dfc4c8ab0538207a2",
-      "decodedSha256": "e2734f463e1144da36f52570dd976bb0159f7ef4f1749a5d80dc1eb3cd5fbf3a",
-      "bytes": 854570,
-      "decodedBytes": 1658420,
-      "vertices": 49199,
-      "triangles": 39801
+      "file": "cn-tower-v2.ttlm.gz",
+      "sha256": "1b0569f732188af5ea3661545c0d3ad2d7564591d069563f747bc57628761618",
+      "decodedSha256": "509b99ed2aa7b0642223e8a33415ebc70561f63e99cf02e5260da655e9292c8c",
+      "bytes": 164284,
+      "decodedBytes": 492752,
+      "vertices": 13526,
+      "triangles": 14008
     },
     "credit": {
-      "title": "CN Tower",
-      "author": "zayshaa",
-      "authorPage": "https://sketchfab.com/zayshaa",
-      "page": "https://sketchfab.com/3d-models/cn-tower-532b6478637c4f6894d9070719a45aaa",
+      "title": "CN Tower · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 312.75°，各层 IoU 0.27–0.89，地面层尺度比约 1.07；次优候选 194.90°（得分 0.732，最优 0.733）。已排除地面、地形与湖面网格；三支腿与 OSM 对齐，三重对称存在 120° 歧义。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "依据 OpenFreeMap 20261220_080001_pt，取五个同轴分部外接矩形中心的均值，以三条塔腿中心方向的三倍角平均确定局部 +X 从东向北逆时针 43.32°。三重对称，跨两片瓦片匹配，保留附近的低层建筑。基础下延 2 m。位置及地面为近似值。",
       "references": [
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "CN Tower，塔高与参观信息",
+          "url": "https://www.cntower.ca/plan-your-visit/at-the-tower/common-questions"
+        },
+        {
+          "title": "CN Tower，主观景层与上层观景台",
+          "url": "https://www.cntower.ca/explore-the-tower"
         }
       ]
     },
@@ -759,8 +769,8 @@
   {
     "id": "eiffel-tower",
     "name": "埃菲尔铁塔",
-    "latitude": 48.858263768,
-    "longitude": 2.294487925,
+    "latitude": 48.85826082,
+    "longitude": 2.29449906,
     "tile": {
       "z": 14,
       "x": 8296,
@@ -815,31 +825,40 @@
     ],
     "partRadius": 77,
     "bounds": {
-      "horizontal": 104,
-      "height": 330
+      "horizontal": 89,
+      "height": 330,
+      "foundationDepth": 2
     },
     "asset": {
-      "file": "eiffel-tower-v1.ttlm.gz",
-      "sha256": "e9f2a9b0d10bbe481dc2d7c3bbbe716fff3357c2d215470552c25addf342ad6d",
-      "decodedSha256": "7cf00c0f4d7963b3f67f70c5e95a0e046b3c219a1245d7de743895716388df29",
-      "bytes": 1320292,
-      "decodedBytes": 2179292,
-      "vertices": 41486,
-      "triangles": 98633
+      "file": "eiffel-tower-v2.ttlm.gz",
+      "sha256": "32faa75a3f70176e1fc5a2eae2c1773eac2c4acd40d74ad5897241d60043eb20",
+      "decodedSha256": "127510f0acc9560bda1dd750b2162a04d53b3504e85ed028292b0e719375f934",
+      "bytes": 500363,
+      "decodedBytes": 1203584,
+      "vertices": 33656,
+      "triangles": 32984
     },
     "credit": {
-      "title": "Eiffel Tower (night lit)",
-      "author": "Dimiter",
-      "authorPage": "https://sketchfab.com/Dimitera",
-      "page": "https://sketchfab.com/3d-models/eiffel-tower-night-lit-ba8a39a7219447a0b734a3d17b076d4f",
+      "title": "Eiffel Tower · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 134.90°，各层 IoU 0.31–0.83，地面层尺度比约 1.16；次优候选 45.20°（得分 0.625，最优 0.625）。四重对称，90° 旋转候选得分相同；保留塔下售票亭等低层 OSM 体块。属近似注册，不提供测绘精度。",
+      "registration": "取 OpenFreeMap 20261220_080001_pt 的四个塔脚包围盒中心求平均，以四条对角线方向估算底边从东向北逆时针 45.79°，四重对称。保留塔下售票亭等独立低层建筑。塔脚下延 2 m，地面按地形近似。",
       "references": [
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "埃菲尔铁塔官网，塔高与底边尺寸",
+          "url": "https://www.toureiffel.paris/fr/le-monument/chiffres-cle"
+        },
+        {
+          "title": "Gustave Eiffel，La tour Eiffel en 1900，基础与塔身",
+          "url": "https://fr.wikisource.org/wiki/Page:Eiffel_-_La_tour_Eiffel_en_1900,_1902.djvu/40"
         }
       ]
     },

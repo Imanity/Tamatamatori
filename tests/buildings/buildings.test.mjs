@@ -466,6 +466,144 @@ function landmarkProjection({ vertices, indices }, angle, origin = [0, 0]) {
   };
 }
 
+function checkTowerEvidence(id, previous, current) {
+  const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
+  const dir = `docs/plan/${id}-evidence/`;
+  const report = read(dir + "calibration.json");
+  const recipe = read(`landmarks/recipes/${id}.json`);
+  const tower = landmarks.find(t => t.id === id);
+  const a = report[previous], b = report[current];
+  assert.equal(tower.asset.sha256, b.sha256);
+  assert.equal(tower.asset.file, `${id}-${current}.ttlm.gz`);
+  assert.deepEqual([tower.latitude, tower.longitude], [report.latitude, report.longitude]);
+  assert.equal(recipe.frame.yawDegrees, report.yaw);
+  const {polys} = read(dir + "map.json");
+  const hits = polys.filter(p => {
+    const mid = i => {
+      const axis = p.geometry.coordinates[0].map(v => v[i]);
+      return (Math.max(...axis) + Math.min(...axis)) / 2;
+    };
+    return landmarkPart(tower, p.tile, p.id, p.height, p.base, {longitude:mid(0), latitude:mid(1)});
+  });
+  assert.equal(new Set(hits.map(p => p.tile.x + "/" + p.id)).size, tower.parts.length);
+  assert.ok(report.validation.length >= 5);
+  for (const key of report.validation) {
+    assert.ok(!report.training.includes(key));
+    assert.ok(b.images[key].edgePixels.median < a.images[key].edgePixels.median);
+  }
+  for (const key of ["validationPixels","widthPixels"]) {
+    assert.ok(b[key].median < a[key].median && b[key].p95 < a[key].p95);
+  }
+  const model = registeredModels.get(id).model;
+  const angle = report.yaw * Math.PI / 180;
+  const {vertices:v} = model;
+  const tip = [];
+  for(let i=0; i<v.length; i+=6) {
+    if (v[i+2] >= tower.bounds.height-0.001) tip.push([v[i],v[i+1]]);
+  }
+  assert.ok(tip.length);
+  for (const j of [0,1]) {
+    const axis = tip.map(p=>p[j]);
+    close((Math.min(...axis)+Math.max(...axis))/2,0,0.001);
+  }
+  return {tower, model, angle, hits, polys};
+}
+
+test("伊丽莎白塔的四面凸起钟盘、钟室与尖顶，保留宫殿分部", () => {
+  const {tower,model,angle,hits,polys} = checkTowerEvidence("big-ben","v2","v3");
+  assert.deepEqual([tower.bounds.height,tower.bounds.foundationDepth],[96,2]);
+  assert.equal(hits.length,54);
+  assert.ok(polys.some(p=>p.id===11347911440) && !hits.some(p=>p.id===11347911440));
+  const {vertices:v} = model;
+  for (let j=0;j<4;j++) {
+    const a = angle + j*Math.PI/2;
+    const front = landmarkProjection(model,a);
+    assert.ok(front(5.5,1) && front(6.14,55) && !front(7,55));
+    assert.ok(front(2.7,74) && !front(4,74) && !front(2,86));
+    // 去掉材质后仍能在四面读出直径 7 m 的钟面。
+    const dial = [];
+    for(let i=0; i<v.length; i+=6) {
+      const x = v[i]*Math.cos(a)+v[i+1]*Math.sin(a);
+      const depth = v[i]*Math.sin(a)-v[i+1]*Math.cos(a);
+      if (Math.abs(depth-6.37)<0.001 && Math.abs(Math.hypot(x,v[i+2]-55)-3.5)<0.001) dial.push(x);
+    }
+    assert.ok(dial.length>=80);
+    close(Math.max(...dial)-Math.min(...dial),7,0.001);
+  }
+});
+
+test("CN 塔的三翼、主舱、上观景台与天线，跨两片瓦片保留周边低层建筑", () => {
+  const {tower,model,angle,hits,polys} = checkTowerEvidence("cn-tower","v1","v2");
+  assert.deepEqual([tower.bounds.height,tower.bounds.foundationDepth],[553.3,2]);
+  assert.deepEqual(hits,polys.filter(p=>p.height>=330));
+  for (const x of [4578,4579]) assert.equal(hits.filter(p=>p.tile.x===x).length,13);
+  for (let j=0;j<3;j++) {
+    const front = landmarkProjection(model,angle+j*2*Math.PI/3);
+    assert.ok(front(29,1) && !front(-20,1) && !front(29.5,1));
+    assert.ok(!front(20,150) && front(20,334) && front(22,351) && !front(23,351));
+    assert.ok(front(7,445) && !front(9,445) && front(3,480) && !front(3,510));
+  }
+});
+
+test("埃菲尔铁塔的四脚、拱下与层间开口、三层平台和天线定位，保留周边低层建筑", () => {
+  const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
+  const dir = "docs/plan/eiffel-tower-evidence/";
+  const report = read(dir + "calibration.json");
+  const recipe = read("landmarks/recipes/eiffel-tower.json");
+  const tower = landmarks.find(t => t.id === recipe.id);
+  assert.equal(tower.asset.sha256, report.v2.sha256);
+  // 配方坐标保留八位小数。
+  close(tower.latitude, report.latitude, 6e-9);
+  close(tower.longitude, report.longitude, 6e-9);
+  assert.equal(recipe.frame.yawDegrees, report.yaw);
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [330, 2]);
+  const {polys} = read(dir + "map.json");
+  const hits = polys.filter(p => {
+    const mid = i => {
+      const axis = p.geometry.coordinates[0].map(v => v[i]);
+      return (Math.max(...axis) + Math.min(...axis)) / 2;
+    };
+    return landmarkPart(tower, p.tile, p.id, p.height, p.base, {longitude:mid(0), latitude:mid(1)});
+  });
+  assert.deepEqual(hits, polys.filter(p => p.height >= 58 || p.id === 690341270));
+  assert.equal(hits.length, 23);
+  assert.equal(new Set(hits.map(p => p.id)).size, 9);
+  assert.equal(polys.length - hits.length, 11);
+  const model = registeredModels.get(tower.id).model;
+  const angle = report.yaw * Math.PI / 180;
+  for (const offset of [0, Math.PI/2]) {
+    const front = landmarkProjection(model, angle + offset);
+    for (const sign of [-1, 1]) {
+      assert.ok(front(sign * 62.4, 0.5) && !front(sign * 62.5, 0.5));
+      assert.ok(front(sign * 51, -1) && !front(sign * 36, 2));
+    }
+    assert.ok(!front(0, 40) && front(0, 41.5));
+    assert.ok(front(0, 57.63) && !front(0, 84) && front(0, 115.73));
+    assert.ok(front(0, 276.13) && front(0, 329.95));
+  }
+  assert.ok(landmarkProjection(model, angle + Math.PI/4)(0, 2));
+  const {vertices:v} = model;
+  const levels = new Set(), tip = [];
+  for(let i=0; i<v.length; i+=6) {
+    levels.add(Math.round(v[i+2]*100));
+    if (v[i+2] > 329.999) tip.push([v[i],v[i+1]]);
+  }
+  for(const z of [-200, 5763, 11573, 27613, 33000]) assert.ok(levels.has(z));
+  assert.ok(tip.length > 0);
+  for (let j=0;j<2;j++) {
+    const axis = tip.map(p => p[j]);
+    close((Math.min(...axis)+Math.max(...axis))/2, 0, 0.001);
+  }
+  assert.equal(report.validation.length, 5);
+  for (const id of report.validation) {
+    assert.ok(!report.training.includes(id));
+    assert.ok(report.v2.images[id].edgePixels.median < report.v1.images[id].edgePixels.median);
+  }
+  for (const key of ["validationPixels","widthPixels","openingWidthPixels","tipPixels"])
+    assert.ok(report.v2[key].median < report.v1[key].median);
+  assert.ok(report.v2.validationPixels.p95 < 12);
+});
+
 test("帆船酒店的桅尖、开口、悬挑餐厅和停机坪定位，人工岛低层体块保留", () => {
   const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
   const dir = "docs/plan/burj-al-arab-evidence/";

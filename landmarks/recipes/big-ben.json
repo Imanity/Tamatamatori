@@ -2,57 +2,48 @@
   "schemaVersion": 1,
   "id": "big-ben",
   "name": "伊丽莎白塔（大本钟）",
-  "version": 2,
+  "version": 3,
   "source": {
-    "sha256": "727448eac6dae84491d42aa33eec9ff5d346917e01c4d4ce5892ada052d5dab0",
-    "filename": "clock_tower_big_ben.glb",
-    "title": "Clock Tower (Big Ben)",
-    "author": "ManySince910",
-    "authorPage": "https://sketchfab.com/noears6",
-    "page": "https://sketchfab.com/3d-models/clock-tower-big-ben-9a1c691fac774bcca4e2ba565c4c9d9b",
+    "sha256": "81d367b8a4b8051bcb52c4cc93938c1f5f78aba410fa62139a4aeb3534f0e0c0",
+    "filename": "big-ben.glb",
+    "title": "Elizabeth Tower · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-big-ben.py 在 Blender 5.3.1 中独立建模。钟盘、尖拱、双层尖顶和塔身为近似外形。指针固定在 10:10。网页省略次级窗棂。不含实拍贴图、室内或旧网格。"
   },
   "frame": {
-    "space": "local",
+    "space": "world",
     "axes": [
       "+x",
-      "+z",
-      "-y"
+      "-z",
+      "+y"
     ],
-    "center": "base-bounds",
+    "center": [
+      0,
+      0
+    ],
     "height": 96,
-    "heightReference": "https://en.wikipedia.org/wiki/Big_Ben",
-    "yawDegrees": 353,
-    "requireSharedTransform": true,
-    "normalizeNormals": true
+    "heightReference": "https://www.parliament.uk/globalassets/documents/commons-information-office/Big-Ben.pdf",
+    "yawDegrees": 353.61,
+    "requireSharedTransform": false,
+    "normalizeNormals": true,
+    "foundationDepth": 2
   },
   "processing": {
-    "targetTriangles": 25000,
-    "maxErrorMetres": 0.02,
+    "targetTriangles": 36620,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true
+    "weld": false,
+    "excludeNodes": [
+      "Secondary mullions"
+    ]
   },
-  "corrections": [
-    {
-      "op": "scale",
-      "factors": [
-        0.8,
-        0.8,
-        1
-      ],
-      "about": [
-        0,
-        0,
-        0
-      ],
-      "reason": "水平收窄至 0.80，使塔身约 12.4 m（官方底座 12 m 见方，OSM 塔身面积比约 0.80）"
-    }
-  ],
   "geo": {
-    "latitude": 51.500700941,
-    "longitude": -0.124573856,
+    "latitude": 51.50070028,
+    "longitude": -0.12457252,
     "partRadius": 10,
     "parts": [
       {
@@ -146,15 +137,15 @@
         "base": 82
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。造型修正后重新做多高度层俯视轮廓 IoU 拟合，ENU 逆时针 353.00°，塔身各层 IoU 0.97，钟楼层 0.83（均值 0.81，修正前 0.58），地面层尺度比约 1.00；方形平面存在 90° 对称歧义，83°、173°、264.25° 得分相同，取与原登记同一象限。使用共享局部框架去除约 0.2° 倾斜；仅含钟楼，不含威斯敏斯特宫，保留宫殿 OSM 体块。源模型塔身外廓约 15.5 m，已水平收窄至 0.80（约 12.4 m，官方底座 12 m 见方），高度未改；模型钟楼加宽段约 51–65 m，比 OSM 48–61 m 略高，因钟盘仅为纹理无法定位，未作竖向修正。属近似注册，不提供测绘精度。",
+    "registration": "依据 OpenFreeMap 20261220_080001_pt，取钟楼和顶层三片方形轮廓中心的均值，按各边方向的四倍角加权平均确定从东向北逆时针 353.61°。四重对称，保留威斯敏斯特宫相邻分部。基础下延 2 m。位置及地面为近似值。",
     "references": [
       {
         "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
         "url": "https://www.openstreetmap.org/copyright"
       },
       {
-        "title": "Wikipedia：Big Ben（底座 12 m 见方、钟盘中心 54.9 m）",
-        "url": "https://en.wikipedia.org/wiki/Big_Ben"
+        "title": "英国议会，塔高、钟面直径与中心标高",
+        "url": "https://www.parliament.uk/globalassets/documents/commons-information-office/Big-Ben.pdf"
       }
     ]
   },

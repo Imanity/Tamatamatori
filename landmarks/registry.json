@@ -3,12 +3,12 @@
   "entries": [
     {
       "id": "big-ben",
-      "version": 2,
-      "recipeHash": "564b61d5aa751f5947c3647a79a7a9b702e2007d2cde1d88e4f1be70b2bd42a2",
-      "assetSha256": "8195d206baede79e7938c4cfcb285c1b8160d35b2f8af16b061fb096e2a85332",
-      "placementHash": "3b64d31e0b5945098fa5fa8d7fada457f0e26aa3b381062fb9216c96e6f187e4",
+      "version": 3,
+      "recipeHash": "12b5327cbdc974fbbd6099bb0236153124b47a7f22b161ab0f507d542ed8f09c",
+      "assetSha256": "4fa73acd0d7c0fd84675902fa5b919e7b0673547e31cd71fed34f6b36094b268",
+      "placementHash": "586447c04409aa11aeb77e1b4883d97f3f99983bf0995b2f0558f3663fe0df5e",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/big-ben-gpu.json"
+      "visualEvidence": "docs/plan/big-ben-evidence/gpu.json"
     },
     {
       "id": "burj-al-arab",
@@ -39,21 +39,21 @@
     },
     {
       "id": "cn-tower",
-      "version": 1,
-      "recipeHash": "2f54e2680bb88cec3c62d2b7996f43fb1f3b14294aa6452e52f5fdbf65d71611",
-      "assetSha256": "cafaaa8a0c6ec84eebee83d385f9e3a1394bcd93e396236dfc4c8ab0538207a2",
-      "placementHash": "fc15436b099f22f8a7573f6f194255a86eeec0507d1cc6ffeed62629ff4abf58",
+      "version": 2,
+      "recipeHash": "1e262528f5cf903585d5922f54ee2d34836ddbeec5aa7686f97eecaceb10fa1e",
+      "assetSha256": "1b0569f732188af5ea3661545c0d3ad2d7564591d069563f747bc57628761618",
+      "placementHash": "fccc0e3dd3c040c7d3ea20d6d73ae8e005651c686f507373574c30d48b475787",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/cn-tower-gpu.json"
+      "visualEvidence": "docs/plan/cn-tower-evidence/gpu.json"
     },
     {
       "id": "eiffel-tower",
-      "version": 1,
-      "recipeHash": "5c29fe2b94f33060bc2dc24ba44cc7b268aefa489230ef85a35a7cd1bd7e7d33",
-      "assetSha256": "e9f2a9b0d10bbe481dc2d7c3bbbe716fff3357c2d215470552c25addf342ad6d",
-      "placementHash": "37a4b67831b807ba92ef42711643d7e909c180338497656efa124b90b6512d31",
+      "version": 2,
+      "recipeHash": "aa4f851b868fca568db06391de8df92b3ea9457339d3dbde8145134f024fc5d0",
+      "assetSha256": "32faa75a3f70176e1fc5a2eae2c1773eac2c4acd40d74ad5897241d60043eb20",
+      "placementHash": "e012254992ab259956a2ef1948efc96d1b3b226ef735e8ea9e7d0712ac96895a",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/eiffel-tower-gpu.json"
+      "visualEvidence": "docs/plan/eiffel-tower-evidence/gpu.json"
     },
     {
       "id": "empire-state-building",
