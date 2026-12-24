@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import evaluate, stats
+from landmark_photo import evaluate, project, stats
 from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,17 +51,6 @@ def placement(tower, polys):
         "yaw": round(float(yaw % 360), 2),
         "delta": delta.round(5).tolist(),
     }
-
-
-def project(size, p, x, y, z):
-    d, eye, f, pan, tilt, roll, theta = p
-    a, b, c, g = np.radians([pan, tilt, roll, theta])
-    plan = (x + 1j * y) * np.exp(-1j * g) + 1j * d
-    horizontal = plan * np.exp(1j * a)
-    vertical = (horizontal.imag + 1j * (z - eye)) * np.exp(-1j * b)
-    screen = (horizontal.real - 1j * vertical.imag) * np.exp(-1j * c) * f / vertical.real
-    w, h = size
-    return np.array([screen.real + w / 2, screen.imag + h / 2])
 
 
 def fit(tower, photo, reg):

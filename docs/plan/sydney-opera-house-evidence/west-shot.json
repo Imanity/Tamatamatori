@@ -1,0 +1,54 @@
+{
+  "format": "tamatamatori.shot",
+  "version": 1,
+  "name": "悉尼歌剧院 · 西侧水面",
+  "note": "用于新旧构图对照的合成机位，未核实可达性。",
+  "position": {
+    "latitude": -33.85719,
+    "longitude": 151.21024,
+    "heightAboveGround": 3
+  },
+  "view": {
+    "azimuth": 88.86404695054193,
+    "pitch": 3.6672703340712545
+  },
+  "camera": {
+    "focalLength": 68,
+    "sensor": "full-frame",
+    "aspectRatio": "3:2",
+    "orientation": "landscape",
+    "response": "stock"
+  },
+  "time": {
+    "instant": "2026-03-21T05:00:00Z",
+    "local": "2026-03-21T16:00:00",
+    "timeZone": "Australia/Sydney",
+    "followLocalZone": true,
+    "refraction": "standard"
+  },
+  "layers": {
+    "buildings": true,
+    "sun": false,
+    "sunPath": false,
+    "moon": false,
+    "moonPath": false,
+    "stars": false,
+    "constellations": false,
+    "milkyWay": false,
+    "deepSky": false,
+    "stations": false,
+    "meteors": false,
+    "meteorDensity": false,
+    "comets": false,
+    "tides": false,
+    "aurora": false
+  },
+  "sky": {
+    "milkyWayContrast": 100
+  },
+  "environment": {
+    "lightPollution": false,
+    "weather": false,
+    "weatherModel": "best_match"
+  }
+}

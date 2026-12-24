@@ -192,16 +192,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：b1d4c289711fc185a4aa2afe443eff9a7647f2e8c6c498a12f04f44f1f665b29
 画面：已有独立验收记录
 
-悉尼歌剧院 / Sydney Opera House
-作者：Nick Reinhardt
-作者页：https://sketchfab.com/Nickardiamond
-来源：https://sketchfab.com/3d-models/sydney-opera-house-317b2d540f0a4f7e8d87dd3b0372712d
+悉尼歌剧院 / Sydney Opera House · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 66.85°，各层 IoU 0.52–0.56，地面层尺度比约 1.33；次优候选 72.00°（得分 0.531，最优 0.533）。已排除水面、背景竖板、标记面以及灯杆/灯具网格。朝向以 OSM 中壳体所在低层分部拟合，OSM 无壳体高度，台基外轮廓仅近似。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：sydney-opera-house-v1.json
-资源 SHA-256：73ffa5b2d6329f2e2f3360ada2f0140006f87ff8969e9fdf718bf2f252f0c0ed
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取音乐厅主帆屋脊北端中点为最高点投影，南端反向帆尖至主帆尖定向，模型局部 +X 在 ENU 中逆时针 66.98°。保留前庭以上 65 m 的项目高度，地图的 5 m 标签不用于定高。台基及次帆按公开资料与多方向实拍近似，地形基准、遮挡和摄影参数仍有误差，不提供测绘精度。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；Sydney Opera House · The Spherical Solution https://www.sydneyoperahouse.com/our-story/the-spherical-solution；FlatCad · 两座主厅的标高差与球面半径校核 https://flatcad.com/sydney-opera-house-shells-from-one-sphere
+清单：sydney-opera-house-v2.json
+资源 SHA-256：c61b243ed1ab1bc52e54ace56eeb8abe594244c2c5ec558c50b83131bd2ad0e1
 画面：已有独立验收记录
 
 台北101 / Taipei 101 · Blender

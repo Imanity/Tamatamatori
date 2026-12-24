@@ -147,12 +147,12 @@
     },
     {
       "id": "sydney-opera-house",
-      "version": 1,
-      "recipeHash": "0ac5807fb364ef7f209951b77b53816658290bf3740b7ae74b06a816615a1c51",
-      "assetSha256": "73ffa5b2d6329f2e2f3360ada2f0140006f87ff8969e9fdf718bf2f252f0c0ed",
-      "placementHash": "9ff15e5bac6b5a11aa0e59cec183ea10f6e78d390c44f447f04a02c63b820186",
+      "version": 2,
+      "recipeHash": "4dca91dfe308b6363f8ddf387a6c21cb1f327a33f9517face09d974e7bde1ffd",
+      "assetSha256": "c61b243ed1ab1bc52e54ace56eeb8abe594244c2c5ec558c50b83131bd2ad0e1",
+      "placementHash": "2e7ffae95776f921ee2a5748cfe19b25c75e75cd7e66227faeb541b854e3343f",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/sydney-opera-house-gpu.json"
+      "visualEvidence": "docs/plan/sydney-opera-house-evidence/gpu.json"
     },
     {
       "id": "taipei-101",

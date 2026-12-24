@@ -79,7 +79,7 @@ P1、P2 已实现：工作区、可调布局、地图手势、统一参数与基
 
 建筑体块、城市天际线与精细地标的资料和有限瓦片抽样见[可行性评估](buildings-feasibility.md)。普通建筑已按用户要求进入[首步原型](buildings.md)，后续[远景优化](building-distance.md)覆盖约 5 km；当前[地标远景](landmark-distance.md)把已接入地标独立扩至约 50 km，绘制预算调为 30 万面；摄影投影、统一遮挡和性能分别验收。首个无纹理[晴空塔地标](skytree-landmark.md)已独立接入，全球精细地标与照片级城市仍不纳入基础版承诺。
 
-现有 22 处无纹理地标，包括 7 处[社区模型](landmark-batch.md)和 Blender 自建的[神户港塔](kobe-port-tower.md)、[东京塔](tokyo-tower.md)、[晴空塔](skytree-v2.md)、[上海中心](shanghai-tower.md)、[东方明珠](oriental-pearl.md)、[上海环球金融中心](shanghai-wfc.md)、[大阪城天守阁](osaka-castle.md)、[台北 101](taipei-101.md)、[乐天世界塔](lotte-world-tower.md)、[吉隆坡双子塔](petronas-towers.md)、[哈利法塔](burj-khalifa.md)、[帆船酒店](burj-al-arab.md)、[埃菲尔铁塔](eiffel-tower.md)、[伊丽莎白塔](big-ben.md)、[加拿大国家电视塔](cn-tower.md)。自建与实拍校准的资料选择见[可行性评估](landmark-blender-feasibility.md)。神户港塔针尖精度未达到试点目标。东京塔、晴空塔与上海中心 v2 已通过用户验收。东方明珠 v3、上海环球金融中心 v2、大阪城天守阁 v2、台北 101 v2、乐天世界塔 v2、吉隆坡双子塔 v3、哈利法塔 v2 和帆船酒店 v2 已提交推送。埃菲尔铁塔 v2、伊丽莎白塔 v3 和加拿大国家电视塔 v2 已完成本地复核，用户已确认提交。
+现有 22 处无纹理地标，包括 6 处[社区模型](landmark-batch.md)和 Blender 自建的[神户港塔](kobe-port-tower.md)、[东京塔](tokyo-tower.md)、[晴空塔](skytree-v2.md)、[上海中心](shanghai-tower.md)、[东方明珠](oriental-pearl.md)、[上海环球金融中心](shanghai-wfc.md)、[大阪城天守阁](osaka-castle.md)、[台北 101](taipei-101.md)、[乐天世界塔](lotte-world-tower.md)、[吉隆坡双子塔](petronas-towers.md)、[哈利法塔](burj-khalifa.md)、[帆船酒店](burj-al-arab.md)、[埃菲尔铁塔](eiffel-tower.md)、[伊丽莎白塔](big-ben.md)、[加拿大国家电视塔](cn-tower.md)、[悉尼歌剧院](sydney-opera-house.md)。自建与实拍校准的资料选择见[可行性评估](landmark-blender-feasibility.md)。神户港塔针尖精度未达到试点目标。东京塔、晴空塔与上海中心 v2 已通过用户验收。东方明珠 v3、上海环球金融中心 v2、大阪城天守阁 v2、台北 101 v2、乐天世界塔 v2、吉隆坡双子塔 v3、哈利法塔 v2、帆船酒店 v2、埃菲尔铁塔 v2、伊丽莎白塔 v3、加拿大国家电视塔 v2 和悉尼歌剧院 v2 已提交推送。
 
 进入相应阶段前需回答：
 

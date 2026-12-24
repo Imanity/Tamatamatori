@@ -1,9 +1,20 @@
-"""将 TTLM 的实际三角形投影到标注照片，比较尖端和水平测线的外轮廓。"""
+"""将 TTLM 的实际三角形投影到标注照片，比较尖端和测线的外轮廓。"""
 
 import gzip
 import hashlib
 
 import numpy as np
+
+
+def project(size, p, x, y, z):
+    d, eye, f, pan, tilt, roll, theta = p
+    a, b, c, g = np.radians([pan, tilt, roll, theta])
+    plan = (x + 1j * y) * np.exp(-1j * g) + 1j * d
+    horizontal = plan * np.exp(1j * a)
+    vertical = (horizontal.imag + 1j * (z - eye)) * np.exp(-1j * b)
+    screen = (horizontal.real - 1j * vertical.imag) * np.exp(-1j * c) * f / vertical.real
+    w, h = size
+    return np.array([screen.real + w / 2, screen.imag + h / 2])
 
 
 def stats(e):
@@ -27,12 +38,17 @@ def tip_errors(pred, image, focal, *, cy=0):
     }
 
 
-def evaluate(data, poses, images, test, project, *, yaw=0, rim=False, skyline=False):
+def mesh_edges(data):
     mesh = gzip.decompress(data)
     nv, ni = map(int, np.frombuffer(mesh, dtype="<u4", offset=8, count=2))
     v = np.frombuffer(mesh, dtype="<f4", offset=32, count=nv * 6).reshape(-1, 6)[:, :3].astype(float)
     tri = np.frombuffer(mesh, dtype="<u4", offset=32 + nv * 24, count=ni).reshape(-1, 3)
     a, b = tri.ravel(), np.roll(tri, -1, axis=1).ravel()
+    return v, a, b
+
+
+def evaluate(data, poses, images, test, project, *, yaw=0, rim=False, skyline=False):
+    v, a, b = mesh_edges(data)
     # 两版均消去同一个真北旋转，保留原有摆放差。
     u = (v[:, 0] + 1j * v[:, 1]) * np.exp(-1j * np.radians(yaw))
     z = v[:, 2]
@@ -64,7 +80,7 @@ def evaluate(data, poses, images, test, project, *, yaw=0, rim=False, skyline=Fa
     agg = np.concatenate([np.array(samples[i]["edgeOffsets"]).ravel() for i in test])
     return {
         "sha256": hashlib.sha256(data).hexdigest(),
-        "triangles": ni // 3,
+        "triangles": len(a) // 3,
         "bytes": len(data),
         "validationPixels": stats(agg),
         "images": samples,

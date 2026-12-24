@@ -1,0 +1,396 @@
+{
+  "id": "sydney-opera-house",
+  "assetSha256": "c61b243ed1ab1bc52e54ace56eeb8abe594244c2c5ec558c50b83131bd2ad0e1",
+  "placementHash": "2e7ffae95776f921ee2a5748cfe19b25c75e75cd7e66227faeb541b854e3343f",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/sydney-opera-house-evidence/west.jpg",
+    "docs/plan/sydney-opera-house-evidence/bridge.jpg",
+    "docs/plan/sydney-opera-house-evidence/quay.jpg",
+    "docs/plan/sydney-opera-house-evidence/north.jpg",
+    "docs/plan/sydney-opera-house-evidence/east.jpg",
+    "docs/plan/sydney-opera-house-evidence/ferry.jpg",
+    "docs/plan/sydney-opera-house-evidence/garden.jpg",
+    "docs/plan/sydney-opera-house-evidence/high.jpg",
+    "docs/plan/sydney-opera-house-evidence/crown.jpg",
+    "docs/plan/sydney-opera-house-evidence/far.jpg",
+    "docs/plan/sydney-opera-house-evidence/mobile.jpg",
+    "docs/plan/sydney-opera-house-evidence/fail.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "west",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.85719,
+        "longitude": 151.21024,
+        "heightAboveGround": 3
+      },
+      "view": {
+        "azimuth": 88.86404695054193,
+        "pitch": 3.6672703340712545
+      },
+      "camera": {
+        "focalLength": 68,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T05:00:00Z"
+    },
+    {
+      "name": "bridge",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.85204,
+        "longitude": 151.21068,
+        "heightAboveGround": 55
+      },
+      "view": {
+        "azimuth": 144.18698210207407,
+        "pitch": -1.8613664479767789
+      },
+      "camera": {
+        "focalLength": 105,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T05:00:00Z"
+    },
+    {
+      "name": "quay",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.86108,
+        "longitude": 151.2126,
+        "heightAboveGround": 5
+      },
+      "view": {
+        "azimuth": 27.386736005210537,
+        "pitch": 3.0288482166509056
+      },
+      "camera": {
+        "focalLength": 71,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T05:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.8504,
+        "longitude": 151.214,
+        "heightAboveGround": 4
+      },
+      "view": {
+        "azimuth": 172.45613362076017,
+        "pitch": 2.1926443774968756
+      },
+      "camera": {
+        "focalLength": 119,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T05:00:00Z"
+    },
+    {
+      "name": "east",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.85944,
+        "longitude": 151.22186,
+        "heightAboveGround": 6
+      },
+      "view": {
+        "azimuth": 292.3410805149448,
+        "pitch": 1.7064900347405867
+      },
+      "camera": {
+        "focalLength": 100,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-20T22:00:00Z"
+    },
+    {
+      "name": "ferry",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.85396,
+        "longitude": 151.22046,
+        "heightAboveGround": 9
+      },
+      "view": {
+        "azimuth": 235.01153048944917,
+        "pitch": 1.5858652069969723
+      },
+      "camera": {
+        "focalLength": 90,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-20T22:00:00Z"
+    },
+    {
+      "name": "garden",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.8603,
+        "longitude": 151.2161,
+        "heightAboveGround": 7
+      },
+      "view": {
+        "azimuth": 344.85520106584585,
+        "pitch": 2.4664877649633854
+      },
+      "camera": {
+        "focalLength": 57,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-20T22:00:00Z"
+    },
+    {
+      "name": "high",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.85842,
+        "longitude": 151.21732,
+        "heightAboveGround": 186
+      },
+      "view": {
+        "azimuth": 304.84963002024125,
+        "pitch": -31.21580565251849
+      },
+      "camera": {
+        "focalLength": 39,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-20T22:00:00Z"
+    },
+    {
+      "name": "crown",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.85719,
+        "longitude": 151.21024,
+        "heightAboveGround": 5
+      },
+      "view": {
+        "azimuth": 83.12375599030463,
+        "pitch": 4.581006241179835
+      },
+      "camera": {
+        "focalLength": 195,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T05:00:00Z"
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.8473,
+        "longitude": 151.2054,
+        "heightAboveGround": 32
+      },
+      "view": {
+        "azimuth": 140.58217064817256,
+        "pitch": -0.796219351404076
+      },
+      "camera": {
+        "focalLength": 202,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T05:00:00Z"
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": -33.85719,
+        "longitude": 151.21024,
+        "heightAboveGround": 3
+      },
+      "view": {
+        "azimuth": 88.86404695054193,
+        "pitch": 3.6672703340712545
+      },
+      "camera": {
+        "focalLength": 68,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T05:00:00Z"
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "sydney-opera-house",
+          "phase": "fallback"
+        }
+      ],
+      "position": {
+        "latitude": -33.85719,
+        "longitude": 151.21024,
+        "heightAboveGround": 3
+      },
+      "view": {
+        "azimuth": 88.86404695054193,
+        "pitch": 3.6672703340712545
+      },
+      "camera": {
+        "focalLength": 68,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "landscape",
+        "response": "stock"
+      },
+      "instant": "2026-03-21T05:00:00Z",
+      "aborted": "sydney-opera-house-v2.ttlm.gz"
+    }
+  ]
+}

@@ -161,7 +161,7 @@ function landmarkProjection({ vertices, indices }, angle, origin = [0, 0]) {
   };
 }
 
-function checkTowerEvidence(id, previous, current) {
+function checkTowerEvidence(id, previous, current, detail = "widthPixels") {
   const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
   const dir = `docs/plan/${id}-evidence/`;
   const report = read(dir + "calibration.json");
@@ -179,7 +179,7 @@ function checkTowerEvidence(id, previous, current) {
     assert.ok(!report.training.includes(key));
     assert.ok(b.images[key].edgePixels.median < a.images[key].edgePixels.median);
   }
-  for (const key of ["validationPixels","widthPixels"]) {
+  for (const key of ["validationPixels",detail]) {
     assert.ok(b[key].median < a[key].median && b[key].p95 < a[key].p95);
   }
   const model = registeredModels.get(id).model;
@@ -194,8 +194,30 @@ function checkTowerEvidence(id, previous, current) {
     const axis = tip.map(p=>p[j]);
     close((Math.min(...axis)+Math.max(...axis))/2,0,0.001);
   }
-  return {tower, model, angle, gone, kept, polys};
+  return {tower, model, angle, gone, kept, polys, report};
 }
+
+test("悉尼歌剧院的推算目标在最高帆尖，保留两厅和餐厅的高差及南侧同号建筑", () => {
+  const {tower,model,gone,kept,polys,report} = checkTowerEvidence("sydney-opera-house","v1","v2","tipPixels");
+  assert.deepEqual([tower.bounds.height,tower.bounds.foundationDepth],[65,3]);
+  assert.deepEqual([15073,15074].map(x=>gone.filter(p=>p.tile.x===x).length),[92,27]);
+  assert.ok(gone.every(p=>p.height===5));
+  // 留下南侧的同号建筑，以及台基内一条宽约 1 m 的碎片；台基高 7.5 m 以上，碎片高 5 m，看不见。
+  assert.deepEqual(kept.map(p=>p.height),[5,5]);
+  assert.deepEqual(polys.filter(p=>p.hide).map(p=>p.height),[19,19]);
+  assert.equal(report.v2.pairedColumns,141);
+  assert.equal(report.v2.missingColumns,0);
+  assert.ok(report.v2.validationPixels.p95<20 && report.v2.tipPixels.maximum<5);
+  // 向北为正。最高帆以南是反向帆与餐厅，以北的两道帆依次降低。
+  const side = landmarkProjection(model,Math.PI/2);
+  for (const [x,z] of [[-1,64],[16,50],[40,40],[-79,37],[-110,24]]) {
+    assert.ok(side(x,z), `屋面缺失 ${x},${z}`);
+    assert.ok(!side(x,z+4), `屋面过高 ${x},${z}`);
+  }
+  const v=model.vertices;
+  // 另一座主厅的尖端在东偏南，低 6.6 m。
+  assert.ok(v.some((e,i)=>i%6===0 && e>53 && e<56 && v[i+1]<-11 && v[i+1]>-14 && Math.abs(v[i+2]-58.4)<.01));
+});
 
 test("伊丽莎白塔的四面凸起钟盘、钟室与尖顶，保留宫殿分部", () => {
   const {tower,model,angle,gone,kept} = checkTowerEvidence("big-ben","v2","v3");

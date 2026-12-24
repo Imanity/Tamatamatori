@@ -2236,8 +2236,8 @@
   {
     "id": "sydney-opera-house",
     "name": "悉尼歌剧院",
-    "latitude": -33.857110084,
-    "longitude": 151.21506513,
+    "latitude": -33.85670926,
+    "longitude": 151.21498883,
     "tile": {
       "z": 14,
       "x": 15073,
@@ -2260,33 +2260,42 @@
         }
       }
     ],
-    "partRadius": 59,
+    "partRadius": 112,
     "bounds": {
-      "horizontal": 103,
-      "height": 65
+      "horizontal": 145,
+      "height": 65,
+      "foundationDepth": 3
     },
     "asset": {
-      "file": "sydney-opera-house-v1.ttlm.gz",
-      "sha256": "73ffa5b2d6329f2e2f3360ada2f0140006f87ff8969e9fdf718bf2f252f0c0ed",
-      "decodedSha256": "afafcbe62c692c42ff27d62e11e648859c7eb518827d59736760e2f467bd1f40",
-      "bytes": 509035,
-      "decodedBytes": 849896,
-      "vertices": 20400,
-      "triangles": 30022
+      "file": "sydney-opera-house-v2.ttlm.gz",
+      "sha256": "c61b243ed1ab1bc52e54ace56eeb8abe594244c2c5ec558c50b83131bd2ad0e1",
+      "decodedSha256": "3aa470ec013d45fbcbd7911c903c5df05fd36f79fe58ed557981534b0f22a415",
+      "bytes": 227969,
+      "decodedBytes": 509072,
+      "vertices": 14626,
+      "triangles": 13168
     },
     "credit": {
-      "title": "Sydney Opera House",
-      "author": "Nick Reinhardt",
-      "authorPage": "https://sketchfab.com/Nickardiamond",
-      "page": "https://sketchfab.com/3d-models/sydney-opera-house-317b2d540f0a4f7e8d87dd3b0372712d",
+      "title": "Sydney Opera House · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 66.85°，各层 IoU 0.52–0.56，地面层尺度比约 1.33；次优候选 72.00°（得分 0.531，最优 0.533）。已排除水面、背景竖板、标记面以及灯杆/灯具网格。朝向以 OSM 中壳体所在低层分部拟合，OSM 无壳体高度，台基外轮廓仅近似。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取音乐厅主帆屋脊北端中点为最高点投影，南端反向帆尖至主帆尖定向，模型局部 +X 在 ENU 中逆时针 66.98°。保留前庭以上 65 m 的项目高度，地图的 5 m 标签不用于定高。台基及次帆按公开资料与多方向实拍近似，地形基准、遮挡和摄影参数仍有误差，不提供测绘精度。",
       "references": [
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "Sydney Opera House · The Spherical Solution",
+          "url": "https://www.sydneyoperahouse.com/our-story/the-spherical-solution"
+        },
+        {
+          "title": "FlatCad · 两座主厅的标高差与球面半径校核",
+          "url": "https://flatcad.com/sydney-opera-house-shells-from-one-sphere"
         }
       ]
     },
