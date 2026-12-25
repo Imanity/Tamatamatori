@@ -8,14 +8,13 @@
 
 - 开启「建筑」，在神户港附近搜索「神户港塔 / Kobe Port Tower / 神戸ポートタワー」，也可导入[跨港试看机位](kobe-port-tower-evidence/harbor-shot.json)。机位为合成测试点，未核实通行或拍摄条件。
 - [跨港预览](kobe-port-tower-evidence/harbor.jpg) · [东侧](kobe-port-tower-evidence/side.jpg) · [北侧遮挡](kobe-port-tower-evidence/north.jpg) · [8.9 km 长焦](kobe-port-tower-evidence/far.jpg) · [失败回退](kobe-port-tower-evidence/fail.jpg) · [手机视口](kobe-port-tower-evidence/mobile.jpg)。
-- [生成脚本](../../scripts/build-kobe-port-tower.py)在新的 Blender 后台进程中运行，内部会初始化空场景。原始工程、GLB 与实拍照片留在本地缓存。脚本只依赖 Blender 自带 Python。数值复核另用 NumPy、SciPy，本次采用 Python 3.12、NumPy 2.5.5 和 SciPy 1.18.1。两项均不进入网站或常规 CI。
+- [生成脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/kobe-port-tower.py)在新的 Blender 后台进程中运行，内部会初始化空场景。原始工程、GLB 与实拍照片留在本地缓存。脚本只依赖 Blender 自带 Python。数值复核另用 NumPy、SciPy，本次采用 Python 3.12、NumPy 2.5.5 和 SciPy 1.18.1。两项均不进入网站或常规 CI。
 
 ```powershell
-& 'D:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --background --factory-startup --python-exit-code 1 --python scripts/build-kobe-port-tower.py
-npm run landmarks -- inspect --input=.cache/kobe/kobe-port-tower.glb
-npm run landmarks -- batch --ids=kobe-port-tower --input=.cache/kobe/kobe-port-tower.glb
-npm run landmarks -- check --ids=kobe-port-tower
-npm run landmarks:verify
+# 在 KeshikiEngine 中生成
+& 'D:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- kobe-port-tower
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-kobe-port-tower.py
 ```
 
@@ -25,7 +24,7 @@ python scripts/check-kobe-port-tower.py
 
 - [大林组](https://www.obayashi.co.jp/thinking/detail/back003.html)给出 108 m 总高和 32 根直钢管。[日本建设业联合会](https://www.nikkenren.com/publication/ACe/ce/ace1107/bcs.html)给出下端直径 25 m、上端直径 15 m、每圈 16 个等分点和 135° 扭转角。[神户建筑结构专访](https://kobecco.hpg.co.jp/110830/)记录了 95 m 的外筒设计高度和 19 道环梁。生成器连接两组反向偏转的端点，用实几何保留镂空。以[运营方的展望一层约 75 m](https://www.kobe-port-tower.com/shop/gallery-360/)作为标高的软约束。
 - 第一版试装后按复算结果将最低一道梁的中心从 6.86 m 调整到 6.85 m，第三版修正屋顶字标排列方向。仅保留最终版。钢管直径、入口、玻璃、内筒、横撑、屋顶护栏与字标均简化。改修后的顶部按[开放观景廊](https://www.kobe-port-tower.com/shop/brilliance-tiara-open-air-deck/)表达。Blender 工程有区分部件的材质，应用不模拟实际颜色、玻璃透光和灯光。
-- [配方](../../landmarks/recipes/kobe-port-tower.json)锚点取 [OpenFreeMap](https://tiles.openfreemap.org/planet) 的建筑轮廓包围盒中心，34.68262865°N、135.18672466°E。© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL。版本 `20261220_080001_pt`，瓦片 `14/14344/6507`，该塔分部 ID `994579212`，高度 0–108 m，半径 16 m 内才认作同一建筑。地面由当前地形高程确定。经纬度保留位数仅便于复算，实际定位仍近似。
+- [配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/kobe-port-tower.json)锚点取 [OpenFreeMap](https://tiles.openfreemap.org/planet) 的建筑轮廓包围盒中心，34.68262865°N、135.18672466°E。© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL。版本 `20261220_080001_pt`，瓦片 `14/14344/6507`，该塔分部 ID `994579212`，高度 0–108 m，半径 16 m 内才认作同一建筑。地面由当前地形高程确定。经纬度保留位数仅便于复算，实际定位仍近似。
 - 北侧相机用照片坐标估计方向，跨港相机以大仓酒店外轮廓中心为参照，解得第一对钢管的起始角约 9.98°、10.48°。取均值到最近 0.25°，最终为正东向北逆时针 10.25°。塔身每 22.5° 重复，入口与字标朝向不能仅由此确定。几何中心轴通过模型最高端截面中心，推算默认瞄准锚点正上方 108 m。
 
 ## 五张实拍的校准与检查
@@ -45,7 +44,7 @@ python scripts/check-kobe-port-tower.py
 7、2 由 Balon Greyjoy 拍摄，0 由小田急4000系ファン拍摄，3、6 由 Tokumeigakarinoaoshima 拍摄。0、2、3、7 使用 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。6 为 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，只作完成建模后的对照，没有用于生成几何。应用与仓库均不分发实拍照片。
 
 - 三张拟合照片共同解算 19 个标高，7 包含避雷针控制点。2 的 GPS 距锚点约 135 m，拟合距离约 79 m，所以只用来约束比例。0 的磁北朝向没有代替真北角。塔的位置固定在开放建筑数据的中心，以上数值不能证明绝对落位精度。
-- 3、6 不参与确定建筑几何和朝向。固定模型后，每张用自顶向下第 2、5、8、11、14、17 道环梁和首尾各两组宽度估算相机，仅统计其他 13 道环梁和剩余横向测线的绝对偏差。环梁对照理想外筒前侧中心线，轮廓用[最终网格](../../public/landmarks/kobe-port-tower-v3.json)的三角形投影横截面。图 3 有 5 条留出测线，图 6 有 12 条。样本有限，未校正前景遮挡及镜头局部畸变。
+- 3、6 不参与确定建筑几何和朝向。固定模型后，每张用自顶向下第 2、5、8、11、14、17 道环梁和首尾各两组宽度估算相机，仅统计其他 13 道环梁和剩余横向测线的绝对偏差。环梁对照理想外筒前侧中心线，轮廓用[最终网格](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/kobe-port-tower-v3.json)的三角形投影横截面。图 3 有 5 条留出测线，图 6 有 12 条。样本有限，未校正前景遮挡及镜头局部畸变。
 - [实测结果](kobe-port-tower-evidence/calibration.json)中，3 的针尖约在 (855, 181)，模型约为 (850.69, 196.37)，相差 15.96 px。6 的针尖贴近图像边界，不能独立判读完整针尖。旧实拍与当前形态可能不同。未根据复核照片改变 108 m 总高。若要进一步区分顶部造型、坐标与镜头误差，需要改修后能看清避雷针、带已知机位及独立环境控制点的长焦照片。
 
 ## 数值与浏览器验收

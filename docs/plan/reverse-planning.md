@@ -156,7 +156,7 @@
   - 现有遮挡是针对当前计划的 GPU 查询，无法批量用于候选。
   - 推算需要 CPU 剖面采样，可在 `src/io/elevation.ts` 已有的 z12 Terrarium 解码上扩展为沿线采样。
   - Mapterhorn 是公共服务，只对选中的线或少数候选检查，并且缓存，不对全年的所有对齐线全量请求瓦片。
-- **目标高度**：地标取 `src/data/landmarks.generated.json` 的 `bounds.height`。普通建筑只在机位周边约 5 km 内有数据，不作为推算目标的高度来源。
+- **目标高度**：地标取 `src/domain/buildings/landmarks.ts` 的 `height`。普通建筑只在机位周边约 5 km 内有数据，不作为推算目标的高度来源。
 - **计算量**：12 个月按 10 分钟网格粗扫约 5 万次星历，再在候选附近细化。这符合[全局架构](../architecture/overview.md#5-外部数据与运行边界)中“出现实际性能问题后再评估 Worker”的条件。
 - **模块边界**：
   - 求解器写在 `src/domain/`，为不依赖 DOM 的纯函数，DEM 采样以参数注入。这样它可以在 Worker、测试与第 5 节的 AI 工具中运行。

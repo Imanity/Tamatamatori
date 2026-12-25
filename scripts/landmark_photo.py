@@ -2,8 +2,18 @@
 
 import gzip
 import hashlib
+import sys
+from pathlib import Path
 
 import numpy as np
+
+# 地标模型及其剖面在渲染库中，与本仓库并列。载入本模块后可以直接引用 *_profile。
+LIBRARY = Path(__file__).resolve().parents[2] / "KeshikiEngine"
+sys.path.append(str(LIBRARY / "landmarks"))
+
+
+def landmark_file(name):
+    return LIBRARY / f"public/data/landmarks/{name}.bin"
 
 
 def project(size, p, x, y, z):

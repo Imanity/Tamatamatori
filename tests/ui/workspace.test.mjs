@@ -2,10 +2,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
-import { readFileSync } from "node:fs";
 import { act } from "react";
 import { weatherResponse } from "../fixtures/weather.mjs";
 import { parseWeather, WEATHER_TTL } from "../../src/domain/environment/weather.ts";
+import { landmarks } from "../../src/domain/buildings/landmarks.ts";
 import { ellipsoidalRay } from "../../src/domain/core/geodesy.ts";
 import { stubs, dom, weatherRequests, pollutionRequests, groundRequests, settle, workspace, input, setShootingDateTime, value, button, setControl, geometry, waitUntil, currentPreview, readyPreview, installGlobal } from "./harness.mjs";
 
@@ -106,8 +106,7 @@ test('分组标题的图层开关开启时就地展开、不滚动信息栏也�
 
 test('建筑分组显示加载进度、范围与精模朝向，不显示缓存和调试计数', async t => {
   await workspace(t);
-  const catalog=JSON.parse(readFileSync(new URL('../../src/data/landmarks.generated.json', import.meta.url),'utf8'));
-  const skytree=catalog.find(target=>target.id==='tokyo-skytree');
+  const skytree=landmarks.find(target=>target.id==='tokyo-skytree');
   const longitude=Number((skytree.longitude-0.05).toFixed(4)),latitude=Number(skytree.latitude.toFixed(4));
   await settle(()=>setControl(input('经度'),longitude));await settle(()=>setControl(input('纬度'),latitude));
   const preview=await readyPreview();
@@ -119,15 +118,15 @@ test('建筑分组显示加载进度、范围与精模朝向，不显示缓存�
   assert.match(readout().textContent,/地图上的建筑 25%/);
   assert.match(readout().querySelector('[data-landmark-id="tokyo-skytree"]').textContent,/加载中/);
   await settle(()=>preview.set({buildings:{phase:'ready',reach:3200,count:12500,estimated:300,distant:120,surveyed:80,
-    landmarks:[{id:'tokyo-skytree',phase:'applied',ground:5},{id:'tokyo-tower',phase:'failed'}]}}));
+    landmarks:[{id:'tokyo-skytree',ground:5}]}}));
   const text=readout().textContent;
   assert.equal(readout().querySelector('progress'),null);
   assert.match(text,/约 3\.2 km 内 12,500 栋，其中 300 栋的高度为估计/);assert.match(text,/更远处的高楼：120 栋/);assert.match(text,/实测城市模型（PLATEAU）：80 栋/);assert.match(text,/已加载 1 \/ 2/);
   assert.match(readout().querySelector('[data-landmark-id="tokyo-skytree"]').textContent,/已加载/);
-  assert.match(readout().querySelector('[data-landmark-id="tokyo-tower"]').textContent,/模型读取失败，显示地图上的同一座/);
+  assert.match(readout().querySelector('[data-landmark-id="tokyo-tower"]').textContent,/未画出：模型读取失败/);
   for(const debug of [/已读取瓦片/,/三角面/,/来源版本/,/本次载入/,/分块体块/,/test-fixture/])assert.doesNotMatch(text,debug);
   await settle(()=>document.querySelector(`[aria-label="朝向${skytree.name}"]`).click());
-  const [east,north,up]=ellipsoidalRay({longitude,latitude,ellipsoidalHeight:1001.6},{longitude:skytree.longitude,latitude:skytree.latitude,ellipsoidalHeight:5+skytree.bounds.height/2});
+  const [east,north,up]=ellipsoidalRay({longitude,latitude,ellipsoidalHeight:1001.6},{longitude:skytree.longitude,latitude:skytree.latitude,ellipsoidalHeight:5+skytree.height/2});
   assert.ok(Math.abs(value('方位角')-(Math.atan2(east,north)*180/Math.PI+360)%360)<0.06,`方位 ${value('方位角')}`);
   assert.ok(Math.abs(value('俯仰角')-Math.atan2(up,Math.hypot(east,north))*180/Math.PI)<0.06,`俯仰 ${value('俯仰角')}`);
   for(const removed of [/缓存/,/清理/])assert.doesNotMatch(readout().textContent,removed);

@@ -14,7 +14,7 @@
 ## 建模依据
 
 - [业主资料](https://wtc.com/work-place/3wtc/)给出 80 层、1,079 英尺。[RSHP](https://rshp.com/news/archive/rshp-celebrates-the-completion-of-3-world-trade-center-in-new-york/)说明三处露台位于 17、60 和 76 层。[FIELD CONDITION 现场记录](https://www.fieldcondition.com/blog/2018/6/12/building-tour-3-world-trade-center)给出第 76 层露台高 935 英尺。结合[港务局说明](https://wtcprod.panynj.gov/en/local/learn-about-wtc/3-world-trade-center.html)和实拍建立外露支撑、挑高玻璃大堂及分区幕墙。
-- [Blender 脚本](../../scripts/build-three-world-trade-center.py)沿街道斜切西侧裙房，在南翼约 219.2 m、北翼约 284.9 m 处收进。玻璃端墙在斜撑之前，屋顶分设备百叶、设备箱和透空围屏。用下表三张建模照片的斜撑、退台、裙房和顶缘估计比例，斜撑节点竖向间距约 16.42 m。外挑、分格、入口、栏杆和设备为近似几何。
+- [Blender 脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/three-world-trade-center.py)沿街道斜切西侧裙房，在南翼约 219.2 m、北翼约 284.9 m 处收进。玻璃端墙在斜撑之前，屋顶分设备百叶、设备箱和透空围屏。用下表三张建模照片的斜撑、退台、裙房和顶缘估计比例，斜撑节点竖向间距约 16.42 m。外挑、分格、入口、栏杆和设备为近似几何。
 - 预览按玻璃、侧翼、拼缝、钢框和斜撑分色。只下载一份资源，读数、推算、署名和下载仍按一座处理。玻璃为不透明着色。
 - 模型由 Tamatamatori 在 Blender 独立制作，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。未使用街景素材、照片贴图或旧网格。[NanoRay 的旧模型](https://sketchfab.com/3d-models/3-world-trade-center-47d1943cfa97409e983a7acab4f109f1)仅用于对照，见[第三方说明](../../THIRD_PARTY_NOTICES.md)。
 
@@ -72,14 +72,14 @@
 ## 复现
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-three-world-trade-center.py
-node scripts/landmarks.mjs batch --ids=three-world-trade-center --input=.cache/tw/three-world-trade-center.glb
-node scripts/landmarks.mjs check --ids=three-world-trade-center
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- three-world-trade-center
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-three-world-trade-center.py
-npm run landmarks:verify
 ```
 
-- Blender 5.3.1 在 `.cache/tw/` 下输出工程和 GLB。[配方](../../landmarks/recipes/three-world-trade-center.json)保留 24,452 个顶点、12,364 个三角形，压缩后 155,801 B。旧版为 20,000 个三角形、243,116 B。重复生成的 GLB、TTLM 和校准 JSON 散列一致。
+- Blender 5.3.1 在 `.cache/tw/` 下输出工程和 GLB。[配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/three-world-trade-center.json)保留 24,452 个顶点、12,364 个三角形，压缩后 155,801 B。旧版为 20,000 个三角形、243,116 B。重复生成的 GLB、TTLM 和校准 JSON 散列一致。
 - 需要 NumPy 和 SciPy，复算使用标注数据，不需要原图。缺少基线提交时用 `--baseline` 指向[旧版资源](https://github.com/Imanity/Tamatamatori/blob/e958cd7cc6af1c9bf9b5d57a580e5d9f4cbc2aa6/public/landmarks/three-world-trade-center-v1.ttlm.gz)。
 - 全量测试 491 项通过、0 项失败。Windows 上跳过 1 项符号链接检查。22 座地标校验、Pages 子路径构建和本地构建均通过。
 - 在 Chrome 实际打开对照页，切换 10 张照片和 15 组应用画面，再从对照页导入纪念广场机位并选择“仅应用”。最终构建中三号楼 v2 返回 HTTP 200 并显示已加载。预览与存档同为 841 × 1260 px，RGB 各通道平均绝对差约 0.70（0–255），构图一致。

@@ -25,4 +25,4 @@
 | A | 世贸中心三号楼 / 纽约 | NanoRay | 36,764 | `three-world-trade-center.glb` | [下载](https://sketchfab.com/models/47d1943cfa97409e983a7acab4f109f1) |
 | B | 大都会人寿大厦 / 纽约 | NanoRay | 368,486 | `metlife-building.glb` | [下载](https://sketchfab.com/models/32d3a4a1810a4d64abb9547bb661f7f3) |
 
-面数来自发布元数据，可能与下载 GLB 不同；不是文件大小。其余文件名列仍为建议名，实际下载名见 [CSV](landmark-downloads.csv)，配方按内容哈希匹配。所有候选的许可、作者页、原始说明及核查时间保留在[机器清单](../../landmarks/downloads.json)。
+面数来自发布元数据，可能与下载 GLB 不同；不是文件大小。其余文件名列仍为建议名，实际下载名见 [CSV](landmark-downloads.csv)，配方按内容哈希匹配。所有候选的许可、作者页、原始说明及核查时间保留在[机器清单](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/downloads.json)。

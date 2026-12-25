@@ -13,13 +13,13 @@
 
 - [地图摘录](cn-tower-evidence/map.json)来自 OpenFreeMap 20261220_080001_pt，z14/4578/5980 与 z14/4579/5980，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。在塔心瓦片取高度 338、360、440、457、553 m 的五个分部外接矩形中点平均为塔轴。用三个 330 m 翼部轮廓中点相对塔心的方向取三倍角平均，第一翼朝东偏北 43.32°。旋转 120° 形状相同。
 - 新锚点向东移 0.06 m、向南移 0.58 m。按地标 ID 再次推算时采用新位置。既有机位坐标不变。表中偏移从成品最高点的水平包围盒读出，反映模型与推算目标的内部一致性。
-- [配方](../../landmarks/recipes/cn-tower.json)保留 24 m 匹配半径和两个瓦片各 11 个分部 ID。缓冲区会重复包含相同轮廓，匹配时核对瓦片、ID、高度、底高和位置。各瓦片命中 13 片，保留全部 4 片 5 m 低层结构。Mapterhorn 在塔心约 79.37 m，周边 30 m 内抽样约 79–81.29 m。基础在 Blender 内向下延伸 2 m，与转换深度一致，地面按地形近似。
+- [配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/cn-tower.json)保留 24 m 匹配半径和两个瓦片各 11 个分部 ID。缓冲区会重复包含相同轮廓，匹配时核对瓦片、ID、高度、底高和位置。各瓦片命中 13 片，保留全部 4 片 5 m 低层结构。Mapterhorn 在塔心约 79.37 m，周边 30 m 内抽样约 79–81.29 m。基础在 Blender 内向下延伸 2 m，与转换深度一致，地面按地形近似。
 
 ## 形体资料和建模
 
 - [CN Tower 官网](https://www.cntower.ca/plan-your-visit/at-the-tower/common-questions)给出 553.33 m 总高，项目沿用原来的 553.3 m。[楼层说明](https://www.cntower.ca/explore-the-tower)列出上层观景台 447 m。三翼截面参考[混凝土结构论文](https://selfranga-prod11.ethz.ch/cntmng?bot=1&pid=bse-cr-001%3A1976%3A10%3A%3A1410#page=36)和底部地图轮廓。微波罩的圆角剖面参考[更换工程案例](https://doczz.net/doc/1828031/a-case-study--the-replacement-of-the-cn-tower-radome)的直径 42.1 m、高度 7.8 m。
 - 下段按不同高度的六角筒、三条混凝土翼和电梯面放样。主舱、上层观景台和收分天线用回转截面。对照时标的是舱体可见部分中心，和访客站立楼层存在高度差。墙厚、轨道间距、设备架及天线收分按外观估计。
-- [Blender 脚本](../../scripts/build-cn-tower.py)从米制参数生成模型，未导入旧网格、Google 街景、实拍贴图或内装。旧版 [zayshaa 的 CN Tower](https://sketchfab.com/3d-models/cn-tower-532b6478637c4f6894d9070719a45aaa) 采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，经去材质、缩放和定位，本轮用其已发布几何作对照。
+- [Blender 脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/cn-tower.py)从米制参数生成模型，未导入旧网格、Google 街景、实拍贴图或内装。旧版 [zayshaa 的 CN Tower](https://sketchfab.com/3d-models/cn-tower-532b6478637c4f6894d9070719a45aaa) 采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，经去材质、缩放和定位，本轮用其已发布几何作对照。
 
 ## 照片对照
 
@@ -69,13 +69,13 @@ Windows Chrome、RTX 5070 Ti、ANGLE Direct3D 11，运行 Pages 子路径构建�
 ## 复现
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-cn-tower.py
-node scripts/landmarks.mjs batch --ids=cn-tower --input=.cache/cn/cn-tower.glb
-node scripts/landmarks.mjs check --ids=cn-tower
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- cn-tower
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-tower-photos.py cn-tower
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 在 `.cache/cn/` 生成工程和 GLB。[复算脚本](../../scripts/check-tower-photos.py)使用 NumPy、SciPy 和仓库中的标注。浅克隆可用 `--baseline` 指向[旧版资产](https://github.com/Imanity/Tamatamatori/blob/002315ca0ec725f7b672270c68bd9c6a5891b14b/public/landmarks/cn-tower-v1.ttlm.gz)，转换暂存文件可用 `--asset .cache/landmarks/staging/cn-tower/model.ttlm.gz`。
-- 原始 GLB 为 21,256 面。省略细栏杆和部分横撑后，[网页成品](../../public/landmarks/cn-tower-v2.json)为 13,526 顶点、14,008 面、164,284 B，旧版 39,801 面、854,570 B。排除细节后输入与成品的六方向 CPU 轮廓交并比均为 1，重复生成 GLB、网页资产和校准 JSON 的哈希一致。
+- 原始 GLB 为 21,256 面。省略细栏杆和部分横撑后，[网页成品](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/cn-tower-v2.json)为 13,526 顶点、14,008 面、164,284 B，旧版 39,801 面、854,570 B。排除细节后输入与成品的六方向 CPU 轮廓交并比均为 1，重复生成 GLB、网页资产和校准 JSON 的哈希一致。
 - 559 项检查通过，Windows 符号链接测试因权限跳过 1 项。Pages 子路径与本地构建均通过。

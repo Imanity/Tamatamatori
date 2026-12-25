@@ -13,13 +13,13 @@
 
 - [地图摘录](big-ben-evidence/map.json)来自 OpenFreeMap 20261220_080001_pt，z14/8186/5448，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。取高度 61、82、88 m 三层主要四边形外接矩形的中点平均为塔轴。各边方向取四倍角平均，按长度四次方加权，底边自东向北逆时针 353.61°，90° 旋转等价。
 - 新锚点向东移 0.09 m、向南移 0.07 m。按地标 ID 再次推算时采用新位置。既有机位坐标不变。表中偏移从成品最高点的水平包围盒读出，反映模型与推算目标的内部一致性。
-- [配方](../../landmarks/recipes/big-ben.json)保留 10 m 匹配半径和 18 个分部 ID。摘录中有 54 片符合替换条件，保留威斯敏斯特宫相邻结构和匹配半径以外的同 ID 轮廓。Mapterhorn 在塔心约 4.78 m，周边 10 m 内抽样约 4.03–6.11 m。基础在 Blender 内向下延伸 2 m，与转换深度一致，地面按地形近似。
+- [配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/big-ben.json)保留 10 m 匹配半径和 18 个分部 ID。摘录中有 54 片符合替换条件，保留威斯敏斯特宫相邻结构和匹配半径以外的同 ID 轮廓。Mapterhorn 在塔心约 4.78 m，周边 10 m 内抽样约 4.03–6.11 m。基础在 Blender 内向下延伸 2 m，与转换深度一致，地面按地形近似。
 
 ## 形体资料和建模
 
 - [英国议会资料](https://www.parliament.uk/globalassets/documents/commons-information-office/Big-Ben.pdf#page=2)给出 12 m 见方的底座、55 m 钟盘中心标高和 7 m 钟盘直径，总高沿用[议会公布的 96 m](https://www.parliament.uk/about/living-heritage/building/palace/big-ben/facts-figures/)。塔体按竖直近似，未复原真实倾斜。
 - 石砌塔身顶部是钟盘和钟室，上方两段金属斜屋顶以分段截面放样，窗列与尖顶饰件按四个立面布置。屋顶转折、灯室、风向标和浮雕深度为近似值。
-- [Blender 脚本](../../scripts/build-big-ben.py)从米制参数生成模型，未导入旧网格、Google 街景、实拍贴图或内装。旧版 [ManySince910 的 Clock Tower (Big Ben)](https://sketchfab.com/3d-models/clock-tower-big-ben-9a1c691fac774bcca4e2ba565c4c9d9b) 采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，经去材质、缩放和定位，本轮用其已发布几何作对照。
+- [Blender 脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/big-ben.py)从米制参数生成模型，未导入旧网格、Google 街景、实拍贴图或内装。旧版 [ManySince910 的 Clock Tower (Big Ben)](https://sketchfab.com/3d-models/clock-tower-big-ben-9a1c691fac774bcca4e2ba565c4c9d9b) 采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，经去材质、缩放和定位，本轮用其已发布几何作对照。
 
 ## 照片对照
 
@@ -70,13 +70,13 @@ Windows Chrome、RTX 5070 Ti、ANGLE Direct3D 11，运行 Pages 子路径构建�
 ## 复现
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-big-ben.py
-node scripts/landmarks.mjs batch --ids=big-ben --input=.cache/bb/big-ben.glb
-node scripts/landmarks.mjs check --ids=big-ben
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- big-ben
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-tower-photos.py big-ben
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 在 `.cache/bb/` 生成工程和 GLB。[复算脚本](../../scripts/check-tower-photos.py)使用 NumPy、SciPy 和仓库中的标注。浅克隆可用 `--baseline` 指向[旧版资产](https://github.com/Imanity/Tamatamatori/blob/002315ca0ec725f7b672270c68bd9c6a5891b14b/public/landmarks/big-ben-v2.ttlm.gz)，转换暂存文件可用 `--asset .cache/landmarks/staging/big-ben/model.ttlm.gz`。
-- 原始 GLB 为 40,588 面。省略次级窗棂后，[网页成品](../../public/landmarks/big-ben-v3.json)为 42,452 顶点、36,620 面、452,192 B，旧版 25,000 面、402,772 B。新增几何钟面等细节使压缩体积增加约 12.3%。排除细节后输入与成品的六方向 CPU 轮廓交并比均为 1，重复生成 GLB、网页资产和校准 JSON 的哈希一致。
+- 原始 GLB 为 40,588 面。省略次级窗棂后，[网页成品](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/big-ben-v3.json)为 42,452 顶点、36,620 面、452,192 B，旧版 25,000 面、402,772 B。新增几何钟面等细节使压缩体积增加约 12.3%。排除细节后输入与成品的六方向 CPU 轮廓交并比均为 1，重复生成 GLB、网页资产和校准 JSON 的哈希一致。
 - 559 项检查通过，Windows 符号链接测试因权限跳过 1 项。Pages 子路径与本地构建均通过。

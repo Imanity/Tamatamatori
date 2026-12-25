@@ -19,7 +19,7 @@
 
 ## 建模和放置
 
-- [建模脚本](../../scripts/build-oriental-pearl.py)在 Blender 5.3.1 中生成 24 组可编辑部件。按[文旅部介绍](https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=34847)取塔身高 350 m、总高 468 m。[设计回顾](https://www.jfdaily.com/wx/detail.do?id=12785)给出直径 9 m 的主柱、直径 7 m 的斜撑和七组连梁。下球、上球直径分别为 50、45 m，按[图集中的标高](https://k.sina.cn/article_6489140332_p182c86c6c00100j7pa.html)将下球、上球和太空舱的中心放在 93、272.5、342 m。
+- [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/oriental-pearl.py)在 Blender 5.3.1 中生成 24 组可编辑部件。按[文旅部介绍](https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=34847)取塔身高 350 m、总高 468 m。[设计回顾](https://www.jfdaily.com/wx/detail.do?id=12785)给出直径 9 m 的主柱、直径 7 m 的斜撑和七组连梁。下球、上球直径分别为 50、45 m，按[图集中的标高](https://k.sina.cn/article_6489140332_p182c86c6c00100j7pa.html)将下球、上球和太空舱的中心放在 93、272.5、342 m。
 - 三个支承球、五个小球、两个大球和太空舱分开制作。桅杆使用立杆、交叉斜杆与检修台，避免旧版去纹理后透空部分变实心。球面分格、入口雨篷、通信设备及天线变截面简化，塔座只做中央平台和入口雨篷，省略外围商场及绿化屋面。塔脚参考 [Tim Sheerman-Chase 的照片](https://commons.wikimedia.org/wiki/File:Base_of_Oriental_Pearl_Tower.jpg)（CC BY 2.0）。玫红幕墙等材质只用于 Blender，应用沿用统一建筑色。未使用 Google 影像或照片贴图。
 - [地图记录](oriental-pearl-evidence/map.json)来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 经 OpenFreeMap 提供的 `20261220_080001_pt`、`14/13721/6693`。沿用全部 34 个分部的 ID、顶高与底高，锚点为 31.241893518° N、121.495260006° E，地面取同源高程。以三柱和十层斜撑的中心方向合并估计朝向。首柱从正东逆时针转 8.91°，斜撑与主柱相差 60°，斜撑方位残差均方根 2.07°。主体每 120° 重合，入口方向只能近似。v2 使用另一套局部轴，两个旋转参数不能直接相减。
 - 主柱中心距轴 9.25 m。斜撑中心半径随标高线性拟合为 `56.99 − 0.5827 × z` 米，倾角约 59.8°。设计回顾和图集分别记 58°、60°，模型采用地图拟合值。斜撑底面按水平面截断到 0 m。
@@ -44,15 +44,13 @@
 ## 复现与检查
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-oriental-pearl.py
-node scripts/landmarks.mjs inspect --input=.cache/pearl/oriental-pearl.glb
-node scripts/landmarks.mjs batch --ids=oriental-pearl --input=.cache/pearl/oriental-pearl.glb
-node scripts/landmarks.mjs check --ids=oriental-pearl
-node scripts/landmarks.mjs integrate --ids=oriental-pearl --dry-run
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- oriental-pearl
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-oriental-pearl.py
-npm run landmarks:verify
 ```
 
 - 输出可编辑的 `.cache/pearl/oriental-pearl.blend` 和无材质 GLB。[复核脚本](../../scripts/check-oriental-pearl.py)使用 NumPy 和 SciPy，默认从 Git 提交 `d88e41d` 读取旧版。浅克隆可用 `--baseline` 指定[旧文件](https://github.com/Imanity/Tamatamatori/blob/d88e41d5dfedb730754adcb1fbe9e6b0f3f044cc/public/landmarks/oriental-pearl-v2.ttlm.gz)。`--placement` 只计算地图放置和相机参数，不读取模型。
-- [v3 清单](../../public/landmarks/oriental-pearl-v3.json)记录 37,884 个顶点、41,492 个三角面，压缩 420,535 B。v2 为 5,063 个三角面、79,422 B。新版多占 36,429 面，上海三处地标同场共 87,964 面，挤占普通建筑预算。六方向 CPU 轮廓交并比均为 1，只证明转换前后轮廓一致。重建得到相同的 GLB 和 TTLM 哈希，复算结果逐字节一致。
+- [v3 清单](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/oriental-pearl-v3.json)记录 37,884 个顶点、41,492 个三角面，压缩 420,535 B。v2 为 5,063 个三角面、79,422 B。新版多占 36,429 面，上海三处地标同场共 87,964 面，挤占普通建筑预算。六方向 CPU 轮廓交并比均为 1，只证明转换前后轮廓一致。重建得到相同的 GLB 和 TTLM 哈希，复算结果逐字节一致。
 - [Chrome GPU 记录](oriental-pearl-evidence/gpu.json)使用 RTX 5070 Ti，覆盖七组同机位对照、[390 × 844 视口](oriental-pearl-evidence/mobile.jpg)和[拦截下载](oriental-pearl-evidence/fail.jpg)。东方明珠回退时，上海中心、环球金融中心仍正常应用。未测实体手机或帧耗时。548 项检查通过，Windows 符号链接检查跳过 1 项。Pages 子路径及本地构建通过。

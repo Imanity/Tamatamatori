@@ -14,7 +14,7 @@
 ## 建模依据
 
 - [Skydeck 教师指南](https://theskydeck.com/wp-content/uploads/2015/08/TeachersGuide-2015.pdf#page=8)给出九个边长 75 英尺的方筒。西北、东南筒止于 50 层，西南、东北筒到 66 层，南、北、东筒到 90 层，西筒和中央筒到主屋面。参考 [SkyscraperPage 整理的高度](https://skyscraperpage.com/b5/chicago/willis-tower)，三道退台和主屋面分别取 658、874、1,186、1,432 英尺。屋顶中央设备体按 [The Skyscraper Center](https://www.skyscrapercenter.com/building/willis-tower/169/) 的建筑高度 442.1 m 近似。
-- [Blender 脚本](../../scripts/build-willis-tower.py)按[普林斯顿大学结构资料](https://khan.princeton.edu/khanSears.html)布置 15 英尺柱距的深色竖肋和设备层百叶。西立面 103 层按 [The Ledge](https://theskydeck.com/plan-a-visit/the-ledge/) 加五个外伸 4.3 英尺的玻璃箱。六组几何分别设色，共用一个下载文件。层间距、屋顶设备、百叶、入口和天线构件简化，不模拟幕墙透射、反射或夜景灯光。
+- [Blender 脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/willis-tower.py)按[普林斯顿大学结构资料](https://khan.princeton.edu/khanSears.html)布置 15 英尺柱距的深色竖肋和设备层百叶。西立面 103 层按 [The Ledge](https://theskydeck.com/plan-a-visit/the-ledge/) 加五个外伸 4.3 英尺的玻璃箱。六组几何分别设色，共用一个下载文件。层间距、屋顶设备、百叶、入口和天线构件简化，不模拟幕墙透射、反射或夜景灯光。
 - 西天线按地标原有最高点 527 m，东天线取约 524.9 m。[西侧 ASR 1032959](https://www.fcc.report/ASR/1032959) 和[东侧 ASR 1032960](https://fccinfo.com/CMDProASRLookup.php?sASR=1032960&tabSearchType=ASR+Search)登记高度分别为 527.3 m、524.9 m。登记坐标间距超过主屋面长度，平面位置取自地图分部。天线高度为近似值。
 - [2024 年 2 月](https://commons.wikimedia.org/wiki/File:Chicago_Skyline_from_Southgate_Market_Parking_Garage,_Canal_Street,_Near_West_Side,_Chicago,_IL_-_54193556966.jpg)和[同年 6 月](https://commons.wikimedia.org/wiki/File:Sears_Tower,_Wacker_Drive_and_Jackson_Boulevard,_Chicago,_IL_-_54190042480.jpg)的照片中西天线明显较短（w_lemay，[CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)），只用于辨别历史状态。[2026 年 3 月报道](https://www.fox32chicago.com/video/fmc-x14rzo03e4uaqd1n.amp)及[施工方回顾](https://www.tvtechnology.com/insights/case-studies/big-lift-brings-dielectric-antennas-to-the-top-of-chicagos-willis-tower)记录了天线更换。按 8 月实拍制作双天线，不随拍摄日期切换历史外形。
 
@@ -85,14 +85,14 @@ Chrome、ANGLE Direct3D 11、RTX 5070 Ti、KeshikiEngine 0.9.0。16 组使用同
 ## 复现和许可
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-willis-tower.py
-node scripts/landmarks.mjs batch --ids=willis-tower --input=.cache/wt/willis-tower.glb
-node scripts/landmarks.mjs check --ids=willis-tower
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- willis-tower
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-willis-tower.py
-npm run landmarks:verify
 ```
 
-- Blender 5.3.1 在 `.cache/wt/` 生成工程和 GLB。[配方](../../landmarks/recipes/willis-tower.json)保留 23,800 个顶点和 13,744 个三角形，压缩后 167,522 B。v1 为 24,798 个三角形、280,724 B。中间稿 v2 未发布，v3 单独建立 2 m 地下基础，避免导出时连同地上建筑一起放大。
+- Blender 5.3.1 在 `.cache/wt/` 生成工程和 GLB。[配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/willis-tower.json)保留 23,800 个顶点和 13,744 个三角形，压缩后 167,522 B。v1 为 24,798 个三角形、280,724 B。中间稿 v2 未发布，v3 单独建立 2 m 地下基础，避免导出时连同地上建筑一起放大。
 - Python 需要 NumPy 和 SciPy。复算只读标注，无需下载照片。缺少基线提交时用 `--baseline` 指向[旧版资源](https://github.com/Imanity/Tamatamatori/blob/e958cd7cc6af1c9bf9b5d57a580e5d9f4cbc2aa6/public/landmarks/willis-tower-v1.ttlm.gz)。重复生成的 GLB、TTLM 和校准结果散列一致。
 - 旧版使用 [NanoRay 的 Sears (Willis) Tower](https://sketchfab.com/3d-models/sears-willis-tower-67d445f8cab84e75af0a6f031fc55e45)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 去材质、缩放、减面及定位。新版由 Tamatamatori 独立建模，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供。未使用旧网格或实拍纹理。仓库不含实拍原图。
 - 三语 About 都列出 22 座地标，威利斯大厦的下载链接指向 v3。用本地版服务（`server/app.mjs` 加 `dist-local`）在 Chrome 下载的模型和清单与仓库文件逐字节一致。开发验收用的 Vite preview 为 `.gz` 设置了 HTTP gzip 编码，Chrome 保存的文件仍叫 `.ttlm.gz`，但内容已解压为 736,160 B 的 TTLM，与清单的解压散列相符。应用支持两种形式。未检查线上 Pages 的响应头。

@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import evaluate
+from landmark_photo import evaluate, landmark_file
 from scipy.optimize import least_squares
 
 root = Path(__file__).resolve().parents[1]
@@ -159,7 +159,7 @@ def main():
             cwd=root,
         )
     )
-    current = (root / "public/landmarks/tokyo-tower-v2.ttlm.gz").read_bytes()
+    current = landmark_file("tokyo-tower").read_bytes()
     result = {
         "yaw": yaw,
         "footRmsMetres": rms,

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "npm run landmarks:verify && npm run locales:verify && npm run formats:verify && tsc --noEmit && vite build",
+    "build": "npm run locales:verify && npm run formats:verify && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test \"tests/**/*.test.mjs\"",
     "preview": "vite preview --host 127.0.0.1",
@@ -16,8 +16,6 @@
     "local": "npm run build:local && node --experimental-strip-types server/local.mjs",
     "update:orbits": "node --experimental-strip-types scripts/update-stations.mjs",
     "update:comets": "node --experimental-strip-types scripts/update-comets.mjs",
-    "landmarks": "node scripts/landmarks.mjs",
-    "landmarks:verify": "node scripts/landmarks.mjs verify",
     "formats": "node --experimental-strip-types scripts/formats.mjs",
     "formats:verify": "node --experimental-strip-types scripts/formats.mjs --check",
     "locales": "node scripts/locales.mjs",
@@ -32,7 +30,7 @@
     "@mapbox/vector-tile": "3.0.0",
     "@photostructure/tz-lookup": "11.7.0",
     "astronomy-engine": "2.1.19",
-    "keshiki-engine": "https://github.com/Imanity/KeshikiEngine/releases/download/v0.9.0/keshiki-engine-0.9.0.tgz",
+    "keshiki-engine": "https://github.com/Imanity/KeshikiEngine/releases/download/v0.10.0/keshiki-engine-0.10.0.tgz",
     "maplibre-gl": "6.16.0",
     "pbf": "5.1.2",
     "react": "^19.3.1",
@@ -40,14 +38,12 @@
     "satellite.js": "7.1.0"
   },
   "devDependencies": {
-    "@gltf-transform/core": "4.5.0",
     "@types/geojson": "^7946.0.16",
     "@types/node": "22.18.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
     "jsdom": "^27.4.0",
-    "meshoptimizer": "1.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.5"
   }

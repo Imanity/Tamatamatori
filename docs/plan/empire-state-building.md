@@ -11,7 +11,7 @@
 | 版本 | 推算纬度 | 推算经度 | 网格天线尖端相对推算点的水平偏移 |
 | --- | ---: | ---: | --- |
 | [v1 · NanoRay](https://sketchfab.com/3d-models/empire-state-building-2174e71baa1d43e896461ed149dad54a) | 40.748482640 | −73.985776336 | 东 8.61 m，南 5.68 m |
-| [v3 · Tamatamatori](../../public/landmarks/empire-state-building-v3.json) | 40.74842131 | −73.98567259 | 小于 1 mm |
+| [v3 · Tamatamatori](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/empire-state-building-v3.json) | 40.74842131 | −73.98567259 | 小于 1 mm |
 
 - [地图分部摘录](empire-state-building-evidence/map.json)来自 OpenFreeMap 20261220_080001_pt，瓦片 14/4824/6157，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。
 - 五层裙楼在 34 街方向偏出，天线在瓦片上只有几米宽。取 75–330 m 的八个塔身分部包围盒中心的中位数，得到新塔轴，相对旧目标向东 8.76 m、向南 6.81 m。对轮廓边向量取四次方求和，将幅角除以四得到轴向。建筑 +X 从正东顺时针转 29.16°，指向第五大道，+Y 指向 34 街。表中偏移取网格最高一毫米内顶点的平面均值，只检查模型与目标的内部一致性。
@@ -51,11 +51,11 @@
 
 ## KeshikiEngine 预览
 
-本地初版 v2 把窗格放在墙面前数厘米。近看可辨，但 300 mm 长焦下部分窗带与墙面深度冲突。v3 在[生成网格时](../../scripts/build-empire-state-building.py)切去窗带所在的整块墙面，将窗间柱、玻璃和横档拼成同一立面。v2 只作本地排查，不分发。[场景适配](../../src/render/preview/landmark-models.ts)根据解压后的资源散列识别四组网格，分别指定底色，关闭自动窗格。一次下载，一个地标读数和推算目标。未改渲染库，未模拟夜间彩灯。
+本地初版 v2 把窗格放在墙面前数厘米。近看可辨，但 300 mm 长焦下部分窗带与墙面深度冲突。v3 在[生成网格时](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/empire-state-building.py)切去窗带所在的整块墙面，将窗间柱、玻璃和横档拼成同一立面。v2 只作本地排查，不分发。[场景适配](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/src/render/preview/landmark-models.ts)根据解压后的资源散列识别四组网格，分别指定底色，关闭自动窗格。一次下载，一个地标读数和推算目标。未改渲染库，未模拟夜间彩灯。
 
 接近入口时，早期截图里的窗框出现斑纹，雨篷下缘垂到地面。库将每组最低处当作墙脚，因此外观分组也要共用地基。适配层在每组追加一片向下的地下三角形，顶点位于锚点下方 2 m，库会略过这片底面。横档和雨篷恢复到原标高，下载的网格、塔轴和推算均不变。克莱斯勒大厦共用这项处理。
 
-[地标测试](../../tests/buildings/landmarks.test.mjs)核对楼身收分、塔尖和玻璃、横档、石材的独立射线交点。使用库的分部替换规则，摘录中 1 个隐藏分部不计，11 个同楼分部全部替换，附近另 10 个分部保留。[网格测试](../../tests/preview/landmark-models.test.mjs)检查各组原有顶点、索引、绕向及锚点，并用库的 ModelBuilder 核对接地后的最低点。
+[地标测试](../../tests/buildings/landmarks.test.mjs)核对楼身收分、塔尖和玻璃、横档、石材的独立射线交点。使用库的分部替换规则，摘录中 1 个隐藏分部不计，11 个同楼分部全部替换，附近另 10 个分部保留。[网格测试](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/tests/preview/landmark-models.test.mjs)检查各组原有顶点、索引、绕向及锚点，并用库的 ModelBuilder 核对接地后的最低点。
 
 两版均在 KeshikiEngine 0.4.0 下用 Chrome、RTX 5070 Ti、Direct3D 11 验证，克莱斯勒大厦均为 v2。桌面视口 2240 × 1720，截图取 3:2 竖幅预览区域。每对机位、时刻、镜头、取向与图层相同。机位为合成测试点，未确认可达性。[场景记录](empire-state-building-evidence/gpu.json)
 
@@ -79,13 +79,13 @@
 ## 复现
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-empire-state-building.py
-node scripts/landmarks.mjs batch --ids=empire-state-building --input=.cache/es/empire-state-building.glb
-node scripts/landmarks.mjs check --ids=empire-state-building
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- empire-state-building
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-empire-state-building.py
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 在 `.cache/es/` 输出工程和 GLB。需要 NumPy 和 SciPy 复算标注。校准脚本用 Git 读取 v1，浅克隆可用 `--baseline` 指向[原始资源](https://github.com/Imanity/Tamatamatori/blob/100b229dad6c884c370c3603c82b66f997015333/public/landmarks/empire-state-building-v1.ttlm.gz)。
-- GLB 为 35,940 面，[配方](../../landmarks/recipes/empire-state-building.json)排除 1,616 面的次要斜撑与小附件。网页成品 61,440 顶点、34,324 面、393,360 B，旧版 37,513 面、527,018 B。重复生成的 GLB、页面资源和校准 JSON 均逐字节一致。
+- GLB 为 35,940 面，[配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/empire-state-building.json)排除 1,616 面的次要斜撑与小附件。网页成品 61,440 顶点、34,324 面、393,360 B，旧版 37,513 面、527,018 B。重复生成的 GLB、页面资源和校准 JSON 均逐字节一致。
 - 接地修正后，477 项自动检查中 476 项通过，Windows 符号链接权限相关的 1 项跳过。Pages 子路径与本地版构建均通过。

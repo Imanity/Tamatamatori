@@ -27,8 +27,8 @@
 ## 建模与放置
 
 - [台北 101 官网](https://www.taipei-101.com.tw/tw/corporate/about)给出 508 m 总高，[建筑说明](https://www.taipei-101.com.tw/tw/concept/structure)和[结构顾问](https://www.thorntontomasetti.com/project/taipei-101)说明了每节八层的外扩形体。结合 [CTBUH 结构设计论文](https://global.ctbuh.org/resources/papers/download/1650-structural-design-of-taipei-101-the-worlds-tallest-building.pdf)按 4.2 m 估算标准层高。连续八节按每节 33.6 m 处理，顶部收在约 390 m。另参照[结构设计案例](https://www.pg.gda.pl/cure/docs/sschool2005/prof_Kowalczyk.pdf#page=19)中的下部内收和约 60 m 高的顶部构造。
-- [控制尺寸](../../scripts/taipei_profile.py)用两张实拍的中段外缘估算竹节截面。结构案例描述的外倾角为 7°。两张照片在扣除转角退台后，单侧外缘每升高 1 m 分别外扩约 0.089 和 0.084 m，取 0.087 m 近似可见轮廓。它只描述投影拟合，不用于判定实际幕墙的工程倾角。顶部半宽约 26.3 m。针座上沿约 463.8 m，钱纹和如意为简化浮饰。
-- [建模脚本](../../scripts/build-taipei-101.py)从局部东、北、上坐标生成网格。玻璃、层间带、金属收边及纹饰分组，无纹理和室内。首次网页预览在窄屏上出现波纹，最终[配方](../../landmarks/recipes/taipei-101.json)跳过细窗框与层间带节点。细节仍在 Blender 工程中。
+- [控制尺寸](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/taipei_profile.py)用两张实拍的中段外缘估算竹节截面。结构案例描述的外倾角为 7°。两张照片在扣除转角退台后，单侧外缘每升高 1 m 分别外扩约 0.089 和 0.084 m，取 0.087 m 近似可见轮廓。它只描述投影拟合，不用于判定实际幕墙的工程倾角。顶部半宽约 26.3 m。针座上沿约 463.8 m，钱纹和如意为简化浮饰。
+- [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/taipei-101.py)从局部东、北、上坐标生成网格。玻璃、层间带、金属收边及纹饰分组，无纹理和室内。首次网页预览在窄屏上出现波纹，最终[配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/taipei-101.json)跳过细窗框与层间带节点。细节仍在 Blender 工程中。
 - [地图摘录](taipei-101-evidence/map.json)来自 OpenFreeMap 20261220_080001_pt，14/13724/7014，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL。取 439、448、508 m 三个分部外接矩形的共同中心，得 25.033668370° N、121.564809680° E。337、386、439 m 三层长边按长度加权求四倍角均值，局部东轴从正东顺时针转 1.29°，四面基本对称。
 - 推算点向东 1.26 m、向南 0.15 m，落到塔尖中轴。旧塔尖相对旧登记点已向东约 1.35 m、向南约 0.46 m，所以模型针尖的水平位移仅约 0.32 m。保留 34 m 匹配半径，七个编号覆盖十个主塔多边形，商场及邻楼保留。地形中心约 8.5 m，附近采样最低约 7.8 m，基础向下延伸 1.5 m，地面和目标高度的算法不变。
 
@@ -51,13 +51,13 @@
 ## 复现与检查
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-taipei-101.py
-node scripts/landmarks.mjs batch --ids=taipei-101 --input=.cache/taipei/taipei-101.glb
-node scripts/landmarks.mjs check --ids=taipei-101
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- taipei-101
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-taipei-101.py
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 生成 `.cache/taipei/taipei-101.blend` 和无材质 GLB。复算需要 NumPy、SciPy。浅克隆可用 `--baseline` 指定[旧模型](https://github.com/Imanity/Tamatamatori/blob/1dabb9b9c93ab983f60ccd1cee3b0ee4e33a7553/public/landmarks/taipei-101-v1.ttlm.gz)。
-- GLB 共 38,564 面，去掉 12,304 面细节后，[网页资源](../../public/landmarks/taipei-101-v2.json)为 35,592 顶点、26,260 面、297,026 B。旧版为 2,894 面、48,992 B。重复生成的 GLB 和 TTLM 哈希均一致，复算 JSON 逐字节相同。六方向 CPU 轮廓交并比均为 1，只比较去掉细节后的输入和转换结果。
+- GLB 共 38,564 面，去掉 12,304 面细节后，[网页资源](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/taipei-101-v2.json)为 35,592 顶点、26,260 面、297,026 B。旧版为 2,894 面、48,992 B。重复生成的 GLB 和 TTLM 哈希均一致，复算 JSON 逐字节相同。六方向 CPU 轮廓交并比均为 1，只比较去掉细节后的输入和转换结果。
 - [Chrome GPU 验收](taipei-101-evidence/gpu.json)使用 RTX 5070 Ti，检查八组同机位画面、[390 × 844 窄屏](taipei-101-evidence/mobile.jpg)和[下载中断回退](taipei-101-evidence/fail.jpg)。未测实体手机或帧耗时。552 项测试通过，Windows 符号链接测试按设置跳过 1 项，Pages 子路径和本地构建通过。

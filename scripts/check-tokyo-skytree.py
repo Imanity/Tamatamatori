@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import evaluate, tip_errors
+from landmark_photo import evaluate, landmark_file, tip_errors
 from scipy.optimize import least_squares
 
 root = Path(__file__).resolve().parents[1]
@@ -76,7 +76,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--asset", type=Path, default=root / "public/landmarks/skytree-v2.ttlm.gz")
+    parser.add_argument("--asset", type=Path, default=landmark_file("tokyo-skytree"))
     args = parser.parse_args()
     yaw, rms = registration()
     poses = {i: pose(i) for i in train + test}

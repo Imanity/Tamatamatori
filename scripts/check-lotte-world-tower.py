@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import evaluate, stats, tip_errors
+from landmark_photo import evaluate, landmark_file, stats, tip_errors
 from lotte_profile import BELTS
 from scipy.optimize import least_squares
 
@@ -126,7 +126,7 @@ def openings(data, poses, yaw):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path)
-    parser.add_argument("--asset", type=Path, default=ROOT / "public/landmarks/lotte-world-tower-v2.ttlm.gz")
+    parser.add_argument("--asset", type=Path, default=landmark_file("lotte-world-tower"))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     reg = placement()

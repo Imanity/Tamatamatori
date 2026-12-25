@@ -14,12 +14,12 @@
 - [地图摘录](burj-al-arab-evidence/map.json)来自 OpenFreeMap 20261220_080001_pt，z14/10703/7009，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。取 [OSM 停机坪](https://www.openstreetmap.org/way/202638340)外接矩形中点 25.141186036° N、55.185551941° E。扇形主楼上离它最远的顶点在海侧，从该点指向停机坪中心作为本地 +X，自东顺时针 36.29°。
 - 侧面定标照 54、75 上，桅尖与停机坪中心的水平距离约 145、275 px。根据桅肩和停机坪的高度差估算每米约 2.2、4.1 px，取水平距离约 67 m。沿 +X 反向退到桅尖垂足作为新原点。这个估算受角度和透视影响，未取得测量坐标。
 - 新旧推算目标相距 **48.58 m**。旧模型的桅尖与旧推算目标本来就相隔 **38.62 m**，因而两版桅尖平面位置实际相差约 **13.63 m**。使用地标 ID 再推算会跟随新位置。已保存的固定经纬度机位不自动平移。
-- [配方](../../landmarks/recipes/burj-al-arab.json)只替换 ID 127005462 的 321 m 主体，保留六片 5 m 低层体块。为覆盖新原点到主楼中点的距离，分部半径由 20 m 扩至 60 m，仍核对瓦片、ID、高度和底高。Mapterhorn 在原点约 4.22 m，沿主轴及两翼方向采样约 2.04–5.72 m。底部向下延伸 4 m，未计入建筑高度。
+- [配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/burj-al-arab.json)只替换 ID 127005462 的 321 m 主体，保留六片 5 m 低层体块。为覆盖新原点到主楼中点的距离，分部半径由 20 m 扩至 60 m，仍核对瓦片、ID、高度和底高。Mapterhorn 在原点约 4.22 m，沿主轴及两翼方向采样约 2.04–5.72 m。底部向下延伸 4 m，未计入建筑高度。
 
 ## 几何资料与实现
 
 - [照明设计方 Speirs Major](https://www.speirsandmajor.com/projects/506/burj-al-arab)给出 321 m 高度和帆面尺度。[Red Bull 的停机坪资料](https://www.redbull.com/us-en/projects/bullseye-landing)给出圆盘直径约 27 m。[建筑构造说明](https://www.designingbuildings.co.uk/wiki/Burj_al_Arab%2C_Dubai)描述了停机坪与悬挑餐厅的位置。海面、岛面与地形数据的起算面不同，模型按实拍比例取相对岛面的停机坪顶高 205 m、餐厅中心高 191 m 和桅肩高 273 m。
-- [参数截面](../../scripts/arab_profile.py)控制帆面半宽、前缘鼓度、双翼和外弧梁随高度的变化。[建模脚本](../../scripts/build-burj-al-arab.py)生成十段张拉膜、两道弧梁、三层双弦斜撑、顶部横撑和削尖桅杆。圆盘下方有锥托和支腿，海侧餐厅沿横向伸出。外观属于构图简模，楼层、颜色和结构尺寸均有近似。
+- [参数截面](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/arab_profile.py)控制帆面半宽、前缘鼓度、双翼和外弧梁随高度的变化。[建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/burj-al-arab.py)生成十段张拉膜、两道弧梁、三层双弦斜撑、顶部横撑和削尖桅杆。圆盘下方有锥托和支腿，海侧餐厅沿横向伸出。外观属于构图简模，楼层、颜色和结构尺寸均有近似。
 - 未导入社区模型、地图网格或 Google 街景素材，不含室内与实拍贴图。旧版仅用于比较，Success isaac 的署名和许可见[第三方说明](../../THIRD_PARTY_NOTICES.md)。
 
 ## 实拍复核
@@ -65,13 +65,13 @@
 ## 复现与检查
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-burj-al-arab.py
-node scripts/landmarks.mjs batch --ids=burj-al-arab --input=.cache/arab/burj-al-arab.glb
-node scripts/landmarks.mjs check --ids=burj-al-arab
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- burj-al-arab
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-burj-al-arab.py
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 在 `.cache/arab/` 生成工程和无材质 GLB。[复算脚本](../../scripts/check-burj-al-arab.py)使用 NumPy 和 SciPy。浅克隆可用 `--baseline` 指向[旧版资源](https://github.com/Imanity/Tamatamatori/blob/04f1835121278389b96d268132e406dc271a8d19/public/landmarks/burj-al-arab-v1.ttlm.gz)，暂存模型使用 `--asset .cache/landmarks/staging/burj-al-arab/model.ttlm.gz`。
-- GLB 为 11,454 面，去掉细层间带和窗饰后，[正式资源](../../public/landmarks/burj-al-arab-v2.json)为 8,213 顶点、7,982 面、109,925 B。旧版 29,999 面、598,567 B。排除细节后的输入与转换结果在六个方向的 CPU 轮廓交并比均为 1。GLB、网页资源和校准 JSON 重复生成哈希一致。
+- GLB 为 11,454 面，去掉细层间带和窗饰后，[正式资源](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/burj-al-arab-v2.json)为 8,213 顶点、7,982 面、109,925 B。旧版 29,999 面、598,567 B。排除细节后的输入与转换结果在六个方向的 CPU 轮廓交并比均为 1。GLB、网页资源和校准 JSON 重复生成哈希一致。
 - 本地测试 556 项通过，Windows 符号链接测试因权限跳过 1 项。Pages 子路径与本地构建通过。

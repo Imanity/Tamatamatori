@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import stats
+from landmark_photo import landmark_file, stats
 from scipy.optimize import least_squares
 from swfc_profile import BELTS, HALF, HEIGHT, depth
 
@@ -175,7 +175,7 @@ def measure(data, poses, registration):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path)
-    parser.add_argument("--asset", type=Path, default=ROOT / "public/landmarks/shanghai-wfc-v2.ttlm.gz")
+    parser.add_argument("--asset", type=Path, default=landmark_file("shanghai-wfc"))
     parser.add_argument("--output", type=Path)
     parser.add_argument("--placement", action="store_true")
     args = parser.parse_args()

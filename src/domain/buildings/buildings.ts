@@ -17,8 +17,8 @@ export interface BuildingStatus {
   landmarks: LandmarkStatus[];
 }
 export interface BuildingProgress { stage: "map" | "models"; share: number }
-/** `ground` is the elevation the model stands on, m. */
-export interface LandmarkStatus { id: string; phase: "loading" | "applied" | "failed"; ground?: number }
+/** A landmark model in the picture; `ground` is the elevation it stands on, m. */
+export interface LandmarkStatus { id: string; ground: number }
 
 export const emptyBuildings: BuildingStatus = {
   key: "", phase: "off", count: 0, estimated: 0, reach: 0, distant: 0, surveyed: 0, landmarks: [],

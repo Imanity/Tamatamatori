@@ -1,15 +1,13 @@
 import { t, message } from "../../domain/i18n/locale";
 import { useMemo } from "react";
-import type { BuildingStatus, LandmarkStatus } from "../../domain/buildings/buildings";
+import type { BuildingStatus } from "../../domain/buildings/buildings";
 import { landmarksInRange, LANDMARK_RADIUS } from "../../domain/buildings/landmarks";
-import type { LandmarkDefinition } from "../../domain/buildings/landmarks";
+import type { Landmark } from "../../domain/buildings/landmarks";
 import { ellipsoidalRay } from "../../domain/core/geodesy";
 import type { ShootingPlan } from "../../domain/core/plan";
 
 const stages = { map: "地图上的建筑", models: "实测城市模型" } as const;
-const landmarkStates: Record<LandmarkStatus["phase"], string> = {
-  loading: "加载中", applied: "已加载", failed: "未加载：模型读取失败，显示地图上的同一座",
-};
+const landmarkStates = { loading: "加载中", applied: "已加载", failed: "未画出：模型读取失败，或机位就在塔身里" } as const;
 const km = (metres: number) => `${(metres / 1000).toFixed(metres < 10000 ? 1 : 0)} km`;
 export function BuildingReadout({ status, retry, plan, update, cameraGround }: {
   status: BuildingStatus; retry: () => void; plan: ShootingPlan; update: (patch: Partial<ShootingPlan>) => void;
@@ -18,10 +16,10 @@ export function BuildingReadout({ status, retry, plan, update, cameraGround }: {
   const { phase, progress } = status, enabled = phase !== "off", loaded = phase === "ready" || phase === "empty";
   const nearby = useMemo(() => landmarksInRange(plan), [plan.longitude, plan.latitude]);
   const landmark = (id: string) => status.landmarks.find((entry) => entry.id === id);
-  const aim = (target: LandmarkDefinition, ground?: number) => {
+  const aim = (target: Landmark, ground?: number) => {
     const base = ground ?? cameraGround ?? 0;
     const eye = { longitude: plan.longitude, latitude: plan.latitude, ellipsoidalHeight: (cameraGround ?? base) + plan.cameraHeight };
-    const [east, north, up] = ellipsoidalRay(eye, { longitude: target.longitude, latitude: target.latitude, ellipsoidalHeight: base + target.bounds.height / 2 });
+    const [east, north, up] = ellipsoidalRay(eye, { longitude: target.longitude, latitude: target.latitude, ellipsoidalHeight: base + target.height / 2 });
     const round = (value: number) => Math.round(value * 100) / 100;
     update({
       azimuth: round(((Math.atan2(east, north) * 180) / Math.PI + 360) % 360),
@@ -46,17 +44,17 @@ export function BuildingReadout({ status, retry, plan, update, cameraGround }: {
     </section>}
 
     {enabled && <section className="building-section" aria-label={t("地标精模")}>
-      <h3>{t("地标精模")}{nearby.length > 0 && ` · ${message("已加载 {0} / {1}", [status.landmarks.filter((item) => item.phase === "applied").length, nearby.length])}`}</h3>
+      <h3>{t("地标精模")}{nearby.length > 0 && ` · ${message("已加载 {0} / {1}", [status.landmarks.length, nearby.length])}`}</h3>
       {!nearby.length ? <p>{t(LANDMARK_RADIUS / 1000)}{t(" km 内暂无已接入的地标精模。")}</p> : <>
         {nearby.map(({ target, distance }) => {
-          const item = landmark(target.id), drawn = item?.phase === "applied";
-          const state = drawn ? "applied" : phase === "error" ? "failed" : item?.phase ?? "loading";
+          const item = landmark(target.id);
+          const state = item ? "applied" : phase === "loading" ? "loading" : "failed";
           return <div className="building-landmark" key={target.id} data-landmark-id={target.id} data-landmark-phase={state}>
-            <span><strong>{t(target.name)}</strong><small>{t(km(distance))} · {t(phase === "error" && !drawn ? "未加载" : landmarkStates[state])}</small></span>
+            <span><strong>{t(target.name)}</strong><small>{t(km(distance))} · {t(phase === "error" && !item ? "未加载" : landmarkStates[state])}</small></span>
             <button type="button" aria-label={message("朝向{0}", [t(target.name)])} onClick={() => aim(target, item?.ground)}>{t("朝向")}</button>
           </div>;
         })}
-        <p className="building-note info-detail">{t("精模为无纹理外观，位置与朝向为近似。")}</p>
+        <p className="building-note info-detail">{t("精模的位置与朝向为近似，颜色与夜间灯光为示意：日落后点亮，午夜熄灭，不是当天的实际灯光。")}</p>
       </>}
     </section>}
 

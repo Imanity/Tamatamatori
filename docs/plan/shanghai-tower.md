@@ -26,10 +26,10 @@
 
 ## 几何和摆放
 
-- [建模脚本](../../scripts/build-shanghai-tower.py)和[截面参数](../../scripts/shanghai_profile.py)在 Blender 5.3.1 中生成 12 组可编辑部件。按[上海中心官方说明](https://www.shanghaitower.com/news_2/14.html)，总高 632 m，外幕墙累计旋转 120°。按[外幕墙设计解析](https://www.sohu.com/a/444333077_99927821)以 45 m 为基准面，采用 88.38 m 和 19.453 m 的相切圆弧，大弧圆心距轴 47.565 m，一角有 95° 凹槽，顶部缩至基准面的 55%。各层沿高度线性顺时针旋转，横向尺度按指数插值。
+- [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/shanghai-tower.py)和[截面参数](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/shanghai_profile.py)在 Blender 5.3.1 中生成 12 组可编辑部件。按[上海中心官方说明](https://www.shanghaitower.com/news_2/14.html)，总高 632 m，外幕墙累计旋转 120°。按[外幕墙设计解析](https://www.sohu.com/a/444333077_99927821)以 45 m 为基准面，采用 88.38 m 和 19.453 m 的相切圆弧，大弧圆心距轴 47.565 m，一角有 95° 凹槽，顶部缩至基准面的 55%。各层沿高度线性顺时针旋转，横向尺度按指数插值。
 - 结合 [Wang、Lu、Mosalam 图 1.1](https://sstl.cee.illinois.edu/papers/aeseancrisst15/177_Wang_Multi-Modal.pdf#page=1)和[塔冠施工报道](https://politics.people.com.cn/n/2014/0803/c70731-25392136.html)布置设备层、百叶与鳍片。可见横带中点按分区标高低 5.5 m 近似。外梃、斜切顶缘曲线、屋面收水结构及门厅简化，细横梃按隔一根竖梃采样。未复制旧模型，未使用 Google 影像或照片贴图。
 - [地图记录](shanghai-tower-evidence/map.json)来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 经 OpenFreeMap 提供的 `20261220_080001_pt`、`14/13721/6694`。分部匹配覆盖 15 个可见源 ID，隐藏总轮廓 1657921232 不参与替换。沿用 ID、瓦片、位置、顶高和底高联合匹配，缺分部或下载失败时保留普通楼块。
-- 只用 588 m 以下的 10 层完整轮廓拟合塔轴。每层按弧长取 120 点，使用软损失拟合圆角三角形。各层边界距离均方根约 0.58—1.94 m。相对原锚点（31.23551118° N，121.50132179° E），各层中心的中位数向西偏 4.71 m、向北偏 6.04 m。经[配方](../../landmarks/recipes/shanghai-tower.json)的局部原点变换应用该偏移。地面沿用同源高程，仍有地图量化和高程基准误差。
+- 只用 588 m 以下的 10 层完整轮廓拟合塔轴。每层按弧长取 120 点，使用软损失拟合圆角三角形。各层边界距离均方根约 0.58—1.94 m。相对原锚点（31.23551118° N，121.50132179° E），各层中心的中位数向西偏 4.71 m、向北偏 6.04 m。经[配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/shanghai-tower.json)的局部原点变换应用该偏移。地面沿用同源高程，仍有地图量化和高程基准误差。
 - 将每层方位按其中间标高反推回基座，得到自正东顺时针 118° 的初值。再结合 [Balon Greyjoy 的西北侧实拍](https://commons.wikimedia.org/wiki/File:20191114_Shanghai_Tower.jpg)（CC0）及 [Supanut Arunoprayote 的西南侧实拍](https://commons.wikimedia.org/wiki/File:Shanghai_Tower_20251126.jpg)（CC BY 4.0）中的 9 个凹槽中线读数，确定凹槽基座朝向为自正东顺时针 135.45°。旧网格使用不同的本地轴，不能直接比较旋转值。
 
 ## 独立照片复核
@@ -51,15 +51,13 @@
 ## 复现与检查
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-shanghai-tower.py
-node scripts/landmarks.mjs inspect --input=.cache/shanghai/shanghai-tower.glb
-node scripts/landmarks.mjs batch --ids=shanghai-tower --input=.cache/shanghai/shanghai-tower.glb
-node scripts/landmarks.mjs check --ids=shanghai-tower
-node scripts/landmarks.mjs integrate --ids=shanghai-tower --dry-run
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- shanghai-tower
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-shanghai-tower.py
-npm run landmarks:verify
 ```
 
 - 输出可编辑的 `.cache/shanghai/shanghai-tower.blend` 和不含材质的 GLB。[复核脚本](../../scripts/check-shanghai-tower.py)依赖 NumPy 和 SciPy，默认从 Git 提交 `f905a3e` 取得旧版，浅克隆可用 `--baseline` 指定[旧文件](https://github.com/Imanity/Tamatamatori/blob/f905a3e47bbd72acf00394bc18e66f15f7a828a7/public/landmarks/shanghai-tower-v1.ttlm.gz)。`--placement` 可只计算放置参数。
-- [v2 清单](../../public/landmarks/shanghai-tower-v2.json)记录 44,836 个顶点、39,522 个三角面、压缩 879,208 B。v1 为 59,701 个顶点、54,682 个三角面、压缩 975,220 B。六方向 CPU 轮廓交并比均为 1，仅表示转换前后保持一致。
+- [v2 清单](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/shanghai-tower-v2.json)记录 44,836 个顶点、39,522 个三角面、压缩 879,208 B。v1 为 59,701 个顶点、54,682 个三角面、压缩 975,220 B。六方向 CPU 轮廓交并比均为 1，仅表示转换前后保持一致。
 - [Chrome GPU 记录](shanghai-tower-evidence/gpu.json)使用 RTX 5070 Ti。核对八组同机位对照、[390 × 844 视口](shanghai-tower-evidence/mobile.jpg)和[拦截下载](shanghai-tower-evidence/fail.jpg)。上海中心失败时，东方明珠、环球金融中心仍正常加载。未测实体手机。547 项检查通过，Windows 符号链接检查跳过 1 项，Pages 子路径和本地构建通过。

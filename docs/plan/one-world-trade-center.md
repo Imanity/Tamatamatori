@@ -11,7 +11,7 @@
 
 ## 形体和放置
 
-- [建模脚本](../../scripts/build-one-world-trade-center.py)用八片平面三角形拼出从方形经八边形到旋转 45° 的方形屋顶。幕墙按斜边裁切，玻璃、层间带和窗框相邻拼接。基座带玻璃鳍片、门廊和雨篷，顶部增加设备层百叶、三层通信环、拉索、七段桅杆、维护平台与锥形信标。造型参考 [SOM 的设计说明](https://www.som.com/projects/one-world-trade-center/)与下表实拍。小构件和入口为近似，未按施工图复原。
+- [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/one-world-trade-center.py)用八片平面三角形拼出从方形经八边形到旋转 45° 的方形屋顶。幕墙按斜边裁切，玻璃、层间带和窗框相邻拼接。基座带玻璃鳍片、门廊和雨篷，顶部增加设备层百叶、三层通信环、拉索、七段桅杆、维护平台与锥形信标。造型参考 [SOM 的设计说明](https://www.som.com/projects/one-world-trade-center/)与下表实拍。小构件和入口为近似，未按施工图复原。
 - 首次接入的内部 v3 采用地图近似底宽及 SOM 所述的 150 英尺屋顶，仰拍时偏宽。改用结构工程方 [WSP 的尺寸](https://www.wsp.com/en-th/insights/one-world-trade-center-defines-the-lower-manhattan-skyline)，基座边长 205 英尺，屋顶边长 145 英尺。先固定首轮拟合的相机重新比较，v3 到 v4 的轮廓偏差中位数从 3.94 降到 2.93 px。最终复核以 WSP 尺寸重算相机，下表比较已发布的 v2 与最终 v4。v3 未发布。
 - [地图摘录](one-world-trade-center-evidence/map.json)为 OpenFreeMap 20261220_080001_pt 的 14/4823/6160 瓦片，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。用方形基座四条边的四次方和定向，以三组不同的通信环和桅杆轮廓拟合圆心并取中位数。局部 +X 从正东顺时针转 27.32°。旧版局部轴与此相差约 90°，方形平面本身不能区分各入口的方向。
 - KeshikiEngine 的实际覆盖判断替换了本楼 8 个分部编号下的 12 个多边形，保留另外 34 个可见多边形。西南侧一栋 4 m 高、编号 11247264302 的小建筑原先被连带隐藏，现保留。预览适配层给五个网格分组着色，仍只下载一次，读数和推算使用同一个地标。
@@ -75,14 +75,14 @@
 ## 复现
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-one-world-trade-center.py
-node scripts/landmarks.mjs batch --ids=one-world-trade-center --input=.cache/ow/one-world-trade-center.glb
-node scripts/landmarks.mjs check --ids=one-world-trade-center
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- one-world-trade-center
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-one-world-trade-center.py
-npm run landmarks:verify
 ```
 
-- Blender 5.3.1 输出工程和 GLB 到 `.cache/ow/`。[配方](../../landmarks/recipes/one-world-trade-center.json)保留 85,616 个顶点和 47,974 个三角形。压缩资源 878,323 B，旧版为 22,793 个三角形、502,735 B。重新生成 GLB、TTLM 和校准 JSON 的散列一致。
+- Blender 5.3.1 输出工程和 GLB 到 `.cache/ow/`。[配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/one-world-trade-center.json)保留 85,616 个顶点和 47,974 个三角形。压缩资源 878,323 B，旧版为 22,793 个三角形、502,735 B。重新生成 GLB、TTLM 和校准 JSON 的散列一致。
 - 复算需要 NumPy 和 SciPy，仓库不含实拍原图。没有基线提交时，可用 `--baseline` 指向[旧资源](https://github.com/Imanity/Tamatamatori/blob/446188cda13a5a85e8033a6b34535e24123ca864/public/landmarks/one-world-trade-center-v2.ttlm.gz)。
 - 全量测试 490 项通过、0 项失败，Windows 上跳过 1 项符号链接检查。22 座地标校验、Pages 子路径构建和本地构建均通过。
 - 在 Chrome 中从本地对照页打开西南机位并选择“仅应用”，v4 下载返回 HTTP 200，预览显示已加载。再次截图与存档画面同为 841 × 1260 px，RGB 各通道平均绝对差约 0.0085（0–255），构图一致。对照页的 12 张实拍、17 组应用画面及窄屏切换均已检查。

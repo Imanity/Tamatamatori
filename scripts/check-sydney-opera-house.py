@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import mesh_edges, project, stats, tip_errors
+from landmark_photo import landmark_file, mesh_edges, project, stats, tip_errors
 from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -148,7 +148,7 @@ def main():
             ["git", "show", f"{BASELINE}:public/landmarks/sydney-opera-house-v1.ttlm.gz"], cwd=ROOT
         )
     )
-    current = (ROOT / "public/landmarks/sydney-opera-house-v2.ttlm.gz").read_bytes()
+    current = landmark_file("sydney-opera-house").read_bytes()
     report["v1"] = measure(old, photos, poses, reg["yaw"], 0j)
     report["v2"] = measure(current, photos, poses, reg["yaw"], complex(*reg["delta"]))
     compare(report)

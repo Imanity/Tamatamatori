@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import evaluate, tip_errors
+from landmark_photo import evaluate, landmark_file, tip_errors
 from scipy.optimize import least_squares
 from shanghai_profile import BELTS, CORNER, HALF, HEIGHT, OFFSET, PLAN, D, R, transform
 
@@ -136,7 +136,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--baseline", type=Path)
-    parser.add_argument("--asset", type=Path, default=ROOT / "public/landmarks/shanghai-tower-v2.ttlm.gz")
+    parser.add_argument("--asset", type=Path, default=landmark_file("shanghai-tower"))
     parser.add_argument("--placement", action="store_true")
     args = parser.parse_args()
     axis, yaw, fits, yaw0, poses, angles = registration()

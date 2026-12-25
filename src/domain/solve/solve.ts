@@ -193,7 +193,7 @@ export function parseSolve(value: unknown): SolveParse {
           if (!found) errors.push(`target.landmark：未知地标 ${shown(target.landmark)}，可用：${landmarkIds.join("、")}`);
           else if (height !== null) {
             landmark = true;
-            request.target = { landmark: found.id, latitude: found.latitude, longitude: found.longitude, height: height ?? found.bounds.height, name: label ?? found.name };
+            request.target = { landmark: found.id, latitude: found.latitude, longitude: found.longitude, height: height ?? found.height, name: label ?? found.name };
           }
         } else {
           const latitude = number(target, "target.latitude", shotLimits.latitude), longitude = number(target, "target.longitude");
@@ -438,7 +438,7 @@ export function parseSolve2(value: Record<string, unknown>): SolveParse2 {
       if (!found) errors.push(`${path}.landmark：未知地标 ${shown(item.landmark)}，可用：${landmarkIds.join("、")}`);
       else if (height !== null) {
         landmark = true;
-        place = { landmark: found.id, latitude: found.latitude, longitude: found.longitude, height: height ?? (reference === "sea" ? 0 : found.bounds.height), name: label ?? found.name };
+        place = { landmark: found.id, latitude: found.latitude, longitude: found.longitude, height: height ?? (reference === "sea" ? 0 : found.height), name: label ?? found.name };
       }
     } else {
       const latitude = number(item, "latitude", `${path}.latitude`, shotLimits.latitude), longitude = number(item, "longitude", `${path}.longitude`);

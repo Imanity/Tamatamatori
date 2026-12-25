@@ -35,7 +35,7 @@ test("源码分层：领域只引用领域与数据，加载器不引用绘制�
   }
   assert.deepEqual(problems, []);
   // Not vacuous: every layer has files.
-  for (const layer of Object.keys(allowed)) assert.ok(counts[layer] > 5, `${layer}: ${counts[layer]}`);
+  for (const layer of Object.keys(allowed)) assert.ok(counts[layer] > 0, `${layer}: ${counts[layer]}`);
 });
 
 // The rendering library has layers of its own: core is pure, data loads, state and engine draw.

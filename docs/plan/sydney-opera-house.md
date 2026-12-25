@@ -16,7 +16,7 @@
 - 新锚点相对旧锚点向西 7.06 m、向北 44.46 m，移动约 45 m。两版网格最高点的平面位置相差约 95 m。表中毫米数只检查模型和程序目标是否一致。
 - [两片地图分部摘录](sydney-opera-house-evidence/map.json)来自 OpenFreeMap 20261220_080001_pt，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。音乐厅反向帆脊南端到最高帆脊北端定出厅轴，扣掉厅轴在模型内的夹角后，局部 +X 在东、北平面内逆时针转 66.98°。最高帆脊北端的短边中点给出新锚点。
 - 主瓦片的 94 个 5 m 分部共用编号 95968730。112 m 替换半径内有 93 个，东侧瓦片另有 27 个缓冲分部。南侧约 167 m 外的同号轮廓及两片瓦片中标记隐藏的 19 m 台基都不命中。地图的 5 m 标签只供匹配。
-- [建模脚本](../../scripts/build-sydney-opera-house.py)按三条不同的中轴生成音乐厅、琼·萨瑟兰剧院和餐厅。每组主壳取帆尖、后脊和支座三个控制点，在穿过它们的两个定半径球中选取球心位于脊线另一侧的一个。左右两片在中轴平面共用圆弧。相邻支座之间另接扇形侧帆、拱口厚边和折线幕墙。沿海端逐级抬高平台，南侧保留大阶梯。未复制旧模型、地图网格或实拍贴图。
+- [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/sydney-opera-house.py)按三条不同的中轴生成音乐厅、琼·萨瑟兰剧院和餐厅。每组主壳取帆尖、后脊和支座三个控制点，在穿过它们的两个定半径球中选取球心位于脊线另一侧的一个。左右两片在中轴平面共用圆弧。相邻支座之间另接扇形侧帆、拱口厚边和折线幕墙。沿海端逐级抬高平台，南侧保留大阶梯。未复制旧模型、地图网格或实拍贴图。
 - 构造思路见[歌剧院官方球面方案](https://www.sydneyoperahouse.com/our-story/the-spherical-solution)。[公开激光点云分析](https://flatcad.com/sydney-opera-house-shells-from-one-sphere)给出 75.2 m 的球面半径和两厅屋面标高 67.7、61.1 m。本次只采用半径和 6.6 m 高差，以[既有 65 m 高度口径](https://en.wikipedia.org/wiki/Sydney_Opera_House)设两厅相对高度为 65、58.4 m。未读取原始点云或套用绝对标高。地形贴合沿用预览地面，基础下延 3 m。台阶、窗框、次帆高度、台基外沿和支座均为近似。
 
 ## 实拍与投影
@@ -66,14 +66,14 @@ Chrome、RTX 5070 Ti、Direct3D 11，[画面记录](sydney-opera-house-evidence/
 ## 复现
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-sydney-opera-house.py
-node scripts/landmarks.mjs batch --ids=sydney-opera-house --input=.cache/soh/sydney-opera-house.glb
-node scripts/landmarks.mjs check --ids=sydney-opera-house
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- sydney-opera-house
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-sydney-opera-house.py
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 在 `.cache/soh/` 生成工程和 GLB。复算脚本需要 NumPy、SciPy，默认取 Git 提交 `6047ae0` 的 v1 与当前公开目录中的 v2 比较。浅克隆可用 `--baseline` 指向[旧版资产](https://github.com/Imanity/Tamatamatori/blob/6047ae0248d86ea4c94c4c35d4a3c97ddbafaece/public/landmarks/sydney-opera-house-v1.ttlm.gz)。
-- 原始 GLB 为 65,996 面，网页排除细筋和窗框组。[成品](../../public/landmarks/sydney-opera-house-v2.json)为 14,626 顶点、13,168 面、227,969 B，旧版 30,022 面、509,035 B。排除细节后，输入与成品的六方向 CPU 轮廓交并比均为 1。重复转换时遇到一次内存分配失败，单独重跑通过。GLB、网页资产和校准 JSON 均可重复生成，散列一致。
+- 原始 GLB 为 65,996 面，网页排除细筋和窗框组。[成品](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/sydney-opera-house-v2.json)为 14,626 顶点、13,168 面、227,969 B，旧版 30,022 面、509,035 B。排除细节后，输入与成品的六方向 CPU 轮廓交并比均为 1。重复转换时遇到一次内存分配失败，单独重跑通过。GLB、网页资产和校准 JSON 均可重复生成，散列一致。
 - 560 项自动检查通过，Windows 符号链接测试因权限跳过 1 项。Pages 子路径和本地版构建均通过。
 - 2026-12-25 并入[换用渲染库](keshiki-engine.md)后的主干：473 项检查中 472 项通过、跳过上述 1 项，两种构建通过。上面的对照画面来自旧预览；在新预览中复看了西侧、东北与俯视三个机位，造型、朝向与旧画面一致。台基两侧窄槽的阴影有锯齿，原因是阴影图的精度有限。

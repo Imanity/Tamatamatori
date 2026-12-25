@@ -5,6 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { readFileSync } from "node:fs";
 import { act } from "react";
 import { CREDITS } from "keshiki-engine/data/credits";
+import { landmarks } from "../../src/domain/buildings/landmarks.ts";
 import { milkyWayArch } from "../../src/domain/sky/milky-way-arch.ts";
 import { initialPlan } from "../../src/domain/core/plan.ts";
 import { appModule, openAbout, ridge, TestMap, groundRequests, settle, workspace, shootingDateTime, setShootingDateTime, value, button, setControl, waitUntil, currentPreview, readyPreview } from "./harness.mjs";
@@ -212,9 +213,8 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
     for (const text of [name, terms, statement ?? '']) assert.ok(item.textContent.includes(text), `${use}: ${text}`);
   }
   for (const use of own) assert.ok(!previewSection.textContent.includes(use), use);
-  const landmarkCatalog = JSON.parse(readFileSync(new URL('../../src/data/landmarks.generated.json', import.meta.url), 'utf8'));
   const downloads = [...dialog.querySelectorAll('a[download]')];
-  assert.equal(downloads.length, 7 + 2 * landmarkCatalog.length);
+  assert.equal(downloads.length, 7);
   // Comets: COBS share-alike, non-commercial terms beside the derived data download, JPL citation, tail formula.
   const cometSection = dialog.querySelector('[aria-labelledby="about-comets-title"]');
   assert.match(cometSection.textContent, /COBS Comet Observation Database · CC BY-NC-SA 4\.0.*仅限非商业使用/s);
@@ -225,44 +225,10 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
   assert.match(cometSection.textContent, /Kammerer/);
   const landmarkSection=dialog.querySelector('[aria-labelledby="about-landmarks-title"]');
   assert.match(landmarkSection.querySelector("p").textContent, /Tamatamatori.*Blender.*CC BY 4\.0/);
-  assert.match(landmarkSection.querySelector('[data-landmark-credit="tokyo-skytree"]').textContent,/Tamatamatori.*CC BY 4\.0/);
-  assert.equal(landmarkSection.querySelectorAll('a[download]').length,2*landmarkCatalog.length);
-  for(const target of landmarkCatalog){const credit=landmarkSection.querySelector(`[data-landmark-credit="${target.id}"]`);assert.ok(credit);assert.ok(credit.textContent.includes(target.credit.author));assert.ok(credit.querySelector('a[href="'+target.credit.licenseUrl+'"]'));
-    // Non-commercial terms must be visible next to the licence and on the download link, and only where they apply.
-    const restricted=target.credit.use==='仅限非商业使用';assert.equal(target.credit.license.includes('NC'),restricted);
-    assert.equal(credit.textContent.includes('仅限非商业使用'),restricted);if(restricted)assert.match(credit.querySelector('a[download]').textContent,/CC BY-NC 4\.0，仅限非商业使用/);}
-  const pearl = landmarkSection.querySelector('[data-landmark-credit="oriental-pearl"]');
-  const castle = landmarkSection.querySelector('[data-landmark-credit="osaka-castle"]');
-  for (const [id,version] of [["big-ben",3],["cn-tower",2],["sydney-opera-house",2],["chrysler-building",2],["empire-state-building",3],["metlife-building",2],["one-world-trade-center",4],["three-world-trade-center",2],["willis-tower",3]]) {
-    const entry = landmarkSection.querySelector(`[data-landmark-credit="${id}"]`);
-    assert.match(entry.textContent, /Tamatamatori.*CC BY 4\.0/);
-    assert.ok(entry.querySelector(`a[download][href$="${id}-v${version}.ttlm.gz"]`));
-  }
-  const eiffel = landmarkSection.querySelector('[data-landmark-credit="eiffel-tower"]');
-  assert.match(eiffel.textContent, /Tamatamatori.*CC BY 4\.0/);
-  assert.ok(eiffel.querySelector('a[download][href$="eiffel-tower-v2.ttlm.gz"]'));
-  const sail = landmarkSection.querySelector('[data-landmark-credit="burj-al-arab"]');
-  assert.match(sail.textContent, /Tamatamatori.*CC BY 4\.0/);
-  assert.ok(sail.querySelector('a[download][href$="burj-al-arab-v2.ttlm.gz"]'));
-  const burj = landmarkSection.querySelector('[data-landmark-credit="burj-khalifa"]');
-  assert.match(burj.textContent, /Tamatamatori.*CC BY 4\.0/);
-  assert.ok(burj.querySelector('a[download][href$="burj-khalifa-v2.ttlm.gz"]'));
-  const petronas = landmarkSection.querySelector('[data-landmark-credit="petronas-towers"]');
-  assert.match(petronas.textContent, /Tamatamatori.*CC BY 4\.0/);
-  assert.ok(petronas.querySelector('a[download][href$="petronas-towers-v3.ttlm.gz"]'));
-  const lotte = landmarkSection.querySelector('[data-landmark-credit="lotte-world-tower"]');
-  assert.match(lotte.textContent, /Tamatamatori.*CC BY 4\.0/);
-  assert.ok(lotte.querySelector('a[download][href$="lotte-world-tower-v2.ttlm.gz"]'));
-  const taipei = landmarkSection.querySelector('[data-landmark-credit="taipei-101"]');
-  assert.match(taipei.textContent, /Tamatamatori.*CC BY 4\.0/);
-  assert.ok(taipei.querySelector('a[download][href$="taipei-101-v2.ttlm.gz"]'));
-  assert.match(castle.textContent, /Tamatamatori.*CC BY 4\.0/);
-  assert.ok(castle.querySelector('a[download][href$="osaka-castle-v2.ttlm.gz"]'));
-  assert.match(pearl.textContent, /Tamatamatori.*CC BY 4\.0/);
-  assert.doesNotMatch(pearl.textContent, /仅限非商业使用|drosovila/);
-  assert.ok(pearl.querySelector('a[download][href$="oriental-pearl-v3.ttlm.gz"]'));
-  assert.match(landmarkSection.querySelector('[data-landmark-credit="shanghai-wfc"]').textContent,/Tamatamatori.*CC BY 4\.0/);
-  assert.match(landmarkSection.querySelector('[data-landmark-credit="shanghai-tower"]').textContent,/Tamatamatori.*CC BY 4.0/);
+  // Each model links to its record of dimensions and references.
+  assert.deepEqual([...landmarkSection.querySelectorAll('[data-landmark-credit]')].map((link) => [link.textContent, link.getAttribute('href')]),
+    landmarks.map(({ id, name }) => [name, `https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/${id}.json`]));
+  assert.match(landmarkSection.textContent, /夜间灯光为示意/);
   assert.equal(new Set(downloads.map((link) => link.getAttribute('href'))).size, downloads.length);
   await settle(() => dialog.querySelector('button').click());
   assert.equal(dialog.open, false);
@@ -274,7 +240,7 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
   }
   await settle(() => trigger.click());
   assert.equal(dialog.open, true);
-  assert.equal(dialog.querySelectorAll('[data-landmark-credit]').length, landmarkCatalog.length);
+  assert.equal(dialog.querySelectorAll('[data-landmark-credit]').length, landmarks.length);
   await settle(() => dialog.querySelector('button').click());
   assert.equal(dialog.open, false);
   await settle(() => trigger.click());

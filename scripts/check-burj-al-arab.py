@@ -7,8 +7,8 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
+from landmark_photo import evaluate, landmark_file, stats
 from arab_profile import BAR_HALF, BAR_X, BAR_Z, HEIGHT, PAD_X, PAD_Z, SHOULDER
-from landmark_photo import evaluate, stats
 from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,7 +112,7 @@ def measure(data, poses, projection, reg):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path)
-    parser.add_argument("--asset", type=Path, default=ROOT / "public/landmarks/burj-al-arab-v2.ttlm.gz")
+    parser.add_argument("--asset", type=Path, default=landmark_file("burj-al-arab"))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     reg = placement()

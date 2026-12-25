@@ -23,18 +23,18 @@ const loaded = {
   buildings: { status: "ready", items }, water: { status: "ready", items: [] }, snow: { status: "ready", items: null },
   sources: { stars: "ready", milkyWay: "ready", ground: "ready" },
 };
-const report = (change = {}, landmarks = []) => reportOf({ ...loaded, ...change }, plan, landmarks);
+const report = (change = {}) => reportOf({ ...loaded, ...change }, plan);
 const terrain = (change) => ({ terrain: { ...loaded.terrain, ...change } });
 const layers = (change) => ({ layers: { ...loaded.layers, ...change } });
 
 test("全部载入后没有提示，给出机位海拔、天际线与建筑统计", () => {
-  const { ground, horizon, buildings, notice, retained, milkyWay, deepSky } = report({}, [{ id: "tokyo-tower", phase: "loading" }, { id: "tokyo-skytree", phase: "failed" }]);
+  const { ground, horizon, buildings, notice, retained, milkyWay, deepSky } = report();
   assert.equal(ground, 981); assert.equal(notice, null); assert.equal(retained, false);
   assert.deepEqual([horizon.key, horizon.phase, horizon.skyline], [horizonKey(plan), "ready", skyline]);
   assert.equal(horizon.townscape, items);
   assert.deepEqual([buildings.key, buildings.phase, buildings.count, buildings.estimated, buildings.reach, buildings.distant, buildings.surveyed],
     [buildingKey(plan), "ready", 120, 30, 2000, 7, 4]);
-  assert.deepEqual(buildings.landmarks, [{ id: "tokyo-tower", phase: "applied", ground: 18 }, { id: "tokyo-skytree", phase: "failed" }]);
+  assert.deepEqual(buildings.landmarks, [{ id: "tokyo-tower", ground: 18 }]);
   assert.equal(milkyWay.phase, "ready"); assert.equal(deepSky.phase, "ready");
 });
 

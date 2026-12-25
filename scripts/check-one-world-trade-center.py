@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import evaluate, project, stats
+from landmark_photo import evaluate, landmark_file, project, stats
 from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,7 +107,7 @@ def main():
             ["git", "show", f"{BASELINE}:public/landmarks/{tower}-v{old_version}.ttlm.gz"], cwd=ROOT
         )
     )
-    current = (args.asset or ROOT / f"public/landmarks/{tower}-v{version}.ttlm.gz").read_bytes()
+    current = (args.asset or landmark_file(tower)).read_bytes()
     offset = complex(*reg["delta"]) * np.exp(-1j * np.radians(reg["yaw"]))
 
     def measure(data, delta):

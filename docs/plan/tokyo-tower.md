@@ -18,8 +18,8 @@
 ## 尺寸与放置
 
 1. [日本文化厅](https://kunishitei.bunka.go.jp/heritage/detail/101/00009591)给出总高 333 m 和脚间距 80 m。[宮地技報 No.18 图 1](https://www.miyaji-eng.co.jp/technology/newsletter/media/18/no18-p085-091.pdf#page=2)与 [No.28 图 1](https://www.miyaji-eng.co.jp/technology/newsletter/media/28/no28-p064-070.pdf#page=2)给出结构标高和分段。拱顶约 40 m，主展望台楼面约 120 和 125 m，特别展望台约 223.55 m，塔身到 252.65 m，顶端钢架到 312.6 m。[标高对照](https://kiti.main.jp/Tower/tower3.htm)区分了宣传高度和离地高度。个别中间层按图估读。
-2. [建模脚本](../../scripts/build-tokyo-tower.py)在 Blender 5.3.1 中从空场景构造米制网格。主弦半跨由两张实拍估算，展望台遮住的节点、拱脚、维护平台、折返梯、通信设备和针状段采用近似形状。无旧模型几何、照片纹理或街景数据。两座塔共用[网格与导出函数](../../scripts/landmark_blender.py)，重做神户港塔后源 GLB 哈希不变。
-3. [配方](../../landmarks/recipes/tokyo-tower.json)保留中心 35.65859077°N、139.74544466°E。对[上次记录](landmark-pipeline-evidence/tokyo-registration.json)中来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的四个目标脚点，固定 80 m 方形拟合水平旋转。局部 X 轴从东逆时针 56.34°，四脚平面均方根误差 2.33 m，四重对称。旧版为 2.12 m，固定脚间距后此项略有增加。两版在同一锚点取一次地面高程。新版最高点截面的中心与求解器瞄准点在水平面相差小于 1 mm，这是模型内部一致性。
+2. [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/tokyo-tower.py)在 Blender 5.3.1 中从空场景构造米制网格。主弦半跨由两张实拍估算，展望台遮住的节点、拱脚、维护平台、折返梯、通信设备和针状段采用近似形状。无旧模型几何、照片纹理或街景数据。两座塔共用[网格与导出函数](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/landmark_blender.py)，重做神户港塔后源 GLB 哈希不变。
+3. [配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/tokyo-tower.json)保留中心 35.65859077°N、139.74544466°E。对[上次记录](landmark-pipeline-evidence/tokyo-registration.json)中来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的四个目标脚点，固定 80 m 方形拟合水平旋转。局部 X 轴从东逆时针 56.34°，四脚平面均方根误差 2.33 m，四重对称。旧版为 2.12 m，固定脚间距后此项略有增加。两版在同一锚点取一次地面高程。新版最高点截面的中心与求解器瞄准点在水平面相差小于 1 mm，这是模型内部一致性。
 4. 复核 OpenFreeMap `20261220_080001_pt` 的 `14/14551/6452` 瓦片，更新 150 m 分部，补齐 66、77、88、106 m 四个重合塔身体块。11 种分部都匹配后才替换，排除 FootTown（`42473133`）。上游编号再次变化时仍会保守回退。
 
 ## 实拍复核
@@ -40,15 +40,13 @@
 ## 制作与验证
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-tokyo-tower.py
-node scripts/landmarks.mjs inspect --input=.cache/tokyo/tokyo-tower.glb
-node scripts/landmarks.mjs batch --ids=tokyo-tower --input=.cache/tokyo/tokyo-tower.glb
-node scripts/landmarks.mjs check --ids=tokyo-tower
-node scripts/landmarks.mjs integrate --ids=tokyo-tower --allow-pending-visual --dry-run
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- tokyo-tower
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-tokyo-tower.py
-npm run landmarks:verify
 ```
 
 - Blender 输出可编辑的 `.cache/tokyo/tokyo-tower.blend` 与无材质 GLB。改变几何或定位需升版、重新集成并重新检查浏览器画面。正式步骤见[批量制作流程](landmark-pipeline.md)。[复核脚本](../../scripts/check-tokyo-tower.py)依赖 NumPy、SciPy，默认从本地 Git 提交 `bb0d1da` 读取旧 TTLM，浅克隆可用 `--baseline` 指定[旧文件](https://github.com/Imanity/Tamatamatori/blob/bb0d1da37b2ce185d28482a9d1470040efa39f76/public/landmarks/tokyo-tower-v1.ttlm.gz)。无需联网或原片即可复算。
-- [新版成品](../../public/landmarks/tokyo-tower-v2.json)有 43,242 顶点、42,970 三角面，gzip 548,510 B。旧版 74,767 面、1,225,486 B。六方向 CPU 轮廓交并比均为 1，只说明转换保留了输入轮廓。
+- [新版成品](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/tokyo-tower-v2.json)有 43,242 顶点、42,970 三角面，gzip 548,510 B。旧版 74,767 面、1,225,486 B。六方向 CPU 轮廓交并比均为 1，只说明转换保留了输入轮廓。
 - [真实 Chrome GPU](tokyo-tower-evidence/gpu.json)核对同城双塔、[西侧](tokyo-tower-evidence/west.jpg)、[手机视口](tokyo-tower-evidence/mobile.jpg)和[拦截下载](tokyo-tower-evidence/fail.jpg)等场景。[北侧低机位](tokyo-tower-evidence/north.jpg)虽加载成功，视野被建筑挡住，[同点抬高](tokyo-tower-evidence/elevated.jpg)后可见。远景下半截被近楼遮挡。手机为 390 × 844 浏览器仿真，未测实体手机。

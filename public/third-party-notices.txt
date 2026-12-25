@@ -367,12 +367,12 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-Landmark models — untextured derivatives
-========================================
-The complete generated author, source, license, changes and registration
-credits for every shipped model are in landmarks/CREDITS.txt and About.
-Per-model source/output SHA-256, geometry, tools and limitations accompany
-each file in landmarks/*.json. Derived geometry retains its source license.
+Landmark models
+===============
+Made by Tamatamatori in Blender and shipped with KeshikiEngine under
+CC BY 4.0. Dimensions, positioning and references of every model are in
+https://github.com/Imanity/KeshikiEngine/tree/main/landmarks
+Material colours and night lighting are illustrative.
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 Legal text: https://creativecommons.org/licenses/by/4.0/legalcode
 Anchor/outline references: © OpenStreetMap contributors (ODbL).

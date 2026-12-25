@@ -27,6 +27,9 @@ const libraries = [
   { name: "@photostructure/tz-lookup 11.7.0", license: "CC0-1.0", url: "https://github.com/photostructure/tz-lookup" },
 ];
 
+/** Dimensions, position and references of each landmark model, in the library's repository. */
+const LANDMARK_RECORDS = "https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/";
+
 /** Everything under the dialog's description. */
 export function AboutSources() {
   return (
@@ -150,40 +153,13 @@ export function AboutSources() {
 
       <section aria-labelledby="about-landmarks-title">
         <h3 id="about-landmarks-title">{t("地标模型")}</h3>
-        <p>{t("地标模型由 Tamatamatori 在 Blender 中制作，按 CC BY 4.0 提供。位置和朝向为近似值。模型加载后替换占地范围内的地图建筑。预览按拍摄时刻的日光与天光着色，部分地标分区域设色。模型不含纹理，不模拟玻璃透光或夜景灯光。")}</p>
-        <ul className="about-image-credits">
-          {landmarks.map((model) => (
-            <li key={model.id} data-landmark-credit={model.id}>
-              <h4>{t(model.name)}</h4>
-              <p className="about-credit-line">
-                <a href={model.credit.page} target="_blank" rel="noreferrer">{t(model.credit.title)}</a>
-                {t(" · ")}
-                <a href={model.credit.authorPage} target="_blank" rel="noreferrer">{t(model.credit.author)}</a>
-              </p>
-              <p>
-                <a href={model.credit.licenseUrl} target="_blank" rel="noreferrer">{t(model.credit.license)}</a>
-                {model.credit.use && <strong className="about-use">，{t(model.credit.use)}</strong>} · {t(model.credit.changes)}
-              </p>
-              {model.validation.visual === "pending" && <p>{t("已完成 CPU 检查，画面待验证。")}</p>}
-              <details className="about-more">
-                <summary>{t("定位、朝向与参考资料")}</summary>
-                <p>{t(model.credit.registration)}</p>
-                <ul className="about-references">
-                  {model.credit.references.map((ref) => (
-                    <li key={ref.url}>
-                      <a href={ref.url} target="_blank" rel="noreferrer">{t(ref.title)}</a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-              <div className="about-downloads">
-                <a href={`${import.meta.env.BASE_URL}landmarks/${model.asset.file}`} download>{t("下载无纹理模型 · ")}{t(model.credit.license)}{t(model.credit.use && `，${model.credit.use}`)}
-                </a>
-                <a href={`${import.meta.env.BASE_URL}landmarks/${model.asset.file.replace(".ttlm.gz", ".json")}`} download>{t("下载来源、校验与处理记录")}</a>
-              </div>
-            </li>
+        <p>{t("地标模型由 Tamatamatori 在 Blender 中制作，按 CC BY 4.0 提供，随渲染库 KeshikiEngine 发布。模型画出后替换占地范围内的地图建筑。位置与朝向为近似值，颜色与夜间灯光为示意：灯光在日落后点亮，午夜熄灭，不是当天的实际灯光。")}</p>
+        <p>{t("各座的尺寸、定位与参考资料：")}</p>
+        <div className="about-downloads">
+          {landmarks.map(({ id, name }) => (
+            <a key={id} data-landmark-credit={id} href={`${LANDMARK_RECORDS}${id}.json`} target="_blank" rel="noreferrer">{t(name)}</a>
           ))}
-        </ul>
+        </div>
       </section>
 
       <section aria-labelledby="about-catalog-title">

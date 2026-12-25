@@ -27,7 +27,7 @@
 ## 形体和放置
 
 - [大阪市](https://www.city.osaka.lg.jp/hodoshiryo/kyoiku/0000689032.html)记载建筑南向、外观五重、内部八层，石垣 13.3 m，总高 52.7 m。[小田原市改修资料](https://www.city.odawara.kanagawa.jp/global-image/units/73845/1-20111031145018.pdf#page=1)给出的总高为 54.8 m。[大林组史料](https://www.obayashi.co.jp/chronicle/100yrs/t1c4s3.html)记载金鯱高七尺。这里将两种总高近似解释为脊顶与金鯱顶，未找到统一的测高定义。
-- [控制尺寸](../../scripts/osaka_profile.py)以米为单位。[建模脚本](../../scripts/build-osaka-castle.py)生成反翘的五重屋檐、南北大破风、侧面小破风、顶层栏杆与两端金鯱。石垣收分、门窗、金饰、南侧小天守台、入口和外梯简化，无室内、照片贴图或街景数据。
+- [控制尺寸](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/osaka_profile.py)以米为单位。[建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/osaka-castle.py)生成反翘的五重屋檐、南北大破风、侧面小破风、顶层栏杆与两端金鯱。石垣收分、门窗、金饰、南侧小天守台、入口和外梯简化，无室内、照片贴图或街景数据。
 - [两块瓦片中的分部](osaka-castle-evidence/map.json)取自 OpenFreeMap 20261220_080001_pt，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL。仅在 14/14359/6507 取 15、19、22、30 m 的四层可见矩形，逐层均分角点并用边方向的四倍角求均值。以南侧入口消除旋转歧义，局部东轴从正东顺时针转 5.04°。14/14359/6506 也含对应分部，避免跨瓦片重复叠楼。
 - 新中心 34.687372812° N、135.525855124° E，相对旧登记点向北 11.78 m、向西 0.80 m。旧模型主楼本来就偏在旧原点以北，变化主要是纠正推算点。替换半径从 29 m 扩到 39 m，匹配 10 个分部编号、12 个多边形。与入口共用 22635910 的西侧独立楼体距新中心约 39.75 m，保留原楼。
 - 在同源 Mapterhorn 地形上，中心读数约 38.5 m，石垣周边低至约 33 m。配方可指定 `foundationDepth`，以显式中心和登记深度确定模型下界。此处只把石垣等基础下延至 −8 m，地面和目标高度保持原有计算方式。六方向轮廓检查覆盖地下部分。未指定深度的模型仍以 0 m 为下界。
@@ -49,13 +49,13 @@
 ## 复现与检查
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-osaka-castle.py
-node scripts/landmarks.mjs batch --ids=osaka-castle --input=.cache/osaka/osaka-castle.glb
-node scripts/landmarks.mjs check --ids=osaka-castle
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- osaka-castle
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-osaka-castle.py
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 生成 `.cache/osaka/osaka-castle.blend` 和无材质 GLB。实拍复核需要 NumPy、SciPy。浅克隆可用 `--baseline` 指定[旧版资源](https://github.com/Imanity/Tamatamatori/blob/1188daf75815a040042d6ed08b934506d3b4177d/public/landmarks/osaka-castle-v1.ttlm.gz)。
-- [模型清单](../../public/landmarks/osaka-castle-v2.json)登记 113,416 个顶点、59,204 个三角面，压缩 1,038,517 B。旧版 49,994 面、707,947 B。重建 GLB 与 TTLM 哈希相同，复算 JSON 逐字节一致。六方向 CPU 转换轮廓交并比均为 1。
+- [模型清单](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/osaka-castle-v2.json)登记 113,416 个顶点、59,204 个三角面，压缩 1,038,517 B。旧版 49,994 面、707,947 B。重建 GLB 与 TTLM 哈希相同，复算 JSON 逐字节一致。六方向 CPU 转换轮廓交并比均为 1。
 - [Chrome GPU 检查](osaka-castle-evidence/gpu.json)使用 RTX 5070 Ti。八组同机位画面、[390 × 844 窄屏](osaka-castle-evidence/mobile.jpg)和[中止模型下载后的回退](osaka-castle-evidence/fail.jpg)已核对，神户港塔仍正常加载。未测实体手机与帧耗时。551 项测试通过，Windows 符号链接检查跳过 1 项。Pages 子路径与本地构建通过。

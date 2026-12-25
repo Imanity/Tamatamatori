@@ -4,7 +4,7 @@
 
 ## 建模和定位
 
-- [建模脚本](../../scripts/build-metlife-building.py)从平面截面生成向北延伸的裙房、内收的铝板层、八边形办公层、两道凹入设备层、顶部百叶、字牌和屋面冷却设备。窗洞与预制板拼接，竖肋外凸。参考[立面与设备层资料](https://en.wikipedia.org/wiki/MetLife_Building#Facade)和下表三张建模照的窗格、折角及层间比例。现状侧标按 [SUMMIT 俯视照片](https://commons.wikimedia.org/wiki/File:MetLife_building_rooftop_view_from_The_SUMMIT_at_One_Vanderbilt.jpg)简化成两片色块，部分旧照片仍为星形标识。省略细天线、内装和站场结构。
+- [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/metlife-building.py)从平面截面生成向北延伸的裙房、内收的铝板层、八边形办公层、两道凹入设备层、顶部百叶、字牌和屋面冷却设备。窗洞与预制板拼接，竖肋外凸。参考[立面与设备层资料](https://en.wikipedia.org/wiki/MetLife_Building#Facade)和下表三张建模照的窗格、折角及层间比例。现状侧标按 [SUMMIT 俯视照片](https://commons.wikimedia.org/wiki/File:MetLife_building_rooftop_view_from_The_SUMMIT_at_One_Vanderbilt.jpg)简化成两片色块，部分旧照片仍为星形标识。省略细天线、内装和站场结构。
 - 新版由 Tamatamatori 原创，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 发布。许可不授予商标权。未使用外部模型、字体、照片纹理或 Google 街景素材。对照基线为 [NanoRay 的旧模型](https://sketchfab.com/3d-models/metlife-building-32d3a4a1810a4d64abb9547bb661f7f3)，授权与改动见[第三方说明](../../THIRD_PARTY_NOTICES.md)。
 - [地图摘录](metlife-building-evidence/map.json)来自 OpenFreeMap 20261220_080001_pt，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[ODbL](https://opendatacommons.org/licenses/odbl/1-0/)。在 246 m 塔楼轮廓上取两条长边的轴向平均，局部 +X 相对正东顺时针 28.99°。取转正后的外接矩形中心，得到 40.75341841° N、73.97672162° W。
 - 旧版资源用基底外包框居中，推算轴与塔楼有偏移。新锚点向西 9.55 m、向南 17.79 m，总计约 20.19 m。按 v1 高 242.5 m 以上顶点的平面包围盒估算，屋顶本身的中心只移动约 1.02 m。地面高程仍由预览取样。
@@ -62,13 +62,13 @@
 ## 复现
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-metlife-building.py
-node scripts/landmarks.mjs batch --ids=metlife-building --input=.cache/ml/metlife-building.glb
-node scripts/landmarks.mjs check --ids=metlife-building
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- metlife-building
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-metlife-building.py
-npm run landmarks:verify
 ```
 
-- Blender 5.3.1 在 `.cache/ml/` 输出工程和 GLB。[配方](../../landmarks/recipes/metlife-building.json)保留 98,888 个顶点和 49,484 个三角形，压缩资源 565,258 B。旧版为 77,108 个三角形、1,081,953 B。两次生成的 GLB、TTLM 和校准 JSON 逐字节一致。
+- Blender 5.3.1 在 `.cache/ml/` 输出工程和 GLB。[配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/metlife-building.json)保留 98,888 个顶点和 49,484 个三角形，压缩资源 565,258 B。旧版为 77,108 个三角形、1,081,953 B。两次生成的 GLB、TTLM 和校准 JSON 逐字节一致。
 - 复算使用 NumPy 和 SciPy，无需联网下载照片。若本地没有基线提交，用 `--baseline` 指向[旧版资源](https://github.com/Imanity/Tamatamatori/blob/100b229dad6c884c370c3603c82b66f997015333/public/landmarks/metlife-building-v1.ttlm.gz)。
 - 478 项检查中 477 项通过，Windows 符号链接检查按现有规则跳过。Pages 子路径和本地版构建通过。

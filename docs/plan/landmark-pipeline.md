@@ -1,5 +1,7 @@
 # 地标批量制作与接入
 
+> 本文记录 2026-12-26 以前的流程。模型与制作流程已移入渲染库，现行做法见[地标精模](../architecture/landmark-pipeline.md)。保留作为历史依据。
+
 2026-11-08，按用户要求从逐个硬编码转换改为批量流程，以已下载的 Void 东京塔为样例。先提供较完整的下载候选清单，再把来源登记、检查、转换、数值验证、目录集成和后续画面验收分开。原始文件留在本地，静态站点仅携带合格的衍生产物，不增加后端或运行时 glTF 引擎。本轮不进行浏览器验证，不默认提交推送。
 
 ## 本轮范围
@@ -32,7 +34,7 @@ npm run landmarks -- draft --id=oriental-pearl --input=C:/Users/TangRJ/Downloads
 
 检查报告在 `.cache/landmarks/inspection/<源哈希>.json`，包含实际面数、本地/世界包围盒、每个网格的矩阵、反射、材质透明模式和纹理数量。`draft` 从候选表填写作者、页面、许可和实际文件哈希，轴向、尺寸、机位及核查布尔值仍待填写；不会覆盖已有草稿，也不会自动加入应用。
 
-逐份完成必要的人工核查后，将草稿保存到 `landmarks/recipes/<id>.json`。可对照[东京塔完整配方](../../landmarks/recipes/tokyo-tower.json)，核查要点如下：
+逐份完成必要的人工核查后，将草稿保存到 `landmarks/recipes/<id>.json`。可对照[东京塔完整配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/tokyo-tower.json)，核查要点如下：
 
 - 来源：正式下载、作者、许可与上游声明；公开候选许可不能替代下载文件的核查。配方许可仅接受 CC BY 4.0、CC0 1.0 与 CC BY-NC 4.0，链接须与许可一致；非商业许可的“仅限非商业使用”由生成目录带入 About 与署名文件，不逐模型手写。`draft` 只按候选的 Sketchfab 许可标识预填这三种，其他许可留空待人工处理。
 - 框架：`space` 选 `local` 或 `world`；`axes` 顺序表示 ENU 三轴来自源模型的哪一个有符号轴。`local` 只在网格共享已核实的作者放置时使用；其他模型要保留节点世界变换或先烘焙。

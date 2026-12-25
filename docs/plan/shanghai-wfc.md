@@ -26,7 +26,7 @@
 
 ## 建模与放置
 
-- [建模脚本](../../scripts/build-shanghai-wfc.py)使用 Blender 5.3.1 生成 18 组部件。依据 [KPF 设计说明](https://www.kpf.com/project/shanghai-world-financial-center)及 [Katz、Robertson 的结构论文](https://global.ctbuh.org/resources/papers/download/1324-shanghai-world-financial-center-without-compromise.pdf#page=3)，从 58 m 见方的方柱沿一对相对棱角切入两道弧面，截面接近六边形，长轴沿方柱对角线。采用[截面参数](../../scripts/swfc_profile.py)中简化的二次曲线，32.5 m 以下近似方柱，弧面间的半厚逐渐收至 2 m。
+- [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/shanghai-wfc.py)使用 Blender 5.3.1 生成 18 组部件。依据 [KPF 设计说明](https://www.kpf.com/project/shanghai-world-financial-center)及 [Katz、Robertson 的结构论文](https://global.ctbuh.org/resources/papers/download/1324-shanghai-world-financial-center-without-compromise.pdf#page=3)，从 58 m 见方的方柱沿一对相对棱角切入两道弧面，截面接近六边形，长轴沿方柱对角线。采用[截面参数](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/swfc_profile.py)中简化的二次曲线，32.5 m 以下近似方柱，弧面间的半厚逐渐收至 2 m。
 - [项目介绍](https://swfc-shanghai.com/pdf/swfc_project_brochure_cn.pdf#page=6)记载 100 层长廊标高 474 m，长约 55 m。[开业资料](https://www.swfc-shanghai.com/up_pdf/1318565882_17134.pdf#page=9)记载每 12 层设置一处避难广场。参考[屋顶俯拍](https://commons.wikimedia.org/wiki/File:20191114_SWFC_from_Shanghai_Tower-2.jpg)（Balon Greyjoy，CC0）和[西南定标照](https://commons.wikimedia.org/wiki/File:Shanghai_World_Financial_Center_in_evening_light,_Southwest_view_20090906_1.jpg)（DXR，CC BY-SA 4.0）估计曲面、横带和开口尺寸。开口两侧随弧面收分，97 层天桥含弧形顶棚，100 层长廊底面约 470.5 m，二者之间可透视。外挑遮阳板、转角竖肋及首层入口简化，未建裙楼、机电设备和室内，未使用 Google 影像或照片贴图。
 - [地图记录](shanghai-wfc-evidence/map.json)是 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 经 OpenFreeMap 提供的 `20261220_080001_pt`、`14/13721/6694` 瓦片摘录。三个可见分部沿用原 ID、顶高、底高。隐藏轮廓 106911002 的边长约 60 m，取其中心与四边方向。以屋顶分部长边约 49.81° 确定对角线，局部 X 轴由正东逆时针转 50.13°。旧版以方形边为局部轴，旋转参数相差约 45° 不代表建筑在地面上转了 45°。
 - 原锚点为 31.236572824° N、121.503035774° E。校正后模型中心较锚点向东 0.51 m、向北 0.53 m，地面取同源高程。地图轮廓存在量化误差，位移量仅是拟合结果。
@@ -55,15 +55,13 @@
 ## 复现与检查
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-shanghai-wfc.py
-node scripts/landmarks.mjs inspect --input=.cache/wfc/shanghai-wfc.glb
-node scripts/landmarks.mjs batch --ids=shanghai-wfc --input=.cache/wfc/shanghai-wfc.glb
-node scripts/landmarks.mjs check --ids=shanghai-wfc
-node scripts/landmarks.mjs integrate --ids=shanghai-wfc --dry-run
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- shanghai-wfc
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-shanghai-wfc.py
-npm run landmarks:verify
 ```
 
 - 输出 `.cache/wfc/shanghai-wfc.blend` 和无材质 GLB。复核依赖 NumPy 和 SciPy。浅克隆可用 `--baseline` 指定[旧模型](https://github.com/Imanity/Tamatamatori/blob/d88e41d5dfedb730754adcb1fbe9e6b0f3f044cc/public/landmarks/shanghai-wfc-v1.ttlm.gz)，`--placement` 可单独复算放置和相机。
-- [v2 清单](../../public/landmarks/shanghai-wfc-v2.json)记录 23,744 个顶点、21,324 个三角面，压缩 259,414 B。旧版为 6,950 个三角面、168,233 B。上海三座新版同场共 102,338 面，占用全场 30 万面预算的一部分。六方向 CPU 轮廓交并比均为 1，只证明转换保持轮廓。重建 GLB 和 TTLM 哈希一致，复算结果逐字节相同。
+- [v2 清单](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/shanghai-wfc-v2.json)记录 23,744 个顶点、21,324 个三角面，压缩 259,414 B。旧版为 6,950 个三角面、168,233 B。上海三座新版同场共 102,338 面，占用全场 30 万面预算的一部分。六方向 CPU 轮廓交并比均为 1，只证明转换保持轮廓。重建 GLB 和 TTLM 哈希一致，复算结果逐字节相同。
 - [Chrome GPU 验收](shanghai-wfc-evidence/gpu.json)使用 RTX 5070 Ti，覆盖八组同机位画面、[390 × 844 手机视口](shanghai-wfc-evidence/mobile.jpg)和[拦截模型下载](shanghai-wfc-evidence/fail.jpg)。回退时上海中心和东方明珠仍正常显示。未测实体手机与帧耗时。549 项测试通过，Windows 符号链接检查跳过 1 项。Pages 子路径及本地构建通过。

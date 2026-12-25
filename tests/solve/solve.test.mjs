@@ -46,7 +46,7 @@ test("推算请求：版本 1 的三种求法读出并转换为版本 2，往返
   }
   const landmark = parseSolve(position);
   assert.equal(landmark.landmark, true);
-  assert.deepEqual(landmark.request.target, { landmark: "tokyo-skytree", latitude: skytree.latitude, longitude: skytree.longitude, height: skytree.bounds.height, name: skytree.name });
+  assert.deepEqual(landmark.request.target, { landmark: "tokyo-skytree", latitude: skytree.latitude, longitude: skytree.longitude, height: skytree.height, name: skytree.name });
   // A landmark target is written by its id only; a lower height is kept.
   const lower = parseAnySolve({ ...position, target: { landmark: "tokyo-skytree", height: 450 } }, lens).request;
   assert.deepEqual(JSON.parse(solveJson2(lower)).targets[0], { type: "ground", landmark: "tokyo-skytree", height: 450, reference: "ground", frame: { x: 0.5, y: 0.5 }, tolerance: 0.03 });

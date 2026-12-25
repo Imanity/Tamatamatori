@@ -30,7 +30,7 @@
 
 源 GLB 实际包含七个网格、126,971 个顶点、121,254 个三角面、七个不透明材质，无纹理。公开元数据的 86,126 顶点 / 121,270 面与实际文件口径不同，以解码结果为准，见[元数据](landmark-expansion-evidence/sources.json)。
 
-按节点实际世界变换恢复 Y 向上场景，以最低 Y 为基座，基座层 X/Z 包围盒中心为局部原点；均匀缩放至官方[632 m 总高](https://www.shanghaitower.com/ProjectIntroduction.html)，转为右手 ENU 并旋转法线。工具参数、输入/输出哈希及坐标范围见[发布清单](https://github.com/Imanity/Tamatamatori/blob/f905a3e47bbd72acf00394bc18e66f15f7a828a7/public/landmarks/shanghai-tower-v1.json)和[固定转换脚本](../../scripts/build-landmark-models.mjs)。
+按节点实际世界变换恢复 Y 向上场景，以最低 Y 为基座，基座层 X/Z 包围盒中心为局部原点；均匀缩放至官方[632 m 总高](https://www.shanghaitower.com/ProjectIntroduction.html)，转为右手 ENU 并旋转法线。工具参数、输入/输出哈希及坐标范围见[发布清单](https://github.com/Imanity/Tamatamatori/blob/f905a3e47bbd72acf00394bc18e66f15f7a828a7/public/landmarks/shanghai-tower-v1.json)和[固定转换脚本](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/scripts/build-landmark-models.mjs)。
 
 锚点来自实际 OpenFreeMap / OSM 塔身 WGS84 坐标：`31.235511180721934, 121.50132179260254`。近景确认三个源分部 `3760235552` / 360 m、`3760235562` / 540 m、`3760235582` / 632 m，均为零基底；保持周边楼房。使用隐藏总轮廓 `1657921232` 作朝向参考，不将其填充成实体。塔身、来源版本和瓦片哈希见[固定参考](landmark-expansion-evidence/registration-reference.json)。
 
@@ -43,7 +43,7 @@
 | 解压几何含头 | 2,089,040 B，约 1.99 MiB |
 | 工具绝对误差参数 | 0.1 m，锁边界及法线权重 0.01 |
 
-独立 CPU 六方向源/减面轮廓并集检查通过，最小 IoU 约 0.9997408，最大行边界差 0.316 m（当前栅格一个像素）。[数值](landmark-expansion-evidence/shanghai-tower-cpu-coverage.json)、[对照图](landmark-expansion-evidence/shanghai-tower-cpu-coverage.png)及[回放脚本](../../scripts/check-landmark-coverage.mjs)只验证减面后的覆盖，不是 GPU 或实景精度。初次高度检查设为 1 mm，实际最高点在减面后低约 1.89 mm；改用既定 0.1 m 减面误差内的总高检查，没有为通过检查修改模型尺度或顶点。
+独立 CPU 六方向源/减面轮廓并集检查通过，最小 IoU 约 0.9997408，最大行边界差 0.316 m（当前栅格一个像素）。[数值](landmark-expansion-evidence/shanghai-tower-cpu-coverage.json)、[对照图](landmark-expansion-evidence/shanghai-tower-cpu-coverage.png)及[回放脚本](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/scripts/check-landmark-coverage.mjs)只验证减面后的覆盖，不是 GPU 或实景精度。初次高度检查设为 1 mm，实际最高点在减面后低约 1.89 mm；改用既定 0.1 m 减面误差内的总高检查，没有为通过检查修改模型尺度或顶点。
 
 当前阶段 `npm test` **249 项通过**，类型检查与 `/Tamatamatori/` 子路径构建通过，保留现有大包提示。新增独立资产校验、跨城市缓存、8 MiB / 三份缓存边界、清理时迟到请求、错误资产身份及上海三分部替换/失败保留。重复转换二进制与清单哈希一致，见[重复生成](landmark-expansion-evidence/rebuild-idempotence.json)。既有预算回放脚本固定为晴空塔资产集，防止后加地标改变旧比较的含义。
 

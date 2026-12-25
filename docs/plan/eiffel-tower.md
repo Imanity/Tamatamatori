@@ -13,13 +13,13 @@
 
 - [地图摘录](eiffel-tower-evidence/map.json)来自 OpenFreeMap 20261220_080001_pt，z14/8296/5636，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。取 ID 690341270 的四个 4 m 塔脚轮廓外接矩形中点，求平均作为塔轴。按四条对角线方向的四倍角平均取底边方向，从东向北逆时针 45.79°。塔身按四重对称处理，90° 等价方向无法区分。
 - 推算目标向东移 0.82 m、向南移 0.33 m，合计约 0.88 m。按地标 ID 重新推算采用新锚点。已保存的固定机位经纬度不变。表中偏移描述模型自身的轴线关系，不能推断真实塔尖的地理精度。
-- [配方](../../landmarks/recipes/eiffel-tower.json)保持 77 m 匹配半径与 9 个分部 ID，按瓦片、位置、ID、高度和底高核对。34 个轮廓中替换 23 个，保留另 11 个 3–5 m 低层体块。Mapterhorn 在塔心约 34 m，周边 90 m 范围抽样约 33.5–35 m。四脚各下延 2 m 并在配方中登记相同深度，地上尺寸保持 1∶1。地面只用地形近似。
+- [配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/eiffel-tower.json)保持 77 m 匹配半径与 9 个分部 ID，按瓦片、位置、ID、高度和底高核对。34 个轮廓中替换 23 个，保留另 11 个 3–5 m 低层体块。Mapterhorn 在塔心约 34 m，周边 90 m 范围抽样约 33.5–35 m。四脚各下延 2 m 并在配方中登记相同深度，地上尺寸保持 1∶1。地面只用地形近似。
 
 ## 几何与来源
 
 - [铁塔官网](https://www.toureiffel.paris/fr/le-monument/chiffres-cle)给出总高 330 m、底边约 125 m。[尺寸表](https://fr.wikipedia.org/wiki/Donn%C3%A9es_techniques_de_la_tour_Eiffel)列有 124.90 m 外跨、三层标高 57.63、115.73、276.13 m 和前两层平台宽度 70.69、40.96 m。
 - 埃菲尔 1902 年著作的[塔脚与下段](https://fr.wikisource.org/wiki/Page:Eiffel_-_La_tour_Eiffel_en_1900,_1902.djvu/40)及[上段与拱门](https://fr.wikisource.org/wiki/Page:Eiffel_-_La_tour_Eiffel_en_1900,_1902.djvu/41)给出塔脚中心距 101.40 m，单腿宽从 15 m 缩到 10.41 m，装饰拱直径约 74 m。上段收分参考 [Weidman 与 Pinelis 的剖面分析](https://imechanica.org/sites/default/files/Eiffel_Equation_Weidman_2004.pdf)。
-- [轮廓参数](../../scripts/eiffel_profile.py)和 [Blender 脚本](../../scripts/build-eiffel-tower.py)用米制截面生成四腿、拱肋、桁架、带内孔的平台、升降机和分段天线。拱脚向外展开连接塔腿，二层外挑并削角。弦杆粗细、分段折点、展厅和天线细节按外观近似。未复原逐根构件、室内或夜景照明。没有引入旧模型网格、Google 街景或照片贴图。
+- [轮廓参数](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/eiffel_profile.py)和 [Blender 脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/eiffel-tower.py)用米制截面生成四腿、拱肋、桁架、带内孔的平台、升降机和分段天线。拱脚向外展开连接塔腿，二层外挑并削角。弦杆粗细、分段折点、展厅和天线细节按外观近似。未复原逐根构件、室内或夜景照明。没有引入旧模型网格、Google 街景或照片贴图。
 - 旧版 [Dimiter 的 Eiffel Tower (night lit)](https://sketchfab.com/3d-models/eiffel-tower-night-lit-ba8a39a7219447a0b734a3d17b076d4f) 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 转换、去材质、缩放并定位。本轮仅用其历史成品作对照。
 
 ## 实拍校准
@@ -69,13 +69,13 @@
 ## 复现与检查
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-eiffel-tower.py
-node scripts/landmarks.mjs batch --ids=eiffel-tower --input=.cache/eiffel/eiffel-tower.glb
-node scripts/landmarks.mjs check --ids=eiffel-tower
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- eiffel-tower
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-eiffel-tower.py
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 在 `.cache/eiffel/` 生成工程与无材质 GLB。[复算脚本](../../scripts/check-eiffel-tower.py)需要 NumPy 和 SciPy。浅克隆用 `--baseline` 指定[旧版资源](https://github.com/Imanity/Tamatamatori/blob/002315ca0ec725f7b672270c68bd9c6a5891b14b/public/landmarks/eiffel-tower-v1.ttlm.gz)。可用 `--asset .cache/landmarks/staging/eiffel-tower/model.ttlm.gz` 检查暂存模型。
-- GLB 共 37,528 面。[网页成品](../../public/landmarks/eiffel-tower-v2.json)省略细拉杆和栏杆，为 33,656 顶点、32,984 面、500,363 B。旧版 98,633 面、1,320,292 B。排除细节后的输入与转换结果在六方向 CPU 轮廓交并比均为 1。GLB、网页资源和校准 JSON 重复生成哈希一致。
+- GLB 共 37,528 面。[网页成品](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/eiffel-tower-v2.json)省略细拉杆和栏杆，为 33,656 顶点、32,984 面、500,363 B。旧版 98,633 面、1,320,292 B。排除细节后的输入与转换结果在六方向 CPU 轮廓交并比均为 1。GLB、网页资源和校准 JSON 重复生成哈希一致。
 - 全量测试 557 项通过，Windows 符号链接测试因权限跳过 1 项。Pages 子路径和本地版构建通过。

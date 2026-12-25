@@ -171,7 +171,7 @@ MCP 服务器使用 stdio，提供三个工具：
 ```sh
 npm run dev          # 静态前端开发，默认 http://127.0.0.1:5173/
 npm test             # 自动检查
-npm run build        # 类型、格式和地标一致性检查，构建纯前端到 dist/
+npm run build        # 类型、词典与公开格式检查，构建纯前端到 dist/
 npm run preview      # 预览静态构建
 npm run build:local  # 构建本地前端到 dist-local/
 ```
@@ -196,7 +196,7 @@ npm run build -- --base /Tamatamatori/
 
 底图与建筑来自 OpenFreeMap／OpenStreetMap，高程来自 Mapterhorn，天气与潮汐来自 Open-Meteo，光污染来自 World Atlas 2015；星表、地标模型及其他天象资料各有独立来源与许可。预览画面另外读取的地表影像、星空影像与城市模型由渲染库登记，在 About 的“预览画面”中列出。
 
-22 处地标均由 Tamatamatori 在 Blender 中制作，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供。About 可下载模型和来源记录。
+22 处地标均由 Tamatamatori 在 Blender 中制作，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供，随渲染库发布；About 列出各座的登记文件。材质颜色与夜间灯光为示意。
 
 **部分数据和免费服务仅限非商业用途**，包括现用光污染图集、COBS 彗星衍生数据、预览使用的 DSS 星空影像与地表影像，以及 Open-Meteo 免费服务。再分发或更换数据源时需遵守相应许可、署名和服务条件。
 
@@ -210,5 +210,5 @@ npm run build -- --base /Tamatamatori/
 | [构图约束搜索](docs/plan/composition-search.md) · [推算工具](docs/plan/solver-tool.md) | 搜索规则、实现、命令行与 MCP。 |
 | [本地部署](docs/plan/local-deployment.md) · [机位保存与分享](docs/plan/shot-presets.md) | 两种部署方式、AI 链路、数据存储与迁移。 |
 | [拍摄预览](docs/architecture/preview.md) · [换用渲染库](docs/plan/keshiki-engine.md) · [推算实景对照](docs/plan/alignment-validation.md) | 预览的分工、换用过程、数值检查与精度边界。 |
-| [地标制作流程](docs/plan/landmark-pipeline.md) · [地标批量验收](docs/plan/landmark-batch.md) | 模型配方、来源核查、构建校验与画面验收。 |
+| [地标精模](docs/architecture/landmark-pipeline.md) · [地标批量验收](docs/plan/landmark-batch.md) | 模型在渲染库中的位置、实拍复核与历次画面验收。 |
 | [整体评估与后续方向](docs/plan/review.md) · [协作规则](AGENTS.md) | 已记录的改进方向与项目维护约定。 |

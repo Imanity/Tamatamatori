@@ -3,7 +3,7 @@ import { isLookSettled } from "keshiki-engine/state/scene";
 import type { SceneState } from "keshiki-engine/state/scene";
 import { freshSnowOf } from "keshiki-engine/state/weather";
 import { buildingKey } from "../../domain/buildings/buildings.ts";
-import type { BuildingStatus, LandmarkStatus } from "../../domain/buildings/buildings.ts";
+import type { BuildingStatus } from "../../domain/buildings/buildings.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
 import type { ImageStatus, PreviewReport } from "../../domain/core/preview-report.ts";
 import { horizonKey } from "../../domain/core/visibility.ts";
@@ -17,7 +17,7 @@ function horizonIn(state: SceneState, key: string): Horizon {
   return { key, phase, skyline: terrain.skyline, townscape: layers.buildings ? buildings.items : null };
 }
 
-function buildingsIn({ layers, terrain, buildings, downloads }: SceneState, key: string, requested: LandmarkStatus[]): BuildingStatus {
+function buildingsIn({ layers, terrain, buildings, downloads }: SceneState, key: string): BuildingStatus {
   const { items, status } = buildings;
   const phase = !layers.buildings ? "off" : terrain.status === "unavailable" || status === "unavailable" ? "error"
     : status === "loading" || !items ? "loading" : items.count + items.modelled + items.farCount + items.landmarks.length ? "ready" : "empty";
@@ -27,10 +27,7 @@ function buildingsIn({ layers, terrain, buildings, downloads }: SceneState, key:
     key, phase, progress,
     count: items?.count ?? 0, estimated: items?.guessed ?? 0, reach: items?.reachM ?? 0,
     distant: items?.farCount ?? 0, surveyed: items?.modelled ?? 0,
-    landmarks: requested.map((landmark) => {
-      const drawn = items?.landmarks.find(({ id }) => id === landmark.id);
-      return drawn ? { id: landmark.id, phase: "applied", ground: drawn.elevationM } : landmark;
-    }),
+    landmarks: items?.landmarks.map(({ id, elevationM }) => ({ id, ground: elevationM })) ?? [],
   };
 }
 
@@ -59,12 +56,12 @@ function noticeOf({ terrain, sources, water, snow, downloads }: SceneState): Pre
   return null;
 }
 
-export function reportOf(state: SceneState, plan: ShootingPlan, landmarks: LandmarkStatus[]): PreviewReport {
+export function reportOf(state: SceneState, plan: ShootingPlan): PreviewReport {
   const { terrain } = state;
   return {
     ground: terrain.status === "ready" ? terrain.elevationM : null,
     horizon: horizonIn(state, horizonKey(plan)),
-    buildings: buildingsIn(state, buildingKey(plan), landmarks),
+    buildings: buildingsIn(state, buildingKey(plan)),
     ...imagesIn(state),
     freshSnow: newSnowIn(state),
     notice: noticeOf(state),

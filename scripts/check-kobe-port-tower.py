@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from landmark_photo import landmark_file
 from scipy.optimize import brentq, least_squares
 
 root = Path(__file__).resolve().parents[1]
@@ -153,9 +154,7 @@ bearings = [phase(0, 102.06, 1970, 1786), phase(7, theta, 3190, 1411)]
 yaw = round(np.mean(bearings) * 4) / 4
 
 # 以下读取应用最终使用的模型。检测每条横向测线与三角形边的最外侧交点。
-recipe = json.loads((root / "landmarks/recipes/kobe-port-tower.json").read_text(encoding="utf8"))
-asset = root / "public/landmarks" / f"kobe-port-tower-v{recipe['version']}.ttlm.gz"
-packed = asset.read_bytes()
+packed = landmark_file("kobe-port-tower").read_bytes()
 mesh = gzip.decompress(packed)
 nv, ni = np.frombuffer(mesh, dtype="<u4", offset=8, count=2)
 vertices = (

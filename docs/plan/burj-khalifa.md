@@ -13,13 +13,13 @@
 
 - [地图摘录](burj-khalifa-evidence/map.json)来自 OpenFreeMap 20261220_080001_pt，z14/10707/7006，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。取 828 m 分部包围框中心作为塔轴，较原锚点向西 5.96 m、向北 15.57 m，离旧针顶平面位置 1.32 m。地图中心仅是近似。
 - 主塔十二个分部各取离塔轴最远的一点，将方向角乘三做圆平均，再除三。按最早退台的西北翼解除 120° 歧义，本地 +X 朝东北，自东逆时针 **24.58°**。地图分部高度用于识别次序，建模高度独立设定。
-- [配方](../../landmarks/recipes/burj-khalifa.json)保留原来 27 个分部 ID，覆盖切片中 29 片可见轮廓。六片 15 m 裙房及其他低层体块保留，忽略标为隐藏的 597 m 分部。Mapterhorn 在轴心采样约 15.17 m，沿翼向外每 10 m 采到 60 m，起伏约 12.65–20.29 m。塔底向下延伸 5 m 用于接地，未计入建筑总高。地面读数不代表测绘高程。
+- [配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/burj-khalifa.json)保留原来 27 个分部 ID，覆盖切片中 29 片可见轮廓。六片 15 m 裙房及其他低层体块保留，忽略标为隐藏的 597 m 分部。Mapterhorn 在轴心采样约 15.17 m，沿翼向外每 10 m 采到 60 m，起伏约 12.65–20.29 m。塔底向下延伸 5 m 用于接地，未计入建筑总高。地面读数不代表测绘高程。
 
 ## 几何与资料
 
 - [SOM 项目页](https://www.som.com/projects/burj-khalifa/)给出 828 m 总高。[哈利法塔建筑介绍](https://www.burjkhalifa.ae/the-tower/architecture-design/)说明三翼 Y 形平面及随高度依次后退的结构。塔尖分段参考[早期分层研究](https://www.burjdubaiskyscraper.com/2007/Fury_plans/The%20Tier%20Methodology%20of%20the%20Burj%20Dubai.pdf)，只用于理解形态。
-- [截面](../../scripts/burj_profile.py)用二次曲线生成翼端与弧面，再按高度重组每个方向的截面。三翼在 35 m 以上依次缩到 52.5、43.5、34.5、25.5 m 的半径。最后三处主翼退台约为西北 398 m、东北 452 m、南 514 m。核心上段交错收窄，632–768 m 的短翼按两个方向的实拍轮廓近似，最上方用分段细杆收尾。
-- [建模脚本](../../scripts/build-burj-khalifa.py)分组生成外墙、露台、设备腰线、尖杆、窗梃和层间带。楼层节距、设备位置、表面颜色为示意。无室内、实拍纹理或周边裙房模型。未导入旧模型几何、地图网格或 Google 街景素材。
+- [截面](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/burj_profile.py)用二次曲线生成翼端与弧面，再按高度重组每个方向的截面。三翼在 35 m 以上依次缩到 52.5、43.5、34.5、25.5 m 的半径。最后三处主翼退台约为西北 398 m、东北 452 m、南 514 m。核心上段交错收窄，632–768 m 的短翼按两个方向的实拍轮廓近似，最上方用分段细杆收尾。
+- [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/burj-khalifa.py)分组生成外墙、露台、设备腰线、尖杆、窗梃和层间带。楼层节距、设备位置、表面颜色为示意。无室内、实拍纹理或周边裙房模型。未导入旧模型几何、地图网格或 Google 街景素材。
 - [旧版来源及转换说明](../../THIRD_PARTY_NOTICES.md)保留 ManySince910 的署名。旧资源只用于画面对照。
 
 ## 实拍对照
@@ -63,13 +63,13 @@
 ## 复现与检查
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-burj-khalifa.py
-node scripts/landmarks.mjs batch --ids=burj-khalifa --input=.cache/burj/burj-khalifa.glb
-node scripts/landmarks.mjs check --ids=burj-khalifa
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- burj-khalifa
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-burj-khalifa.py
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 在 `.cache/burj/` 生成可编辑工程和无材质 GLB。[复算脚本](../../scripts/check-burj-khalifa.py)需要 NumPy 和 SciPy。浅克隆可用 `--baseline` 指定[旧版 TTLM](https://github.com/Imanity/Tamatamatori/blob/04f1835121278389b96d268132e406dc271a8d19/public/landmarks/burj-khalifa-v1.ttlm.gz)。复算新生成的暂存模型可加 `--asset .cache/landmarks/staging/burj-khalifa/model.ttlm.gz`。
-- GLB 为 140,338 面。网页去掉细窗梃与层间带，[正式资源](../../public/landmarks/burj-khalifa-v2.json)为 32,284 顶点、20,830 面、246,765 B，旧版为 8,325 面、126,426 B。六方向 CPU 轮廓交并比均为 1，比较对象为排除细节后的输入与转换结果。GLB、TTLM 与校准 JSON 重复生成哈希一致。
+- GLB 为 140,338 面。网页去掉细窗梃与层间带，[正式资源](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/burj-khalifa-v2.json)为 32,284 顶点、20,830 面、246,765 B，旧版为 8,325 面、126,426 B。六方向 CPU 轮廓交并比均为 1，比较对象为排除细节后的输入与转换结果。GLB、TTLM 与校准 JSON 重复生成哈希一致。
 - 本地测试 555 项通过，Windows 符号链接测试因权限跳过 1 项。Pages 子路径与本地构建通过。

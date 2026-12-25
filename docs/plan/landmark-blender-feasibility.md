@@ -13,16 +13,16 @@ Tamatamatori 用真实机位、镜头、方向与时间预览地形、建筑、�
 | 环节 | 当前实现 | 对自建模型的影响 |
 | --- | --- | --- |
 | 普通建筑 | [建筑生成](../../src/domain/buildings/buildings.ts)按 OpenFreeMap 的 OSM 轮廓和上下高度拉伸，覆盖约 5 km，受瓦片及场景预算约束 | 保留邻楼和未建模的裙楼 |
-| 21 处精模 | [配方](../../landmarks/recipes/)记录 Sketchfab 社区 GLB 的作者、许可、哈希、轴向、中心、总高、旋转角和 WGS84 锚点。现有 20 份 CC BY 4.0、1 份 CC BY-NC 4.0 | 自制几何可走相同的[离线转换](../../scripts/lib/landmark-model.mjs)，来源和授权按实登记 |
+| 21 处精模 | [配方](https://github.com/Imanity/Tamatamatori/tree/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/)记录 Sketchfab 社区 GLB 的作者、许可、哈希、轴向、中心、总高、旋转角和 WGS84 锚点。现有 20 份 CC BY 4.0、1 份 CC BY-NC 4.0 | 自制几何可走相同的[离线转换](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/scripts/lib/landmark-model.mjs)，来源和授权按实登记 |
 | 放置 | 最低点归零，按总高等比缩放，在东、北、上（ENU）坐标中旋转。运行时在锚点采一次地形高程，按 [WGS84 变换](../../src/domain/buildings/landmarks.ts)投到观察者视角 | 坡地、台基和跨高差建筑需查清零点。不使用任意高程常数凑单张照片 |
 | 加载与遮挡 | 加载器（已随旧预览删除）在约 50 km 内按预算加载模型。与普通建筑重叠时，须逐一确认瓦片、分部 ID、上下高度和位置，成功后才移除对应体块。远处没有相应粗体块可回退 | 缺少分部登记时，近景不会应用精模。需验证同城预算、重复楼体、失败回退和前景遮挡 |
 | 构图推算 | [界面](../../src/ui/solve/CompositionEditors.tsx)与[请求解析](../../src/domain/solve/solve.ts)默认用地标经纬度和距地表总高，未从网格寻找塔尖 | 先核对瞄准点。偏心尖顶、双塔和天桥应分别定义想对准的特征 |
 
-以往的定位主要靠几何配准。[东京塔](../../landmarks/recipes/tokyo-tower.json)按 333 m 定标，用 OSM 四脚拟合约 56.25°，脚中心均方根残差约 2.12 m。[晴空塔](skytree-landmark.md)用 PLATEAU 的 30、100、200 m 三层截面拟合约 10.25°，轮廓残差约 6.48 m，仍有 120° 对称歧义。两种残差衡量的对象不同。[其余批量记录](landmark-batch.md)主要比较模型与 OSM 的多层俯视轮廓。以往浏览器截图检验了显示、替换和回退，尚不能据此声称完成了多机位实拍校准。
+以往的定位主要靠几何配准。[东京塔](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/tokyo-tower.json)按 333 m 定标，用 OSM 四脚拟合约 56.25°，脚中心均方根残差约 2.12 m。[晴空塔](skytree-landmark.md)用 PLATEAU 的 30、100、200 m 三层截面拟合约 10.25°，轮廓残差约 6.48 m，仍有 120° 对称歧义。两种残差衡量的对象不同。[其余批量记录](landmark-batch.md)主要比较模型与 OSM 的多层俯视轮廓。以往浏览器截图检验了显示、替换和回退，尚不能据此声称完成了多机位实拍校准。
 
 ## 先分清模型位置和摄影瞄准点
 
-本轮解码了[已发布资源](../../public/landmarks/)，抽取尖顶明确的样本。取最高点以下 0.10 m 内的顶点，用水平包围盒中心估算尖顶中心。双子塔按局部东坐标正负拆成两组。以下距离都相对于目录锚点正上方，仅描述模型内部关系。
+本轮解码了[已发布资源](https://github.com/Imanity/Tamatamatori/tree/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/)，抽取尖顶明确的样本。取最高点以下 0.10 m 内的顶点，用水平包围盒中心估算尖顶中心。双子塔按局部东坐标正负拆成两组。以下距离都相对于目录锚点正上方，仅描述模型内部关系。
 
 | 模型 | 向东 / 向北（m） | 平面距离（m） |
 | --- | ---: | ---: |
@@ -64,11 +64,11 @@ Tamatamatori 用真实机位、镜头、方向与时间预览地形、建筑、�
 2. **本地建模。** Blender 以米为单位，原点靠近基座，X 东、Y 北、Z 上。可手工建模或用 [Blender 后台 Python](https://docs.blender.org/manual/en/5.0/advanced/command_line/arguments.html)生成重复结构。把桁架空隙做成真实几何，优先保留逆光轮廓，省略窗纹和室内。保存可复做的脚本、尺寸表或工程，原始影像与制作缓存留在本地。
 3. **放置与照片校准。** 用开放轮廓与非对称特征给出初始位置和旋转角。建议至少两处方位拉开的已知机位参与拟合，另留一个未参加拟合的机位验收。用独立周边控制点先校相机位置、高度、视场、滚转、畸变和裁切，再把同一模型的塔脚、层边、轮廓与塔尖投回各张照片，联合调整一个平移和真北旋转角，保持可靠尺寸固定。整栋同向偏移先查相机和锚点，只有上部偏移再查分段比例。避免逐照片移动建筑或随意调焦距。
 4. **接入。** 从 [Blender 导出 GLB](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html)，使用单场景、已烘焙的静态三角网格、Float32 坐标与法线，关闭动画、量化、几何压缩和实例扩展。若导出采用 +Y 向上且转换符合预期，世界空间轴映射可用 `["+x","-z","+y"]`。先用不对称测试点检查东西方向。已对真北的模型避免再次旋转。`yawDegrees` 为 ENU 平面逆时针角，与摄影方位角约定不同。
-5. **复用[批量制作流程](landmark-pipeline.md)。** `inspect` 后可直接写经核查的配方，再按 ID 执行 `batch`、`check` 和 `integrate --dry-run`。[现有 draft](../../scripts/landmarks.mjs)依赖下载候选表，但批处理不要求来自 Sketchfab。来源和作者页须为真实 HTTPS 链接，许可仅接受 CC BY 4.0、CC0 1.0、CC BY-NC 4.0，自制模型需由权利人确定许可。若不适用，先改许可支持。正式接入还要更新清单及 About 的“社区外观模型”描述、三语词条和公开格式，使用生成命令更新目录及署名。现有模型改动几何或定位要升版重验。
+5. **复用[批量制作流程](landmark-pipeline.md)。** `inspect` 后可直接写经核查的配方，再按 ID 执行 `batch`、`check` 和 `integrate --dry-run`。[现有 draft](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/scripts/landmarks.mjs)依赖下载候选表，但批处理不要求来自 Sketchfab。来源和作者页须为真实 HTTPS 链接，许可仅接受 CC BY 4.0、CC0 1.0、CC BY-NC 4.0，自制模型需由权利人确定许可。若不适用，先改许可支持。正式接入还要更新清单及 About 的“社区外观模型”描述、三语词条和公开格式，使用生成命令更新目录及署名。现有模型改动几何或定位要升版重验。
 
 | 验收层次 | 判据 |
 | --- | --- |
-| 转换和数值 | 单体 ≤ 128,000 顶点、100,000 面、压缩 2 MiB、解压 4 MiB。全场 300,000 面。现有[六方向检查](../../scripts/lib/landmark-coverage.mjs)要求减面前后轮廓交并比 ≥ 0.98、最大栅格覆盖距离 ≤ 1 m。这些只检验转换损失 |
+| 转换和数值 | 单体 ≤ 128,000 顶点、100,000 面、压缩 2 MiB、解压 4 MiB。全场 300,000 面。现有[六方向检查](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/scripts/lib/landmark-coverage.mjs)要求减面前后轮廓交并比 ≥ 0.98、最大栅格覆盖距离 ≤ 1 m。这些只检验转换损失 |
 | 浏览器画面 | 近处核对塔脚、有无重影、邻楼和镂空，远处核对长焦、地形遮挡、同城预算和载入失败。CPU 检查不能替代 GPU 画面 |
 | 实景构图 | 逐机位报告尖顶、观景层、底边的角度与像素偏差。建议先以留出照片尖顶偏差 ≤ 0.05° 作为试点目标，约相当于 5 km 横向 4.4 m。若机位或镜头本身的不确定度已超过目标，仅登记近似验证。未达标时先排查实拍信息、坐标基准、瞄准点和造型，再决定是否重建 |
 

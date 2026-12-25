@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import stats
+from landmark_photo import landmark_file, stats
 from petronas_profile import BALL, BRIDGE, DECK_HEIGHT, DECK_WIDTH, DECK_Y, HALF
 from scipy.optimize import least_squares
 
@@ -161,7 +161,7 @@ def evaluate(data, poses, reg, old=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path)
-    parser.add_argument("--asset", type=Path, default=ROOT / "public/landmarks/petronas-towers-v3.ttlm.gz")
+    parser.add_argument("--asset", type=Path, default=landmark_file("petronas-towers"))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     reg = placement()

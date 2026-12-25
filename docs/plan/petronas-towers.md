@@ -18,12 +18,12 @@
 
 - 西南塔靠近瓦片边界，东侧瓦片缓冲区同时包含两塔完整上部轮廓。取其中高度字段至少 370 m 的轮廓，按东西分组，分别取包围盒中心坐标的中位数。中心距 106.895 m，从西南指向东北的轴线在 ENU 中由东逆时针转 40.41°。
 - 新锚点比旧锚点向东 4.66 m、向南 5.84 m，移动约 7.47 m。旧塔尖的实际落位已接近地图上的塔轴，改动主要纠正目录中点与两针中点的错位。新模型用各自塔轴定位，没有额外平移整组建筑。
-- [配方](../../landmarks/recipes/petronas-towers.json)将分部匹配半径从 61 m 调至 70 m，补入两块瓦片的 185 m 圆形附楼。26 组瓦片与分部编号覆盖 39 个多边形，含合并编号和重复缓冲区。其余 6 个低层或隐藏轮廓不替换，保留 Suria KLCC 商场。塔底向下延伸 6 m 以接合地形，不计入地上高度。
+- [配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/petronas-towers.json)将分部匹配半径从 61 m 调至 70 m，补入两块瓦片的 185 m 圆形附楼。26 组瓦片与分部编号覆盖 39 个多边形，含合并编号和重复缓冲区。其余 6 个低层或隐藏轮廓不替换，保留 Suria KLCC 商场。塔底向下延伸 6 m 以接合地形，不计入地上高度。
 
 ## 建模依据
 
 - [双子塔官网](https://www.petronastwintowers.com.my/the-towers/the-stories/)给出 451.9 m 总高与 88 层。[设计与结构](https://www.petronastwintowers.com.my/the-towers/design-structure/)介绍平面、穹顶与天桥，桥高 170 m，长 58.4 m。[结构说明](https://koerstue.nl/media/KOersief/Online%20artikelen/2023-2024/The%20Petronas%20Twin%20Towers/Petronas%20Twin%20Towers.pdf#page=3)给出四根桥撑和钢管直径，[建筑资料](https://www.usmodernist.org/AJ/A-1996-09.pdf#page=92)介绍主体退台。
-- [尺寸表](../../scripts/petronas_profile.py)与[建模脚本](../../scripts/build-petronas-towers.py)以两塔连线为局部 X 轴。底图的八个突出尖角给出两塔各自的旋角，尖角间嵌入圆弧。按实拍估计退台、檐口、分层塔冠、球饰和塔针，另参考 [andre oortgijs 的塔冠近照](https://commons.wikimedia.org/wiki/File:Kuala_Lumpur,_Petronas_Twin_Towers,_the_top_-_panoramio.jpg)（[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)）。
+- [尺寸表](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/petronas_profile.py)与[建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/petronas-towers.py)以两塔连线为局部 X 轴。底图的八个突出尖角给出两塔各自的旋角，尖角间嵌入圆弧。按实拍估计退台、檐口、分层塔冠、球饰和塔针，另参考 [andre oortgijs 的塔冠近照](https://commons.wikimedia.org/wiki/File:Kuala_Lumpur,_Petronas_Twin_Towers,_the_top_-_panoramio.jpg)（[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)）。
 - 双层天桥以 170 m 为下缘，沿 Y 偏移约 −3.1 m，简化为宽 5.29 m、高 9.45 m。四根直径 1.1 m 的钢管从约 122 m 高的支座接到桥中部。横截面、桥端节点、塔冠球心约 413.4 m 等尺寸为外观近似。未制作室内、精细连接件和照片贴图，未使用 Google 影像或旧模型几何作为建模输入。
 
 ## 实拍测量
@@ -66,14 +66,14 @@
 ## 复现与检查
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-petronas-towers.py
-node scripts/landmarks.mjs batch --ids=petronas-towers --input=.cache/petronas/petronas-towers.glb
-node scripts/landmarks.mjs check --ids=petronas-towers
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- petronas-towers
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-petronas-towers.py
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 在 `.cache/petronas/` 生成可编辑工程和无材质 GLB。复算需要 NumPy 与 SciPy，浅克隆可用 `--baseline` 指定[旧版资源](https://github.com/Imanity/Tamatamatori/blob/75e2262478a4bf4dd9fa76831d0757d6fcadb6e0/public/landmarks/petronas-towers-v2.ttlm.gz)。
-- GLB 为 82,056 面。网页去掉遮阳带和细窗梃，[正式资源](../../public/landmarks/petronas-towers-v3.json)为 26,208 顶点、21,656 面、246,210 B，旧版为 31,220 面、501,548 B。GLB、TTLM 与校准 JSON 重复生成哈希相同。六方向 CPU 轮廓交并比均为 1，比较对象为排除细节后的输入与转换结果。
+- GLB 为 82,056 面。网页去掉遮阳带和细窗梃，[正式资源](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/petronas-towers-v3.json)为 26,208 顶点、21,656 面、246,210 B，旧版为 31,220 面、501,548 B。GLB、TTLM 与校准 JSON 重复生成哈希相同。六方向 CPU 轮廓交并比均为 1，比较对象为排除细节后的输入与转换结果。
 - [Chrome GPU 验收](petronas-towers-evidence/gpu.json)使用 RTX 5070 Ti，核对十组同机位画面、[390 × 844 窄屏](petronas-towers-evidence/mobile.jpg)、[下载中断回退](petronas-towers-evidence/fail.jpg)和最终构建的机位导入。未测实体手机或帧耗时。
 - 554 项测试通过，Windows 符号链接测试因权限跳过 1 项。Pages 子路径与本地构建均通过。

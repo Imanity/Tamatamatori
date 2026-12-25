@@ -20,7 +20,7 @@ import { standardAir } from "./air.mjs";
 
 const lens = { focalLength: 105, sensor: "full-frame", aspectRatio: "3:2", orientation: "portrait" };
 const fuji = { kind: "ground", id: "g", name: "富士山顶", latitude: 35.3606, longitude: 138.7274, height: 0, reference: "ground", frame: { x: 0.5, y: 2 / 3 }, base: null, tolerance: 0.03 };
-const skytree = { kind: "ground", id: "s", name: "晴空塔", landmark: "tokyo-skytree", latitude: 35.71004508243534, longitude: 139.81071889400482, height: 634, reference: "ground", frame: { x: 0.5, y: 0.35 }, base: null, tolerance: 0.03 };
+const skytree = { kind: "ground", id: "s", name: "晴空塔", landmark: "tokyo-skytree", latitude: 35.71004508, longitude: 139.81071889, height: 634, reference: "ground", frame: { x: 0.5, y: 0.35 }, base: null, tolerance: 0.03 };
 const sky = (body, frame = { x: 0.5, y: 0.5 }, tolerance = 0.03) => ({ kind: "sky", id: body, body, frame, tolerance });
 const free = { mode: "free", maxDistance: 30_000 };
 const fixed = (aim = null) => ({ mode: "fixed", latitude: 35.4172, longitude: 138.8729, aim });

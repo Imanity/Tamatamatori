@@ -22,9 +22,9 @@
 ## 建模与放置
 
 - [KPF 项目页](https://www.kpf.com/project/lotte-world-tower)给出 555 m 与 123 层。[KPF 开放公告](https://www.kpf.com/news/sky-bridge-opens-at-lotte-world-tower-541-meters-above-seoul)和[乐天介绍](https://www.lotte.co.kr/upload/post/magazine/200805153507871.pdf#page=4)给出桥高 541 m、长 11 m。参考[钢结构研究](https://www.ksscjournal.or.kr/_common/do.php?a=full&aidx=13929&b=22&bidx=1060)辨认设备区，照片中的七组横带只作近似定位。未将结构层号换算为精确立面标高。
-- [截面表](../../scripts/lotte_profile.py)记录局部 X 轴沿开缝、Y 轴朝向双瓣的轮廓。根据南侧和清潭方向的照片，分层改变圆角方形的宽度、圆角和两侧凹槽。[建模脚本](../../scripts/build-lotte-world-tower.py)在约 505 m 以上分出两瓣开放钢架，分别生成斜撑、走道、栏杆和桥面。设备平台、幕墙分格与桁架均简化，无室内、标牌或照片贴图。未使用 Google 影像、网格或旧模型几何作为建模输入。
+- [截面表](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/lotte_profile.py)记录局部 X 轴沿开缝、Y 轴朝向双瓣的轮廓。根据南侧和清潭方向的照片，分层改变圆角方形的宽度、圆角和两侧凹槽。[建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/lotte-world-tower.py)在约 505 m 以上分出两瓣开放钢架，分别生成斜撑、走道、栏杆和桥面。设备平台、幕墙分格与桁架均简化，无室内、标牌或照片贴图。未使用 Google 影像、网格或旧模型几何作为建模输入。
 - [地图摘录](lotte-world-tower-evidence/map.json)来自 OpenFreeMap 的 20261220_080001_pt 矢量瓦片 14/13976/6347，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。去掉外缘狭长分部和顶端双瓣，九个主体轮廓的包围盒中心距原锚点最多 0.43 m，保留北纬 37.512540601°、东经 127.102657939°。取高度字段为 154、183、200、290、312 的主边，按长度加权求四倍角均值。两瓣中心连线与正东方向成 71.74°，据此选择近乎垂直的对角线作为开缝方向，得到 ENU 从东逆时针 −22.45°。地图用于定轴，轮廓高度分部仅作定位参考。
-- [配方](../../landmarks/recipes/lotte-world-tower.json)保留 35 m 的分部匹配半径和 12 个编号，样本中命中 31 个塔身多边形，另 5 个低层或隐藏多边形不作替换。为接合起伏地形向下延伸 9 m，不计入地上总高。周围商场来自原地图。
+- [配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/lotte-world-tower.json)保留 35 m 的分部匹配半径和 12 个编号，样本中命中 31 个塔身多边形，另 5 个低层或隐藏多边形不作替换。为接合起伏地形向下延伸 9 m，不计入地上总高。周围商场来自原地图。
 
 ## 照片复核
 
@@ -47,14 +47,14 @@
 ## 复现与检查
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-lotte-world-tower.py
-node scripts/landmarks.mjs batch --ids=lotte-world-tower --input=.cache/lotte/lotte-world-tower.glb
-node scripts/landmarks.mjs check --ids=lotte-world-tower
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- lotte-world-tower
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-lotte-world-tower.py
-npm run landmarks:verify
 ```
 
 - Blender 5.3.1 在 `.cache/lotte/` 生成分材质工程和无材质 GLB。复算使用 NumPy、SciPy，浅克隆可用 `--baseline` 指定[旧资源](https://github.com/Imanity/Tamatamatori/blob/11443939f24e675f7e5bf7ae6536d1d90e9f1585/public/landmarks/lotte-world-tower-v1.ttlm.gz)。
-- GLB 共 34,784 面。网页排除细窗框、层间带与设备横带，保留 [15,154 顶点、15,052 面、250,429 B](../../public/landmarks/lotte-world-tower-v2.json)，旧版 9,766 面、206,047 B。重复生成的 GLB、TTLM 哈希和复算 JSON 均一致。六方向 CPU 轮廓交并比均为 1，比较范围为排除细节后的输入与转换结果。
+- GLB 共 34,784 面。网页排除细窗框、层间带与设备横带，保留 [15,154 顶点、15,052 面、250,429 B](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/lotte-world-tower-v2.json)，旧版 9,766 面、206,047 B。重复生成的 GLB、TTLM 哈希和复算 JSON 均一致。六方向 CPU 轮廓交并比均为 1，比较范围为排除细节后的输入与转换结果。
 - [Chrome GPU 记录](lotte-world-tower-evidence/gpu.json)使用 RTX 5070 Ti，覆盖上述八组、[390 × 844 窄屏](lotte-world-tower-evidence/mobile.jpg)与[下载失败回退](lotte-world-tower-evidence/fail.jpg)。窄屏关闭日月标记以免遮挡塔顶。完成最终预览机位导入和资源加载检查。未测实体手机和帧耗时。
 - 全量测试 553 项通过，Windows 符号链接检查因权限跳过 1 项。Pages 子路径及本地构建通过。

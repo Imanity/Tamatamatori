@@ -10,8 +10,6 @@ import type { SceneState, SceneStore } from "keshiki-engine/state/scene";
 import { runSnow } from "keshiki-engine/state/snow";
 import { runTerrain } from "keshiki-engine/state/terrain";
 import { runWater } from "keshiki-engine/state/water";
-import type { LandmarkStatus } from "../../domain/buildings/buildings.ts";
-import { landmarksInRange } from "../../domain/buildings/landmarks.ts";
 import type { CometScene } from "../../domain/comets/comets.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
 import type { PreviewReport } from "../../domain/core/preview-report.ts";
@@ -20,8 +18,6 @@ import { t } from "../../domain/i18n/locale.ts";
 import type { Locale } from "../../domain/i18n/locale.ts";
 import type { ActiveShower, MeteorStreak } from "../../domain/sky/meteor-showers.ts";
 import type { OrbitSnapshot } from "../../domain/stations/orbit-data.ts";
-import { loadLandmark } from "../../io/landmarks.ts";
-import { sceneLandmark, sceneSurfaces } from "./landmark-models.ts";
 import { aimOf, cameraOf, layersOf, outlookOf, placeOf, sceneOf } from "./plan-scene.ts";
 import { isSameReport, reportOf } from "./scene-report.ts";
 import { createSceneStore } from "./scene-store.ts";
@@ -62,8 +58,6 @@ export class Preview {
   private readonly stops: (() => void)[];
   private stopBuildings: () => void;
   private readonly disposal = new AbortController();
-  private landmarkLoad = new AbortController();
-  private landmarks: LandmarkStatus[] = [];
   private input: PreviewInput;
   private readonly events: PreviewEvents;
   private report: PreviewReport | null = null;
@@ -96,17 +90,13 @@ export class Preview {
     this.stopBuildings = runBuildings(this.scene);
     this.stops.push(this.scene.subscribe(() => this.publish()));
     void this.loadNames();
-    void this.loadLandmarks();
     this.publish();
   }
 
   update(input: PreviewInput) {
     const { plan } = input, former = this.input.plan;
     this.input = input;
-    if (plan.latitude !== former.latitude || plan.longitude !== former.longitude) {
-      moveTo(this.scene, placeOf(plan));
-      void this.loadLandmarks();
-    }
+    if (plan.latitude !== former.latitude || plan.longitude !== former.longitude) moveTo(this.scene, placeOf(plan));
     const camera = cameraOf(plan), aim = aimOf(plan), [shown] = this.shots.aims;
     if (!equal(camera, this.shots.camera)) this.shots = { ...this.shots, camera };
     if (!equal(aim, shown)) this.shots = { ...this.shots, aims: [aim] };
@@ -119,12 +109,10 @@ export class Preview {
     this.stopBuildings();
     this.scene.setState({ buildings: { status: "loading", items: null } });
     this.stopBuildings = runBuildings(this.scene);
-    void this.loadLandmarks(true);
   }
 
   dispose() {
     this.disposal.abort();
-    this.landmarkLoad.abort();
     this.stopBuildings();
     for (const stop of this.stops) stop();
     this.engine.dispose();
@@ -157,32 +145,8 @@ export class Preview {
     }
   }
 
-  /** The models within range; they replace the same buildings of the map once all have arrived. */
-  private async loadLandmarks(again = false) {
-    const targets = landmarksInRange(this.input.plan).map(({ target }) => target);
-    const ids = targets.map(({ id }) => id);
-    if (!again && equal(ids, this.landmarks.map(({ id }) => id))) return;
-    this.landmarkLoad.abort();
-    this.landmarkLoad = new AbortController();
-    const { signal } = this.landmarkLoad;
-    this.landmarks = ids.map((id) => ({ id, phase: "loading" }));
-    const models = await Promise.all(targets.map(async (target) => {
-      try {
-        const model = sceneLandmark(target, await loadLandmark(target, signal), t(target.name));
-        return sceneSurfaces(target, model);
-      }
-      catch (error) {
-        if (!signal.aborted) console.warn(`${target.name}的模型未能载入，画出地图上的同一座`, error);
-        return null;
-      }
-    }));
-    if (signal.aborted) return;
-    this.landmarks = ids.map((id, index) => ({ id, phase: models[index] ? "loading" : "failed" }));
-    this.scene.setState({ landmarks: models.flatMap(parts => parts ?? []) });
-  }
-
   private publish() {
-    const report = reportOf(this.scene.getState(), this.input.plan, this.landmarks);
+    const report = reportOf(this.scene.getState(), this.input.plan);
     if (this.report && isSameReport(report, this.report)) return;
     this.report = report;
     this.events.onReport(report);

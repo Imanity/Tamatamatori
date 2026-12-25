@@ -70,7 +70,7 @@ function GroundEditor({ state, target }: { state: CompositionState; target: Grou
           onClick={() => state.setPlacing(state.placing === target.id ? null : target.id)}>{t(state.placing === target.id ? "取消点选" : "在地图上重新点选")}</button>
         <select aria-label={t("改用已接入地标")} value={target.landmark ?? ""} onChange={(event) => {
           const landmark = landmarks.find((entry) => entry.id === event.target.value);
-          if (landmark) state.setGroundPlace({ latitude: landmark.latitude, longitude: landmark.longitude, name: landmark.name, landmark: landmark.id, height: landmark.bounds.height }, target.id);
+          if (landmark) state.setGroundPlace({ latitude: landmark.latitude, longitude: landmark.longitude, name: landmark.name, landmark: landmark.id, height: landmark.height }, target.id);
         }}>
           <option value="">{t("或改用已接入地标…")}</option>
           {landmarks.map((landmark) => <option key={landmark.id} value={landmark.id}>{t(landmark.name)}</option>)}
@@ -154,7 +154,7 @@ export function TargetsSection({ state }: { state: CompositionState }) {
         <div className="alignment-actions">
           <select aria-label={t("选择地标")} value="" onChange={(event) => {
             const landmark = landmarks.find((entry) => entry.id === event.target.value);
-            if (landmark) state.setGroundPlace({ latitude: landmark.latitude, longitude: landmark.longitude, name: landmark.name, landmark: landmark.id, height: landmark.bounds.height }, "new");
+            if (landmark) state.setGroundPlace({ latitude: landmark.latitude, longitude: landmark.longitude, name: landmark.name, landmark: landmark.id, height: landmark.height }, "new");
           }}>
             <option value="">{t("选择已接入地标…")}</option>
             {landmarks.map((landmark) => <option key={landmark.id} value={landmark.id}>{t(landmark.name)}</option>)}

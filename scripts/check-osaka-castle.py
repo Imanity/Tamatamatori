@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import evaluate
+from landmark_photo import evaluate, landmark_file
 from osaka_profile import EAVES, GABLES, PLINTH, RIDGE, WALLS
 from scipy.optimize import least_squares
 
@@ -103,7 +103,7 @@ def fit(i):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path)
-    parser.add_argument("--asset", type=Path, default=ROOT / "public/landmarks/osaka-castle-v2.ttlm.gz")
+    parser.add_argument("--asset", type=Path, default=landmark_file("osaka-castle"))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     reg = placement()

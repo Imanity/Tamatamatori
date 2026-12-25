@@ -11,12 +11,12 @@
 | 版本 | 纬度 | 经度 | 高度 | 三角形 | 下载量 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [v1 · NanoRay](https://sketchfab.com/3d-models/chrysler-building-26be9287b12d4234af009e4162135897) | 40.751599222 | −73.975332345 | 318.9 m | 17,343 | 222,336 B |
-| [v2 · Tamatamatori](../../public/landmarks/chrysler-building-v2.json) | 40.75160130 | −73.97533268 | 318.9 m | 34,564 | 497,536 B |
+| [v2 · Tamatamatori](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/chrysler-building-v2.json) | 40.75160130 | −73.97533268 | 318.9 m | 34,564 | 497,536 B |
 
 - 高度取自 [The Skyscraper Center](https://www.skyscrapercenter.com/building/chrysler-building/422)。[地图片段](chrysler-building-evidence/map.json)来自 OpenFreeMap 20261220_080001_pt，瓦片 14/4825/6157，© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) 提供。
 - 裙房不对称。取高度为 199 m 和 227–319 m 各分部包围盒中心的中位数定轴。对较大的四边形边向量求四次方之和，再将幅角除以四，使互相垂直的边指示同一组方向。局部 +X 从正东顺时针转 28.77°，沿 42 街朝东河，+Y 朝上城。新锚点相对旧点向西 0.03 m、向北 0.23 m。尖端中心与新推算目标在网格内的水平差小于 1 mm，这只检查模型内部对齐。
 - [建筑立面](https://en.wikipedia.org/wiki/Chrysler_Building#Architecture)与[塔冠构造](https://en.wikipedia.org/wiki/Chrysler_Building#Crown_and_spire)用于核对退台、鹰饰、钢拱和窗洞。地图中高 282 m 的方形分部只能提供平面参考。按下表照片估计退台宽度与拱高，四面交拱逐层向内退，七层每面分别做 9、7、5、4、3、1、1 扇三角窗，共 120 扇。玻璃后退 0.42 m，保留侧壁。裙楼两侧采光井、八只鹰饰、窗格与天线均为近似造型。未使用街景贴图或旧版网格。
-- [建模脚本](../../scripts/build-chrysler-building.py)输出的 GLB 有 41,796 面。[转换配方](../../landmarks/recipes/chrysler-building.json)排除细立缝及部分天线共 7,232 面，保留其余顶点分组。网页成品 51,268 顶点，压缩后比旧版多 275,200 B。
+- [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/chrysler-building.py)输出的 GLB 有 41,796 面。[转换配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/chrysler-building.json)排除细立缝及部分天线共 7,232 面，保留其余顶点分组。网页成品 51,268 顶点，压缩后比旧版多 275,200 B。
 
 ## 实拍复核
 
@@ -65,19 +65,19 @@
 | 远景 | 65 | 327 | [v1](chrysler-building-evidence/v1-far.jpg) | [v2](chrysler-building-evidence/far.jpg) |
 | 三角窗 | 192 | 256 | [v1](chrysler-building-evidence/v1-detail.jpg) | [v2](chrysler-building-evidence/detail.jpg) |
 
-- 楼身的规则窗格会盖住拱顶三角窗。[场景适配](../../src/render/preview/landmark-models.ts)将同一份模型分成玻璃、砖石、金属三组，分别指定底色，统一关闭自动窗格。按解压后的资源散列匹配这次导出的连续区间。改版时需重核区间，散列不同就按整件显示。项目仍下载一份资源，只有一个地标读数和推算目标。未改引擎、相机或光照算法，未模拟不锈钢镜面和夜景灯带。
+- 楼身的规则窗格会盖住拱顶三角窗。[场景适配](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/src/render/preview/landmark-models.ts)将同一份模型分成玻璃、砖石、金属三组，分别指定底色，统一关闭自动窗格。按解压后的资源散列匹配这次导出的连续区间。改版时需重核区间，散列不同就按整件显示。项目仍下载一份资源，只有一个地标读数和推算目标。未改引擎、相机或光照算法，未模拟不锈钢镜面和夜景灯带。
 - 帝国大厦复核时发现，库会把各组最低的顶点接到地面，克莱斯勒大厦的鹰饰也受影响。现给每组附加同高的地下底面，库在绘制前略过这片向下的三角形。实测接地后鹰饰保留原高度。更新后的对照图中，周边的帝国大厦也由 v1 换成了 v3。
-- [替换测试](../../tests/buildings/landmarks.test.mjs)按库实际使用的三组凸包检查地图摘录。排除 1 个已隐藏的分部，71 个旧分部均被替换，旁边 11 m 和 20 m 两栋楼保留。[分组测试](../../tests/preview/landmark-models.test.mjs)逐项复核顶点和三角形绕向。街角两版均被邻楼完全挡住，东河及西南等方向只能看到上部。
+- [替换测试](../../tests/buildings/landmarks.test.mjs)按库实际使用的三组凸包检查地图摘录。排除 1 个已隐藏的分部，71 个旧分部均被替换，旁边 11 m 和 20 m 两栋楼保留。[分组测试](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/tests/preview/landmark-models.test.mjs)逐项复核顶点和三角形绕向。街角两版均被邻楼完全挡住，东河及西南等方向只能看到上部。
 - 首轮部分旧版截图没有等到背景楼群就绪，少数背景影像请求失败。重新载入并核对后留存上表画面。两版 11 对截图的目标模型请求均返回 200。最终 Pages 子路径构建从分享链接载入塔冠机位，截图与表中 v2 散列一致。[390 × 844 窄屏](chrysler-building-evidence/mobile.jpg)正常载入。[拦截下载](chrysler-building-evidence/fail.jpg)时状态为 `failed`，预览保留地图体块。未测实体手机、其他浏览器和每帧耗时。
 
 ## 复现
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-chrysler-building.py
-node scripts/landmarks.mjs batch --ids=chrysler-building --input=.cache/ch/chrysler-building.glb
-node scripts/landmarks.mjs check --ids=chrysler-building
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- chrysler-building
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-chrysler-building.py
-npm run landmarks:verify
 ```
 
 Blender 5.3.1 在 `.cache/ch/` 生成工程和 GLB。复算使用 NumPy 和 SciPy，默认用 Git 读取旧资源。浅克隆可用 `--baseline` 指向 [v1 文件](https://github.com/Imanity/Tamatamatori/blob/100b229dad6c884c370c3603c82b66f997015333/public/landmarks/chrysler-building-v1.ttlm.gz)。重新生成的 GLB、网页资源和校准 JSON 散列均一致。

@@ -431,7 +431,7 @@ ${fixedBodies.map((body) => `| \`${body.id}\` | ${body.name} | ${{ core: '银心
 
 | id | 名称 | 纬度 | 经度 | 高度 m |
 | --- | --- | --- | --- | --- |
-${landmarks.map((landmark) => `| \`${landmark.id}\` | ${landmark.name} | ${landmark.latitude.toFixed(5)} | ${landmark.longitude.toFixed(5)} | ${landmark.bounds.height} |`).join('\n')}
+${landmarks.map((landmark) => `| \`${landmark.id}\` | ${landmark.name} | ${landmark.latitude.toFixed(5)} | ${landmark.longitude.toFixed(5)} | ${landmark.height} |`).join('\n')}
 
 其他目标请给坐标。应用不解析地名；不确定坐标时请让用户在应用中放置目标，不要猜测。
 

@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from landmark_photo import evaluate
+from landmark_photo import evaluate, landmark_file
 from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -126,7 +126,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--asset", type=Path, default=ROOT / "public/landmarks/oriental-pearl-v3.ttlm.gz")
+    parser.add_argument("--asset", type=Path, default=landmark_file("oriental-pearl"))
     parser.add_argument("--placement", action="store_true")
     args = parser.parse_args()
     poses = {i: pose(i) for i in TRAIN + TEST + DIAGNOSTIC}

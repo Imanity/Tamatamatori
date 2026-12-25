@@ -24,9 +24,9 @@
 
 ## 结构与放置
 
-- [建模脚本](../../scripts/build-tokyo-skytree.py)在 Blender 5.3.1 中生成 24 个可编辑部件。依据[晴空塔官方构造介绍](https://www.tokyo-skytree.jp/group/pre-learning/skytree/construction/parts.php)与[结构说明](https://www.tokyo-skytree.jp/about/spec/structure/)，塔脚按边长 68 m 的正三角形布置，约 50 m 合龙，内设心柱。天望甲板保留 340、345、350 m 三层窗带，上方另建天望回廊的螺旋外廊。
+- [建模脚本](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/tokyo-skytree.py)在 Blender 5.3.1 中生成 24 个可编辑部件。依据[晴空塔官方构造介绍](https://www.tokyo-skytree.jp/group/pre-learning/skytree/construction/parts.php)与[结构说明](https://www.tokyo-skytree.jp/about/spec/structure/)，塔脚按边长 68 m 的正三角形布置，约 50 m 合龙，内设心柱。天望甲板保留 340、345、350 m 三层窗带，上方另建天望回廊的螺旋外廊。
 - 参照[日本制铁剖面图](https://www.nipponsteel.com/news/old_nsc/news/data/20101216102856_1.pdf#page=2)、[日本溶接協会的结构资料](https://www-it.jwes.or.jp/rumpes/rumpes026-03.pdf#page=10)和[大林组的天线塔施工说明](https://www.obayashi.co.jp/solution_technology/detail/skytree23.html)。三角截面向约 315 m 处的正二十四边形过渡，497 m 附近以上为六边形天线塔、设备外罩、制振机房及屋顶避雷构件，总高 634 m。梁间距、外廊起止方位、设备和屋顶细节为近似值。建模不读取 v1 几何，未使用 Google 街景或实拍贴图。
-- 以 [OpenFreeMap / © OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 窄塔尖分部中心为锚点，纬度 35.71004508243534、经度 139.81071889400482。地面取现有地形高程，未改变基准。核对 `20261220_080001_pt` 的 `14/14554/6450`，450 m 分部 2882691482 的底高从 410 改为 0，增加 497 m 分部 5579385930，保留 350 和 634 m 分部。[配方](../../landmarks/recipes/tokyo-skytree.json)要求四个分部都匹配，缺失或下载失败时保留普通建筑。
+- 以 [OpenFreeMap / © OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 窄塔尖分部中心为锚点，纬度 35.71004508243534、经度 139.81071889400482。地面取现有地形高程，未改变基准。核对 `20261220_080001_pt` 的 `14/14554/6450`，450 m 分部 2882691482 的底高从 410 改为 0，增加 497 m 分部 5579385930，保留 350 和 634 m 分部。[配方](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/landmarks/recipes/tokyo-skytree.json)要求四个分部都匹配，缺失或下载失败时保留普通建筑。
 - 取[国土交通省 Project PLATEAU](https://www.mlit.go.jp/plateau/site-policy/) 墨田区 2025 LOD2.1 [水平截面的目标轮廓](skytree-evidence/section-registration.json)。排除混有裙房的 30 m 层，按 100、200 m 各三个外角拟合首个塔脚朝向。由正东顺时针 23.79°，另两脚相隔 120°。两层角点均方根差各约 1.61 m。三角对称仍有 120° 歧义。两版模型本地轴和拟合方法不同，旋转值和残差不能直接相减。
 
 ## 实拍复核
@@ -47,15 +47,13 @@
 ## 复现与验证
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python scripts/build-tokyo-skytree.py
-node scripts/landmarks.mjs inspect --input=.cache/skytree/tokyo-skytree.glb
-node scripts/landmarks.mjs batch --ids=tokyo-skytree --input=.cache/skytree/tokyo-skytree.glb
-node scripts/landmarks.mjs check --ids=tokyo-skytree
-node scripts/landmarks.mjs integrate --ids=tokyo-skytree --dry-run
+# 在 KeshikiEngine 中生成
+blender --background --factory-startup --python-exit-code 1 --python landmarks/export.py -- tokyo-skytree
+pnpm data:landmarks
+# 在本仓库中用照片复核
 python scripts/check-tokyo-skytree.py
-npm run landmarks:verify
 ```
 
 - Blender 输出 `.cache/skytree/tokyo-skytree.blend` 和无材质 GLB。[复核脚本](../../scripts/check-tokyo-skytree.py)需要 NumPy、SciPy，默认从 Git 提交 `dcc61bf` 读取 v1，浅克隆可用 `--baseline` 指定[旧文件](https://github.com/Imanity/Tamatamatori/blob/dcc61bff1016c7ee79699e6d9c98ccb1b57d2a02/public/landmarks/skytree-v1.ttlm.gz)。历史建筑预算复算使用同一提交的 v1 几何和旧目录，配合当时的缓存地图运行 `node scripts/check-building-budget.mjs --dry-run`。
-- [v2 清单](../../public/landmarks/skytree-v2.json)记录 64,788 顶点、64,416 三角面，压缩后 876,860 B。v1 为 88,581 三角面、1,236,544 B。六方向 CPU 栅格轮廓交并比均为 1，仅说明转换保留输入轮廓。
+- [v2 清单](https://github.com/Imanity/Tamatamatori/blob/4c0d5061466080c18acb1ead13b91a80bfd3e097/public/landmarks/skytree-v2.json)记录 64,788 顶点、64,416 三角面，压缩后 876,860 B。v1 为 88,581 三角面、1,236,544 B。六方向 CPU 栅格轮廓交并比均为 1，仅说明转换保留输入轮廓。
 - [Chrome 实机 GPU 记录](skytree-v2-evidence/gpu.json)使用 NVIDIA RTX 5070 Ti，核对上述场景、[390 × 844 视口](skytree-v2-evidence/mobile.jpg)和[拦截晴空塔下载](skytree-v2-evidence/fail.jpg)。失败时晴空塔退回粗体块，东京塔仍加载。未测实体手机。全量测试 546 项通过，Windows 符号链接检查跳过 1 项，Pages 子路径与本地构建均通过。

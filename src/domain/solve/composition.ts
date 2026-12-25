@@ -448,7 +448,7 @@ export const templates: readonly Template[] = [
       const tower = landmarks.find((landmark) => landmark.id === "tokyo-skytree")!;
       return {
         targets: [
-          { kind: "ground", id: newId(), name: tower.name, landmark: tower.id, latitude: tower.latitude, longitude: tower.longitude, height: tower.bounds.height, reference: "ground", frame: { x: 0.5, y: 0.35 }, base: 0.7, tolerance: DEFAULT_TOLERANCE },
+          { kind: "ground", id: newId(), name: tower.name, landmark: tower.id, latitude: tower.latitude, longitude: tower.longitude, height: tower.height, reference: "ground", frame: { x: 0.5, y: 0.35 }, base: 0.7, tolerance: DEFAULT_TOLERANCE },
           { kind: "sky", id: newId(), body: "moon", frame: { x: 0.5, y: 0.35 }, tolerance: DEFAULT_TOLERANCE },
         ],
         camera: { mode: "free", maxDistance: 30_000, minDistance: 200 }, time: { mode: "range", date, days: 30 }, filters: [],
