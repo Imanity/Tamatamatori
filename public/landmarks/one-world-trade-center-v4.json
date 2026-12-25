@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "pipelineVersion": 1,
+  "id": "one-world-trade-center",
+  "name": "世贸中心一号楼",
+  "version": 4,
+  "recipeHash": "b79b1b7eb7da74a8280dba6da08c4b2d94e15cd5987e973445661a867824bf3d",
+  "format": "TTLM 1; float32 ENU+normal stride6, uint32 indices; little-endian; gzip",
+  "source": {
+    "sha256": "1dd8b03f91a2cbec0cae51ea53b67a52730facb0be6a1a7419c23194685e82f2",
+    "filename": "one-world-trade-center.glb",
+    "title": "One World Trade Center · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "upstreamNotes": "项目自制。scripts/build-one-world-trade-center.py 在 Blender 5.3.1 中生成玻璃鳍片基座、八片三角幕墙、通信环、分段桅杆、信标和避雷针。无外部模型或照片纹理。",
+    "bytes": 2346308,
+    "vertices": 85616,
+    "triangles": 47974
+  },
+  "frame": {
+    "space": "world",
+    "axes": [
+      "+x",
+      "-z",
+      "+y"
+    ],
+    "center": [
+      0,
+      0
+    ],
+    "height": 546.2,
+    "heightReference": "https://www.skyscrapercenter.com/building/one-world-trade-center/98",
+    "yawDegrees": -27.32,
+    "requireSharedTransform": false,
+    "normalizeNormals": true,
+    "foundationDepth": 2,
+    "minimum": [
+      -35.35200119018555,
+      -35.35200119018555,
+      0
+    ],
+    "maximum": [
+      35.35200119018555,
+      35.35200119018555,
+      546.2000122070312
+    ],
+    "scale": 1.0036616399638796
+  },
+  "processing": {
+    "targetTriangles": 47974,
+    "maxErrorMetres": 0.01,
+    "normalWeight": 0.01,
+    "weld": false,
+    "reportedError": 0
+  },
+  "geo": {
+    "latitude": 40.71300189,
+    "longitude": -74.01318787,
+    "partRadius": 36,
+    "parts": [
+      {
+        "id": 15800245322,
+        "height": 34,
+        "base": 0
+      },
+      {
+        "id": 2410292530,
+        "height": 417,
+        "base": 33
+      },
+      {
+        "id": 2410292482,
+        "height": 420,
+        "base": 417
+      },
+      {
+        "id": 218587673,
+        "height": 423,
+        "base": 420
+      },
+      {
+        "id": 15742598532,
+        "height": 426,
+        "base": 423
+      },
+      {
+        "id": 218587683,
+        "height": 429,
+        "base": 426
+      },
+      {
+        "id": 218587693,
+        "height": 432,
+        "base": 429
+      },
+      {
+        "id": 2410292472,
+        "height": 541,
+        "base": 420
+      }
+    ],
+    "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取通信环与桅杆轮廓圆心的中位数定轴，依方形基座定向，本地 +X 从正东顺时针转 27.32°。屋顶 417 m，信标 541.3 m，推算对准避雷针尖端 546.2 m。玻璃折面、平台与桅杆按资料和照片近似，非测绘定位。",
+    "references": [
+      {
+        "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "WSP · 205 英尺基座、145 英尺屋顶",
+        "url": "https://www.wsp.com/en-th/insights/one-world-trade-center-defines-the-lower-manhattan-skyline"
+      },
+      {
+        "title": "SOM · 楼体形状与幕墙",
+        "url": "https://www.som.com/projects/one-world-trade-center/"
+      },
+      {
+        "title": "The Skyscraper Center · 建筑顶与最高点",
+        "url": "https://www.skyscrapercenter.com/building/one-world-trade-center/98"
+      },
+      {
+        "title": "CTBUH · 屋顶、信标与避雷针",
+        "url": "https://www.iit.edu/news/ctbuh-affirms-one-world-trade-center-height"
+      }
+    ]
+  },
+  "bounds": {
+    "horizontal": 43,
+    "height": 546.2,
+    "foundationDepth": 2
+  },
+  "asset": {
+    "file": "one-world-trade-center-v4.ttlm.gz",
+    "sha256": "d11aa43d0438339261dc8f957b4c3337bbcc6788640f876b024ef1d21d451cc3",
+    "decodedSha256": "717bd4e4091e5b1ab3e27f102c844f63f1adf11d99d4e8ae9209500c90a588ac",
+    "bytes": 878323,
+    "decodedBytes": 2630504,
+    "vertices": 85616,
+    "triangles": 47974
+  },
+  "tools": {
+    "@gltf-transform/core": "4.5.0",
+    "meshoptimizer": "1.3.0"
+  },
+  "limitations": [
+    "地标外观模型，定位与朝向近似，不提供测绘精度。",
+    "无纹理、不透明共享光照，不模拟玻璃或夜景灯光。",
+    "地面沿用同源 DEM，不套固定高程偏移。"
+  ]
+}

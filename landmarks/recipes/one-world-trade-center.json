@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "id": "one-world-trade-center",
   "name": "世贸中心一号楼",
-  "version": 2,
+  "version": 4,
   "source": {
-    "sha256": "440d028d051b2b3fcb20933e9daac208ef7ef52503c6be45d8979a6094377a51",
-    "filename": "one_world_trade_center.glb",
-    "title": "One World Trade Center",
-    "author": "NanoRay",
-    "authorPage": "https://sketchfab.com/NanoRay",
-    "page": "https://sketchfab.com/3d-models/one-world-trade-center-44e60b2d0d764fdab74d33703847d38e",
+    "sha256": "1dd8b03f91a2cbec0cae51ea53b67a52730facb0be6a1a7419c23194685e82f2",
+    "filename": "one-world-trade-center.glb",
+    "title": "One World Trade Center · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-one-world-trade-center.py 在 Blender 5.3.1 中生成玻璃鳍片基座、八片三角幕墙、通信环、分段桅杆、信标和避雷针。无外部模型或照片纹理。"
   },
   "frame": {
     "space": "world",
@@ -21,70 +21,90 @@
       "-z",
       "+y"
     ],
-    "center": "base-bounds",
-    "height": 541.3,
-    "heightReference": "https://en.wikipedia.org/wiki/One_World_Trade_Center",
-    "yawDegrees": 62.7,
+    "center": [
+      0,
+      0
+    ],
+    "height": 546.2,
+    "heightReference": "https://www.skyscrapercenter.com/building/one-world-trade-center/98",
+    "yawDegrees": -27.32,
     "requireSharedTransform": false,
-    "normalizeNormals": true
+    "normalizeNormals": true,
+    "foundationDepth": 2
   },
   "processing": {
-    "targetTriangles": 20000,
-    "maxErrorMetres": 0.05,
+    "targetTriangles": 47974,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true
+    "weld": false
   },
-  "corrections": [
-    {
-      "op": "remap",
-      "axis": "z",
-      "points": [
-        [
-          0,
-          0
-        ],
-        [
-          401.84,
-          417
-        ],
-        [
-          541.3,
-          541.3
-        ]
-      ],
-      "reason": "主体顶由 401.8 m 抬至官方屋顶 417 m（OSM 同为 417 m），塔尖顶保持 541.3 m"
-    }
-  ],
   "geo": {
-    "latitude": 40.712997281,
-    "longitude": -74.013192447,
+    "latitude": 40.71300189,
+    "longitude": -74.01318787,
     "partRadius": 36,
     "parts": [
       {
-        "id": 2410292530,
-        "height": 417,
+        "id": 15800245322,
+        "height": 34,
         "base": 0
       },
       {
-        "id": 2410292472,
-        "height": 541,
-        "base": 420
+        "id": 2410292530,
+        "height": 417,
+        "base": 33
       },
       {
         "id": 2410292482,
         "height": 420,
         "base": 417
+      },
+      {
+        "id": 218587673,
+        "height": 423,
+        "base": 420
+      },
+      {
+        "id": 15742598532,
+        "height": 426,
+        "base": 423
+      },
+      {
+        "id": 218587683,
+        "height": 429,
+        "base": 426
+      },
+      {
+        "id": 218587693,
+        "height": 432,
+        "base": 429
+      },
+      {
+        "id": 2410292472,
+        "height": 541,
+        "base": 420
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。造型修正后重新做多高度层俯视轮廓 IoU 拟合，ENU 逆时针 62.70°，各层 IoU 0.49–0.98（均值 0.78，修正前 0.71），地面层尺度比约 0.99；332.75° 与 242.95° 得分几乎相同，方形平面存在 90° 对称歧义。源模型按 541.3 m 塔尖缩放后主体顶约 401.8 m，已按官方与 OSM 的 417 m 竖向分段拉伸主体，塔尖段相应压缩，顶点仍为 541.3 m；平面尺寸未改。属近似注册，不提供测绘精度。",
+    "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取通信环与桅杆轮廓圆心的中位数定轴，依方形基座定向，本地 +X 从正东顺时针转 27.32°。屋顶 417 m，信标 541.3 m，推算对准避雷针尖端 546.2 m。玻璃折面、平台与桅杆按资料和照片近似，非测绘定位。",
     "references": [
       {
         "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
         "url": "https://www.openstreetmap.org/copyright"
       },
       {
-        "title": "Wikipedia：One World Trade Center（屋顶 417 m、塔尖 541.3 m）",
-        "url": "https://en.wikipedia.org/wiki/One_World_Trade_Center"
+        "title": "WSP · 205 英尺基座、145 英尺屋顶",
+        "url": "https://www.wsp.com/en-th/insights/one-world-trade-center-defines-the-lower-manhattan-skyline"
+      },
+      {
+        "title": "SOM · 楼体形状与幕墙",
+        "url": "https://www.som.com/projects/one-world-trade-center/"
+      },
+      {
+        "title": "The Skyscraper Center · 建筑顶与最高点",
+        "url": "https://www.skyscrapercenter.com/building/one-world-trade-center/98"
+      },
+      {
+        "title": "CTBUH · 屋顶、信标与避雷针",
+        "url": "https://www.iit.edu/news/ctbuh-affirms-one-world-trade-center-height"
       }
     ]
   },

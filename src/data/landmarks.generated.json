@@ -1293,8 +1293,8 @@
   {
     "id": "one-world-trade-center",
     "name": "世贸中心一号楼",
-    "latitude": 40.712997281,
-    "longitude": -74.013192447,
+    "latitude": 40.71300189,
+    "longitude": -74.01318787,
     "tile": {
       "z": 14,
       "x": 4823,
@@ -1302,52 +1302,90 @@
     },
     "parts": [
       {
-        "id": 2410292530,
-        "height": 417,
+        "id": 15800245322,
+        "height": 34,
         "base": 0
       },
       {
-        "id": 2410292472,
-        "height": 541,
-        "base": 420
+        "id": 2410292530,
+        "height": 417,
+        "base": 33
       },
       {
         "id": 2410292482,
         "height": 420,
         "base": 417
+      },
+      {
+        "id": 218587673,
+        "height": 423,
+        "base": 420
+      },
+      {
+        "id": 15742598532,
+        "height": 426,
+        "base": 423
+      },
+      {
+        "id": 218587683,
+        "height": 429,
+        "base": 426
+      },
+      {
+        "id": 218587693,
+        "height": 432,
+        "base": 429
+      },
+      {
+        "id": 2410292472,
+        "height": 541,
+        "base": 420
       }
     ],
     "partRadius": 36,
     "bounds": {
-      "horizontal": 44,
-      "height": 541.3
+      "horizontal": 43,
+      "height": 546.2,
+      "foundationDepth": 2
     },
     "asset": {
-      "file": "one-world-trade-center-v2.ttlm.gz",
-      "sha256": "9ec59b00eeed36930a4760bd0f1ded842c6a627be3878e181788e3b459077631",
-      "decodedSha256": "00fa88c69d0bc1507837506a8ef660e33a15b3b4c4c232fd987b116c8940474e",
-      "bytes": 502735,
-      "decodedBytes": 1003148,
-      "vertices": 30400,
-      "triangles": 22793
+      "file": "one-world-trade-center-v4.ttlm.gz",
+      "sha256": "d11aa43d0438339261dc8f957b4c3337bbcc6788640f876b024ef1d21d451cc3",
+      "decodedSha256": "717bd4e4091e5b1ab3e27f102c844f63f1adf11d99d4e8ae9209500c90a588ac",
+      "bytes": 878323,
+      "decodedBytes": 2630504,
+      "vertices": 85616,
+      "triangles": 47974
     },
     "credit": {
-      "title": "One World Trade Center",
-      "author": "NanoRay",
-      "authorPage": "https://sketchfab.com/NanoRay",
-      "page": "https://sketchfab.com/3d-models/one-world-trade-center-44e60b2d0d764fdab74d33703847d38e",
+      "title": "One World Trade Center · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向，按参考尺寸修正造型（主体顶由 401.8 m 抬至官方屋顶 417 m（OSM 同为 417 m），塔尖顶保持 541.3 m）并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。造型修正后重新做多高度层俯视轮廓 IoU 拟合，ENU 逆时针 62.70°，各层 IoU 0.49–0.98（均值 0.78，修正前 0.71），地面层尺度比约 0.99；332.75° 与 242.95° 得分几乎相同，方形平面存在 90° 对称歧义。源模型按 541.3 m 塔尖缩放后主体顶约 401.8 m，已按官方与 OSM 的 417 m 竖向分段拉伸主体，塔尖段相应压缩，顶点仍为 541.3 m；平面尺寸未改。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取通信环与桅杆轮廓圆心的中位数定轴，依方形基座定向，本地 +X 从正东顺时针转 27.32°。屋顶 417 m，信标 541.3 m，推算对准避雷针尖端 546.2 m。玻璃折面、平台与桅杆按资料和照片近似，非测绘定位。",
       "references": [
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
         },
         {
-          "title": "Wikipedia：One World Trade Center（屋顶 417 m、塔尖 541.3 m）",
-          "url": "https://en.wikipedia.org/wiki/One_World_Trade_Center"
+          "title": "WSP · 205 英尺基座、145 英尺屋顶",
+          "url": "https://www.wsp.com/en-th/insights/one-world-trade-center-defines-the-lower-manhattan-skyline"
+        },
+        {
+          "title": "SOM · 楼体形状与幕墙",
+          "url": "https://www.som.com/projects/one-world-trade-center/"
+        },
+        {
+          "title": "The Skyscraper Center · 建筑顶与最高点",
+          "url": "https://www.skyscrapercenter.com/building/one-world-trade-center/98"
+        },
+        {
+          "title": "CTBUH · 屋顶、信标与避雷针",
+          "url": "https://www.iit.edu/news/ctbuh-affirms-one-world-trade-center-height"
         }
       ]
     },
@@ -2476,8 +2514,8 @@
   {
     "id": "three-world-trade-center",
     "name": "世贸中心三号楼",
-    "latitude": 40.711026363,
-    "longitude": -74.011118793,
+    "latitude": 40.71089297,
+    "longitude": -74.0114902,
     "tile": {
       "z": 14,
       "x": 4823,
@@ -2507,31 +2545,48 @@
     ],
     "partRadius": 75,
     "bounds": {
-      "horizontal": 100,
-      "height": 328.9
+      "horizontal": 65,
+      "height": 328.9,
+      "foundationDepth": 2
     },
     "asset": {
-      "file": "three-world-trade-center-v1.ttlm.gz",
-      "sha256": "353ed72bc4e9018a6d358bdb00f5068c50c6812251f42481a1d8c3426b61d84a",
-      "decodedSha256": "b8d16af13428ad5c3d55210437d85ad9c5c4adf4353d8e4889a364b5f8cf5b1a",
-      "bytes": 243116,
-      "decodedBytes": 767936,
-      "vertices": 21996,
-      "triangles": 20000
+      "file": "three-world-trade-center-v2.ttlm.gz",
+      "sha256": "66ba091ad8a7682f4dd5a9598707120c8513e6cec0031830ede3ecb633955bf8",
+      "decodedSha256": "a6fc95af663ae50e754c5df6348b565194414e6db9e883ee0a4796dde33438f5",
+      "bytes": 155801,
+      "decodedBytes": 735248,
+      "vertices": 24452,
+      "triangles": 12364
     },
     "credit": {
-      "title": "3 World Trade Center",
-      "author": "NanoRay",
-      "authorPage": "https://sketchfab.com/NanoRay",
-      "page": "https://sketchfab.com/3d-models/3-world-trade-center-47d1943cfa97409e983a7acab4f109f1",
+      "title": "Three World Trade Center · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 248.50°，各层 IoU 0.73–0.79，地面层尺度比约 1.14；次优候选 65.00°（得分 0.652，最优 0.754）。按 328.9 m 屋顶高度缩放；裙房与退台轮廓和 OSM 吻合，平面约大 14%。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "© OpenStreetMap contributors，OpenFreeMap 20261220_080001_pt。取最高分部东西两端中点的均值为屋顶中心，沿街区主轴从正东顺时针转 27.03°。按 1,079 英尺定高，参照实拍布置两侧斜撑和台阶。裙房及屋顶设备简化，地形与入口高差未实测。",
       "references": [
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "Silverstein Properties · 3 WTC",
+          "url": "https://wtc.com/work-place/3wtc/"
+        },
+        {
+          "title": "RSHP · 3 World Trade Center",
+          "url": "https://rshp.com/news/archive/rshp-celebrates-the-completion-of-3-world-trade-center-in-new-york/"
+        },
+        {
+          "title": "FIELD CONDITION · 76 层露台",
+          "url": "https://www.fieldcondition.com/blog/2018/6/12/building-tour-3-world-trade-center"
+        },
+        {
+          "title": "实拍复核与许可",
+          "url": "https://github.com/Imanity/Tamatamatori/blob/main/docs/plan/three-world-trade-center.md"
         }
       ]
     },
@@ -2784,8 +2839,8 @@
   {
     "id": "willis-tower",
     "name": "威利斯大厦",
-    "latitude": 41.878887,
-    "longitude": -87.635868344,
+    "latitude": 41.87888028,
+    "longitude": -87.63620004,
     "tile": {
       "z": 14,
       "x": 4203,
@@ -2795,11 +2850,6 @@
       {
         "id": 173713230,
         "height": 5,
-        "base": 0
-      },
-      {
-        "id": 5905361520,
-        "height": 10,
         "base": 0
       },
       {
@@ -2836,40 +2886,56 @@
         "id": 2339181410,
         "height": 527,
         "base": 0
-      },
-      {
-        "id": 11782129920,
-        "height": 10,
-        "base": 0
       }
     ],
-    "partRadius": 40.9,
+    "partRadius": 72,
     "bounds": {
-      "horizontal": 40,
-      "height": 527
+      "horizontal": 61,
+      "height": 527,
+      "foundationDepth": 2
     },
     "asset": {
-      "file": "willis-tower-v1.ttlm.gz",
-      "sha256": "f5d6015471279f82dfcaa7e4203373df4da31ee338425ab232d59a02f22f9ee3",
-      "decodedSha256": "95b69f5c5dbb55def7db50c868e2dcac78b4ed0c611e5e672511e9eefdd6f63a",
-      "bytes": 280724,
-      "decodedBytes": 1108784,
-      "vertices": 33799,
-      "triangles": 24798
+      "file": "willis-tower-v3.ttlm.gz",
+      "sha256": "0ad314d1d55095eec766a10e72229e479461ebee93492c264297b01bce2a47de",
+      "decodedSha256": "9102b8ddea3819a03ee88c9aad5f24290b8229bdbe6d1778348b0361d44f5c65",
+      "bytes": 167522,
+      "decodedBytes": 736160,
+      "vertices": 23800,
+      "triangles": 13744
     },
     "credit": {
-      "title": "Sears (Willis) Tower",
-      "author": "NanoRay",
-      "authorPage": "https://sketchfab.com/NanoRay",
-      "page": "https://sketchfab.com/3d-models/sears-willis-tower-67d445f8cab84e75af0a6f031fc55e45",
+      "title": "Willis Tower · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 1.60°，各层 IoU 0.27–0.84，地面层尺度比约 1.09；次优候选 181.50°（得分 0.647，最优 0.750）。九筒高度差使朝向较确定；平面约比 OSM 大 9%。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "© OpenStreetMap contributors，OpenFreeMap 20261220_080001_pt。锚点取两根天线中西侧一根的投影中心，沿基座边线从正东逆时针转 1.18°。九筒边长各 75 英尺。按 527 米定西天线，东天线约 525 米。天线曾更换，设备与入口简化，未实测基底高程。",
       "references": [
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "The Skyscraper Center · Willis Tower",
+          "url": "https://www.skyscrapercenter.com/building/willis-tower/169/"
+        },
+        {
+          "title": "Skydeck Chicago · Teacher’s Guide",
+          "url": "https://theskydeck.com/wp-content/uploads/2015/08/TeachersGuide-2015.pdf#page=8"
+        },
+        {
+          "title": "Skydeck Chicago · The Ledge",
+          "url": "https://theskydeck.com/plan-a-visit/the-ledge/"
+        },
+        {
+          "title": "各退台与屋顶高度",
+          "url": "https://skyscraperpage.com/b5/chicago/willis-tower"
+        },
+        {
+          "title": "实拍复核与许可",
+          "url": "https://github.com/Imanity/Tamatamatori/blob/main/docs/plan/willis-tower.md"
         }
       ]
     },

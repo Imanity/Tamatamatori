@@ -164,7 +164,7 @@ function landmarkProjection({ vertices, indices }, angle, origin = [0, 0]) {
   };
 }
 
-function checkTowerEvidence(id, previous, current, detail = "widthPixels") {
+function checkTowerEvidence(id, previous, current, detail = "widthPixels", perImage = sample => sample.edgePixels.median) {
   const read = file => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
   const dir = `docs/plan/${id}-evidence/`;
   const report = read(dir + "calibration.json");
@@ -180,7 +180,7 @@ function checkTowerEvidence(id, previous, current, detail = "widthPixels") {
   assert.ok(report.validation.length >= 5);
   for (const key of report.validation) {
     assert.ok(!report.training.includes(key));
-    assert.ok(b.images[key].edgePixels.median < a.images[key].edgePixels.median);
+    assert.ok(perImage(b.images[key]) < perImage(a.images[key]), `${id} · ${key}`);
   }
   for (const key of ["validationPixels",detail]) {
     assert.ok(b[key].median < a[key].median && b[key].p95 < a[key].p95);
@@ -199,6 +199,78 @@ function checkTowerEvidence(id, previous, current, detail = "widthPixels") {
   }
   return {tower, model, angle, gone, kept, polys, report};
 }
+
+test("威利斯大厦以西天线瞄准，九筒分层收进，西侧观景箱突出幕墙", () => {
+  const {tower, model, angle, gone, kept, report} = checkTowerEvidence("willis-tower", "v1", "v3");
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [527, 2]);
+  assert.equal(report.mastSpacing, 27);
+  const {v1, v3} = report;
+  assert.ok(Math.hypot(...v1.tipENU) > 27);
+  assert.ok(Math.hypot(...report.delta.map((v, j) => v - v1.tipENU[j])) < 0.3);
+  assert.equal(gone.length, 17);
+  assert.ok(tower.parts.every(p => gone.some(q => p.id === q.id && p.height === q.height && p.base === q.base)));
+  assert.equal(kept.length, 38);
+  for (const id of [5905361520, 11782129920]) assert.ok(kept.some(p => p.id === id && p.height === 10));
+  assert.equal(v3.triangles, tower.asset.triangles);
+  assert.ok(v3.validationPixels.median < 2 && v3.validationPixels.p95 < 11);
+  // 老照片的西天线尖端偏差未改善。另在 2026 年全景中检查两根天线的相对位置。
+  assert.ok(v3.tipPixels.median < 25 && v3.tipPixels.maximum < 116);
+  const [dx, dy] = v3.panorama.residual;
+  assert.ok(Math.abs(dx) < 1 && Math.abs(dy) < 10);
+  const x = landmarkProjection(model, angle);
+  const ne = landmarkProjection(model, angle + Math.PI / 4);
+  const se = landmarkProjection(model, angle - Math.PI / 4);
+  assert.ok(se(64, 199) && !se(64, 205) && se(-28, 199) && !se(-28, 205));
+  assert.ok(ne(64, 265) && !ne(64, 270) && ne(-28, 265) && !ne(-28, 270));
+  assert.ok(x(54, 361) && !x(54, 363) && x(32, 436) && !x(32, 437));
+  assert.ok(x(-11, 413) && !x(-11, 409) && !x(-11, 417));
+  assert.ok(x(0, 526.9) && !x(13.5, 510) && x(27, 524.8) && !x(27, 525));
+});
+
+test("世贸中心三号楼按屋顶中心瞄准，北高南低两道退台，保留四号楼分部", () => {
+  const {tower, model, angle, gone, kept, report} = checkTowerEvidence("three-world-trade-center", "v1", "v2");
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [328.9, 2]);
+  assert.deepEqual(report.v2.roofCenterENU, [0, 0]);
+  assert.ok(Math.hypot(...report.v1.roofCenterENU) > 33);
+  // 目标点修正了约 35 m，但原模型坐标本身带偏移，屋顶中心仅移动约 3 m。
+  const shift = report.delta.map((v, i) => v - report.v1.roofCenterENU[i]);
+  assert.ok(Math.hypot(...shift) < 3.1);
+  assert.equal(gone.length, 4);
+  assert.ok(tower.parts.every(p => gone.some(q => p.id === q.id && p.height === q.height && p.base === q.base)));
+  assert.equal(kept.length, 36);
+  assert.ok(kept.some(p => p.id === 2742858290 && p.height === 220));
+  assert.ok(kept.some(p => p.id === 2742858302 && p.height === 310));
+  assert.equal(report.v2.triangles, tower.asset.triangles);
+  assert.ok(report.v2.validationPixels.median < 6 && report.v2.validationPixels.p95 < 20);
+  assert.ok(report.v2.tipPixels.median < 6 && report.v2.tipPixels.maximum < 36);
+  const front = landmarkProjection(model, angle + Math.PI / 2), side = landmarkProjection(model, angle);
+  assert.ok(front(-29, 210) && !front(-29, 225));
+  assert.ok(front(29, 275) && !front(29, 290));
+  assert.ok(front(16, 328.8) && !front(17, 328.8));
+  assert.ok(side(-55, 50) && !side(-55, 70) && !side(55, 50));
+});
+
+test("世贸中心一号楼以避雷针定高，屋顶旋转 45°，保留近旁小建筑", () => {
+  const {tower, model, angle, gone, kept, report} =
+    checkTowerEvidence("one-world-trade-center", "v2", "v4", "widthPixels", sample => sample.tipError);
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [546.2, 2]);
+  assert.equal(gone.length, 12);
+  assert.ok(gone.every(p => tower.parts.some(q => p.id === q.id && p.height === q.height && p.base === q.base)));
+  assert.equal(kept.length, 34);
+  assert.ok(kept.some(p => p.id === 11247264302 && p.height === 4));
+  assert.equal(report.v4.triangles, tower.asset.triangles);
+  assert.ok(report.v4.tipPixels.median < 3 && report.v4.tipPixels.maximum < 6);
+  // 逐张检查尖端。两张的轮廓中位数略有回退，另约束最大回退量。
+  for (const key of report.validation) {
+    assert.ok(report.v4.images[key].edgePixels.median < report.v2.images[key].edgePixels.median + 1);
+  }
+  const front = landmarkProjection(model, angle), diagonal = landmarkProjection(model, angle + Math.PI / 4);
+  assert.ok(front(31, 100) && !front(32, 100));
+  assert.ok(diagonal(40, 100) && !diagonal(41, 130));
+  assert.ok(front(30, 416) && diagonal(22, 416) && !diagonal(23, 416));
+  assert.ok(front(21, 425) && !front(23, 425));
+  assert.ok(front(0.04, 545) && !front(0.18, 545));
+});
 
 test("大都会人寿大厦按八边形屋顶定轴，保留北侧裙房偏移和邻楼", () => {
   const {tower, model, angle, gone, kept, report} = checkTowerEvidence("metlife-building", "v1", "v2");

@@ -30,6 +30,37 @@ const SURFACES = new Map([
       { suffix: "", vertices: 30956, triangles: 24332, color: "#dae2e6" },
     ],
   }],
+  ["willis-tower", {
+    hash: "9102b8ddea3819a03ee88c9aad5f24290b8229bdbe6d1778348b0361d44f5c65",
+    parts: [
+      { suffix: "-glass", vertices: 4128, triangles: 2064, color: "#263952" },
+      { suffix: "-piers", vertices: 9656, triangles: 5388, color: "#384456" },
+      { suffix: "", vertices: 6248, triangles: 3680, color: "#121923" },
+      { suffix: "-masts", vertices: 1072, triangles: 888, color: "#edefef" },
+      { suffix: "-trim", vertices: 2360, triangles: 1556, color: "#758596" },
+      { suffix: "-sky", vertices: 336, triangles: 168, color: "#628095" },
+    ],
+  }],
+  ["three-world-trade-center", {
+    hash: "a6fc95af663ae50e754c5df6348b565194414e6db9e883ee0a4796dde33438f5",
+    parts: [
+      { suffix: "-glass", vertices: 1448, triangles: 724, color: "#4d7396" },
+      { suffix: "-wings", vertices: 1372, triangles: 686, color: "#7195b1" },
+      { suffix: "-joints", vertices: 10148, triangles: 5074, color: "#243446" },
+      { suffix: "", vertices: 7752, triangles: 3876, color: "#aab9c7" },
+      { suffix: "-braces", vertices: 3732, triangles: 2004, color: "#e4ebf0" },
+    ],
+  }],
+  ["one-world-trade-center", {
+    hash: "717bd4e4091e5b1ab3e27f102c844f63f1adf11d99d4e8ae9209500c90a588ac",
+    parts: [
+      { suffix: "-glass", vertices: 15436, triangles: 7724, color: "#446b88" },
+      { suffix: "-sky", vertices: 17648, triangles: 8820, color: "#87afc6" },
+      { suffix: "", vertices: 20460, triangles: 13866, color: "#52616e" },
+      { suffix: "-metal", vertices: 5420, triangles: 4240, color: "#d5e2ea" },
+      { suffix: "-podium", vertices: 26652, triangles: 13324, color: "#597883" },
+    ],
+  }],
   ["metlife-building", {
     hash: "f06d628a95e2e8b43b63f0c2339105a9295a86440c0cd3714484c23be5095c0e",
     parts: [

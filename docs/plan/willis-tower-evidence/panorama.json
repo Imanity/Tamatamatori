@@ -1,0 +1,37 @@
+{
+  "author": "NorbertNagel",
+  "source": "https://commons.wikimedia.org/wiki/File:Chicago_Skyline_-_August_2026_-_03.jpg",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "sha256": "edc249a9995a385e0305388eef645fa1f914a01b116b5eea2eca632c731f9168",
+  "size": [
+    19900,
+    3891
+  ],
+  "latitude": 41.867106,
+  "longitude": -87.607027,
+  "eye": 2,
+  "controls": [
+    [
+      36.36,
+      -11.43,
+      436.4736,
+      7596,
+      1309
+    ],
+    [
+      -9.36,
+      -34.29,
+      266.3952,
+      7452,
+      1882
+    ]
+  ],
+  "west": [
+    7568.5,
+    1047
+  ],
+  "east": [
+    7613.7,
+    1030
+  ]
+}

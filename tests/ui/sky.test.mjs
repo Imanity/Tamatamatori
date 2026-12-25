@@ -224,6 +224,7 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
   assert.match(cometSection.textContent, /每 3 小时自动检查/);
   assert.match(cometSection.textContent, /Kammerer/);
   const landmarkSection=dialog.querySelector('[aria-labelledby="about-landmarks-title"]');
+  assert.match(landmarkSection.querySelector("p").textContent, /Tamatamatori.*Blender.*CC BY 4\.0/);
   assert.match(landmarkSection.querySelector('[data-landmark-credit="tokyo-skytree"]').textContent,/Tamatamatori.*CC BY 4\.0/);
   assert.equal(landmarkSection.querySelectorAll('a[download]').length,2*landmarkCatalog.length);
   for(const target of landmarkCatalog){const credit=landmarkSection.querySelector(`[data-landmark-credit="${target.id}"]`);assert.ok(credit);assert.ok(credit.textContent.includes(target.credit.author));assert.ok(credit.querySelector('a[href="'+target.credit.licenseUrl+'"]'));
@@ -232,7 +233,7 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
     assert.equal(credit.textContent.includes('仅限非商业使用'),restricted);if(restricted)assert.match(credit.querySelector('a[download]').textContent,/CC BY-NC 4\.0，仅限非商业使用/);}
   const pearl = landmarkSection.querySelector('[data-landmark-credit="oriental-pearl"]');
   const castle = landmarkSection.querySelector('[data-landmark-credit="osaka-castle"]');
-  for (const [id,version] of [["big-ben",3],["cn-tower",2],["sydney-opera-house",2],["chrysler-building",2],["empire-state-building",3],["metlife-building",2]]) {
+  for (const [id,version] of [["big-ben",3],["cn-tower",2],["sydney-opera-house",2],["chrysler-building",2],["empire-state-building",3],["metlife-building",2],["one-world-trade-center",4],["three-world-trade-center",2],["willis-tower",3]]) {
     const entry = landmarkSection.querySelector(`[data-landmark-credit="${id}"]`);
     assert.match(entry.textContent, /Tamatamatori.*CC BY 4\.0/);
     assert.ok(entry.querySelector(`a[download][href$="${id}-v${version}.ttlm.gz"]`));

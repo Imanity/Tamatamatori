@@ -14,7 +14,7 @@
 - `preview.ts`：`Preview` 类，建立场景与引擎，把计划的改动写进场景。首屏不含它，页面打开后用 `import()` 读取。
 - `plan-scene.ts`：计划 → 库的机位、相机、图层与时间，纯函数。
 - `sky-objects.ts`：彗星、空间站与流星 → 库的格式，纯函数。预报由 `src/domain/environment/weather.ts` 直接用库的解析函数转换。
-- `landmark-models.ts`：TTLM 地标 → 库的精细模型。[克莱斯勒大厦 v2](../plan/chrysler-building.md)、[帝国大厦 v3](../plan/empire-state-building.md)和[大都会人寿大厦 v2](../plan/metlife-building.md)自带窗带或窗洞。适配层按解压后的资源散列识别分组，将共用锚点的多组网格分别指定外墙颜色，关闭程序生成的矩形窗格。库会把每一组的最低点贴到地面，适配层给各组附加同高、朝下的地下三角形作为底面，避免把雨篷、鹰饰和屋顶标识拖到地面。该底面不参与绘制，下载文件不变。每栋楼只下载一份资源，读数和推算都按单座地标处理。
+- `landmark-models.ts`：TTLM 地标 → 库的精细模型。[克莱斯勒大厦 v2](../plan/chrysler-building.md)、[帝国大厦 v3](../plan/empire-state-building.md)、[大都会人寿大厦 v2](../plan/metlife-building.md)、[世贸中心一号楼 v4](../plan/one-world-trade-center.md)、[世贸中心三号楼 v2](../plan/three-world-trade-center.md)和[威利斯大厦 v3](../plan/willis-tower.md)自带窗带、窗洞或幕墙分格。适配层按解压后的资源散列识别分组，将共用锚点的多组网格分别指定外墙颜色，关闭程序生成的矩形窗格。库会把每一组的最低点贴到地面，适配层给各组附加同高、朝下的地下三角形作为底面，避免把雨篷、鹰饰和屋顶标识拖到地面。该底面不参与绘制，下载文件不变。每栋楼只下载一份资源，读数和推算都按单座地标处理。
 - `scene-report.ts`：场景 → 界面需要的 `PreviewReport`（机位高程、天际线、建筑统计、载入与失败）。
 
 领域层可以引用库的 `core`（纯函数），加载器还可以引用 `data`，场景与引擎只由绘制层引用；界面只读署名。由 `tests/core/boundaries.test.mjs` 检查。
@@ -49,5 +49,5 @@
 - 预览读取的服务由库决定，`VITE_TERRAIN_TILEJSON_URL` 与 `VITE_WATER_TILEJSON_URL` 只影响推算与“检查机位”。来源与许可由库的 `CREDITS` 列出，在 About 的“预览画面”中显示；其中 DSS 影像与地表影像仅限非商业使用。
 - 高程的垂直基准仍未核定，见[高度基准决策](elevation-datum.md)。
 - 推算用原始高程。全球大部分城市的高程混有楼高，预览会去掉，推算不会；两者在这些城市里可能差几米。
-- 除克莱斯勒大厦 v2、帝国大厦 v3 和大都会人寿大厦 v2 的分组底色外，地标沿用库的默认配色。精模没有专用夜间照明。
+- 除克莱斯勒大厦 v2、帝国大厦 v3、大都会人寿大厦 v2、世贸中心一号楼 v4、世贸中心三号楼 v2 和威利斯大厦 v3 的分组底色外，地标沿用库的默认配色。精模没有专用夜间照明。
 - 没有高度的建筑按类别与占地估计；地图把一片地画成一整块时会立起不存在的大楼。

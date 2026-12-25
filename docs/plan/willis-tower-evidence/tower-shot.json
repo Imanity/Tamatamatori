@@ -1,0 +1,56 @@
+{
+  "format": "tamatamatori.shot",
+  "version": 1,
+  "name": "威利斯大厦 · 西南",
+  "note": "用于新旧构图对照的合成机位，未核实可达性。",
+  "position": {
+    "latitude": 41.87592,
+    "longitude": -87.63982,
+    "heightAboveGround": 149
+  },
+  "view": {
+    "azimuth": 43.613704312604,
+    "pitch": 10.946814885609276
+  },
+  "camera": {
+    "focalLength": 23,
+    "sensor": "full-frame",
+    "aspectRatio": "3:2",
+    "orientation": "portrait",
+    "response": "stock"
+  },
+  "time": {
+    "instant": "2026-05-11T20:00:00Z",
+    "local": "2026-05-11T15:00:00",
+    "timeZone": "America/Chicago",
+    "followLocalZone": true,
+    "refraction": "standard"
+  },
+  "layers": {
+    "buildings": true,
+    "sun": false,
+    "sunPath": false,
+    "moon": false,
+    "moonPath": false,
+    "stars": false,
+    "constellations": false,
+    "milkyWay": false,
+    "deepSky": false,
+    "stations": false,
+    "meteors": false,
+    "meteorDensity": false,
+    "comets": false,
+    "tides": false,
+    "aurora": false,
+    "rainbow": false,
+    "halo": false
+  },
+  "sky": {
+    "milkyWayContrast": 100
+  },
+  "environment": {
+    "lightPollution": false,
+    "weather": false,
+    "weatherModel": "best_match"
+  }
+}

@@ -1,0 +1,600 @@
+{
+  "id": "willis-tower",
+  "assetSha256": "0ad314d1d55095eec766a10e72229e479461ebee93492c264297b01bce2a47de",
+  "placementHash": "026215fb98637bcbb841cb727b8ecc841b96171532dbceb18d134b35db1df615",
+  "gpuPassed": true,
+  "engine": "KeshikiEngine 0.9.0",
+  "baseline": "willis-tower-v1.ttlm.gz",
+  "screenshots": [
+    "docs/plan/willis-tower-evidence/tower.jpg",
+    "docs/plan/willis-tower-evidence/crown.jpg",
+    "docs/plan/willis-tower-evidence/south.jpg",
+    "docs/plan/willis-tower-evidence/west.jpg",
+    "docs/plan/willis-tower-evidence/east.jpg",
+    "docs/plan/willis-tower-evidence/north.jpg",
+    "docs/plan/willis-tower-evidence/low.jpg",
+    "docs/plan/willis-tower-evidence/front.jpg",
+    "docs/plan/willis-tower-evidence/entrance.jpg",
+    "docs/plan/willis-tower-evidence/roof.jpg",
+    "docs/plan/willis-tower-evidence/tips.jpg",
+    "docs/plan/willis-tower-evidence/ledge.jpg",
+    "docs/plan/willis-tower-evidence/river.jpg",
+    "docs/plan/willis-tower-evidence/lake.jpg",
+    "docs/plan/willis-tower-evidence/detail.jpg",
+    "docs/plan/willis-tower-evidence/northwing.jpg",
+    "docs/plan/willis-tower-evidence/mobile.jpg",
+    "docs/plan/willis-tower-evidence/fail.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "tower",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.87592,
+        "longitude": -87.63982,
+        "heightAboveGround": 149
+      },
+      "view": {
+        "azimuth": 43.613704312604,
+        "pitch": 10.946814885609276
+      },
+      "camera": {
+        "focalLength": 23,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "crown",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.87592,
+        "longitude": -87.63982,
+        "heightAboveGround": 149
+      },
+      "view": {
+        "azimuth": 43.61370123318943,
+        "pitch": 30.8748729909953
+      },
+      "camera": {
+        "focalLength": 52,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z"
+    },
+    {
+      "name": "south",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.87298,
+        "longitude": -87.63644,
+        "heightAboveGround": 175
+      },
+      "view": {
+        "azimuth": 2.898078266181983,
+        "pitch": 6.598172631950518
+      },
+      "camera": {
+        "focalLength": 37,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "west",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.87717,
+        "longitude": -87.645,
+        "heightAboveGround": 145
+      },
+      "view": {
+        "azimuth": 75.63157098783103,
+        "pitch": 8.442036385913514
+      },
+      "camera": {
+        "focalLength": 49,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "east",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.87854,
+        "longitude": -87.61967,
+        "heightAboveGround": 170
+      },
+      "view": {
+        "azimuth": 271.62078545952875,
+        "pitch": 4.284858895567765
+      },
+      "camera": {
+        "focalLength": 73,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z",
+      "occluded": true
+    },
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.8897,
+        "longitude": -87.63661,
+        "heightAboveGround": 178
+      },
+      "view": {
+        "azimuth": 177.7443902023075,
+        "pitch": 4.844171401229911
+      },
+      "camera": {
+        "focalLength": 64,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z",
+      "occluded": true
+    },
+    {
+      "name": "low",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.88043,
+        "longitude": -87.6376,
+        "heightAboveGround": 1.6
+      },
+      "view": {
+        "azimuth": 142.96179139913806,
+        "pitch": 34.07100342489003
+      },
+      "camera": {
+        "focalLength": 21,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "front",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.88207,
+        "longitude": -87.64,
+        "heightAboveGround": 114
+      },
+      "view": {
+        "azimuth": 137.1015298614044,
+        "pitch": 15.17521959246271
+      },
+      "camera": {
+        "focalLength": 24,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "entrance",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.87971,
+        "longitude": -87.63684,
+        "heightAboveGround": 1.6
+      },
+      "view": {
+        "azimuth": 144.069339746835,
+        "pitch": 15.976206493000959
+      },
+      "camera": {
+        "focalLength": 22,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "roof",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.87298,
+        "longitude": -87.63644,
+        "heightAboveGround": 175
+      },
+      "view": {
+        "azimuth": 2.8980779463474846,
+        "pitch": 21.971367128378237
+      },
+      "camera": {
+        "focalLength": 134,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z"
+    },
+    {
+      "name": "tips",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.87268,
+        "longitude": -87.63556,
+        "heightAboveGround": 172
+      },
+      "view": {
+        "azimuth": 356.6913040332535,
+        "pitch": 24.385133117846376
+      },
+      "camera": {
+        "focalLength": 238,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z"
+    },
+    {
+      "name": "ledge",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.87899,
+        "longitude": -87.64213,
+        "heightAboveGround": 178
+      },
+      "view": {
+        "azimuth": 91.31956779743842,
+        "pitch": 24.830002073455077
+      },
+      "camera": {
+        "focalLength": 158,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z"
+    },
+    {
+      "name": "river",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.88862,
+        "longitude": -87.64534,
+        "heightAboveGround": 57
+      },
+      "view": {
+        "azimuth": 144.47422318910816,
+        "pitch": 9.564213558294263
+      },
+      "camera": {
+        "focalLength": 80,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "lake",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.86979,
+        "longitude": -87.60724,
+        "heightAboveGround": 11
+      },
+      "view": {
+        "azimuth": 292.9153042757108,
+        "pitch": 5.643191402514323
+      },
+      "camera": {
+        "focalLength": 156,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z",
+      "occluded": true
+    },
+    {
+      "name": "detail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.8765,
+        "longitude": -87.64093,
+        "heightAboveGround": 145
+      },
+      "view": {
+        "azimuth": 56.869509402782455,
+        "pitch": 15.779987755312145
+      },
+      "camera": {
+        "focalLength": 51,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z"
+    },
+    {
+      "name": "northwing",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.88243,
+        "longitude": -87.63295,
+        "heightAboveGround": 191
+      },
+      "view": {
+        "azimuth": 213.08126199173395,
+        "pitch": 6.793546192229893
+      },
+      "camera": {
+        "focalLength": 25,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z",
+      "occluded": true
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 41.87592,
+        "longitude": -87.63982,
+        "heightAboveGround": 149
+      },
+      "view": {
+        "azimuth": 43.613704312604,
+        "pitch": 10.946814885609276
+      },
+      "camera": {
+        "focalLength": 23,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z"
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "willis-tower",
+          "phase": "failed"
+        }
+      ],
+      "position": {
+        "latitude": 41.87592,
+        "longitude": -87.63982,
+        "heightAboveGround": 149
+      },
+      "view": {
+        "azimuth": 43.613704312604,
+        "pitch": 10.946814885609276
+      },
+      "camera": {
+        "focalLength": 23,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z",
+      "aborted": "willis-tower-v3.ttlm.gz"
+    }
+  ]
+}

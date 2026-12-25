@@ -120,16 +120,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：1dce0a22316aca34251891afe0d9356ccc1cb652aadb3c72d7e9fc8b7234678e
 画面：已有独立验收记录
 
-世贸中心一号楼 / One World Trade Center
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/one-world-trade-center-44e60b2d0d764fdab74d33703847d38e
+世贸中心一号楼 / One World Trade Center · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向，按参考尺寸修正造型（主体顶由 401.8 m 抬至官方屋顶 417 m（OSM 同为 417 m），塔尖顶保持 541.3 m）并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。造型修正后重新做多高度层俯视轮廓 IoU 拟合，ENU 逆时针 62.70°，各层 IoU 0.49–0.98（均值 0.78，修正前 0.71），地面层尺度比约 0.99；332.75° 与 242.95° 得分几乎相同，方形平面存在 90° 对称歧义。源模型按 541.3 m 塔尖缩放后主体顶约 401.8 m，已按官方与 OSM 的 417 m 竖向分段拉伸主体，塔尖段相应压缩，顶点仍为 541.3 m；平面尺寸未改。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；Wikipedia：One World Trade Center（屋顶 417 m、塔尖 541.3 m） https://en.wikipedia.org/wiki/One_World_Trade_Center
-清单：one-world-trade-center-v2.json
-资源 SHA-256：9ec59b00eeed36930a4760bd0f1ded842c6a627be3878e181788e3b459077631
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取通信环与桅杆轮廓圆心的中位数定轴，依方形基座定向，本地 +X 从正东顺时针转 27.32°。屋顶 417 m，信标 541.3 m，推算对准避雷针尖端 546.2 m。玻璃折面、平台与桅杆按资料和照片近似，非测绘定位。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；WSP · 205 英尺基座、145 英尺屋顶 https://www.wsp.com/en-th/insights/one-world-trade-center-defines-the-lower-manhattan-skyline；SOM · 楼体形状与幕墙 https://www.som.com/projects/one-world-trade-center/；The Skyscraper Center · 建筑顶与最高点 https://www.skyscrapercenter.com/building/one-world-trade-center/98；CTBUH · 屋顶、信标与避雷针 https://www.iit.edu/news/ctbuh-affirms-one-world-trade-center-height
+清单：one-world-trade-center-v4.json
+资源 SHA-256：d11aa43d0438339261dc8f957b4c3337bbcc6788640f876b024ef1d21d451cc3
 画面：已有独立验收记录
 
 东方明珠 / Oriental Pearl Tower · Blender
@@ -216,16 +216,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：7fffe08e275889f007f5c514f7198ef1879c48acf552a4622990068196cca101
 画面：已有独立验收记录
 
-世贸中心三号楼 / 3 World Trade Center
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/3-world-trade-center-47d1943cfa97409e983a7acab4f109f1
+世贸中心三号楼 / Three World Trade Center · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 248.50°，各层 IoU 0.73–0.79，地面层尺度比约 1.14；次优候选 65.00°（得分 0.652，最优 0.754）。按 328.9 m 屋顶高度缩放；裙房与退台轮廓和 OSM 吻合，平面约大 14%。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：three-world-trade-center-v1.json
-资源 SHA-256：353ed72bc4e9018a6d358bdb00f5068c50c6812251f42481a1d8c3426b61d84a
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：© OpenStreetMap contributors，OpenFreeMap 20261220_080001_pt。取最高分部东西两端中点的均值为屋顶中心，沿街区主轴从正东顺时针转 27.03°。按 1,079 英尺定高，参照实拍布置两侧斜撑和台阶。裙房及屋顶设备简化，地形与入口高差未实测。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；Silverstein Properties · 3 WTC https://wtc.com/work-place/3wtc/；RSHP · 3 World Trade Center https://rshp.com/news/archive/rshp-celebrates-the-completion-of-3-world-trade-center-in-new-york/；FIELD CONDITION · 76 层露台 https://www.fieldcondition.com/blog/2018/6/12/building-tour-3-world-trade-center；实拍复核与许可 https://github.com/Imanity/Tamatamatori/blob/main/docs/plan/three-world-trade-center.md
+清单：three-world-trade-center-v2.json
+资源 SHA-256：66ba091ad8a7682f4dd5a9598707120c8513e6cec0031830ede3ecb633955bf8
 画面：已有独立验收记录
 
 晴空塔 / Tokyo Skytree · Blender
@@ -252,14 +252,14 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：eb6840a1b0d89028e308cb7e9e0b6c921d2ae0d4252cf96fc765b9fa0431135d
 画面：已有独立验收记录
 
-威利斯大厦 / Sears (Willis) Tower
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/sears-willis-tower-67d445f8cab84e75af0a6f031fc55e45
+威利斯大厦 / Willis Tower · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 1.60°，各层 IoU 0.27–0.84，地面层尺度比约 1.09；次优候选 181.50°（得分 0.647，最优 0.750）。九筒高度差使朝向较确定；平面约比 OSM 大 9%。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：willis-tower-v1.json
-资源 SHA-256：f5d6015471279f82dfcaa7e4203373df4da31ee338425ab232d59a02f22f9ee3
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：© OpenStreetMap contributors，OpenFreeMap 20261220_080001_pt。锚点取两根天线中西侧一根的投影中心，沿基座边线从正东逆时针转 1.18°。九筒边长各 75 英尺。按 527 米定西天线，东天线约 525 米。天线曾更换，设备与入口简化，未实测基底高程。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；The Skyscraper Center · Willis Tower https://www.skyscrapercenter.com/building/willis-tower/169/；Skydeck Chicago · Teacher’s Guide https://theskydeck.com/wp-content/uploads/2015/08/TeachersGuide-2015.pdf#page=8；Skydeck Chicago · The Ledge https://theskydeck.com/plan-a-visit/the-ledge/；各退台与屋顶高度 https://skyscraperpage.com/b5/chicago/willis-tower；实拍复核与许可 https://github.com/Imanity/Tamatamatori/blob/main/docs/plan/willis-tower.md
+清单：willis-tower-v3.json
+资源 SHA-256：0ad314d1d55095eec766a10e72229e479461ebee93492c264297b01bce2a47de
 画面：已有独立验收记录

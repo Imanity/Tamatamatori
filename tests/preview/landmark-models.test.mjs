@@ -22,10 +22,10 @@ test("精模逐座交给渲染库：位置、顶点与三角形数不变", () =>
   }
 });
 
-test("纽约三座大厦按外观分组，顶点、绕向、锚点与单件一致", () => {
+test("纽约和芝加哥六座大厦按外观分组，顶点、绕向、锚点与单件一致", () => {
   for (const {target, model} of models) {
     const parts = sceneSurfaces(target, model);
-    const count = {"chrysler-building": 3, "empire-state-building": 4, "metlife-building": 6}[target.id] ?? 1;
+    const count = {"chrysler-building": 3, "empire-state-building": 4, "metlife-building": 6, "one-world-trade-center": 5, "three-world-trade-center": 5, "willis-tower": 6}[target.id] ?? 1;
     if (count === 1) {
       assert.deepEqual(parts, [model]);
       continue;

@@ -93,12 +93,12 @@
     },
     {
       "id": "one-world-trade-center",
-      "version": 2,
-      "recipeHash": "f2378a8bf727918d57d3a281b007a6883b2a62bc08948b1daf34f5b1e8d952b6",
-      "assetSha256": "9ec59b00eeed36930a4760bd0f1ded842c6a627be3878e181788e3b459077631",
-      "placementHash": "bdfbe6fc8c4ae604bc4441c48f63148d64a208b72c96f3ccf4bff8b7a5d90f16",
+      "version": 4,
+      "recipeHash": "b79b1b7eb7da74a8280dba6da08c4b2d94e15cd5987e973445661a867824bf3d",
+      "assetSha256": "d11aa43d0438339261dc8f957b4c3337bbcc6788640f876b024ef1d21d451cc3",
+      "placementHash": "16e9e156fde3b41f21d20d884b6b08101fdfc0ae2bc53623e4bb180664ce236c",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/one-world-trade-center-gpu.json"
+      "visualEvidence": "docs/plan/one-world-trade-center-evidence/gpu.json"
     },
     {
       "id": "oriental-pearl",
@@ -165,12 +165,12 @@
     },
     {
       "id": "three-world-trade-center",
-      "version": 1,
-      "recipeHash": "a64333f1560f9c2fa17d2334da9531cf718419ab801f885cc0f96d9ddeadeed1",
-      "assetSha256": "353ed72bc4e9018a6d358bdb00f5068c50c6812251f42481a1d8c3426b61d84a",
-      "placementHash": "71646788a6cb02c9c5b0755ee9d23bc311959bff47fa309bfbc6de31ae0adfa8",
+      "version": 2,
+      "recipeHash": "d29003160f83ce8796c17694bd2fb1f92a6eb92e32b3999f067bb5f5f8ee8b87",
+      "assetSha256": "66ba091ad8a7682f4dd5a9598707120c8513e6cec0031830ede3ecb633955bf8",
+      "placementHash": "e4f6343a8c699ee2c21de374af7da89b71832992efb8311c6b4fe5379382070f",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/three-world-trade-center-gpu.json"
+      "visualEvidence": "docs/plan/three-world-trade-center-evidence/gpu.json"
     },
     {
       "id": "tokyo-skytree",
@@ -192,12 +192,12 @@
     },
     {
       "id": "willis-tower",
-      "version": 1,
-      "recipeHash": "3317705a33ca23ad3f1c4a9bc54af7052611cf4daec4d2dee92f74caf59a7428",
-      "assetSha256": "f5d6015471279f82dfcaa7e4203373df4da31ee338425ab232d59a02f22f9ee3",
-      "placementHash": "4e3451f44819d9e4f8ef28e3f94ac9ee96bbfe95dc4404aab8e7eeed3a1a9023",
+      "version": 3,
+      "recipeHash": "2e69c61a3bc54b091d85718b96b746c01e0c95185e0d3669b1904aaf4be74a6d",
+      "assetSha256": "0ad314d1d55095eec766a10e72229e479461ebee93492c264297b01bce2a47de",
+      "placementHash": "026215fb98637bcbb841cb727b8ecc841b96171532dbceb18d134b35db1df615",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/willis-tower-gpu.json"
+      "visualEvidence": "docs/plan/willis-tower-evidence/gpu.json"
     }
   ]
 }

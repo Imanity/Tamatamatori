@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "id": "three-world-trade-center",
   "name": "世贸中心三号楼",
-  "version": 1,
+  "version": 2,
   "source": {
-    "sha256": "024adde29a7d7b51eab5207d079e9d300e3691aaf8c16b8f3ce5a3571d537fca",
-    "filename": "3_world_trade_center.glb",
-    "title": "3 World Trade Center",
-    "author": "NanoRay",
-    "authorPage": "https://sketchfab.com/NanoRay",
-    "page": "https://sketchfab.com/3d-models/3-world-trade-center-47d1943cfa97409e983a7acab4f109f1",
+    "sha256": "b76e90d2ef9841722b33a1699cf14fa37690f53e5bf6a49f1a7028584a58739b",
+    "filename": "three-world-trade-center.glb",
+    "title": "Three World Trade Center · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-three-world-trade-center.py 在 Blender 5.3.1 中生成斜切裙房、两级退台、外露钢斜撑、玻璃幕墙和屋顶围屏。无外部模型或照片纹理。"
   },
   "frame": {
     "space": "world",
@@ -21,22 +21,26 @@
       "-z",
       "+y"
     ],
-    "center": "base-bounds",
+    "center": [
+      0,
+      0
+    ],
     "height": 328.9,
-    "heightReference": "https://en.wikipedia.org/wiki/3_World_Trade_Center",
-    "yawDegrees": 248.5,
+    "heightReference": "https://wtc.com/work-place/3wtc/",
+    "yawDegrees": -27.03,
     "requireSharedTransform": false,
-    "normalizeNormals": true
+    "normalizeNormals": true,
+    "foundationDepth": 2
   },
   "processing": {
-    "targetTriangles": 20000,
-    "maxErrorMetres": 0.05,
+    "targetTriangles": 12364,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true
+    "weld": false
   },
   "geo": {
-    "latitude": 40.711026363,
-    "longitude": -74.011118793,
+    "latitude": 40.71089297,
+    "longitude": -74.0114902,
     "partRadius": 75,
     "parts": [
       {
@@ -60,11 +64,27 @@
         "base": 0
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 248.50°，各层 IoU 0.73–0.79，地面层尺度比约 1.14；次优候选 65.00°（得分 0.652，最优 0.754）。按 328.9 m 屋顶高度缩放；裙房与退台轮廓和 OSM 吻合，平面约大 14%。属近似注册，不提供测绘精度。",
+    "registration": "© OpenStreetMap contributors，OpenFreeMap 20261220_080001_pt。取最高分部东西两端中点的均值为屋顶中心，沿街区主轴从正东顺时针转 27.03°。按 1,079 英尺定高，参照实拍布置两侧斜撑和台阶。裙房及屋顶设备简化，地形与入口高差未实测。",
     "references": [
       {
         "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
         "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "Silverstein Properties · 3 WTC",
+        "url": "https://wtc.com/work-place/3wtc/"
+      },
+      {
+        "title": "RSHP · 3 World Trade Center",
+        "url": "https://rshp.com/news/archive/rshp-celebrates-the-completion-of-3-world-trade-center-in-new-york/"
+      },
+      {
+        "title": "FIELD CONDITION · 76 层露台",
+        "url": "https://www.fieldcondition.com/blog/2018/6/12/building-tour-3-world-trade-center"
+      },
+      {
+        "title": "实拍复核与许可",
+        "url": "https://github.com/Imanity/Tamatamatori/blob/main/docs/plan/three-world-trade-center.md"
       }
     ]
   },

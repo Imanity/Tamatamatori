@@ -150,7 +150,7 @@ export function AboutSources() {
 
       <section aria-labelledby="about-landmarks-title">
         <h3 id="about-landmarks-title">{t("地标模型")}</h3>
-        <p>{t("地标包含社区模型与自制模型。位置和朝向为近似值。模型没有纹理与颜色，在预览中按当时的日光与天光着色，不含玻璃透光与夜间灯光；它占地范围内的地图建筑由模型代替。")}</p>
+        <p>{t("地标模型由 Tamatamatori 在 Blender 中制作，按 CC BY 4.0 提供。位置和朝向为近似值。模型加载后替换占地范围内的地图建筑。预览按拍摄时刻的日光与天光着色，部分地标分区域设色。模型不含纹理，不模拟玻璃透光或夜景灯光。")}</p>
         <ul className="about-image-credits">
           {landmarks.map((model) => (
             <li key={model.id} data-landmark-credit={model.id}>
@@ -177,7 +177,7 @@ export function AboutSources() {
                 </ul>
               </details>
               <div className="about-downloads">
-                <a href={`${import.meta.env.BASE_URL}landmarks/${model.asset.file}`} download>{t("下载无纹理衍生模型 · ")}{t(model.credit.license)}{t(model.credit.use && `，${model.credit.use}`)}
+                <a href={`${import.meta.env.BASE_URL}landmarks/${model.asset.file}`} download>{t("下载无纹理模型 · ")}{t(model.credit.license)}{t(model.credit.use && `，${model.credit.use}`)}
                 </a>
                 <a href={`${import.meta.env.BASE_URL}landmarks/${model.asset.file.replace(".ttlm.gz", ".json")}`} download>{t("下载来源、校验与处理记录")}</a>
               </div>
