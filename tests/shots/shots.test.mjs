@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initialPlan } from "../../src/domain/core/plan.ts";
+import { initialExposure } from "../../src/domain/core/exposure.ts";
 import {
   parseShot, parseShotText, planFromShot, shotFromPlan, shareCode, shotJson, planSignature, shotSignature, validTimeZone,
   SHARE_PREFIX, SHOT_TEXT_LIMIT,
@@ -15,7 +16,9 @@ const varied = {
   latitude: -33.8568, longitude: 151.2153, azimuth: 123.456789, pitch: -7.25, cameraHeight: 42.5, focalLength: 600.3,
   sensor: "aps-c", customSensor: null, aspectRatio: "16:9", orientation: "portrait", instant: "2026-12-14T09:31:12Z", timeZone: "Australia/Sydney", followLocalZone: true,
   layers: { buildings: true, sun: false, sunPath: false, moon: false, moonPath: false, stars: true, milkyWay: true, constellations: true, deepSky: true, stations: true, meteors: true, meteorDensity: true, comets: true, tides: true, aurora: false, rainbow: true, halo: true },
-  refraction: "none", milkyWayContrast: 135, cameraResponse: "ha-modified", lightPollution: true, weather: true, weatherModel: "ecmwf_ifs",
+  labels: { compass: true, buildings: false, sun: false, moon: true, stars: true, milkyWay: false, deepSky: true, stations: false, meteors: true, comets: false },
+  refraction: "none", viewing: "camera", exposure: { manual: true, compensation: -0.7, shutter: 1 / 250, aperture: 5.6, iso: 3200 }, whiteBalance: 4200,
+  cameraResponse: "narrowband", lightPollution: true, weather: true, weatherModel: "ecmwf_ifs",
 };
 const minimal = (extra = {}) => ({ format: "tamatamatori.shot", version: 1, position: { latitude: 35, longitude: 139 }, view: { azimuth: 90 }, time: { instant: "2026-11-04T08:00:00Z" }, ...extra });
 const errorsOf = (value) => { const result = typeof value === "string" ? parseShotText(value) : parseShot(value); assert.equal(result.ok, false); return result.errors.join("\n"); };
@@ -49,7 +52,7 @@ test("机位覆盖全部拍摄计划字段，JSON、分享码与链接往返无�
   const reopened = parseShot(older);
   assert.deepEqual([reopened.plan.layers.sunPath, reopened.plan.layers.moonPath], [false, false]);
   assert.deepEqual(reopened.defaults, ["layers.sunPath", "layers.moonPath"]);
-  // Likewise the meteor layer and its estimate switch.
+  // Likewise the meteor layer and its estimate switch, though the application now opens with it on.
   const beforeMeteors = shotFromPlan(initialPlan);
   delete beforeMeteors.layers.meteors; delete beforeMeteors.layers.meteorDensity;
   const meteorDefaults = parseShot(beforeMeteors);
@@ -64,13 +67,38 @@ test("机位覆盖全部拍摄计划字段，JSON、分享码与链接往返无�
   delete beforeArcs.layers.rainbow; delete beforeArcs.layers.halo;
   const arcDefaults = parseShot(beforeArcs);
   assert.deepEqual([arcDefaults.defaults, arcDefaults.plan.layers.rainbow, arcDefaults.plan.layers.halo], [["layers.rainbow", "layers.halo"], false, false]);
-  // The shooting duration of an unreleased development build is read and ignored, never written.
-  assert.deepEqual(Object.keys(shotFromPlan(varied).sky), ["milkyWayContrast"]);
+  // The Milky Way contrast set by hand and the shooting hours of a development build are read and ignored, never written.
+  assert.equal("sky" in shotFromPlan(varied), false);
   const devBuild = parseShot({ ...shotFromPlan(varied), sky: { milkyWayContrast: 135, meteorHours: 7.5 } });
   assert.equal(devBuild.ok, true, devBuild.errors?.join());
   assert.deepEqual([devBuild.plan, devBuild.defaults], [varied, []]);
   // The initial plan has no stored model; it round-trips as the default model.
   assert.deepEqual(planFromShot(shotFromPlan(initialPlan)), { ...initialPlan, weatherModel: "best_match" });
+});
+
+test("旧机位按照片打开：没有观看方式、曝光与标注时，图层与环境按格式的缺省值，轨迹与星座带出对应标注", () => {
+  const older = shotFromPlan({ ...varied, layers: { ...varied.layers, sun: true, sunPath: true } });
+  delete older.labels; delete older.camera.viewing; delete older.camera.exposure; delete older.camera.whiteBalance;
+  const { plan, defaults } = parseShot({ ...older, sky: { milkyWayContrast: 135 } });
+  assert.equal(plan.viewing, "camera"); assert.deepEqual(plan.exposure, initialExposure); assert.equal(plan.whiteBalance, null);
+  assert.deepEqual(Object.keys(plan.labels).filter((key) => plan.labels[key]), ["sun", "stars"]);
+  assert.deepEqual(defaults, ["camera.viewing"]);
+  // The published defaults stay as they were, whatever the application opens with.
+  const bare = parseShot(minimal()).plan;
+  assert.deepEqual(Object.keys(bare.layers).filter((key) => bare.layers[key]), ["sun", "moon"]);
+  assert.deepEqual([bare.lightPollution, bare.weather, bare.viewing], [false, false, "camera"]);
+  assert.deepEqual(Object.values(bare.labels).filter(Boolean), []);
+});
+
+test("曝光、白平衡与标注：部分填写补默认值，越界与未知字段报错并给出路径", () => {
+  const partial = parseShot(minimal({ camera: { exposure: { manual: true, iso: 800 }, whiteBalance: 5000 }, labels: { sun: true } }));
+  assert.deepEqual(partial.plan.exposure, { ...initialExposure, manual: true, iso: 800 }); assert.equal(partial.plan.whiteBalance, 5000);
+  assert.deepEqual(Object.keys(partial.plan.labels).filter((key) => partial.plan.labels[key]), ["sun"]);
+  assert.equal(parseShot(minimal({ camera: { whiteBalance: "auto" } })).plan.whiteBalance, null);
+  const text = errorsOf(minimal({ camera: { viewing: "both", response: "infrared", exposure: { shutter: 0, aperture: 100, iso: "high", gain: 1 }, whiteBalance: 1000 }, labels: { tides: true } }));
+  for (const path of ["camera.viewing：应为", "camera.response：应为", "camera.exposure.shutter：应在", "camera.exposure.aperture：应在", "camera.exposure.iso：应为数字", "camera.exposure.gain：未知字段", "camera.whiteBalance：应在", "labels.tides：未知字段"])
+    assert.ok(text.includes(path), `${path}\n${text}`);
+  assert.match(errorsOf(minimal({ camera: { exposure: 5 } })), /camera\.exposure：应为对象/);
 });
 
 test("机位校验一次列出全部问题并带字段路径，未知字段和更新版本被拒绝", () => {
@@ -79,12 +107,12 @@ test("机位校验一次列出全部问题并带字段路径，未知字段和�
     position: { latitude: 95, longitude: "东经" }, view: { azimuth: 10, pitch: 91, roll: 0 },
     camera: { focalLength: 4, sensor: "medium-format", orientation: "square" },
     time: { instant: "2026-11-04 08:00", timeZone: "Mars/Olympus" },
-    layers: { stars: false, constellations: true, fogbow: true }, sky: { milkyWayContrast: 300 },
+    layers: { stars: false, constellations: true, fogbow: true }, sky: { contrast: 300 },
     environment: { weather: "yes", weatherModel: "gfs" }, name: "x".repeat(41),
   });
   for (const path of ["azimut：未知字段", "position.latitude：应在 -90～90", "position.longitude：应为数字", "view.pitch：应在", "view.roll：未知字段",
     "camera.focalLength：应在 8～1000", "camera.sensor：应为", "camera.orientation", "time.instant：应为带 Z", "time.timeZone：应为有效的 IANA",
-    "layers.fogbow：未知字段", "layers.constellations：需要同时开启", "sky.milkyWayContrast", "environment.weather：应为 true 或 false",
+    "layers.fogbow：未知字段", "layers.constellations：需要同时开启", "sky.contrast：未知字段", "environment.weather：应为 true 或 false",
     "environment.weatherModel", "name：最多 40 字"])
     assert.ok(text.includes(path), `${path}\n${text}`);
   const orphanPaths = errorsOf(minimal({ layers: { sun: false, sunPath: true, moon: false, moonPath: true } }));
@@ -110,7 +138,7 @@ test("省略字段补默认值并列出，方位与经度取模归一，时区�
   assert.equal(parsed.ok, true);
   assert.equal(parsed.plan.azimuth, 350); assert.equal(parsed.plan.longitude, -170);
   assert.equal(parsed.plan.timeZone, "UTC"); assert.equal(parsed.plan.focalLength, initialPlan.focalLength);
-  assert.deepEqual(parsed.plan.layers, { ...initialPlan.layers });
+  assert.deepEqual(Object.keys(parsed.plan.layers).filter((key) => parsed.plan.layers[key]), ["sun", "moon"]);
   for (const path of ["view.pitch", "position.heightAboveGround", "camera.focalLength", "camera.sensor", "time.timeZone", "time.refraction", "layers.stars", "environment.weatherModel"])
     assert.ok(parsed.defaults.includes(path), path);
   assert.equal(parseShot(minimal({ view: { azimuth: 370 } })).plan.azimuth, 10);
@@ -151,7 +179,7 @@ test("自定义传感器写入 sensorSize 并往返无损，预设不写尺寸�
   const custom = { ...varied, sensor: "custom", customSensor: { width: 43.8, height: 32.9 } };
   const shot = shotFromPlan(custom);
   assert.deepEqual(shot.camera.sensorSize, { width: 43.8, height: 32.9 });
-  assert.deepEqual(Object.keys(shot.camera), ["focalLength", "sensor", "sensorSize", "aspectRatio", "orientation", "response"]);
+  assert.deepEqual(Object.keys(shot.camera), ["focalLength", "sensor", "sensorSize", "aspectRatio", "orientation", "response", "viewing", "exposure", "whiteBalance"]);
   const parsed = parseShot(JSON.parse(shotJson(shot)));
   assert.equal(parsed.ok, true);
   assert.deepEqual(parsed.plan, custom);
@@ -223,6 +251,12 @@ test("会话恢复往返当前计划与关联机位，损坏或缺失时安静�
   assert.deepEqual(readSession(storage), { plan: varied, activeId: "a" });
   writeSession(storage, initialPlan, null);
   assert.deepEqual(readSession(storage), { plan: { ...initialPlan, weatherModel: "best_match" }, activeId: null });
+  // One from before names had switches takes the new layers, names and view once, and keeps the shot itself.
+  const old = shotFromPlan({ ...varied, layers: { ...varied.layers, comets: false } });
+  delete old.labels; delete old.camera.viewing;
+  storage.setItem(SHOT_SESSION_KEY, JSON.stringify({ version: 1, activeId: null, shot: old }));
+  const { layers, labels, lightPollution, weather, viewing } = initialPlan;
+  assert.deepEqual(readSession(storage).plan, { ...varied, layers, labels, lightPollution, weather, viewing });
   storage.setItem(SHOT_SESSION_KEY, JSON.stringify({ version: 1, shot: { format: "tamatamatori.shot" } }));
   assert.equal(readSession(storage), null);
   storage.setItem(SHOT_SESSION_KEY, "{");

@@ -14,6 +14,9 @@ import { parseWeather } from "../../src/domain/environment/weather.ts";
 import { projectDirection } from "../../src/domain/core/celestial-projection.ts";
 import { emptyReport } from "../../src/domain/core/preview-report.ts";
 import { horizonKey } from "../../src/domain/core/visibility.ts";
+import { initialPlan } from "../../src/domain/core/plan.ts";
+import { withAllLabels } from "../../src/domain/core/labels.ts";
+import { shotFromPlan } from "../../src/domain/shots/shot.ts";
 
 // Exercise real React handlers and state with an SDK test double; no WebGL is
 // simulated, and these checks do not claim browser rendering verification.
@@ -53,6 +56,9 @@ export class TestMap extends Events {
   addControl() {
     return this;
   }
+  getContainer() {
+    return this.options.container;
+  }
   addSource(id, source) {
     this.sources.set(id, {
       data: source.data,
@@ -68,6 +74,14 @@ export class TestMap extends Events {
   }
   addLayer() {}
   setPaintProperty() {}
+  setLayoutProperty() {}
+  getStyle() {
+    return { layers: [] };
+  }
+  setStyle(style, options) {
+    this.options.style = style;
+    this.styleOptions = options;
+  }
   getCenter() {
     return this.center;
   }
@@ -391,10 +405,23 @@ export async function waitForMap() {
   throw new Error("Map test double did not initialize");
 }
 
+/** Only the Sun and the Moon, with every name on: a test opens the layers it is about, and nothing else is read. */
+export const quietPlan = {
+  ...initialPlan,
+  ...withAllLabels(initialPlan, true),
+  layers: { ...Object.fromEntries(Object.keys(initialPlan.layers).map((key) => [key, false])), sun: true, moon: true },
+  lightPollution: false,
+  weather: false,
+};
+/** What the page restores on opening. */
+export const storeSession = (plan) => dom.window.localStorage.setItem(
+  "tamatamatori.session.v1", JSON.stringify({ version: 1, activeId: null, shot: shotFromPlan(plan) }));
+
+/** The page as someone finds it who left it with `plan`; `null` opens it for the first time. */
 export async function workspace(
   t,
   elevation = async () => ({ height: 1000, zoom: 12 }),
-  { keepStorage = false } = {},
+  { keepStorage = false, plan = quietPlan } = {},
 ) {
   stubs.groundResponse = elevation;
   pollutionRequests.length = 0;
@@ -410,7 +437,10 @@ export async function workspace(
   TestMarker.instances.length = 0;
   // Saved shots and the restored session must not leak between tests;
   // `keepStorage` simulates a page reload within one test.
-  if (!keepStorage) dom.window.localStorage.clear();
+  if (!keepStorage) {
+    dom.window.localStorage.clear();
+    if (plan) storeSession(plan);
+  }
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
@@ -509,6 +539,8 @@ export async function waitUntil(predicate, { attempts = 200, message = "The page
   }
   throw new Error(message);
 }
+/** The time slider over the day or over the night. */
+export const showSpan = (name) => settle(() => [...document.querySelectorAll(".span-switch button")].find((entry) => entry.textContent === name).click());
 /** Enters the 推算 mode and waits for its panel (the module is read on the first entry). */
 export async function enterSolve() {
   await settle(() => document.querySelector(".solve-button").click());

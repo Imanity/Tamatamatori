@@ -117,7 +117,7 @@ P1 交互完善阶段增加地图与预览的连续手势联动。地图几何�
 
 机位变更默认保留 UTC 时刻；修改显示时区默认只改变呈现方式，用户编辑当地时间才改变实际时刻。夏令时歧义在输入转换处处理。“当地时区”是可选的跟随模式：计划仍保存解析后的 IANA 时区，另以 `followLocalZone` 标记随机位重新查询（`@photostructure/tz-lookup`，有损的本地网格，边境与海上可能不准）；固定时区不受机位影响。
 
-时间滑杆表达一个 24 小时时段内的当地钟点（白天模式为所选日期 00:00 起，夜空类图层开启时为当晚 12:00 起），以一分钟为步长；时段、事件刻度与上一/下一事件由 `src/domain/time/timeline.ts` 计算；不把当地钟点简单等同于 UTC 加固定时长。沿用 Temporal 的 `disambiguation: reject` 处理夏令时缺失或重复钟点，校验失败时保留原计划并显示错误。参考 [Temporal 时区语义](https://tc39.es/proposal-temporal/docs/zoneddatetime.html)。
+时间滑杆表达一个 24 小时时段内的当地钟点（“全天”为所选日期 00:00 起，“整夜”为当晚 12:00 起；`timeSpan` 只在当前页面有效，不写入机位），以一分钟为步长；时段、事件刻度与上一/下一事件由 `src/domain/time/timeline.ts` 计算；不把当地钟点简单等同于 UTC 加固定时长。沿用 Temporal 的 `disambiguation: reject` 处理夏令时缺失或重复钟点，校验失败时保留原计划并显示错误。参考 [Temporal 时区语义](https://tc39.es/proposal-temporal/docs/zoneddatetime.html)。
 
 地图浏览相机与拍摄相机分别管理。界面展示角度的约定与引擎、天文算法内部坐标不同，需要在各自适配边界转换；更详细的坐标系与误差规范在进入相应计算目标时补充。
 

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { localClockTime, localDateTime } from "../../domain/core/plan";
 import { timelineMode, timelineWindow } from "../../domain/time/timeline";
-import { NoSeaError, TIDE_FAR_KM, TIDE_TTL, TideRangeError, tideCovers, tideExtremes, tideHeight, tideKey, tideNow } from "../../domain/environment/tides";
+import { NoSeaError, byTheSea, TIDE_TTL, TideRangeError, tideCovers, tideExtremes, tideHeight, tideKey, tideNow } from "../../domain/environment/tides";
 import type { TideSeries } from "../../domain/environment/tides";
 import { loadTides } from "../../io/tides";
 import { Detail } from "../common/readout";
@@ -19,7 +19,7 @@ export interface TideFeed {
 /** Sea level for the timeline's span while the tide layer is on. */
 export function useTides(plan: ShootingPlan): TideFeed {
   const enabled = !!plan.layers.tides;
-  const span = timelineWindow(plan.instant, plan.timeZone, timelineMode(plan.layers));
+  const span = timelineWindow(plan.instant, plan.timeZone, timelineMode(plan));
   const point = { latitude: plan.latitude, longitude: plan.longitude };
   const key = tideKey(point, span);
   const [state, setState] = useState<{ key: string; phase: TideFeed["phase"]; series?: TideSeries; message?: string }>({ key: "", phase: "off" });
@@ -53,6 +53,7 @@ export function useTides(plan: ShootingPlan): TideFeed {
 /** The tide at the shooting instant in a few words, for the preview facts. */
 export function tideFact(feed: TideFeed, instant: string) {
   if (feed.phase !== "ready" || !feed.series) return "";
+  if (!byTheSea(feed.series)) return `离海约 ${Math.round(feed.series.cell.distance)} km`;
   const now = tideNow(feed.series, instant);
   return now ? `潮位 ${tideHeight(now.height)} · ${now.rising ? "涨潮" : "落潮"}` : "";
 }
@@ -111,7 +112,7 @@ export function TideReadout({ plan, feed }: { plan: ShootingPlan; feed: TideFeed
     <TideChart series={series} span={feed.span} instant={plan.instant} zone={zone} />
     <p className="tide-note">{t("高低潮时刻常与验潮站预报差半小时以上，近岸以当地潮汐表为准")}</p>
     {!covered && now && <p className="tide-note">{t("时段内部分时间没有潮位预报")}</p>}
-    <p className="tide-note">{t("潮位格点距机位约 ")}{t(series.cell.distance < 1 ? "1" : Math.round(series.cell.distance))} km{t(series.cell.distance > TIDE_FAR_KM ? "，与机位岸边可能差异较大" : "")}
+    <p className="tide-note">{t("潮位格点距机位约 ")}{t(series.cell.distance < 1 ? "1" : Math.round(series.cell.distance))} km{t(!byTheSea(series) ? "，与机位岸边可能差异较大" : "")}
       <Detail>{t("格点 ")}{t(series.cell.latitude.toFixed(3))}°, {t(series.cell.longitude.toFixed(3))}{t("° · 相对全球平均海平面，不是海图基准面；含天文潮、气压与海面高度变化；约 8 km 网格，海湾与河口可能不准，不可用于航行 · Copernicus Marine SMOC（经 Open-Meteo）")}</Detail>
     </p>
   </div>;

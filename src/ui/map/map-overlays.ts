@@ -9,7 +9,7 @@ import { lineLabels } from "../../domain/sun-moon/body-lines";
 import type { BodyLine } from "../../domain/sun-moon/body-lines";
 import { unwrap } from "../../domain/sun-moon/eclipses";
 import type { CentralPath } from "../../domain/sun-moon/eclipses";
-import { destination, isMapPosition, nearbyLongitude, viewGeometry, viewRadiusMeters } from "../../domain/core/map";
+import { destination, isMapPosition, nearbyLongitude, viewGeometry, viewRadiusMeters, VIEW_REACH_PX } from "../../domain/core/map";
 
 export const viewSourceId = "tamatamatori-view";
 const linesSourceId = "tamatamatori-body-lines";
@@ -36,14 +36,19 @@ function eclipseGeometry(eclipse: EclipseMap): GeoJSON.FeatureCollection {
   return { type: "FeatureCollection", features };
 }
 export const bodyNames = { sun: "太阳", moon: "月亮", core: "银心" } as const;
-export const bodyColors = { sun: "#e0892c", moon: "#5f7fc4", core: "#8b5fc4" } as const;
+export const bodyColors = { sun: "#ffb454", moon: "#a9c0ff", core: "#c79bff" } as const;
 /** Alignment lines by the kind of body: the Sun and the Moon as their azimuth lines; fixed bodies by kind. */
 const alignmentColor = (kind: string) =>
-  kind === "sun" || kind === "moon" || kind === "core" ? bodyColors[kind] : kind === "deepSky" ? "#a0568a" : "#3f7f8f";
+  kind === "sun" || kind === "moon" || kind === "core" ? bodyColors[kind] : kind === "deepSky" ? "#f0a0d0" : "#8fd0e8";
 
+/** Shorter on a small map, so that the lines and the names at their ends stay on it. */
+export function viewReach(map: MapLibreMap) {
+  const { clientWidth, clientHeight } = map.getContainer();
+  return Math.min(VIEW_REACH_PX, Math.max(64, 0.27 * Math.min(clientWidth || Infinity, clientHeight || Infinity)));
+}
+const radiusOn = (map: MapLibreMap, plan: ShootingPlan) => viewRadiusMeters(plan, map.getZoom(), viewReach(map));
 /** Body azimuth lines from the camera, as long as the view cone at this zoom. */
-function lineGeometry(plan: ShootingPlan, lines: BodyLine[], zoom: number): GeoJSON.FeatureCollection {
-  const radius = viewRadiusMeters(plan, zoom);
+function lineGeometry(plan: ShootingPlan, lines: BodyLine[], radius: number): GeoJSON.FeatureCollection {
   if (radius < 1 || !isMapPosition(plan)) return { type: "FeatureCollection", features: [] };
   return {
     type: "FeatureCollection",
@@ -63,10 +68,9 @@ function outward(angle: number) {
   return anchors[Math.round((((angle % 360) + 360) % 360) / 45) % 8];
 }
 /** Names at the ends of the body lines (rises and sets with their times) and of the shooting direction. */
-function labelGeometry(plan: ShootingPlan, lines: BodyLine[], zoom: number, bearing: number): GeoJSON.FeatureCollection {
-  const radius = viewRadiusMeters(plan, zoom);
+function labelGeometry(plan: ShootingPlan, lines: BodyLine[], radius: number, bearing: number): GeoJSON.FeatureCollection {
   if (radius < 1 || !isMapPosition(plan)) return { type: "FeatureCollection", features: [] };
-  const point = (azimuth: number, distance: number, properties: { text: string; color: string; offset: number }): GeoJSON.Feature => {
+  const point = (azimuth: number, distance: number, properties: { text: string; color: string; offset: number; rank: number }): GeoJSON.Feature => {
     const end = destination(plan, azimuth, distance);
     return {
       type: "Feature",
@@ -78,9 +82,9 @@ function labelGeometry(plan: ShootingPlan, lines: BodyLine[], zoom: number, bear
     type: "FeatureCollection",
     features: [
       ...lineLabels(lines, plan.timeZone).map((label) =>
-        point(label.azimuth, radius * (label.ring === "now" ? 1.4 : 1.15), { text: generated(label.text), color: label.body ? bodyColors[label.body] : "#2f3b30", offset: 0.4 })),
+        point(label.azimuth, radius * (label.ring === "now" ? 1.4 : 1.15), { text: generated(label.text), color: label.body ? bodyColors[label.body] : "#ccd7f0", offset: 0.4, rank: label.ring === "now" ? 1 : 2 })),
       // Clear of the direction handle at the end of that line.
-      point(plan.azimuth, radius, { text: t("拍摄方向"), color: "#326d51", offset: 1.4 }),
+      point(plan.azimuth, radius, { text: t("拍摄方向"), color: "#7fe3c0", offset: 1.4, rank: 0 }),
     ],
   };
 }
@@ -110,7 +114,7 @@ export const drawnOverlays = (): DrawnOverlays => ({ lines: "", labels: "", kind
 export function addOverlays(map: MapLibreMap, data: OverlayData, drawn: DrawnOverlays) {
   map.addSource(viewSourceId, {
     type: "geojson",
-    data: viewGeometry(data.plan, map.getZoom()),
+    data: viewGeometry(data.plan, map.getZoom(), viewReach(map)),
   });
   map.addLayer({
     id: "tamatamatori-field",
@@ -118,9 +122,9 @@ export function addOverlays(map: MapLibreMap, data: OverlayData, drawn: DrawnOve
     source: viewSourceId,
     filter: ["==", ["get", "kind"], "field"],
     paint: {
-      "fill-color": "#34715a",
-      "fill-opacity": 0.2,
-      "fill-outline-color": "#34715a",
+      "fill-color": "#7fe3c0",
+      "fill-opacity": 0.16,
+      "fill-outline-color": "#7fe3c0",
     },
   });
   // Aurora nowcast, oval edge and view line; the tide cell.
@@ -129,22 +133,22 @@ export function addOverlays(map: MapLibreMap, data: OverlayData, drawn: DrawnOve
   map.addLayer({
     id: "tamatamatori-aurora-cells", type: "fill", source: environmentSourceId,
     filter: ["==", ["get", "kind"], "aurora-cell"],
-    paint: { "fill-color": "#2f9e62", "fill-opacity": ["match", ["get", "band"], 3, 0.5, 2, 0.32, 0.16] },
+    paint: { "fill-color": "#3fd08a", "fill-opacity": ["match", ["get", "band"], 3, 0.5, 2, 0.32, 0.16] },
   });
   map.addLayer({
     id: "tamatamatori-aurora-edge", type: "line", source: environmentSourceId,
     filter: ["==", ["get", "kind"], "aurora-edge"],
-    paint: { "line-color": "#1f8a52", "line-width": 1.8, "line-opacity": 0.85 },
+    paint: { "line-color": "#3fd08a", "line-width": 1.8, "line-opacity": 0.85 },
   });
   map.addLayer({
     id: "tamatamatori-aurora-view", type: "line", source: environmentSourceId,
     filter: ["==", ["get", "kind"], "aurora-view"],
-    paint: { "line-color": "#1f8a52", "line-width": 1.4, "line-opacity": 0.75, "line-dasharray": [4, 3] },
+    paint: { "line-color": "#3fd08a", "line-width": 1.4, "line-opacity": 0.75, "line-dasharray": [4, 3] },
   });
   map.addLayer({
     id: "tamatamatori-tide-cell", type: "circle", source: environmentSourceId,
     filter: ["==", ["get", "kind"], "tide-cell"],
-    paint: { "circle-radius": 6, "circle-color": "#2f6fae", "circle-opacity": 0.85, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 },
+    paint: { "circle-radius": 6, "circle-color": "#7db4ea", "circle-opacity": 0.85, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 },
   });
   // Eclipse band under everything else drawn for the shot.
   map.addSource(eclipseSourceId, { type: "geojson", data: eclipseGeometry(data.eclipse) });
@@ -152,25 +156,25 @@ export function addOverlays(map: MapLibreMap, data: OverlayData, drawn: DrawnOve
   map.addLayer({
     id: "tamatamatori-eclipse-band", type: "fill", source: eclipseSourceId,
     filter: ["==", ["get", "kind"], "band"],
-    paint: { "fill-color": "#4a3566", "fill-opacity": 0.16 },
+    paint: { "fill-color": "#9a7bd0", "fill-opacity": 0.2 },
   });
   map.addLayer({
     id: "tamatamatori-eclipse-edge", type: "line", source: eclipseSourceId,
     filter: ["==", ["get", "kind"], "band"],
-    paint: { "line-color": "#5b3f80", "line-width": 1.2, "line-opacity": 0.8 },
+    paint: { "line-color": "#c3a8f0", "line-width": 1.2, "line-opacity": 0.8 },
   });
   map.addLayer({
     id: "tamatamatori-eclipse-centre", type: "line", source: eclipseSourceId,
     filter: ["==", ["get", "kind"], "centre"],
-    paint: { "line-color": "#5b3f80", "line-width": 1, "line-opacity": 0.7, "line-dasharray": [3, 3] },
+    paint: { "line-color": "#c3a8f0", "line-width": 1, "line-opacity": 0.7, "line-dasharray": [3, 3] },
   });
   map.addLayer({
     id: "tamatamatori-eclipse-umbra", type: "fill", source: eclipseSourceId,
     filter: ["==", ["get", "kind"], "umbra"],
-    paint: { "fill-color": "#26173a", "fill-opacity": 0.45, "fill-outline-color": "#26173a" },
+    paint: { "fill-color": "#05030a", "fill-opacity": 0.6, "fill-outline-color": "#c3a8f0" },
   });
   // Body azimuth lines under the view cone's direction line.
-  map.addSource(linesSourceId, { type: "geojson", data: lineGeometry(data.plan, data.lines, map.getZoom()) });
+  map.addSource(linesSourceId, { type: "geojson", data: lineGeometry(data.plan, data.lines, radiusOn(map, data.plan)) });
   const lineColor = ["match", ["get", "body"], "sun", bodyColors.sun, "moon", bodyColors.moon, bodyColors.core] as unknown as string;
   map.addLayer({
     id: "tamatamatori-body-riseset",
@@ -207,19 +211,19 @@ export function addOverlays(map: MapLibreMap, data: OverlayData, drawn: DrawnOve
   map.addLayer({
     id: "tamatamatori-alignment-area", type: "fill", source: alignmentSourceId,
     filter: ["==", ["get", "kind"], "area"],
-    paint: { "fill-color": "#b4372b", "fill-opacity": ["case", ["get", "selected"], 0.3, 0.16], "fill-outline-color": "#b4372b" },
+    paint: { "fill-color": "#ff6b5e", "fill-opacity": ["case", ["get", "selected"], 0.3, 0.16], "fill-outline-color": "#ff6b5e" },
   });
   map.addLayer({
     id: "tamatamatori-alignment-ring", type: "line", source: alignmentSourceId,
     filter: ["==", ["get", "kind"], "ring"],
-    paint: { "line-color": "#2f3b30", "line-width": 1.2, "line-opacity": 0.6, "line-dasharray": [3, 3] },
+    paint: { "line-color": "#ccd7f0", "line-width": 1.2, "line-opacity": 0.6, "line-dasharray": [3, 3] },
   });
   map.addLayer({
     id: "tamatamatori-alignment-segment", type: "line", source: alignmentSourceId,
     filter: ["==", ["get", "kind"], "segment"],
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "line-color": ["interpolate", ["linear"], ["get", "order"], 0, "#e7b46a", 1, "#7a2e12"],
+      "line-color": ["interpolate", ["linear"], ["get", "order"], 0, "#ffe6b8", 1, "#ff7a45"],
       "line-width": ["case", ["get", "selected"], 6, 3.5],
       "line-opacity": 0.9,
     },
@@ -227,13 +231,13 @@ export function addOverlays(map: MapLibreMap, data: OverlayData, drawn: DrawnOve
   map.addLayer({
     id: "tamatamatori-alignment-segment-dot", type: "circle", source: alignmentSourceId,
     filter: ["==", ["get", "kind"], "segment-dot"],
-    paint: { "circle-radius": ["case", ["get", "selected"], 5, 3.5], "circle-color": ["interpolate", ["linear"], ["get", "order"], 0, "#e7b46a", 1, "#7a2e12"] },
+    paint: { "circle-radius": ["case", ["get", "selected"], 5, 3.5], "circle-color": ["interpolate", ["linear"], ["get", "order"], 0, "#ffe6b8", 1, "#ff7a45"] },
   });
   map.addLayer({
     id: "tamatamatori-alignment-casing", type: "line", source: alignmentSourceId,
     filter: ["==", ["get", "kind"], "line"],
     layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": "#ffffff", "line-width": ["case", ["get", "selected"], 8.5, 6], "line-opacity": 0.8 },
+    paint: { "line-color": "#10172a", "line-width": ["case", ["get", "selected"], 8.5, 6], "line-opacity": 0.8 },
   });
   map.addLayer({
     id: "tamatamatori-alignment-clear", type: "line", source: alignmentSourceId,
@@ -259,12 +263,12 @@ export function addOverlays(map: MapLibreMap, data: OverlayData, drawn: DrawnOve
       "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 11,
       "text-offset": [0, -1.1], "text-allow-overlap": false, "symbol-sort-key": 1,
     },
-    paint: { "text-color": "#2f3b30", "text-halo-color": "#ffffff", "text-halo-width": 1.6 },
+    paint: { "text-color": "#ccd7f0", "text-halo-color": "#10172a", "text-halo-width": 1.6 },
   });
   map.addLayer({
     id: "tamatamatori-alignment-target", type: "circle", source: alignmentSourceId,
     filter: ["==", ["get", "kind"], "target"],
-    paint: { "circle-radius": 7, "circle-color": "#b4372b", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2.5 },
+    paint: { "circle-radius": 7, "circle-color": "#ff6b5e", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2.5 },
   });
   map.addLayer({
     id: "tamatamatori-direction",
@@ -272,21 +276,22 @@ export function addOverlays(map: MapLibreMap, data: OverlayData, drawn: DrawnOve
     source: viewSourceId,
     filter: ["==", ["get", "kind"], "direction"],
     paint: {
-      "line-color": "#326d51",
+      "line-color": "#7fe3c0",
       "line-width": 2,
       "line-dasharray": [3, 2],
     },
   });
   // What each line from the camera is: on top, ahead of the base map's labels.
-  map.addSource(labelSourceId, { type: "geojson", data: labelGeometry(data.plan, data.lines, map.getZoom(), map.getBearing()) });
+  map.addSource(labelSourceId, { type: "geojson", data: labelGeometry(data.plan, data.lines, radiusOn(map, data.plan), map.getBearing()) });
   map.addLayer({
     id: "tamatamatori-line-labels", type: "symbol", source: labelSourceId,
     layout: {
       "text-field": ["get", "text"], "text-font": ["Noto Sans Regular"], "text-size": 12,
       "text-anchor": ["get", "anchor"], "text-radial-offset": ["get", "offset"],
-      "text-allow-overlap": true,
+      // Now comes before rises and sets where they meet; the timeline names those too.
+      "text-allow-overlap": false, "symbol-sort-key": ["get", "rank"],
     },
-    paint: { "text-color": ["get", "color"], "text-halo-color": "#ffffff", "text-halo-width": 1.8 },
+    paint: { "text-color": ["get", "color"], "text-halo-color": "#10172a", "text-halo-width": 1.8 },
   });
 }
 
@@ -295,14 +300,14 @@ export function updateOverlays(map: MapLibreMap, data: OverlayData, drawn: Drawn
   const lineSource = map.getSource(linesSourceId) as GeoJSONSource | undefined;
   const nextLinesKey = `${viewKey}/${JSON.stringify(data.lines)}`;
   if (lineSource && nextLinesKey !== drawn.lines) {
-    lineSource.setData(lineGeometry(data.plan, data.lines, map.getZoom()));
+    lineSource.setData(lineGeometry(data.plan, data.lines, radiusOn(map, data.plan)));
     drawn.lines = nextLinesKey;
   }
   // Labels turn with the map so they stay outside the line ends.
   const labelSource = map.getSource(labelSourceId) as GeoJSONSource | undefined;
   const nextLabelsKey = `${nextLinesKey}/${data.plan.timeZone}/${Math.round(map.getBearing() / 15)}/${getLocale()}`;
   if (labelSource && nextLabelsKey !== drawn.labels) {
-    labelSource.setData(labelGeometry(data.plan, data.lines, map.getZoom(), map.getBearing()));
+    labelSource.setData(labelGeometry(data.plan, data.lines, radiusOn(map, data.plan), map.getBearing()));
     drawn.labels = nextLabelsKey;
   }
   const eclipseSource = map.getSource(eclipseSourceId) as GeoJSONSource | undefined;

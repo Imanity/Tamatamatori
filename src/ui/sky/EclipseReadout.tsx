@@ -19,7 +19,7 @@ type SkyMoon = Extract<SkyBody, { id: "moon" }>;
  * not search again.
  */
 export function useEclipses(plan: ShootingPlan) {
-  const span = timelineWindow(plan.instant, plan.timeZone, timelineMode(plan.layers));
+  const span = timelineWindow(plan.instant, plan.timeZone, timelineMode(plan));
   const { sun, moon } = plan.layers;
   return useMemo(() => {
     if (!sun && !moon) return null;

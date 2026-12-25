@@ -3,11 +3,12 @@ import { RAD } from "keshiki-engine/core/math/vec3";
 import type { Aim, CameraSetup } from "keshiki-engine/core/optics/camera";
 import { toSqm } from "keshiki-engine/core/photometry/light-pollution";
 import type { Outlook } from "keshiki-engine/core/terrain/skyline";
-import type { LayerId, Place, SceneState } from "keshiki-engine/state/scene";
+import type { LayerId, NamedId, Place, SceneState } from "keshiki-engine/state/scene";
 import { fieldOfView, sensorSize } from "../../domain/core/plan.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
 import type { Locale } from "../../domain/i18n/locale.ts";
 
+const cameraBodies = { stock: "stock", "ha-modified": "modified", narrowband: "narrowband" } as const;
 const languages = { "zh-CN": "zh", en: "en", ja: "ja" } as const;
 /** Straight up or down the azimuth is undefined; stop a hair short of it. */
 const STEEPEST = 89.999;
@@ -34,28 +35,38 @@ export const aimOf = (plan: Pick<ShootingPlan, "azimuth" | "pitch">): Aim =>
 
 /** Everything the plan's switches decide; terrain, snow and water are always drawn. */
 export function layersOf(plan: ShootingPlan, has: { weather: boolean; lightPollution: boolean }): Partial<Record<LayerId, boolean>> {
-  const { layers } = plan, buildings = !!layers.buildings, comets = !!layers.comets;
+  const { layers, labels } = plan, buildings = !!layers.buildings, comets = !!layers.comets;
   return {
     sun: layers.sun, moon: layers.moon, stars: layers.stars, milkyWay: layers.milkyWay,
     survey: layers.deepSky, comets, buildings, models: buildings,
     weather: has.weather, lightPollution: has.lightPollution, meteors: !!layers.meteorDensity && !!layers.meteors,
-    // Names go with what they name. Radiants stay with the application, whose shower list is longer.
-    labels: true, compass: false, constellations: layers.constellations, starNames: layers.stars,
-    solarSystem: layers.sun || layers.moon || layers.stars || comets,
-    sunPath: layers.sun && !!layers.sunPath, moonPath: layers.moon && !!layers.moonPath,
-    stations: layers.stations, deepSky: layers.deepSky, radiants: false, galacticCenter: layers.milkyWay, galacticPlane: false,
+    // Radiants stay with the application, whose shower list is longer.
+    labels: true, compass: labels.compass, constellations: layers.stars && layers.constellations, starNames: layers.stars && labels.stars,
+    solarSystem: true, sunPath: layers.sun && !!layers.sunPath, moonPath: layers.moon && !!layers.moonPath,
+    stations: layers.stations, deepSky: layers.deepSky && labels.deepSky, radiants: false,
+    galacticCenter: layers.milkyWay && labels.milkyWay, galacticPlane: false,
     rainbow: !!layers.rainbow, halo: !!layers.halo,
   };
 }
 
+/** Which bodies are named. A space station without a name shows no track either. */
+export const namesOf = ({ labels }: Pick<ShootingPlan, "labels">): Record<NamedId, boolean> =>
+  ({ sun: labels.sun, moon: labels.moon, planets: labels.stars, comets: labels.comets, stations: labels.stations });
+
 /** What follows from the plan alone; the place is set apart, since moving starts every download. */
 export function sceneOf(plan: ShootingPlan, language: Locale, artificialMcd?: number) {
-  const fov = fieldOfView(plan), { azimuth, altitude } = aimOf(plan);
+  const fov = fieldOfView(plan), { azimuth, altitude } = aimOf(plan), camera = plan.viewing === "camera";
   return {
     timeMs: Date.parse(plan.instant),
     pointing: { azimuth, altitude, fov: Math.max(fov.horizontal, fov.vertical) * RAD },
-    cameraBody: plan.cameraResponse === "ha-modified" ? "modified" : "stock",
-    milkyWayGain: plan.milkyWayContrast / 100,
+    names: namesOf(plan),
+    viewing: plan.viewing,
+    cameraBody: cameraBodies[plan.cameraResponse],
+    manualExposure: plan.exposure.manual,
+    // The eye adapts by itself, to brightness and to colour alike.
+    exposureEv: camera ? plan.exposure.compensation : 0,
+    cameraSettings: { shutterS: plan.exposure.shutter, aperture: plan.exposure.aperture, iso: plan.exposure.iso },
+    whiteBalanceK: camera ? plan.whiteBalance : null,
     language: languages[language],
     timeZone: plan.timeZone,
     hiddenHours: true,

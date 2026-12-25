@@ -1,5 +1,6 @@
 import { parseShot, planFromShot, shotFromPlan } from "./shot.ts";
 import type { Shot } from "./shot.ts";
+import { initialPlan } from "../core/plan.ts";
 import type { ShootingPlan } from "../core/plan.ts";
 
 /**
@@ -92,6 +93,12 @@ export function writeLibrary(storage: Storage | null, library: ShotLibrary) {
   }
 }
 
+/** A session from before layers were on and names off by default (2026-12-26) keeps its place, time and lens. */
+const withNewDefaults = (plan: ShootingPlan): ShootingPlan => {
+  const { layers, labels, lightPollution, weather, viewing } = initialPlan;
+  return { ...plan, layers, labels, lightPollution, weather, viewing };
+};
+
 /** Last working state, restored after a reload. Failures are silent: it is a convenience. */
 export function readSession(storage: Storage | null): { plan: ShootingPlan; activeId: string | null } | null {
   try {
@@ -101,7 +108,8 @@ export function readSession(storage: Storage | null): { plan: ShootingPlan; acti
     if (!isObject(data) || data.version !== 1) return null;
     const parsed = parseShot(data.shot);
     if (!parsed.ok) return null;
-    return { plan: planFromShot(parsed.shot), activeId: typeof data.activeId === "string" ? data.activeId : null };
+    const plan = planFromShot(parsed.shot), current = isObject(data.shot) && data.shot.labels !== undefined;
+    return { plan: current ? plan : withNewDefaults(plan), activeId: typeof data.activeId === "string" ? data.activeId : null };
   } catch {
     return null;
   }

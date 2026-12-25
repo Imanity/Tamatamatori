@@ -1,19 +1,11 @@
 import { t, message } from "../../domain/i18n/locale";
-// Workspace layout pieces: the map and preview panels, the divider between
-// them, and the narrow-layout switch.
+// Workspace layout pieces: the planning column (map, position and time) and the
+// preview, the divider between them, and the narrow-layout switch.
 import { useEffect, useState } from "react";
 import type { ReactNode, RefObject } from "react";
-import { Icon } from "../common/Icon";
-import type { IconName } from "../common/Icon";
 
 type PanelId = "map" | "preview";
-const panelInfo: Record<
-  PanelId,
-  { title: string; icon: IconName; tag: string }
-> = {
-  map: { title: "地图", icon: "map", tag: "交互底图" },
-  preview: { title: "拍摄预览", icon: "camera", tag: "地形模拟" },
-};
+const panelNames: Record<PanelId, string> = { map: "地图与时间", preview: "拍摄预览" };
 // Must match the narrow-layout media queries (max-width: 1099px) in src/styles/.
 const narrowQuery = "(max-width: 1099px)";
 // Must match the phone portrait media query in src/styles/compact.css.
@@ -115,37 +107,6 @@ export function Divider({
     </div>
   );
 }
-export function Panel({
-  id,
-  children,
-  onSwap,
-}: {
-  id: PanelId;
-  children: ReactNode;
-  onSwap: () => void;
-}) {
-  const info = panelInfo[id];
-  return (
-    <section className={`panel panel-${id}`} aria-label={t(info.title)}>
-      <header className="panel-header">
-        <div className="panel-title">
-          <Icon name={t(info.icon)} size={17} />
-          <h2>{t(info.title)}</h2>
-          <span className="panel-tag">{t(info.tag)}</span>
-        </div>
-        <div className="panel-controls">
-          <button
-            type="button"
-            className="icon-button panel-swap"
-            aria-label={t("对调地图与预览位置")}
-            title={t("对调地图与预览位置")}
-            onClick={onSwap}
-          >
-            <Icon name="swap" size={16} />
-          </button>
-        </div>
-      </header>
-      <div className="panel-body">{children}</div>
-    </section>
-  );
+export function Panel({ id, children }: { id: PanelId; children: ReactNode }) {
+  return <section className={`panel panel-${id}`} aria-label={t(panelNames[id])}>{children}</section>;
 }

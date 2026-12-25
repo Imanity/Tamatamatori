@@ -1,58 +1,9 @@
-/* Breakpoints for the workspace layout. The narrow layout (max-width: 1099px) must match useNarrowLayout in src/ui/workspace/Layout.tsx. */
+/* Breakpoints of the workspace. Narrow (max-width: 1099px) must match useNarrowLayout,
+   and phones held upright usePhonePortrait, in src/ui/workspace/Layout.tsx. */
 
-@media (min-width: 1600px) {
-  .workgrid {
-    padding-left: 34px;
-    padding-right: 34px;
-  }
-  .panel-header {
-    height: 53px;
-    padding: 0 16px;
-  }
-  .panel-title h2 {
-    font-size: 12px;
-  }
-  .preview-content {
-    padding: 0 20px 14px;
-  }
-  .preview-meta {
-    height: 42px;
-  }
-  .preview-readout {
-    margin-top: 13px;
-  }
-  .preview-note {
-    margin-top: 10px;
-  }
-}
-@media (max-width: 1199px) and (min-width: 1100px) {
-  .workgrid {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-  .panel-header {
-    padding: 0 9px;
-  }
-  .panel-title {
-    gap: 5px;
-  }
-  .panel-tag {
-    font-size: 7px;
-  }
-}
+/* One column: preview (with time) on top, tabs, then the chosen section. */
 @media (max-width: 1099px) {
-  .app-shell {
-    min-height: 520px;
-  }
-  .topbar {
-    height: 56px;
-    padding: 0 16px;
-    gap: 16px;
-  }
-  .brand {
-    font-size: 19px;
-  }
-  /* One column: preview (with time) on top, tabs, then the chosen section. */
+  .app-shell { min-height: 520px; }
   .app-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -61,125 +12,64 @@
     gap: 8px;
     padding: 8px 10px 10px;
   }
-  .workgrid {
-    display: contents;
-  }
-  .divider,
-  .panel-header,
-  .info-reopen,
-  .info-close-desktop {
-    display: none;
-  }
-  .panel-preview {
-    grid-area: preview;
-  }
-  .panel-map,
-  .info-sidebar,
-  .mobile-camera {
-    grid-area: content;
-    min-height: 0;
-  }
+  .workgrid { display: contents; }
+  .divider, .info-reopen, .info-close-desktop { display: none; }
+  .panel-preview { grid-area: preview; }
+  .panel-map, .info-sidebar, .mobile-camera { grid-area: content; min-height: 0; }
   .app-layout:not([data-mobile-tab="map"]) .panel-map,
   .app-layout:not([data-mobile-tab="camera"]) .mobile-camera,
-  .app-layout:not([data-mobile-tab="layers"]):not([data-mobile-tab="solve"]) .info-sidebar {
-    display: none;
-  }
-  .app-layout[data-mobile-tab="layers"] .info-sidebar.is-collapsed {
-    display: flex;
-  }
-  .info-sidebar,
-  .mobile-camera {
-    width: auto;
-    border: 1px solid #dfe4d7;
-    border-radius: 8px;
-    background: #fdfdf9;
-    overflow-y: auto;
-  }
-  .mobile-camera {
-    display: block;
-    padding: 6px 14px 14px;
-  }
-  .mobile-camera .camera-bar {
-    border-top: 0;
-    margin-top: 0;
-  }
-  .mobile-tabs {
-    grid-area: tabs;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    background: #e9ede2;
-    border-radius: 6px;
-    padding: 3px;
-  }
-  /* Finger-sized tabs: at least 44 px, darker words (docs/plan/workspace-redesign.md, 2026-11-15). */
-  .mobile-tabs button {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: 0;
-    min-height: 44px;
-    border: 0;
-    padding: 6px 4px;
-    background: transparent;
-    font-size: 13px;
-    color: #5d6e55;
-    border-radius: 6px;
-    white-space: nowrap;
-    touch-action: manipulation;
-  }
-  .mobile-tabs button svg {
-    width: 18px;
-    height: 18px;
-  }
-  .mobile-tabs button[aria-selected="true"] {
-    background: #fbfcf6;
-    color: #2f4d33;
-    font-weight: 600;
-    box-shadow: 0 1px 3px #637b4b24;
-  }
-  .preview-content {
-    height: auto;
-    padding: 0 10px 10px;
-  }
+  .app-layout:not([data-mobile-tab="layers"], [data-mobile-tab="solve"]) .info-sidebar { display: none; }
+  .app-layout:is([data-mobile-tab="layers"], [data-mobile-tab="solve"]) .info-sidebar.is-collapsed { display: flex; }
+  .panel-map { overflow-y: auto; }
+  .map-stack > .real-map { min-height: 80px; }
+  .info-sidebar, .mobile-camera { width: auto; overflow-y: auto; border: 1px solid var(--edge); border-radius: var(--radius); }
+  .mobile-camera { display: block; background: var(--panel); }
+  .mobile-camera .camera-bar { border: 0; background: none; }
+  .camera-body { margin-left: 0; }
+  .mobile-tabs { grid-area: tabs; display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 10px; background: var(--fill); }
+  /* Finger-sized tabs: at least 44 px (docs/plan/workspace-redesign.md, 2026-11-15). */
+  .mobile-tabs button { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 6px 4px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-dim); font-size: 13px; white-space: nowrap; touch-action: manipulation; }
+  .mobile-tabs button svg { width: 18px; height: 18px; }
+  .mobile-tabs button[aria-selected="true"] { background: var(--fill-active); color: var(--ink); font-weight: 600; }
+  .preview-content { height: auto; gap: 8px; }
   /* The frame takes the full width, capped so the tab section keeps room. */
-  .viewfinder-wrap {
-    flex: none;
-    height: min(calc((100vw - 42px) / var(--frame-ratio)), 34dvh);
-  }
-  .time-actions {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .time-actions > * {
-    flex: none;
-  }
+  .viewfinder-wrap { flex: none; height: min(calc((100vw - 22px) / var(--frame-ratio)), 34dvh); }
+  .timeline { padding: 0; }
+  .timeline .timezone-picker { width: min(300px, 100%); }
+  .clock-row { margin: 0; }
 }
 /* Landscape phones and tablets: preview on the left, tabs on the right. */
 @media (max-width: 1099px) and (orientation: landscape) {
+  .app-shell { min-height: 300px; }
   .app-layout {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "preview tabs" "preview content";
   }
-  .panel-preview .panel-body,
-  .preview-content {
-    height: 100%;
-  }
-  .viewfinder-wrap {
-    flex: 1;
-    min-height: 120px;
-    height: auto;
-  }
+  .preview-content { height: 100%; }
+  .viewfinder-wrap { flex: 1; min-height: 120px; height: auto; }
+}
+@media (max-width: 1099px) and (orientation: landscape) and (max-height: 520px) {
+  .topbar { height: 44px; }
+  .app-layout { padding-block: 6px; gap: 6px; }
+  /* The date, the zone and the clock share one line and the steps give way, for the picture's sake. */
+  .timeline { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+  .time-row { grid-column: 1; }
+  .clock-row { grid-area: 1 / 2; gap: 4px; }
+  .clock-row input.clock { min-height: 30px; margin: 0; font-size: 19px; }
+  .timeline > :is(.time-slider-field, .time-status) { grid-column: 1 / -1; }
+  .timeline .timezone-picker { right: auto; left: 0; width: 280px; }
+  .time-track { height: 34px; }
+  .sun-events { height: 19px; }
+  .weekday, .light-now, .time-markers, .event-steps, .time-steps, .time-missing, .sun-event:is([data-event="dusk"], [data-event="dawn"]) { display: none; }
+  .time-status { height: auto; margin: 0; }
+  .map-stack > .real-map { min-height: 200px; }
 }
 /*
- * Portrait phones: the tabs sit at the bottom of the screen, where a thumb
- * reaches, and stay there while the page scrolls. The chosen section keeps a
- * usable height (the map about half the screen); when it and the frame do not
- * both fit, the page scrolls instead of squeezing the section.
+ * Portrait: the tabs sit at the bottom of the screen, where a thumb reaches,
+ * and stay there while the page scrolls. The chosen section keeps a usable
+ * height; when it and the frame do not both fit, the page scrolls instead of
+ * squeezing the section.
  */
 @media (max-width: 1099px) and (orientation: portrait) {
   .app-layout {
@@ -190,80 +80,41 @@
     overscroll-behavior-y: contain;
     padding-bottom: 0;
   }
-  .app-layout[data-mobile-tab="map"] {
-    --section-min: max(300px, 52dvh);
-  }
-  .app-layout[data-mobile-tab="layers"],
-  .app-layout[data-mobile-tab="solve"] {
-    --section-min: max(320px, 60dvh);
-  }
-  .panel-map,
-  .info-sidebar,
-  .mobile-camera {
-    scroll-margin-bottom: 56px;
-  }
-  .mobile-tabs {
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
-    margin: 0 -10px;
-    padding: 2px 8px calc(2px + env(safe-area-inset-bottom, 0px));
-    border-radius: 0;
-    border-top: 1px solid #dfe4d7;
-    background: #f6f8f1;
-    box-shadow: 0 -2px 8px #4b5d3c12;
-  }
+  .app-layout[data-mobile-tab="map"] { --section-min: max(300px, 52dvh); }
+  .app-layout:is([data-mobile-tab="layers"], [data-mobile-tab="solve"]) { --section-min: max(320px, 60dvh); }
+  .panel-map, .info-sidebar, .mobile-camera { scroll-margin-bottom: 56px; }
+  .mobile-tabs { position: sticky; bottom: 0; z-index: 20; margin: 0 -10px; padding: 2px 8px calc(2px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--edge); border-radius: 0; background: var(--panel); }
   /* A low bar (about 48 px) that still gives 44 px targets. */
-  .mobile-tabs button {
-    flex-direction: column;
-    gap: 1px;
-    min-height: 44px;
-    padding: 3px 4px;
-    font-size: 11px;
-    line-height: 1.2;
-  }
-  .mobile-tabs button svg {
-    width: 18px;
-    height: 18px;
-  }
+  .mobile-tabs button { flex-direction: column; gap: 1px; padding: 3px 4px; font-size: 11px; line-height: 1.2; }
+}
+@media (max-width: 1099px) and (orientation: portrait) and (max-height: 700px) {
+  .viewfinder-wrap { height: min(calc((100vw - 22px) / var(--frame-ratio)), 26dvh); }
 }
 @media (max-width: 599px) {
-  .topbar {
-    height: 52px;
-    padding: 0 12px;
-  }
-  .brand {
-    font-size: 19px;
-    gap: 9px;
-  }
-  .brand-mark {
-    height: 34px;
-    width: 34px;
-    border-radius: 9px;
-  }
-  .topbar-end {
-    gap: 8px;
-  }
-  .about-button {
-    padding: 7px 9px;
-  }
-  .about-header {
-    padding: 16px;
-  }
-  .about-body {
-    padding: 16px;
-  }
-  .viewfinder-wrap {
-    align-items: center;
-  }
-  .layer-row {
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
+  .topbar { gap: 8px; padding-inline: 8px; }
+  .topbar-end { gap: 5px; }
+  .brand > span:last-child, .topbar[data-local-mode="true"] .brand { display: none; }
+  .language-control select { width: 80px; max-width: 80px; padding-inline: 6px 0; }
+  .topbar :is(.solve-button, .about-button) { gap: 4px; padding-inline: 8px; }
+  .topbar .shot-menu { flex: 0 1 102px; min-width: 34px; max-width: 102px; }
+  .topbar .shot-button { width: 100%; max-width: 100%; }
+  .topbar[data-local-mode="true"] .about-button { gap: 0; font-size: 0; }
+  .about-header, .about-body { padding: 16px; }
+  .aim-fact, .height-ticks { display: none; }
+  .date-stepper input[type="date"] { width: 104px; }
+  .timezone-trigger small:not(.timezone-local) { display: none; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-  }
+/*
+ * Phones held upright: the preview and timeline are a tab of their own
+ * ("预览"), so each tab fills the space above the bar and the page does not
+ * scroll; the frame takes the height the timeline leaves
+ * (docs/plan/workspace-redesign.md, 手机端预览标签).
+ */
+@media (max-width: 599px) and (orientation: portrait) {
+  .app-layout { grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "content" "tabs"; overflow-y: hidden; }
+  .panel-preview { grid-area: content; min-height: 0; }
+  .app-layout:not([data-mobile-tab="preview"]) .panel-preview { display: none; }
+  .preview-content { height: 100%; }
+  /* As tall as the frame at full width, shrinking to fit; the timeline follows. */
+  .viewfinder-wrap { flex: 0 1 auto; min-height: 120px; height: calc((100vw - 22px) / var(--frame-ratio)); }
 }

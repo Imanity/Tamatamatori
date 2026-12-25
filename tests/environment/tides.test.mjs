@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  NoSeaError, distanceKm, parseTides, tideAt, tideCovers, tideDates, tideExtremes, tideHeight, tideNow, tideProbes,
+  NoSeaError, byTheSea, distanceKm, parseTides, tideAt, tideCovers, tideDates, tideExtremes, tideHeight, tideNow, tideProbes,
 } from "../../src/domain/environment/tides.ts";
 
 const HOUR = 3_600_000;
@@ -25,6 +25,11 @@ test("潮位探测点：机位与约 12 km、30 km 两圈共 13 点；日期按�
   for (const probe of probes.slice(7)) within(distanceKm(camera, probe), 30, 0.05);
   assert.deepEqual(tideDates({ start: "2026-11-11T15:00:00Z", end: "2026-11-12T15:00:00Z" }), { start: "2026-11-11", end: "2026-11-12" });
   assert.deepEqual(tideDates({ start: "2026-11-11T01:00:00Z", end: "2026-11-11T22:00:00Z" }), { start: "2026-11-10", end: "2026-11-12" });
+});
+
+test("海边：格点在 20 km 以内才把潮汐标到时间轴与地图上，更远只写距离", () => {
+  const at = (distance) => byTheSea({ cell: { latitude: 35, longitude: 139, distance } });
+  assert.deepEqual([0, 19.9, 20, 20.1, 45].map(at), [true, true, true, false, false]);
 });
 
 test("潮位格点：取有数据且离机位最近的格点；全为空时报附近无海洋格点；格式错误报错", () => {

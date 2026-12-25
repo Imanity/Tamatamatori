@@ -1,0 +1,108 @@
+/* The workspace: the planning column (map, position, time), the preview with the camera below it, and the divider. */
+.app-layout { display: flex; flex: 1; min-height: 0; }
+.workgrid {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(300px, var(--first-track)) 12px minmax(300px, var(--second-track));
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+}
+/* Swapping only reorders the grid items, so the map and preview never remount. */
+.workgrid[data-order="preview-first"] .panel-preview { order: 0; }
+.workgrid[data-order="preview-first"] .divider { order: 1; }
+.workgrid[data-order="preview-first"] .panel-map { order: 2; }
+.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.panel-map { overflow: hidden; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); }
+.mobile-tabs, .mobile-camera { display: none; }
+.divider { z-index: 2; display: flex; align-items: center; justify-content: center; border-radius: 4px; cursor: col-resize; touch-action: none; }
+.divider span { width: 3px; height: 32px; border-radius: 3px; background: var(--edge-strong); transition: background 0.15s; }
+.divider:hover span, .divider:focus-visible span { background: var(--accent); }
+.is-resizing { user-select: none; }
+.is-resizing .panel { pointer-events: none; }
+
+/* Map, position and time in one column */
+.map-stack { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.map-stack > .real-map { flex: 1; height: auto; min-height: 140px; }
+.position-bar { display: grid; flex-shrink: 0; gap: 9px; padding: 11px 14px 12px; border-top: 1px solid var(--edge); }
+.position-bar > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: end; }
+.position-bar .field { position: relative; }
+.position-bar .field-error { position: absolute; top: 100%; left: 0; z-index: 3; white-space: nowrap; background: var(--panel); }
+/* What belongs to the field sits at the end of its label row. */
+.view-compass { grid-area: 1 / 1; align-self: start; justify-self: end; color: var(--accent); font-size: 11px; line-height: 1.4; }
+.position-view > .field:first-child, .position-height > .field { grid-area: 1 / 1; }
+.ground-elevation { display: flex; gap: 5px; grid-area: 1 / 2; align-self: start; justify-self: end; font-size: 11px; line-height: 1.4; }
+.ground-elevation strong { font-weight: 500; white-space: nowrap; }
+.height-scale { grid-area: 1 / 2; padding: 17px 0 0; }
+.height-scale .height-slider { display: block; height: 14px; }
+.height-ticks { position: relative; display: block; height: 14px; margin: 0 7px; color: var(--ink-faint); font-size: 10px; line-height: 14px; white-space: nowrap; }
+.height-ticks > span { position: absolute; top: 0; transform: translateX(-50%); }
+.height-ticks > span:first-child { transform: translateX(-7px); }
+.height-ticks > span:last-child { transform: translateX(calc(-100% + 7px)); }
+
+/* Preview */
+.panel-preview { container: preview / inline-size; }
+.preview-content { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+/* The rows around the frame keep their height whatever they show, so the frame never changes size with the data. */
+.preview-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; height: 32px; }
+.viewing-switch button { min-width: 62px; font-size: 13px; }
+.preview-facts { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; overflow: hidden; color: var(--ink-dim); font-size: 12px; }
+.preview-facts > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preview-facts > .aim-fact, .preview-facts > .preview-tag { flex: none; }
+.aim-fact { color: var(--ink); }
+.preview-tag { padding: 0 6px; border: 1px solid var(--edge-strong); border-radius: 5px; color: var(--ink-faint); font-size: 11px; }
+.eclipse-fact, .weather-fact { color: var(--warn); }
+.preview-tools { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.viewfinder-wrap { position: relative; display: flex; align-items: center; justify-content: center; flex: 1; min-height: 0; overflow: hidden; container-type: size; }
+.viewfinder {
+  position: relative;
+  flex-shrink: 0;
+  width: min(100cqw, calc(100cqh * var(--frame-ratio)));
+  height: min(100cqh, calc(100cqw / var(--frame-ratio)));
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #05070d;
+  box-shadow: 0 0 0 1px var(--edge), 0 18px 50px rgb(0 0 0 / 45%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.viewfinder.is-dragging { cursor: grabbing; }
+.viewfinder > * { pointer-events: none; }
+.frame-guides { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* Data alerts float over the frame instead of pushing it. */
+.preview-alerts { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 6; display: grid; justify-items: start; gap: 4px; pointer-events: none; }
+.preview-alerts > * { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 5px 10px; border-radius: 8px; background: rgb(10 14 26 / 82%); color: var(--warn); font-size: 12px; pointer-events: auto; }
+
+/* Lens and exposure */
+.camera-bar { display: grid; flex-shrink: 0; gap: 10px; padding: 11px 14px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); }
+.lens-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
+.focal-field { position: relative; flex-direction: row; align-items: center; gap: 8px; }
+.focal-field .field-label { font-size: 12px; }
+.focal-field .number-wrap { width: 92px; }
+.focal-field .field-error, .sensor-field .field-error { position: absolute; top: 100%; left: 0; z-index: 3; white-space: nowrap; background: var(--panel); }
+.focal-scale { position: relative; flex: 1 1 260px; min-width: 150px; }
+.focal-slider { display: block; height: 16px; }
+.focal-presets { position: relative; display: block; height: 16px; margin: 0 8px; }
+.focal-presets button { position: absolute; top: 0; transform: translateX(-50%); padding: 0 4px; border: 0; border-radius: 4px; background: none; color: var(--ink-faint); font-size: 11px; line-height: 16px; }
+.focal-presets button:hover { background: var(--fill-hover); color: var(--ink); }
+.focal-presets button.is-active { color: var(--accent); font-weight: 600; }
+.camera-format { display: flex; flex-wrap: wrap; gap: 6px; }
+.camera-format select { width: auto; font-size: 12px; }
+.custom-sensor { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sensor-field { position: relative; flex-direction: row; align-items: center; }
+.sensor-field .number-wrap { width: 76px; }
+.exposure-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 30px; }
+.viewing-note { color: var(--ink-faint); font-size: 12px; line-height: 1.5; }
+.compensation { display: flex; align-items: center; gap: 8px; flex: 1 1 180px; min-width: 170px; max-width: 320px; color: var(--ink-dim); font-size: 12px; white-space: nowrap; }
+.compensation output { width: 52px; color: var(--ink); text-align: right; }
+.camera-body { margin-left: auto; }
+/* Two rows of controls: the note for the eye takes as much, so the frame stays the same. */
+@container preview (max-width: 800px) {
+  .exposure-row { min-height: 66px; align-content: center; }
+  .camera-body { margin-left: 0; }
+}

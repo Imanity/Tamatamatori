@@ -6,7 +6,8 @@ import {
   fixedRiseSet,
   instantAtWindowMinute,
   neighbourEvent,
-  sunElevationAcross,
+  elevationAcross,
+  withOpeningSpan,
   timelineEvents,
   timelineMode,
   timelineWindow,
@@ -27,10 +28,11 @@ const noLayers = { sun: false, moon: false, stars: false, milkyWay: false, const
 const plan = (latitude, longitude, layers) => ({ latitude, longitude, refraction: "standard", cameraHeight: 1.6, layers: { ...noLayers, ...layers } });
 const rad = Math.PI / 180;
 
-test("时间轴范围：白天为当地日期 0—24 时，夜空类图层开启时为中午到次日中午，凌晨属前一晚", () => {
-  assert.equal(timelineMode(noLayers), "day");
-  for (const key of ["stars", "milkyWay", "deepSky", "meteors", "comets"]) assert.equal(timelineMode({ ...noLayers, [key]: true }), "night", key);
-  assert.equal(timelineMode({ ...noLayers, sun: true, moon: true, stations: true }), "day");
+test("时间轴范围：全天为当地日期 0—24 时，整夜为中午到次日中午，凌晨属前一晚；打开时按天色选定，与图层无关", () => {
+  assert.equal(timelineMode(initialPlan), "day"); assert.equal(timelineMode({ timeSpan: "night" }), "night");
+  const opened = (instant, layers = initialPlan.layers) => withOpeningSpan({ ...initialPlan, instant, layers }).timeSpan;
+  assert.equal(opened("2026-11-04T03:00:00Z"), "day", "noon in Tokyo"); assert.equal(opened("2026-11-04T08:00:00Z"), "day", "just after sunset");
+  assert.equal(opened("2026-11-04T09:00:00Z"), "night", "the first stars"); assert.equal(opened("2026-11-04T13:00:00Z", { ...noLayers, sun: true }), "night");
   const day = timelineWindow("2026-11-04T08:00:00Z", "Asia/Tokyo", "day");
   assert.deepEqual(day, { mode: "day", date: "2026-11-04", startHour: 0, start: "2026-11-03T15:00:00Z", end: "2026-11-04T15:00:00Z" });
   const evening = timelineWindow("2026-11-04T08:00:00Z", "Asia/Tokyo", "night");
@@ -54,9 +56,11 @@ test("夜间时间轴跨夏令时按墙上钟点计分钟，跳过的钟点拒�
   assert.throws(() => instantAtWindowMinute(night, 14 * 60 + 30, "America/New_York"), "02:30 does not exist");
   assert.equal(instantAtWindowMinute(night, 15 * 60, "America/New_York"), "2026-03-08T07:00:00Z");
   assert.equal(windowMinute("2026-03-08T07:00:00Z", night, "America/New_York"), 15 * 60);
-  const band = sunElevationAcross({ latitude: 40.71, longitude: -74 }, night, "America/New_York");
+  const band = elevationAcross("sun", { latitude: 40.71, longitude: -74 }, night, "America/New_York");
   assert.equal(band.length, 145);
   assert.ok(band[0].elevation > 0 && band[72].elevation < -18, "noon to midnight");
+  const moon = elevationAcross("moon", { latitude: 40.71, longitude: -74 }, night, "America/New_York", 20);
+  assert.equal(moon.length, 73); assert.ok(moon.every(({ elevation }) => Math.abs(elevation) <= 90));
 });
 
 test("日月与暗夜事件在白天轴上与原当地日期计算一致，只出现已开启图层的事件", () => {
@@ -147,6 +151,9 @@ test("流星雨取时段中点 ZHR 最高的活动流星雨辐射点；拱极或
   const result = timelineEvents(plan(1.35, 103.82, { meteors: true }), perseids, showers);
   const radiant = result.events.filter((event) => event.kind.startsWith("radiant"));
   assert.deepEqual(radiant.map((event) => event.kind).sort(), ["radiant-rise", "radiant-set"]);
+  // Over a calendar day, what only matters in the dark stays off the axis.
+  const calendarDay = timelineWindow("2026-08-12T12:00:00Z", "Asia/Singapore", "day");
+  assert.deepEqual(timelineEvents(plan(1.35, 103.82, { meteors: true, milkyWay: true, comets: true }), calendarDay, showers).events.map((event) => event.kind), ["dawn", "dusk"]);
   assert.ok(radiant.every((event) => event.detail.startsWith("英仙座")), radiant.map((event) => event.detail).join());
   // From Tokyo the Perseid radiant (Dec ≈ +58°) never sets.
   const tokyo = timelineEvents(plan(35.68, 139.76, { meteors: true }), timelineWindow("2026-08-12T12:00:00Z", "Asia/Tokyo", "night"), showers);
@@ -264,7 +271,7 @@ test("地图方位线：日月与银心此刻方位来自同一星历，出没�
   const { celestialBodies } = await import("../../src/domain/core/ephemeris.ts");
   const { fixedHorizontal, galacticCentre } = await import("../../src/domain/time/timeline.ts");
   const layers = { ...noLayers, sun: true, moon: true, milkyWay: true };
-  const subject = { latitude: 35.4172, longitude: 138.8729, instant: "2026-11-04T08:00:00Z", timeZone: "Asia/Tokyo", refraction: "standard", layers };
+  const subject = { latitude: 35.4172, longitude: 138.8729, instant: "2026-11-04T08:00:00Z", timeZone: "Asia/Tokyo", refraction: "standard", layers, timeSpan: "night" };
   const lines = bodyLines(subject);
   const bodies = celestialBodies(subject);
   const now = (body) => lines.find((line) => line.body === body && line.kind === "now");
@@ -272,7 +279,7 @@ test("地图方位线：日月与银心此刻方位来自同一星历，出没�
   assert.equal(now("sun").above, false, "17:00 JST, the Sun has set");
   assert.equal(now("moon").azimuth, bodies.moon.azimuth);
   assert.ok(Math.abs(now("core").azimuth - fixedHorizontal(subject, galacticCentre.ra, galacticCentre.dec, subject.instant).azimuth) < 1e-9);
-  // A night layer is on: the span is noon to noon, so this sunset and the next sunrise are both drawn.
+  // Over the night the span is noon to noon, so this sunset and the next sunrise are both drawn.
   const window = timelineWindow(subject.instant, "Asia/Tokyo", "night");
   for (const line of lines.filter((line) => line.kind !== "now")) {
     assert.ok(Date.parse(line.instant) >= Date.parse(window.start) && Date.parse(line.instant) < Date.parse(window.end), `${line.body} ${line.kind}`);
@@ -280,6 +287,7 @@ test("地图方位线：日月与银心此刻方位来自同一星历，出没�
   }
   assert.deepEqual([...new Set(lines.filter((line) => line.body === "sun").map((line) => line.kind))].sort(), ["now", "rise", "set"]);
   assert.deepEqual(bodyLines({ ...subject, layers: { ...noLayers } }), []);
+  assert.equal(bodyLines({ ...subject, timeSpan: "day" }).some((line) => line.body === "core"), false, "the core matters in the dark");
   assert.deepEqual([...new Set(bodyLines({ ...subject, layers: { ...noLayers, moon: true } }).map((line) => line.body))], ["moon"]);
 });
 
@@ -307,7 +315,7 @@ test("地图方位线标签：此刻线标天体名（地平线下注明），�
   // The time follows the chosen zone.
   assert.equal(lineLabels([line("sun", "set", 245)], "UTC")[0].text, "日落 07:40");
   // Real lines: each one is named once.
-  const subject = { latitude: 35.4172, longitude: 138.8729, instant: "2026-11-04T08:00:00Z", timeZone: "Asia/Tokyo", refraction: "standard", layers: { ...noLayers, sun: true, moon: true, milkyWay: true } };
+  const subject = { latitude: 35.4172, longitude: 138.8729, instant: "2026-11-04T08:00:00Z", timeZone: "Asia/Tokyo", refraction: "standard", layers: { ...noLayers, sun: true, moon: true, milkyWay: true }, timeSpan: "night" };
   const lines = bodyLines(subject);
   const named = lineLabels(lines, subject.timeZone).flatMap((label) => label.text.split(" · ").filter((part) => part !== "地平线下"));
   assert.equal(named.length, lines.length);

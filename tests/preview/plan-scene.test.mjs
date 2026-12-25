@@ -5,7 +5,8 @@ import { cameraView, fieldOfView as sceneFieldOfView } from "keshiki-engine/core
 import { ndcToDirection } from "keshiki-engine/core/optics/projection";
 import { initialPlan, fieldOfView } from "../../src/domain/core/plan.ts";
 import { projectDirection } from "../../src/domain/core/celestial-projection.ts";
-import { aimOf, cameraOf, layersOf, outlookOf, placeOf, sceneOf } from "../../src/render/preview/plan-scene.ts";
+import { withAllLabels } from "../../src/domain/core/labels.ts";
+import { aimOf, cameraOf, layersOf, namesOf, outlookOf, placeOf, sceneOf } from "../../src/render/preview/plan-scene.ts";
 
 const close = (actual, expected, tolerance = 1e-9, label = "") => assert.ok(Math.abs(actual - expected) <= tolerance, `${label} ${actual} vs ${expected}`);
 const degrees = Math.PI / 180;
@@ -37,26 +38,45 @@ test("取景：画框上的每一点在两边对应同一方向，读数与画�
 });
 
 test("计划中的角度、时刻与天顶亮度换成渲染库的单位", () => {
-  const plan = { ...initialPlan, latitude: -33.86, longitude: 151.2, cameraHeight: 12, refraction: "none", milkyWayContrast: 150, cameraResponse: "ha-modified" };
+  const plan = { ...initialPlan, latitude: -33.86, longitude: 151.2, cameraHeight: 12, refraction: "none", cameraResponse: "ha-modified" };
   assert.deepEqual(placeOf(plan), { name: "", latitude: -33.86 * degrees, longitude: 151.2 * degrees });
   assert.deepEqual(outlookOf(plan), { eyeHeightM: 12, refraction: false });
   assert.equal(outlookOf({ ...plan, refraction: "standard" }).refraction, true);
   const scene = sceneOf(plan, "ja", 0.171);
   assert.equal(scene.timeMs, Date.parse(plan.instant));
-  assert.equal(scene.milkyWayGain, 1.5); assert.equal(scene.cameraBody, "modified");
+  assert.equal(scene.cameraBody, "modified"); assert.equal(sceneOf({ ...plan, cameraResponse: "narrowband" }, "ja").cameraBody, "narrowband");
   assert.equal(scene.language, "ja"); assert.equal(sceneOf(plan, "zh-CN").language, "zh"); assert.equal(scene.timeZone, plan.timeZone);
   // Artificial light as bright as the natural sky of 22 mag/arcsec² doubles it.
   close(scene.skyQuality, 22 - 2.5 * Math.log10(2), 0.01);
   assert.equal(sceneOf(plan, "en").skyQuality, null);
 });
 
+test("曝光与白平衡只交给相机；肉眼自行适应", () => {
+  const exposure = { manual: true, compensation: -1.5, shutter: 1 / 60, aperture: 4, iso: 400 };
+  const plan = { ...initialPlan, exposure, whiteBalance: 3800 };
+  const { viewing, manualExposure, exposureEv, cameraSettings, whiteBalanceK } = sceneOf({ ...plan, viewing: "camera" }, "en");
+  assert.deepEqual({ viewing, manualExposure, exposureEv, cameraSettings, whiteBalanceK },
+    { viewing: "camera", manualExposure: true, exposureEv: -1.5, cameraSettings: { shutterS: 1 / 60, aperture: 4, iso: 400 }, whiteBalanceK: 3800 });
+  const eye = sceneOf({ ...plan, viewing: "eye" }, "en");
+  assert.deepEqual([eye.viewing, eye.exposureEv, eye.whiteBalanceK], ["eye", 0, null]);
+});
+
+test("标注开关：每一类名称各自交给渲染库，画面本身不变", () => {
+  const has = { weather: true, lightPollution: true }, all = { ...initialPlan, ...withAllLabels(initialPlan, true) };
+  const bare = layersOf(initialPlan, has), named = layersOf(all, has);
+  const changed = Object.keys(named).filter((id) => named[id] !== bare[id]).sort();
+  assert.deepEqual(changed, ["compass", "constellations", "deepSky", "galacticCenter", "moonPath", "starNames", "sunPath"]);
+  assert.deepEqual(namesOf(initialPlan), { sun: false, moon: false, planets: false, comets: false, stations: false });
+  assert.deepEqual(namesOf({ labels: { ...initialPlan.labels, stars: true, stations: true } }), { sun: false, moon: false, planets: true, comets: false, stations: true });
+});
+
 test("图层开关：主项关闭时轨迹、名称随之关闭，未接入的数据不画，辐射点只由应用标注", () => {
   const on = Object.fromEntries(["sun", "moon", "stars", "milkyWay", "deepSky", "constellations", "comets", "stations", "buildings", "sunPath", "moonPath", "meteors", "meteorDensity"].map((id) => [id, true]));
-  const layers = (change, has = { weather: true, lightPollution: true }) => layersOf({ ...initialPlan, layers: { ...on, ...change } }, has);
+  const layers = (change, has = { weather: true, lightPollution: true }) => layersOf({ ...initialPlan, ...withAllLabels(initialPlan, true), layers: { ...on, ...change } }, has);
   const all = layers({});
   for (const id of ["sun", "moon", "stars", "starNames", "milkyWay", "galacticCenter", "survey", "deepSky", "constellations", "comets", "stations", "buildings", "models", "sunPath", "moonPath", "meteors", "solarSystem", "weather", "lightPollution"])
     assert.equal(all[id], true, id);
-  for (const id of ["compass", "radiants", "galacticPlane"]) assert.equal(all[id], false, id);
+  for (const id of ["radiants", "galacticPlane"]) assert.equal(all[id], false, id);
   // Where a rainbow or halo would be follows its own switch, whatever the Sun, the Moon and the weather do.
   assert.deepEqual([all.rainbow, all.halo], [false, false]);
   const arcs = layers({ sun: false, moon: false, rainbow: true, halo: true }, { weather: false, lightPollution: false });
@@ -67,8 +87,7 @@ test("图层开关：主项关闭时轨迹、名称随之关闭，未接入的�
   assert.equal(layers({ deepSky: false }).survey, false);
   assert.equal(layers({ buildings: false }).models, false);
   assert.equal(layers({ meteorDensity: false }).meteors, false);
-  assert.equal(layers({ sun: false, moon: false, stars: false }).solarSystem, true, "comets keep their names");
-  assert.equal(layers({ sun: false, moon: false, stars: false, comets: false }).solarSystem, false);
+  assert.equal(all.solarSystem, true, "which of its bodies are named is said apart");
   const none = layers({}, { weather: false, lightPollution: false });
   assert.equal(none.weather, false); assert.equal(none.lightPollution, false);
   assert.ok(Object.values(layersOf({ ...initialPlan, layers: {} }, { weather: false, lightPollution: false })).every((value) => value === false || value === true || value === undefined));

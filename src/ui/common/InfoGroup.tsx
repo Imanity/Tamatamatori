@@ -16,17 +16,18 @@ export type InfoGroupId =
   | "comets"
   | "aurora"
   | "tides";
-/**
- * A layer switch expands and reveals its group (`open`) or collapses it;
- * `sync` sets every layer group to its switch after a whole plan was applied.
- */
-export type InfoNavigation =
-  | { id: InfoGroupId; open: boolean; request: number }
-  | { sync: true; request: number };
+export interface GroupSwitch {
+  /** What it shows, e.g. "太阳". */
+  name: string;
+  checked: boolean;
+  disabled?: boolean;
+  onToggle: () => void;
+}
 
 /**
- * A collapsible group of the information panel. A layer group carries its
- * layer switch in the heading row, beside (not inside) the expand button.
+ * A collapsible group of the information panel. Its heading row carries a
+ * one-line summary and, beside (not inside) the expand button, the switches for
+ * the names over the picture and for the layer itself.
  */
 export function InfoGroup({
   id,
@@ -34,15 +35,19 @@ export function InfoGroup({
   icon,
   open,
   toggle,
+  summary,
+  label,
   layer,
   children,
 }: {
   id: InfoGroupId;
   title: string;
-  icon?: IconName;
+  icon: IconName;
   open: boolean;
   toggle: () => void;
-  layer?: { name: string; checked: boolean; onToggle: () => void };
+  summary?: string;
+  label?: GroupSwitch;
+  layer?: GroupSwitch;
   children: ReactNode;
 }) {
   return (
@@ -55,23 +60,39 @@ export function InfoGroup({
             aria-controls={`info-${id}-body`}
             onClick={toggle}
           >
-            {icon && <Icon name={icon} size={16} />}
+            <Icon name="chevron" size={13} />
+            <Icon name={icon} size={16} />
             <span className="info-group-title">{t(title)}</span>
-            <span aria-hidden="true" className="info-group-sign">{t(open ? "−" : "+")}</span>
+            {summary && <span className="info-group-summary" title={t(summary)} data-summary={id}>{t(summary)}</span>}
           </button>
         </h2>
-        {layer && (
+        {label ? (
+          <button
+            type="button"
+            role="switch"
+            className="label-switch"
+            aria-checked={label.checked}
+            aria-label={message("标注{0}", [t(label.name)])}
+            title={message("标注{0}", [t(label.name)])}
+            disabled={label.disabled}
+            onClick={label.onToggle}
+          >
+            <Icon name="tag" size={15} />
+          </button>
+        ) : <span className="label-switch-gap" />}
+        {layer ? (
           <input
             type="checkbox"
             role="switch"
             className="info-group-switch"
             aria-label={message("显示{0}", [t(layer.name)])}
+            title={message("显示{0}", [t(layer.name)])}
             checked={layer.checked}
             onChange={layer.onToggle}
           />
-        )}
+        ) : <span className="info-group-switch-gap" />}
       </div>
-      <div id={`info-${id}-body`} hidden={!open} aria-labelledby={`info-${id}`}>
+      <div id={`info-${id}-body`} className="info-group-body" hidden={!open} aria-labelledby={`info-${id}`}>
         {children}
       </div>
     </section>

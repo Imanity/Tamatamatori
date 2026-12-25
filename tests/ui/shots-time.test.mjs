@@ -6,7 +6,7 @@ import { act } from "react";
 import { parseShotText } from "../../src/domain/shots/shot.ts";
 import { dayEvents } from "../../src/domain/time/day-events.ts";
 import { cameraHeightSlider } from "../../src/domain/core/plan.ts";
-import { dom, settle, waitForMap, workspace, TestMarker, input, chooseTimeZone, shootingDateTime, setShootingDateTime, value, setControl, currentPreview, readyPreview, shotButton, panelButton, openShots, saveShotAs, savedShots, keydown } from "./harness.mjs";
+import { dom, settle, showSpan, waitForMap, workspace, TestMarker, input, chooseTimeZone, shootingDateTime, setShootingDateTime, value, setControl, currentPreview, readyPreview, shotButton, panelButton, openShots, saveShotAs, savedShots, keydown } from "./harness.mjs";
 
 test('页头删去调试文本；机位保存、修改标记、切换应用与撤销，参数、图层与右栏同步', async t => {
   await workspace(t); const map = await readyPreview();
@@ -36,12 +36,10 @@ test('页头删去调试文本；机位保存、修改标记、切换应用与�
   await settle(() => document.querySelector(`[data-shot-id="${first.id}"] .shot-apply`).click());
   assert.equal(document.querySelector('.shot-panel') === null, true); assert.equal(document.activeElement, shotButton());
   assert.equal(value('焦距'), 35); assert.equal(document.querySelector('[aria-label="显示星空"]').checked, false);
-  assert.equal(document.querySelector('#info-stars').getAttribute('aria-expanded'), 'false');
   assert.equal(shotButton().textContent.trim(), '富士 A');
   assert.match(document.querySelector('.shot-toast').textContent, /已应用「富士 A」/);
   await settle(() => [...document.querySelectorAll('.shot-toast button')].find((b) => b.textContent === '撤销').click());
   assert.equal(value('焦距'), 85); assert.equal(document.querySelector('[aria-label="显示星空"]').checked, true);
-  assert.equal(document.querySelector('#info-stars').getAttribute('aria-expanded'), 'true');
   assert.equal(shotButton().textContent.trim(), '富士 B'); assert.equal(document.querySelector('.shot-toast') === null, true);
   // Saving changes overwrites the bound entry and moves it to the top.
   await settle(() => setControl(input('焦距'), 50));
@@ -140,7 +138,7 @@ test('时区选择：常用分组标出当前时区，中文城市搜索与键�
 test('新会话的拍摄时刻取打开页面的那一分钟，按机位时区显示；刷新恢复的会话保持原时刻', async t => {
   globalThis.__testNow = '2026-12-01T10:23:00Z';
   t.after(() => { delete globalThis.__testNow; });
-  const first = await workspace(t); await readyPreview();
+  const first = await workspace(t, undefined, { plan: null }); await readyPreview();
   assert.equal(shootingDateTime(), '2026-12-01T19:23');
   assert.match(document.querySelector('.timezone-trigger').textContent, /东京/);
   await act(async () => { await delay(350); });
@@ -261,7 +259,7 @@ test('拍摄时间：微调按钮跨午夜，前后一天保留钟点，夏令�
   assert.equal(document.querySelector('.date-field .weekday').textContent, '周三');
   const slider = document.querySelector('input[aria-label="24 小时时间滑杆"]');
   assert.match(slider.getAttribute('aria-valuetext'), /^00:06:00 Asia\/Tokyo · 夜间$/);
-  assert.ok(document.querySelector('.time-band').style.background.includes('linear-gradient'), 'daylight band painted');
+  assert.ok(document.querySelector('.sky-track').style.background.includes('linear-gradient'), 'the track is painted with the light of the day');
   await chooseTimeZone('America/New_York');
   await setShootingDateTime('2026-03-07T02:30');
   await press('后一天');
@@ -272,18 +270,20 @@ test('拍摄时间：微调按钮跨午夜，前后一天保留钟点，夏令�
   assert.equal(document.getElementById('time-error'), null);
 });
 
-test('时间轴只标注已开启图层的事件：点击刻度跳转，上一/下一事件逐个移动，夜空图层改为中午到次日中午，极夜说明缺少的日出日落', async t => {
+test('时间轴只标注已开启图层的事件：点击刻度跳转，上一/下一事件逐个移动，“整夜”为中午到次日中午，极夜说明缺少的日出日落', async t => {
   await workspace(t); await readyPreview();
   await setShootingDateTime('2026-11-04T12:00');
   const plan = { latitude: value('纬度'), longitude: value('经度'), timeZone: 'Asia/Tokyo', refraction: 'standard', instant: '2026-11-04T03:00:00Z' };
   const expected = Object.fromEntries(dayEvents(plan).map((event) => [event.id, event]));
-  const marker = (id) => document.querySelector(`.time-marker[data-event="${id}"]`);
-  const kinds = () => [...document.querySelectorAll('.time-marker')].map((b) => b.dataset.event);
+  const marker = (id) => document.querySelector(`.timeline [data-event="${id}"]`);
+  // The Moon above the track, the Sun's own events below it with their times.
+  const kinds = () => ['.time-marker', '.sun-event'].map((row) => [...document.querySelectorAll(row)].map((b) => b.dataset.event));
   const steps = () => [...document.querySelectorAll('.time-event-step')];
   const local = (instant) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(instant));
   // Sun and Moon are on by default: their rise and set only, in time order.
   assert.equal(document.querySelector('.timeline').dataset.mode, 'day');
-  assert.deepEqual(kinds(), ['moonrise', 'sunrise', 'moonset', 'sunset']);
+  assert.deepEqual(kinds(), [['moonrise', 'moonset'], ['sunrise', 'sunset']]);
+  assert.equal(marker('sunset').textContent, `日落 ${local(expected.sunset.instant).slice(0, 5)}`);
   assert.equal(marker('sunset').getAttribute('aria-label'), `跳到日落 ${local(expected.sunset.instant).slice(0, 5)}`);
   assert.match(marker('sunset').title, /标准折射.*不含地形遮挡/);
   await settle(() => marker('sunset').click());
@@ -295,20 +295,23 @@ test('时间轴只标注已开启图层的事件：点击刻度跳转，上一/�
   assert.equal(document.querySelector('input[type="time"]').value, local(expected.moonset.instant));
   await settle(() => steps()[1].click());
   assert.equal(document.querySelector('input[type="time"]').value, local(expected.sunset.instant));
-  // Turning the Moon off drops its markers; a night layer adds the dark span and moves to noon-to-noon.
+  // Turning the Moon off drops its markers; a night layer adds nightfall and dawn and leaves the span alone.
   await settle(() => document.querySelector('[aria-label="显示月亮"]').click());
-  assert.deepEqual(kinds(), ['sunrise', 'sunset']);
+  assert.deepEqual(kinds(), [[], ['sunrise', 'sunset']]);
   await settle(() => document.querySelector('[aria-label="显示星空"]').click());
+  assert.equal(document.querySelector('.timeline').dataset.mode, 'day');
+  assert.deepEqual(kinds(), [[], ['dawn', 'sunrise', 'sunset', 'dusk']]);
+  await showSpan('整夜');
   assert.equal(document.querySelector('.timeline').dataset.mode, 'night');
   assert.match(document.querySelector('.time-slider').getAttribute('aria-label'), /中午到次日中午/);
   assert.equal(document.querySelector('input[type="time"]').value, local(expected.sunset.instant), 'the axis changes, not the instant');
-  assert.deepEqual(kinds(), ['sunset', 'dusk', 'dawn', 'sunrise']);
+  assert.deepEqual(kinds(), [[], ['sunset', 'dusk', 'dawn', 'sunrise']]);
   assert.equal(marker('dusk').getAttribute('aria-label'), `跳到昏影 ${local(expected.dusk.instant).slice(0, 5)}`);
-  assert.deepEqual([...document.querySelectorAll('.time-slider-ticks span')].map((tick) => tick.textContent), ['12:00', '18:00', '11/5', '06:00', '11:59']);
+  assert.deepEqual([...document.querySelectorAll('.track-hour')].map((tick) => tick.textContent), ['15', '18', '21', '11/5', '3', '6', '9']);
   await settle(() => marker('dawn').click());
   assert.equal(shootingDateTime().slice(0, 10), '2026-11-05');
   assert.equal(document.querySelector('.timeline').dataset.mode, 'night');
-  assert.deepEqual(kinds(), ['sunset', 'dusk', 'dawn', 'sunrise'], 'early morning stays on the same night');
+  assert.deepEqual(kinds(), [[], ['sunset', 'dusk', 'dawn', 'sunrise']], 'early morning stays on the same night');
   // Refraction changes the rise/set definition, not twilight.
   await settle(() => setControl(document.querySelector('select[aria-label="大气折射模型"]'), 'none'));
   assert.match(marker('sunrise').title, /无折射/);

@@ -2,12 +2,13 @@ import { t, message } from "../../domain/i18n/locale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { frameAspectRatio, fieldOfView } from "../../domain/core/plan";
+import { compassDirection, frameAspectRatio, fieldOfView } from "../../domain/core/plan";
+import { hasLabels, withAllLabels, withLabel } from "../../domain/core/labels";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { Icon } from "../common/Icon";
 import { TerrainScene } from "../preview/TerrainScene";
 import { InfoGroup } from "../common/InfoGroup";
-import type { InfoGroupId, InfoNavigation } from "../common/InfoGroup";
+import type { InfoGroupId } from "../common/InfoGroup";
 import { solarPosition, daylightPhase } from "../../domain/sun-moon/solar";
 import { skyAppearanceLabel } from "../../domain/sky/sky-appearance";
 import {
@@ -38,10 +39,15 @@ import { CometReadout, useCometScene } from "../sky/CometScene";
 import { LunarEclipseReadout, SolarEclipseReadout, eclipseFact, moonInUmbra, useEclipses } from "../sky/EclipseReadout";
 import { TideReadout, tideFact } from "../environment/TideScene";
 import type { TideFeed } from "../environment/TideScene";
+import { byTheSea } from "../../domain/environment/tides";
+import { degrees } from "../../domain/core/ephemeris";
 import { AuroraReadout, auroraFact } from "../environment/AuroraScene";
 import type { AuroraFeed } from "../environment/AuroraScene";
 import { useCometCatalog } from "../sky/useCometCatalog";
 import { CameraBar } from "../preview/CameraBar";
+import { ViewingSwitch } from "../preview/ExposureRow";
+import { LandmarkLabels } from "../preview/LandmarkLabels";
+import { cloudLevel, where } from "../common/readout";
 import { Timeline } from "./Timeline";
 import { layerGroups } from "../common/layers";
 import type { LayerGroupId } from "../common/layers";
@@ -53,7 +59,7 @@ import type { TimelineEvent } from "../../domain/time/timeline";
 import { usePreviewGestures } from "../preview/usePreviewGestures";
 import { FrameGuides } from "../preview/FrameGuides";
 import { LightingGroup } from "../environment/LightingGroup";
-import { CameraResponseSelect, ConstellationSwitch, GalaxyContrast } from "../sky/SkySettings";
+import { ConstellationSwitch } from "../sky/SkySettings";
 
 const noEvents: TimelineEvent[] = [];
 
@@ -62,7 +68,9 @@ export function PreviewPanel({
   update,
   infoHost,
   infoQuery = "",
-  infoNavigation,
+  timeHost,
+  timeInline = false,
+  onSwap,
   generation = 0,
   onGroundChange,
   showCameraBar = true,
@@ -90,7 +98,11 @@ export function PreviewPanel({
   shotSaving?: ShotSaving;
   infoHost?: HTMLElement | null;
   infoQuery?: string;
-  infoNavigation?: InfoNavigation | null;
+  /** Where the timeline goes, below the map; with `timeInline` it stays under the frame. */
+  timeHost?: HTMLElement | null;
+  timeInline?: boolean;
+  /** Exchanges the two columns. */
+  onSwap?: () => void;
   /** Changes when a whole plan replaces the current one; resets typed drafts. */
   generation?: number;
   /** DEM elevation under the camera for the position bar below the map. */
@@ -111,50 +123,13 @@ export function PreviewPanel({
   useEffect(() => {
     onGroundChange?.(ground);
   }, [ground, onGroundChange]);
-  // Global information starts open; each layer group starts in step with its
-  // layer and then follows the left switches (see App.toggleLayer).
-  const [expanded, setExpanded] = useState<
-    Partial<Record<InfoGroupId, boolean>>
-  >(() => ({
-    global: true,
-    buildings: plan.layers.buildings,
-    sun: plan.layers.sun,
-    moon: plan.layers.moon,
-    stars: plan.layers.stars,
-    milkyWay: plan.layers.milkyWay,
-    deepSky: plan.layers.deepSky,
-    stations: plan.layers.stations,
-    meteors: !!plan.layers.meteors,
-    comets: !!plan.layers.comets,
-    aurora: !!plan.layers.aurora,
-    tides: !!plan.layers.tides,
-  }));
+  // Every group starts folded; its summary and switches stay in reach on the heading.
+  const [expanded, setExpanded] = useState<Partial<Record<InfoGroupId, boolean>>>({});
   const toggleGroup = (id: InfoGroupId) =>
     setExpanded((current) => ({ ...current, [id]: !current[id] }));
-  // A layer switch expands or collapses its group in place; the panel does not scroll.
-  useEffect(() => {
-    if (!infoNavigation) return;
-    if ("sync" in infoNavigation) {
-      const layers = latestPlan.current.layers;
-      setExpanded((current) => ({
-        ...current,
-        buildings: !!layers.buildings,
-        sun: layers.sun,
-        moon: layers.moon,
-        stars: layers.stars,
-        milkyWay: layers.milkyWay,
-        deepSky: layers.deepSky,
-        stations: layers.stations,
-        meteors: !!layers.meteors,
-        comets: !!layers.comets,
-      }));
-      return;
-    }
-    const { id, open } = infoNavigation;
-    setExpanded((current) => ({ ...current, [id]: open }));
-  }, [infoNavigation]);
   const group = (id: InfoGroupId, title: string, children: ReactNode) => {
     const layer = layerGroups.find((entry) => entry.id === id);
+    const key = layer ? layer.id : "compass", names = layer ? layer.names : "方位";
     return (
       <InfoGroup
         id={id}
@@ -162,6 +137,13 @@ export function PreviewPanel({
         icon={layer?.icon ?? "light"}
         open={!!expanded[id]}
         toggle={() => toggleGroup(id)}
+        summary={summaries[id]}
+        label={names && key !== "aurora" && key !== "tides" ? {
+          name: names,
+          checked: plan.labels[key] && (!layer || !!plan.layers[layer.id]),
+          disabled: !!layer && !plan.layers[layer.id],
+          onToggle: () => update(withLabel(plan, key, !plan.labels[key])),
+        } : undefined}
         layer={layer && onToggleLayer ? {
           name: layer.name,
           checked: !!plan.layers[layer.id],
@@ -172,7 +154,9 @@ export function PreviewPanel({
       </InfoGroup>
     );
   };
-  const [grid, setGrid] = useState(true);
+  const [grid, setGrid] = useState(false);
+  const composite = plan.viewing === "camera" && plan.cameraResponse === "narrowband";
+  const labelled = hasLabels(plan);
   const { dragging, handlers: gestureHandlers } = usePreviewGestures(plan, update, latestPlan, viewfinder);
   const [buildingAttempt,setBuildingAttempt] = useState(0);
   const buildings = report.buildings;
@@ -233,32 +217,91 @@ export function PreviewPanel({
   const phase = daylightPhase(sun.elevation);
   const skyLabel = starScene.appearance ? skyAppearanceLabel(starScene.appearance) : "";
   const skyNote = skyLabel.startsWith(phase) ? skyLabel.slice(phase.length).replace(/^ · /, "") : skyLabel;
+  // One line per group, so that the answer is there without unfolding it.
+  const bodySummary = (view: typeof sunView | undefined) =>
+    !view?.enabled ? "" : view.visualElevation <= 0 ? "地平线下" : where(view.body.azimuth, view.visualElevation);
+  const landmarks = buildingStatus.landmarks.length;
+  const shower = meteorScene.actives[0]?.shower.name;
+  const core = plan.layers.milkyWay ? starScene.targets.find(({ point }) => point.id === "galactic-center") : undefined;
+  const coreRay = core?.ray, inFrame = starScene.deep.filter(({ state }) => state === "画面内").length;
+  const comet = plan.layers.comets ? comets.scene?.views[0] : undefined;
+  const summaries: Partial<Record<InfoGroupId, string>> = {
+    global: [phase, weather && cloudLevel(weather.cloud)].filter(Boolean).map((part) => t(part!)).join(" · "),
+    buildings: buildingStatus.phase === "loading" ? "读取中…" : landmarks ? `${landmarks} 座精细地标` : buildingStatus.phase === "ready" ? `${buildingStatus.count} 栋` : "",
+    sun: bodySummary(sunView),
+    moon: bodySummary(moonView),
+    stars: plan.layers.stars ? skyNote : "",
+    milkyWay: !coreRay ? "" : coreRay[2] <= 0 ? "银心在地平线下"
+      : message("银心 {0}", [where(Math.atan2(coreRay[0], coreRay[1]) / degrees, Math.asin(coreRay[2]) / degrees)]),
+    deepSky: inFrame ? `画面内 ${inFrame} 个` : "",
+    comets: comet ? `${t(comet.comet.name)} ${comet.magnitude.toFixed(1)}` : "",
+    meteors: shower ?? "",
+    aurora: auroraNote,
+    tides: tideNote,
+  };
+  const timeline = (
+    <Timeline
+      key={`time-${generation}`}
+      plan={plan}
+      update={update}
+      comets={plan.layers.comets ? cometFeed.catalog : null}
+      orbits={plan.layers.stations ? orbits.snapshot : null}
+      forecast={plan.weather ? weatherFeed.forecast ?? null : null}
+      tides={plan.layers.tides && tides?.phase === "ready" && tides.series && byTheSea(tides.series) ? tides.series : null}
+      aurora={plan.layers.aurora && aurora?.phase === "ready" ? auroraInputs : null}
+      extraEvents={alignment?.events ?? noEvents}
+      showers={meteorLoad.module?.activeShowers ?? null}
+      passes={stationLoad.module?.visiblePasses ?? null}
+    />
+  );
   return (
     <div className="preview-content">
       <div className="preview-meta">
+        <ViewingSwitch plan={plan} update={update} />
         <div className="preview-facts">
-          {plan.layers.deepSky && (
-            <span className="camera-response-fact">
-              {t(plan.cameraResponse === "ha-modified"
-                ? "天文改机 · Hα 增强示意"
-                : "未改机 · 近似参考")}
-            </span>
-          )}
+          <span className="preview-tag" title={t("按地形、星表与预报计算，不是照片")}>{t("模拟画面")}</span>
+          <span className="aim-fact">
+            {message("{0} {1}° · 俯仰 {2}° · 视场 {3}°×{4}°", [t(compassDirection(plan.azimuth)), plan.azimuth.toFixed(1), plan.pitch.toFixed(1), fov.horizontal.toFixed(0), fov.vertical.toFixed(0)])}
+          </span>
+          {composite && <span className="camera-response-fact">{t("窄带效果须后期合成")}</span>}
           {eclipseNote && <span className="eclipse-fact" data-eclipse-fact title={t(eclipseNote)}>{t(eclipseNote)}</span>}
-          {auroraNote && <span className="aurora-fact" data-aurora-fact title={t(auroraNote)}>{t(auroraNote)}</span>}
-          {tideNote && <span className="tide-fact" data-tide-fact title={t(tideNote)}>{t(tideNote)}</span>}
           {meteorNote && <span className="meteor-fact" data-meteor-fact title={t(meteorNote)}>{t(meteorNote)}</span>}
+          {["outside", "missing"].includes(weatherFeed.phase) && (
+            <span className="weather-fact" data-weather-fact title={t(weatherMessage(weatherFeed))}>{t("天气未应用 · ")}{t(weatherMessage(weatherFeed))}</span>
+          )}
         </div>
         <div className="preview-tools" role="group" aria-label={t("预览显示设置")}>
           <button
+            type="button"
+            className={`icon-button ${labelled ? "is-active" : ""}`}
+            aria-label={t("显示全部标注")}
+            aria-pressed={labelled}
+            title={t(labelled ? "隐藏全部标注，只看画面" : "显示全部标注；也可在右栏逐类开关")}
+            onClick={() => update(withAllLabels(plan, !labelled))}
+          >
+            <Icon name="tag" size={16} />
+          </button>
+          <button
+            type="button"
             className={`icon-button ${grid ? "is-active" : ""}`}
             aria-label={t("显示构图线")}
             aria-pressed={grid}
             title={t("构图线")}
             onClick={() => setGrid(!grid)}
           >
-            <Icon name="grid" size={15} />
+            <Icon name="grid" size={16} />
           </button>
+          {onSwap && (
+            <button
+              type="button"
+              className="icon-button panel-swap"
+              aria-label={t("对调地图与预览位置")}
+              title={t("对调地图与预览位置")}
+              onClick={onSwap}
+            >
+              <Icon name="swap" size={16} />
+            </button>
+          )}
         </div>
       </div>
       <div
@@ -279,7 +322,7 @@ export function PreviewPanel({
               )}
             </div>
           )}
-        {["error", "outside", "missing", "stale"].includes(weatherFeed.phase) && (
+        {["error", "stale"].includes(weatherFeed.phase) && (
           <div className="weather-status" role="status">{t("天气未应用 · ")}{t(weatherMessage(weatherFeed))}
             <WeatherActions feed={weatherFeed} update={update} />
           </div>
@@ -309,27 +352,18 @@ export function PreviewPanel({
             onReport={setReport}
             buildingAttempt={buildingAttempt}
           />
-          <CelestialDirections scene={celestialScene} />
+          <CelestialDirections scene={celestialScene} labels={plan.labels} />
           <SkyFeedback milkyWay={report.milkyWay} deepSky={report.deepSky} />
-          <MeteorLabels plan={view} scene={meteorScene} horizon={horizon} />
+          {plan.labels.meteors && <MeteorLabels plan={view} scene={meteorScene} horizon={horizon} />}
+          {plan.labels.buildings && plan.layers.buildings && (
+            <LandmarkLabels plan={view} status={buildingStatus} cameraGround={ground} horizon={horizon} />
+          )}
           {alignment && <alignment.module.CompositionMarks state={alignment} view={view} frame={viewfinder} />}
-          <FrameGuides grid={grid} azimuth={plan.azimuth} fov={fov} />
+          {grid && <FrameGuides fov={fov} />}
         </div>
       </div>
       {showCameraBar && <CameraBar key={`camera-${generation}`} plan={plan} update={update} />}
-      <Timeline
-        key={`time-${generation}`}
-        plan={plan}
-        update={update}
-        comets={plan.layers.comets ? cometFeed.catalog : null}
-        orbits={plan.layers.stations ? orbits.snapshot : null}
-        forecast={plan.weather ? weatherFeed.forecast ?? null : null}
-        tides={plan.layers.tides && tides?.phase === "ready" ? tides.series ?? null : null}
-        aurora={plan.layers.aurora && aurora?.phase === "ready" ? auroraInputs : null}
-        extraEvents={alignment?.events ?? noEvents}
-        showers={meteorLoad.module?.activeShowers ?? null}
-        passes={stationLoad.module?.visiblePasses ?? null}
-      />
+      {timeInline ? timeline : timeHost && createPortal(timeline, timeHost)}
       {t(solveHost && solveActive &&
         createPortal(
           alignment ? (
@@ -375,6 +409,7 @@ export function PreviewPanel({
             )}
             {/* Groups stay mounted under a search, keeping their switches and expansion. */}
             <div className="info-groups" hidden={!!infoQuery.trim()}>
+                <div className="info-columns" aria-hidden="true"><span>{t("标注")}</span><span>{t("显示")}</span></div>
                 {t(group(
                   "global",
                   "光照与环境",
@@ -455,7 +490,6 @@ export function PreviewPanel({
                   "milkyWay",
                   "银河",
                   <>
-                    <GalaxyContrast plan={plan} update={update} />
                     {!plan.layers.milkyWay ? (
                       <p className="info-empty">{t("银河已关闭")}</p>
                     ) : (
@@ -472,7 +506,6 @@ export function PreviewPanel({
                   "deepSky",
                   "深空天体",
                   <>
-                    <CameraResponseSelect plan={plan} update={update} />
                     {!plan.layers.deepSky ? (
                       <p className="info-empty">{t("深空天体已关闭")}</p>
                     ) : (

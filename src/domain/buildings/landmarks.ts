@@ -3,6 +3,9 @@ import { landmarksAround, LANDMARK_REACH_M, LANDMARKS } from "keshiki-engine/cor
 import type { Landmark as SceneLandmark } from "keshiki-engine/core/buildings/landmark";
 import { RAD } from "keshiki-engine/core/math/vec3";
 import { distanceBetween } from "keshiki-engine/core/terrain/geodesy";
+import type { Vector3 } from "../core/ephemeris.ts";
+import { ellipsoidalRay } from "../core/geodesy.ts";
+import type { ShootingPlan } from "../core/plan.ts";
 
 export interface Landmark {
   id: string;
@@ -29,3 +32,14 @@ export const landmarkDistance = (point: Place, target: Place) => distanceBetween
 /** The models the library draws from here, nearest first. */
 export const landmarksInRange = (point: Place) =>
   landmarksAround(radians(point)).map(({ landmark, distanceM }) => ({ target: inDegrees(landmark), distance: distanceM }));
+/**
+ * Towards a landmark from the camera, `share` of its height up. `ground` is what
+ * it stands on and `cameraGround` what the camera stands on; unknown, both are level.
+ */
+export function landmarkRay(plan: Pick<ShootingPlan, "latitude" | "longitude" | "cameraHeight">, target: Landmark, cameraGround: number | null, ground: number | undefined, share: number): Vector3 {
+  const base = ground ?? cameraGround ?? 0;
+  return ellipsoidalRay(
+    { longitude: plan.longitude, latitude: plan.latitude, ellipsoidalHeight: (cameraGround ?? base) + plan.cameraHeight },
+    { longitude: target.longitude, latitude: target.latitude, ellipsoidalHeight: base + target.height * share },
+  );
+}

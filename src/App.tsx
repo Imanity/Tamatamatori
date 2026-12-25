@@ -2,6 +2,8 @@ import { t } from "./domain/i18n/locale";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { initialPlan } from "./domain/core/plan";
+import { withLayer } from "./domain/core/labels";
+import { withOpeningSpan } from "./domain/time/timeline";
 import { currentMinute } from "./ui/common/clock";
 import type { ShootingPlan } from "./domain/core/plan";
 import { Icon } from "./ui/common/Icon";
@@ -15,7 +17,6 @@ import { useAurora } from "./ui/environment/AuroraScene";
 import { About } from "./ui/workspace/About";
 import type { LayerGroupId } from "./ui/common/layers";
 import type { MapViewport } from "./domain/core/map";
-import type { InfoGroupId, InfoNavigation } from "./ui/common/InfoGroup";
 import { ShotMenu, ShotToast } from "./ui/shots/ShotMenu";
 import { browserStorage, readSession, writeSession } from "./domain/shots/shot-library";
 import { solveModule, useComposition } from "./ui/solve/useComposition";
@@ -37,9 +38,9 @@ const mobileTabs: { id: MobileTab; title: string; icon: IconName }[] = [
   { id: "camera", title: "相机", icon: "camera" },
   { id: "layers", title: "图层", icon: "layers" },
 ];
-// The map's share of the workspace width, in percent; the preview gets the rest.
-const defaultMapShare = 36;
-const mapShareRange = { min: 25, max: 70 };
+// The planning column's share of the workspace width, in percent; the preview gets the rest.
+const defaultMapShare = 25;
+const mapShareRange = { min: 20, max: 50 };
 const detailKey = "tamatamatori.showDetails";
 // A viewer preference, not part of a shot: unavailable storage just means off.
 function readDetails() {
@@ -62,7 +63,7 @@ export default function App() {
   // The last working state is restored after a reload (see shot-library).
   const [restored] = useState(() => readSession(browserStorage()));
   // A new session starts at the current minute (docs/plan/review.md §6).
-  const [plan, setPlan] = useState<ShootingPlan>(() => restored?.plan ?? { ...initialPlan, instant: currentMinute() });
+  const [plan, setPlan] = useState<ShootingPlan>(() => withOpeningSpan(restored?.plan ?? { ...initialPlan, instant: currentMinute() }));
   const [activeShotId, setActiveShotId] = useState<string | null>(
     restored?.activeId ?? null,
   );
@@ -135,6 +136,7 @@ export default function App() {
       return !current;
     });
   const [infoHost, setInfoHost] = useState<HTMLDivElement | null>(null);
+  const [timeHost, setTimeHost] = useState<HTMLDivElement | null>(null);
   // "推算" mode: its panel replaces the information rail until "信息" is chosen.
   const [solveMode, setSolveMode] = useState(false);
   const [railView, setRailView] = useState<"solve" | "info">("solve");
@@ -172,15 +174,6 @@ export default function App() {
   // Narrow screens pick the rail's content with the bottom tabs instead.
   const showSolve = solveMode && (narrow ? mobileTab === "solve" : railView === "solve");
   const [infoQuery, setInfoQuery] = useState("");
-  const [infoNavigation, setInfoNavigation] = useState<InfoNavigation | null>(
-    null,
-  );
-  const navigateInfo = (id: InfoGroupId, open: boolean) =>
-    setInfoNavigation((current) => ({
-      id,
-      open,
-      request: (current?.request ?? 0) + 1,
-    }));
   const [announcement, setAnnouncement] = useState("");
   const workspaceRef = useRef<HTMLDivElement>(null);
   const mapViewport = useRef<MapViewport>({
@@ -217,15 +210,11 @@ export default function App() {
     };
   }, []);
   const replacePlan = (next: ShootingPlan, id: string | null) => {
-    setPlan(next);
+    // An undone plan comes back with the span it had.
+    setPlan(next.timeSpan ? next : withOpeningSpan(next));
     setActiveShotId(id);
     setPlanGeneration((value) => value + 1);
     setInfoQuery("");
-    // Information groups follow the new layer switches.
-    setInfoNavigation((current) => ({
-      sync: true,
-      request: (current?.request ?? 0) + 1,
-    }));
   };
   const applyShot = (next: ShootingPlan, id: string | null, name: string) => {
     setShotNotice({
@@ -257,7 +246,7 @@ export default function App() {
   // Called from the link dialog, which is part of the module.
   const loadSolve = (request: SolveRequest2) => {
     if (!solve) return;
-    const next = solve.solvePlan2(request, plan);
+    const next = withOpeningSpan(solve.solvePlan2(request, plan));
     setShotNotice({
       text: `已载入推算请求${request.name ? `「${request.name}」` : ""}`,
       undo: { plan, activeId: activeShotId, solveMode },
@@ -275,32 +264,8 @@ export default function App() {
   // Shared by the panel, the timeline and the map.
   const tides = useTides(plan);
   const aurora = useAurora(plan);
-  const toggleLayer = (id: LayerGroupId) => {
-    // The information group follows its layer: enabling expands and reveals
-    // it in place without moving focus or scrolling (the switch sits in the
-    // group's heading),
-    // disabling collapses it.
-    const enabling = !plan.layers[id];
-    if (enabling) {
-      setInfoCollapsed(false);
-      setInfoQuery("");
-    }
-    navigateInfo(id, enabling);
-    setPlan((current) => ({
-      ...current,
-      layers: {
-        ...current.layers,
-        [id]: !current.layers[id],
-        ...(id === "stars" && current.layers.stars
-          ? { constellations: false }
-          : {}),
-        // A path belongs to its body, like the constellation figures to the stars.
-        ...(id === "sun" && current.layers.sun ? { sunPath: false } : {}),
-        ...(id === "moon" && current.layers.moon ? { moonPath: false } : {}),
-        ...(id === "meteors" && current.layers.meteors ? { meteorDensity: false } : {}),
-      },
-    }));
-  };
+  const toggleLayer = (id: LayerGroupId) =>
+    setPlan((current) => ({ ...current, layers: withLayer(current, id, !current.layers[id]) }));
   const swapPanels = () => {
     // Only the CSS order changes, so neither the map nor the preview remounts.
     setPreviewFirst((current) => !current);
@@ -409,7 +374,7 @@ export default function App() {
             } as CSSProperties
           }
         >
-          <Panel id="map" onSwap={swapPanels}>
+          <Panel id="map">
             <div className="map-stack">
               <MapPanel
                 plan={plan}
@@ -430,6 +395,8 @@ export default function App() {
                 update={updatePlan}
                 ground={ground}
               />
+              {/* The timeline, drawn by the preview, which holds the sky it follows. */}
+              {!narrow && <div className="time-host" ref={setTimeHost} />}
             </div>
           </Panel>
           <Divider
@@ -443,13 +410,15 @@ export default function App() {
             }
             onResize={setResizing}
           />
-          <Panel id="preview" onSwap={swapPanels}>
+          <Panel id="preview">
             <PreviewPanel
               plan={plan}
               update={updatePlan}
               infoHost={infoHost}
               infoQuery={infoQuery}
-              infoNavigation={infoNavigation}
+              timeHost={timeHost}
+              timeInline={narrow}
+              onSwap={narrow ? undefined : swapPanels}
               generation={planGeneration}
               onGroundChange={setGround}
               showCameraBar={!narrow}

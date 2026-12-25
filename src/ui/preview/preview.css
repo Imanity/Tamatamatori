@@ -1,124 +1,29 @@
-.terrain-scene {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: #dce5dc;
-}
+/* What lies over the frame: loading, names that are not the library's own, and which way to turn. */
+.terrain-scene { position: absolute; inset: 0; overflow: hidden; }
 /* The library draws the picture on one canvas and names and lines on a second one above it. */
-.terrain-canvas,
-.terrain-canvas canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.terrain-canvas[data-rendered="false"] {
-  visibility: hidden;
-}
-.terrain-feedback {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 35px 15px;
-  color: #63765c;
-  background: #e1e9de;
-  font-size: 10px;
-  line-height: 1.8;
-  text-align: center;
-}
-.terrain-feedback-partial {
-  inset: auto 8px 29px;
-  border-radius: 4px;
-  padding: 5px 8px;
-  background: #f4f7ece8;
-  font-size: 8px;
-}
-.terrain-feedback-error {
-  color: #8c6245;
-  background: #fff8ecee;
-}
-.terrain-feedback button {
-  pointer-events: auto;
-  padding: 4px 9px;
-  border: 1px solid #c9b69a;
-  border-radius: 3px;
-  background: #fffdf6;
-  color: #8c6245;
-  font-size: 10px;
-  cursor: pointer;
-}
-.preview-lighting {
-  margin-top: 7px;
-  flex-shrink: 0;
-  color: #63785b;
-  font-size: 10px;
-  line-height: 1.6;
-  text-align: center;
-}
-.preview-moonlight { display: block; color: #748196; }
-.sky-label { position: absolute; transform: translate(-50%,-100%); z-index: 1; color: #f3f5ff; font-size: 10px; line-height: 1.3; text-shadow: 0 1px 3px #091322, 0 0 3px #091322; }
+.terrain-canvas, .terrain-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.terrain-canvas[data-rendered="false"] { visibility: hidden; }
+.terrain-feedback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 16px; color: var(--ink-dim); font-size: 12px; text-align: center; }
+.terrain-feedback-partial { inset: auto auto 10px 50%; flex-direction: row; width: max-content; max-width: calc(100% - 20px); transform: translateX(-50%); padding: 5px 12px; border-radius: 8px; background: rgb(10 14 26 / 78%); font-size: 11px; }
+.terrain-feedback-error { color: var(--warn); }
+.terrain-feedback button { padding: 3px 11px; border: 0; border-radius: 6px; background: var(--fill-active); color: var(--ink); font-size: 12px; pointer-events: auto; }
+.frame-guides path { fill: none; stroke: rgb(255 255 255 / 34%); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.frame-guides .frame-centre { stroke: rgb(255 255 255 / 70%); }
+.sky-label { position: absolute; z-index: 1; transform: translate(-50%, -100%); color: #f3f5ff; font-size: 12px; line-height: 1.3; text-shadow: 0 1px 3px #091322, 0 0 3px #091322; white-space: nowrap; }
+.sky-label small { display: block; font-size: 10px; text-align: center; }
 .meteor-label { color: #b6f5cf; }
-.sky-label small { display: block; font-size: 8px; text-align: center; }
-.sky-readout { flex-shrink: 0; margin-top: 6px; font-size: 9px; line-height: 1.5; text-align: center; color: #64765e; }
-.sky-readout summary { cursor: pointer; padding: 3px; }
-.sky-limit { color: #8d805f; }
-.viewfinder:has(.terrain-canvas[data-ready="false"]) .sky-label { visibility: hidden; }
-.viewfinder:has(.terrain-canvas[data-ready="false"]) .celestial-direction-group { visibility: hidden; }
-.celestial-directions { position: absolute; inset: 0; pointer-events: none; }
-.celestial-direction-group {
-  position: absolute; transform: translate(-50%,-50%); z-index: 2;
-  display: flex; gap: 4px; pointer-events: none;
-}
-.celestial-direction {
-  display: flex; align-items: center; gap: 4px; padding: 4px 6px;
-  border: 1px solid #e3d6b56b; border-radius: 5px; background: #172633d9;
-  color: #ffe0a4; font-size: 10px; line-height: 1.2; white-space: nowrap;
-}
-.celestial-direction-moon { color: #dbe7ff; border-color: #b7ccea70; }
-.celestial-direction small { display: block; font-size: 8px; opacity: 0.8; }
+.landmark-label::after { content: ""; display: block; width: 1px; height: 8px; margin: 2px auto 0; background: rgb(243 245 255 / 70%); }
+.viewfinder:has(.terrain-canvas[data-ready="false"]) :is(.sky-label, .celestial-direction-group) { visibility: hidden; }
+.celestial-directions { position: absolute; inset: 0; }
+.celestial-direction-group { position: absolute; z-index: 2; display: flex; gap: 4px; transform: translate(-50%, -50%); }
+.celestial-direction { display: flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px; background: rgb(10 14 26 / 66%); color: var(--warm); font-size: 11px; line-height: 1.2; white-space: nowrap; }
+.celestial-direction-moon { color: #dbe7ff; }
+.celestial-direction small { display: block; font-size: 10px; opacity: 0.8; }
 .celestial-direction-arrow { flex: 0 0 14px; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 @container (max-width: 440px) or (max-height: 330px) {
-  .celestial-directions { display: flex; justify-content: center; align-items: flex-start; gap: 4px; padding: 32px 6px 0; }
-  .celestial-direction-group { position: static; transform: none; flex-wrap: wrap; justify-content: center; }
-  .celestial-direction { gap: 3px; padding: 3px 4px; font-size: 9px; }
-  .celestial-direction-arrow { flex-basis: 12px; width: 12px; height: 12px; }
+  .celestial-directions { display: flex; align-items: flex-start; justify-content: center; gap: 4px; padding: 8px 6px 0; }
+  .celestial-direction-group { position: static; flex-wrap: wrap; justify-content: center; transform: none; }
+  .celestial-direction { padding: 3px 6px; }
 }
-.celestial-readout {
-  flex-shrink: 0;
-  margin-top: 7px;
-  color: #7c8972;
-  font-size: 9px;
-  line-height: 1.6;
-}
-.celestial-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 2px 7px;
-  margin-top: 3px;
-}
-.celestial-name { font-weight: 550; color: #607456; }
-.celestial-state { color: #8d805f; }
-.celestial-row button {
-  padding: 1px 6px;
-  border: 1px solid #d6decb;
-  border-radius: 3px;
-  color: #5e7752;
-  background: #f4f7ed;
-  cursor: pointer;
-  font-size: 9px;
-}
-.celestial-row button:disabled { opacity: 0.45; cursor: default; }
-.celestial-limit { text-align: center; margin-top: 4px; color: #8d805f; font-size: 9px; }
-.celestial-error { color: #985e3c; font-size: 10px; text-align: center; }
-.sky-feedback-stack { position: absolute; top: 35px; left: 10px; right: 10px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; z-index: 3; }
-.sky-texture-feedback, .deep-sky-feedback {
-  width: fit-content;
-  margin: 0; padding: 5px 8px; border-radius: 4px; background: #f5f4e9ed;
-  color: #574b33; font-size: 11px; line-height: 1.6; pointer-events: none;
-}
+.sky-feedback-stack { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 3; display: flex; flex-direction: column; gap: 4px; }
+.sky-texture-feedback, .deep-sky-feedback { width: fit-content; padding: 4px 10px; border-radius: 8px; background: rgb(10 14 26 / 78%); color: var(--ink-dim); font-size: 11px; }

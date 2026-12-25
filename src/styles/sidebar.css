@@ -1,29 +1,122 @@
-/* The information rail and its target search. */
-/* The information rail shares the preview state through a React portal. */
-.info-sidebar { width: 300px; flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); background: #fafbf6; }
+/* The information rail: target search, one row per group with its switches, and the readouts inside. */
+.info-sidebar { display: flex; flex: 0 0 auto; flex-direction: column; width: 312px; min-height: 0; border-left: 1px solid var(--edge); background: var(--panel); }
 .info-sidebar.is-collapsed { display: none; }
-.info-body { min-height: 0; flex: 1; overflow-y: auto; padding: 0 18px 20px; scrollbar-width: thin; scrollbar-color: #cbd5c1 transparent; }
-.info-section { padding: 20px 0; border-bottom: 1px solid #e4e9dc; }
-.info-section:last-child { border: 0; }
-.info-section h3 { font-size: 11px; letter-spacing: .4px; font-weight: 550; color: #7a8971; margin-bottom: 12px; }
-.info-body .preview-readout { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 0; font-size: 11px; }
-.info-body .preview-readout span { display: flex; justify-content: space-between; gap: 4px; }
-.info-body .preview-readout strong { font-size: 13px; }
-.info-body .preview-lighting, .info-body .preview-note, .info-body .celestial-readout, .info-body .sky-readout { margin: 0; text-align: left; font-size: 11px; line-height: 1.8; }
-.info-body .celestial-row { display: grid; grid-template-columns: 1fr auto; gap: 3px 7px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #e8ecdf; font-size: 11px; }
-.info-body .celestial-row > span:nth-child(3) { grid-column: 1 / -1; color: #8a947f; font-size: 10px; }
-.info-body .celestial-row > button { justify-self: end; grid-column: 2; padding: 2px 9px; font-size: 10px; }
-.info-body .celestial-limit, .info-body .sky-limit { font-size: 10px; text-align: left; margin-top: 10px; }
-.info-body .sky-readout summary { color: #58734e; padding: 9px 0 3px; }
-.info-empty { font-size: 11px; line-height: 1.9; color: #8b9781; }
-@media (min-width: 1900px) { .info-sidebar { width: 340px; } .info-body { padding-left: 22px; padding-right: 22px; } }
-@media (min-width: 1100px) and (max-width: 1439px) { .info-sidebar { width: 260px; } .workgrid { padding-left: 16px; padding-right: 16px; } }
-
-.info-search { flex-shrink: 0; padding: 14px 18px; border-bottom: 1px solid var(--line); }
-.info-search label { display: block; font-size: 11px; color: #718367; margin-bottom: 7px; }
+.info-reopen { align-self: flex-start; flex-shrink: 0; margin: 12px 12px 0 0; background: var(--fill); }
+.info-search { flex-shrink: 0; padding: 12px 16px 10px; border-bottom: 1px solid var(--edge); }
 .info-search > div:not(.info-search-tools) { display: flex; align-items: center; gap: 6px; }
-.info-search input { min-width: 0; width: 100%; font-size: 12px; padding: 8px 9px; border: 1px solid #d5dfcb; border-radius: 4px; color: #506649; background: #fffef9; }
-.info-search button { flex-shrink: 0; padding: 6px; background: #edf2e6; border: 1px solid #d6dfcc; border-radius: 4px; color: #5f7754; font-size: 10px; cursor: pointer; }
-.target-search-results { padding: 15px 0; }
-.search-result-count { color: #748568; font-size: 11px; line-height: 1.8; }
-.search-target small { display: block; font-size: 9px; color: #929b86; font-weight: 400; }
+.info-search > div > button { flex-shrink: 0; min-height: 30px; padding: 0 9px; border: 0; border-radius: 7px; background: var(--fill); font-size: 12px; }
+.info-search-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--ink-dim); font-size: 12px; }
+.info-search-tools > .icon-button { width: 24px; height: 24px; min-height: 0; background: none; }
+.detail-toggle { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+.info-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 20px; scrollbar-width: thin; scrollbar-color: var(--edge-strong) transparent; }
+.info-search[hidden], .info-body[hidden] { display: none; }
+/* Conclusions first: exact values and model notes appear with "显示详细数值". */
+.info-body:not(.show-details) :is(.info-detail, .info-detail-section) { display: none; }
+small.info-detail { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; }
+.info-detail { color: var(--ink-faint); }
+
+/* Group headings: the summary is the answer; the two switches stand in columns. */
+.info-columns { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 10px; padding: 8px 0 4px; background: var(--panel); color: var(--ink-faint); font-size: 11px; }
+.info-columns span { width: 30px; text-align: center; }
+.info-group + .info-group { border-top: 1px solid var(--edge); }
+.info-group-header { display: flex; align-items: center; gap: 10px; }
+.info-group h2 { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; }
+.info-group h2 > button { display: grid; grid-template: auto auto / auto auto minmax(0, 1fr); align-content: center; align-items: center; gap: 0 8px; width: 100%; min-height: 46px; padding: 0; border: 0; background: none; text-align: left; }
+.info-group h2 > button > svg { grid-row: 1 / 3; color: var(--ink-dim); }
+.info-group h2 > button > svg:first-child { color: var(--ink-faint); transform: rotate(-90deg); transition: transform 0.15s; }
+.info-group h2 > button[aria-expanded="true"] > svg:first-child { transform: none; }
+.info-group h2 > button:hover .info-group-title { color: var(--accent); }
+.info-group-title:last-child { grid-row: 1 / 3; }
+.info-group-summary { grid-column: 3; overflow: hidden; color: var(--ink-faint); font-size: 11px; font-weight: 400; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.label-switch, .label-switch-gap, .info-group-switch, .info-group-switch-gap { flex: none; width: 30px; margin: 0; }
+.label-switch { display: flex; align-items: center; justify-content: center; height: 28px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--ink-faint); }
+.label-switch:hover:not(:disabled) { background: var(--fill-hover); color: var(--ink); }
+.label-switch[aria-checked="true"] { background: var(--fill-active); color: var(--accent); }
+.label-switch:disabled { opacity: 0.35; }
+.info-group-body { padding: 2px 0 16px 29px; font-size: 12px; line-height: 1.7; }
+.info-group-body[hidden], .info-groups[hidden] { display: none; }
+
+/* Inside a group */
+.info-section + .info-section { margin-top: 14px; }
+.info-section h3 { margin-bottom: 8px; color: var(--ink-dim); font-size: 12px; font-weight: 500; }
+.info-empty { color: var(--ink-faint); }
+.subsetting-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.subsetting-toggle > span { display: inline-flex; align-items: center; gap: 7px; }
+.subsetting-toggle svg { color: var(--ink-dim); }
+.subsetting-toggle:has(input:disabled) { opacity: 0.5; }
+.environment-settings { display: grid; gap: 12px; }
+.environment-row .subsetting-toggle { margin-bottom: 2px; }
+:is(.pollution-readout, .weather-readout, .arc-note, .path-status, .building-readout, .station-readout) { color: var(--ink-dim); }
+.environment-row :is(.pollution-readout, .weather-readout, .arc-note) { padding-left: 22px; }
+.environment-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.environment-model { display: grid; gap: 4px; color: var(--ink-dim); font-size: 11px; }
+.environment-model select { font-size: 12px; }
+.preview-lighting strong, .celestial-name { color: var(--ink); font-weight: 500; }
+.preview-moonlight { display: block; color: var(--ink-dim); }
+.preview-readout { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+.preview-readout span { display: flex; justify-content: space-between; gap: 4px; color: var(--ink-faint); }
+.preview-readout strong { color: var(--ink); font-weight: 500; }
+.api-usage { margin-top: 10px; color: var(--ink-faint); font-size: 11px; }
+.api-usage[data-usage="near"], .api-usage[data-usage="limited"] { color: var(--warn); }
+.api-usage[data-usage="limited"] { font-weight: 600; }
+.weather-source { color: var(--ink-faint); font-size: 11px; }
+.weather-source a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+[data-thunder], .station-warning { color: var(--warn); }
+
+/* One body or target: name, state and what can be done about it. */
+.celestial-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; }
+.celestial-row + .celestial-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--edge); }
+.celestial-row > span:nth-child(3) { grid-column: 1 / -1; color: var(--ink-dim); }
+.celestial-row > button { grid-column: 2; justify-self: end; }
+.celestial-row small { color: var(--ink-faint); font-size: 11px; font-weight: 400; }
+.celestial-row[data-dso-status] small { display: block; line-height: 1.5; }
+.celestial-state { color: var(--warm); font-size: 11px; }
+.celestial-error { color: var(--warn); }
+.sky-readout summary { padding: 6px 0 2px; color: var(--accent); cursor: pointer; }
+.sky-below summary { color: var(--ink-faint); font-size: 11px; }
+.target-search-results { padding: 12px 0; font-size: 12px; }
+.search-result-count, .search-target small { color: var(--ink-faint); }
+.search-target small { display: block; }
+.building-section { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--edge); }
+.building-section h3 { margin-bottom: 4px; color: var(--ink-dim); font-size: 12px; font-weight: 500; }
+.building-phase { color: var(--ink); }
+.building-landmark { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.building-landmark > span { display: grid; min-width: 0; line-height: 1.5; }
+.building-landmark strong { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.building-landmark small, .building-note { color: var(--ink-faint); font-size: 11px; }
+.building-landmark button { flex-shrink: 0; }
+.building-note { margin-top: 8px; }
+.building-progress { display: block; width: 100%; height: 5px; margin: 6px 0; overflow: hidden; border: 0; border-radius: 3px; background: var(--fill); accent-color: var(--accent); }
+.building-progress::-webkit-progress-bar { background: var(--fill); }
+.building-progress::-webkit-progress-value { background: var(--accent); transition: width 0.2s ease; }
+.station-row { padding: 10px 0; border-top: 1px solid var(--edge); overflow-wrap: anywhere; }
+.station-row strong { color: var(--ink); font-weight: 500; }
+.station-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.station-feed-status, .station-instant { overflow-wrap: anywhere; }
+.meteor-estimate { margin-bottom: 10px; color: var(--ink-dim); }
+.meteor-estimate strong { color: var(--ink); }
+:is(.meteor-basis, .comet-sky, .comet-basis, .comet-catalog-note) { color: var(--ink-faint); font-size: 11px; line-height: 1.6; }
+.comet-basis { margin-top: 10px; }
+.comet-row > span:nth-child(n + 4) { grid-column: 1 / -1; color: var(--ink-dim); }
+
+/* Eclipses, aurora and tides */
+.eclipse-readout { display: grid; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--edge); color: var(--ink-dim); }
+.eclipse-now, .eclipse-summary strong, .eclipse-safety { color: var(--warn); }
+.eclipse-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.eclipse-times { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.eclipse-times .is-below { color: var(--ink-faint); text-decoration: line-through; }
+.eclipse-times .info-detail { flex-basis: 100%; }
+.eclipse-path span, .eclipse-safety { font-size: 11px; }
+.tide-readout, .aurora-readout { display: grid; gap: 4px; }
+.tide-now strong, .aurora-verdict strong { color: var(--ink); font-weight: 500; }
+.tide-next { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--ink-dim); }
+:is(.tide-note, .aurora-source, .aurora-need) { color: var(--ink-faint); font-size: 11px; }
+.aurora-dark { color: var(--warn); font-size: 11px; }
+.tide-chart { display: block; width: 100%; height: 60px; border-radius: 6px; background: var(--fill); }
+.tide-chart .tide-msl { stroke: var(--edge-strong); stroke-width: 0.4; stroke-dasharray: 1.5 1.5; }
+.tide-chart .tide-curve { fill: none; stroke: #7db4ea; stroke-width: 1.5; }
+.tide-chart .tide-extreme { fill: #7db4ea; }
+.tide-chart .tide-low { fill: var(--panel); stroke: #7db4ea; stroke-width: 0.6; }
+.tide-chart .tide-now-line { stroke: var(--warm); stroke-width: 1.2; }
+@media (min-width: 1900px) { .info-sidebar { width: 344px; } }
+@media (min-width: 1100px) and (max-width: 1439px) { .info-sidebar { width: 280px; } .info-body, .info-search { padding-inline: 12px; } }

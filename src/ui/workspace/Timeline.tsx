@@ -2,6 +2,7 @@ import { t, message, generated } from "../../domain/i18n/locale";
 import type { TideSeries } from "../../domain/environment/tides";
 import type { KpBlock } from "../../domain/environment/aurora";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { Temporal } from "@js-temporal/polyfill";
 import {
   instantFromLocal,
@@ -17,16 +18,14 @@ import {
   instantAtWindowMinute,
   lightPeriods,
   neighbourEvent,
-  sunElevationAcross,
+  elevationAcross,
   timelineEvents,
   timelineMode,
   timelineWindow,
   windowMinute,
 } from "../../domain/time/timeline";
-import type { LightPeriod, TimelineEvent } from "../../domain/time/timeline";
+import type { LightPeriod, TimelineEvent, TimelineEventKind } from "../../domain/time/timeline";
 
-const periodNames: Record<LightPeriod["kind"], string> = { golden: "黄金时刻", blue: "蓝调时刻" };
-const periodShort: Record<LightPeriod["kind"], string> = { golden: "黄金", blue: "蓝调" };
 import type { CometCatalog } from "../../domain/comets/comet-catalog";
 import type { OrbitSnapshot } from "../../domain/stations/orbit-data";
 import type { WeatherForecast } from "../../domain/environment/weather";
@@ -34,7 +33,10 @@ import { localTimeZone } from "../../domain/time/zone-lookup";
 import { zoneCity, zoneOffset } from "../../domain/time/time-zones";
 import { TimeZoneField } from "./TimeZoneField";
 import { currentMinute } from "../common/clock";
+import { Segmented } from "../common/controls";
+import { SkyTrack } from "./SkyTrack";
 
+const periodNames: Record<LightPeriod["kind"], string> = { golden: "黄金时刻", blue: "蓝调时刻" };
 type UpdatePlan = (patch: Partial<ShootingPlan>) => void;
 
 const weekdays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
@@ -48,23 +50,24 @@ const timeSteps = [
 ];
 const dstMessage = "该钟点因夏令时跳过或重复，已保留原时刻，请选择其他时间。";
 // Approximate width of one marker label character and the space kept between labels, px.
-const LABEL_CHAR = 9.5;
+const LABEL_CHAR = 11;
 const LABEL_SPACE = 6;
-
-/** Sun elevation band behind the slider: night, the three twilights, low sun and day. */
-function bandColor(elevation: number) {
-  if (elevation >= 6) return "#ece7cf";
-  if (elevation >= 0) return "#e4c58f";
-  if (elevation >= -6) return "#bfa8ac";
-  if (elevation >= -12) return "#7f8ca6";
-  if (elevation >= -18) return "#55627d";
-  return "#36415a";
-}
+/** The Sun's own events stand under the track with their times. */
+const sunKinds: readonly TimelineEventKind[] = ["sunset", "dusk", "dawn", "sunrise"];
+/** Labels above the track are given out in this order while there is room; the rest stay ticks. */
+const labelOrder: readonly TimelineEventKind[] = [
+  "alignment", "solar-eclipse", "lunar-eclipse", "moonrise", "moonset", "core-rise", "core-set", "station-pass",
+  "aurora", "radiant-rise", "radiant-set", "comet-rise", "comet-set", "tide-high", "tide-low",
+];
+const spans = [
+  { id: "day", name: "全天", note: "时间轴为当天 0 点到 24 点" },
+  { id: "night", name: "整夜", note: "时间轴为中午到次日中午，一夜不断开" },
+] as const;
 
 /**
- * Shooting time below the preview: local date, clock and display zone in one
- * row, the 24 h slider (calendar day, or noon to noon while a night-sky layer
- * is on) with the enabled layers' events as ticks, nudges and event steps.
+ * Shooting time: date and zone, the clock with its light, the 24 h slider over
+ * the sky's colours (a calendar day, or noon to noon) with the enabled layers'
+ * events as ticks, event steps and nudges.
  */
 export function Timeline({
   plan,
@@ -137,20 +140,19 @@ export function Timeline({
     return () => clearTimeout(timer);
   }, [zoneNotice]);
 
-  const mode = timelineMode(layers);
+  const mode = timelineMode(plan);
   const axis = timelineWindow(plan.instant, timeZone, mode);
   const layerKey = JSON.stringify(layers);
   // Recomputed only when the axis, place, refraction, layers or feeds change.
-  const band = useMemo(() => {
+  const across = (body: "sun" | "moon", step: number) => {
     try {
-      const samples = sunElevationAcross({ latitude, longitude }, axis, timeZone);
-      return `linear-gradient(to right, ${samples
-        .map(({ minute, elevation }) => `${bandColor(elevation)} ${((Math.min(minute, 1439) / 1439) * 100).toFixed(2)}%`)
-        .join(", ")})`;
+      return elevationAcross(body, { latitude, longitude }, axis, timeZone, step);
     } catch {
-      return undefined;
+      return [];
     }
-  }, [axis.start, axis.mode, latitude, longitude, timeZone]);
+  };
+  const sunAcross = useMemo(() => across("sun", 15), [axis.start, axis.mode, latitude, longitude, timeZone]);
+  const moonAcross = useMemo(() => (layers.moon ? across("moon", 20) : []), [axis.start, axis.mode, latitude, longitude, timeZone, layers.moon]);
   const layerEvents = useMemo(() => {
     try {
       return timelineEvents({ latitude, longitude, refraction, cameraHeight, layers }, axis, { comets, orbits, tides, aurora, showers, passes });
@@ -178,20 +180,9 @@ export function Timeline({
   }, [axis.start, axis.mode, latitude, longitude, layers.sun]);
   const allMissing = layers.sun && !periods.length ? [...missing, "黄金时刻与蓝调时刻"] : missing;
   const clouds = useMemo(() => {
-    if (!forecast) return null;
     const start = Date.parse(axis.start), end = Date.parse(axis.end);
-    const stops: string[] = [];
-    let covered = false;
-    for (const hour of forecast.hours) {
-      if (hour.time < start - 3_600_000 || hour.time > end) continue;
-      const from = Math.max(0, windowMinute(new Date(Math.max(hour.time, start)).toISOString(), axis, timeZone) / 1439);
-      const to = Math.min(1, from + 60 / 1439);
-      const cover = hour.cloud;
-      const color = cover === null ? "transparent" : `rgba(92, 104, 118, ${(0.08 + 0.72 * (cover / 100)).toFixed(3)})`;
-      if (cover !== null) covered = true;
-      stops.push(`${color} ${(from * 100).toFixed(2)}%`, `${color} ${(to * 100).toFixed(2)}%`);
-    }
-    return covered ? `linear-gradient(to right, transparent 0%, ${stops.join(", ")}, transparent 100%)` : null;
+    return (forecast?.hours ?? []).filter((hour) => hour.cloud !== null && hour.time >= start && hour.time < end)
+      .map((hour) => ({ minute: windowMinute(new Date(hour.time).toISOString(), axis, timeZone), cover: hour.cloud! / 100 }));
   }, [forecast, axis.start, axis.mode, timeZone]);
 
   const elevation = useMemo(() => {
@@ -219,30 +210,21 @@ export function Timeline({
   const describedBy = error ? "time-error" : undefined;
   const minute = windowMinute(plan.instant, axis, timeZone);
   const position = (instant: string) => windowMinute(instant, axis, timeZone) / 1439;
-  // Hour ticks; the night axis names the date its midnight starts.
+  // Hours inside the track; the night axis names the date its midnight starts.
   const nextDate = Temporal.PlainDate.from(axis.date).add({ days: 1 });
-  const ticks = mode === "night"
-    ? [
-        { label: "12:00", minute: 0 },
-        { label: "18:00", minute: 360 },
-        { label: `${nextDate.month}/${nextDate.day}`, minute: 720, strong: true },
-        { label: "06:00", minute: 1080 },
-        { label: "11:59", minute: 1439 },
-      ]
-    : [
-        { label: "00:00", minute: 0 },
-        { label: "06:00", minute: 360 },
-        { label: "12:00", minute: 720 },
-        { label: "18:00", minute: 1080 },
-        { label: "23:59", minute: 1439 },
-      ];
-  let last: { x: number; width: number } | null = null;
-  const markers = events.map((event) => {
-    const at = position(event.instant), x = at * trackWidth, width = [...t(event.label)].length * LABEL_CHAR;
-    const labelled = !last || x - last.x >= (last.width + width) / 2 + LABEL_SPACE;
-    if (labelled) last = { x, width };
-    return { event, at, labelled };
+  const hours = Array.from({ length: 7 }, (_, index) => {
+    const hour = (axis.startHour + (index + 1) * 3) % 24;
+    return hour ? { minute: (index + 1) * 180, label: `${hour}` } : { minute: (index + 1) * 180, label: `${nextDate.month}/${nextDate.day}`, date: true };
   });
+  const sunEvents = events.filter(({ kind }) => sunKinds.includes(kind)), others = events.filter(({ kind }) => !sunKinds.includes(kind));
+  const labelled = new Set<string>(), taken: { from: number; to: number }[] = [];
+  for (const event of [...others].sort((a, b) => labelOrder.indexOf(a.kind) - labelOrder.indexOf(b.kind))) {
+    const width = [...t(event.label)].length * LABEL_CHAR, x = position(event.instant) * trackWidth;
+    const from = x - width / 2, to = x + width / 2;
+    if (from < -LABEL_SPACE || to > trackWidth + LABEL_SPACE || taken.some((other) => from < other.to + LABEL_SPACE && to > other.from - LABEL_SPACE)) continue;
+    taken.push({ from, to });
+    labelled.add(event.key);
+  }
   const previous = neighbourEvent(events, plan.instant, -1), next = neighbourEvent(events, plan.instant, 1);
   const describe = (event: TimelineEvent) => `${t(event.label)} ${clock(event.instant)}`;
   const eventDetail = (event: TimelineEvent) => ["sunrise", "sunset", "moonrise", "moonset"].includes(event.kind)
@@ -260,13 +242,24 @@ export function Timeline({
     </button>
   );
   const localDate = localDateTime(plan.instant, timeZone).slice(5, 10).replace("-", "/");
+  const marker = (event: TimelineEvent, className: string, text: string) => (
+    <button
+      key={event.key}
+      type="button"
+      data-event={event.kind}
+      className={`${className} ${event.instant === plan.instant ? "is-current" : ""}`}
+      style={{ "--at": `${position(event.instant) * 100}%` } as CSSProperties}
+      aria-label={message("跳到{0}", [t(describe(event))])}
+      title={message("{0} · {1}", [describe(event), eventDetail(event)])}
+      onClick={() => attempt(() => event.instant)}
+    >
+      {text && <span>{text}</span>}
+    </button>
+  );
   return (
     <div className="timeline" role="group" aria-label={t("拍摄时间")} data-mode={mode}>
       <div className="time-row">
-        <div className="field date-field">
-          <span className="field-label">
-            <label htmlFor={dateId}>{t("当地日期")}</label>
-          </span>
+        <div className="date-field">
           <span className="date-stepper">
             <button type="button" aria-label={t("前一天")} title={t("前一天")} onClick={() => attempt(() => shiftDate(plan.instant, timeZone, -1))}>
               ‹
@@ -294,22 +287,6 @@ export function Timeline({
           </span>
           <small className="weekday">{t(weekday)}</small>
         </div>
-        <label className="field clock-field" htmlFor="shooting-clock">
-          <span className="field-label">{t("当地时间")}</span>
-          <input
-            id="shooting-clock"
-            type="time"
-            step="1"
-            aria-label={t("当地时间")}
-            value={time}
-            aria-invalid={!!error}
-            aria-describedby={describedBy}
-            onChange={(event) => {
-              setTime(event.target.value);
-              attempt(() => instantFromLocal(`${date}T${event.target.value}`, timeZone));
-            }}
-          />
-        </label>
         <TimeZoneField
           zone={timeZone}
           instant={plan.instant}
@@ -328,22 +305,32 @@ export function Timeline({
           }}
         />
       </div>
+      <div className="clock-row">
+        <input
+          id="shooting-clock"
+          className="clock"
+          type="time"
+          step="1"
+          aria-label={t("当地时间")}
+          value={time}
+          aria-invalid={!!error}
+          aria-describedby={describedBy}
+          onChange={(event) => {
+            setTime(event.target.value);
+            attempt(() => instantFromLocal(`${date}T${event.target.value}`, timeZone));
+          }}
+        />
+        {elevation !== null && (
+          <p className="light-now">
+            <strong>{t(daylightPhase(elevation))}</strong>
+            <small>{message("太阳 {0}°", [elevation.toFixed(1).replace("-", "−")])}</small>
+          </p>
+        )}
+        <button type="button" className="time-now" title={t("设为此刻（精确到分钟）")} onClick={() => attempt(currentMinute)}>{t("现在")}</button>
+      </div>
       <div className="time-slider-field">
         <div className="time-markers" role="group" aria-label={t("时间轴事件")} ref={markerRow}>
-          {markers.map(({ event, at, labelled }) => (
-            <button
-              key={event.key}
-              type="button"
-              data-event={event.kind}
-              className={`time-marker ${labelled ? "" : "is-dot"} ${event.instant === plan.instant ? "is-current" : ""}`}
-              style={{ left: `${at * 100}%` }}
-              aria-label={message("跳到{0}", [t(describe(event))])}
-              title={message("{0} · {1}", [describe(event), eventDetail(event)])}
-              onClick={() => attempt(() => event.instant)}
-            >
-              {labelled && <span>{t(event.label)}</span>}
-            </button>
-          ))}
+          {others.map((event) => marker(event, `time-marker ${labelled.has(event.key) ? "" : "is-dot"}`, labelled.has(event.key) ? t(event.label) : ""))}
         </div>
         {/* Rows below keep their height whether or not they have content, so the
             preview above never resizes when data arrives or a layer changes. */}
@@ -361,22 +348,16 @@ export function Timeline({
                   aria-label={message("跳到{0}开始 {1}", [t(periodNames[period.kind]), t(range)])}
                   title={message("{0} {1}：太阳中心几何高度 {2}，不含地形与天气", [t(periodNames[period.kind]), t(range), t(period.kind === "golden" ? "−4°—6°" : "−6°—−4°")])}
                   onClick={() => attempt(() => period.from)}
-                >
-                  {(to - from) * trackWidth >= 30 && <span>{t(periodShort[period.kind])}</span>}
-                </button>
+                />
               );
             })}
         </div>
         <span className="time-track">
-          <span
-            className="time-band"
-            aria-hidden="true"
-            title={t("色带为太阳高度：深蓝为夜间，蓝紫为天文、航海与民用暮光，金色为低角度日照")}
-            style={{ background: band }}
-          />
+          <SkyTrack sun={sunAcross} moon={moonAcross} clouds={clouds} hours={hours} />
           <input
             className="time-slider"
             type="range"
+            title={t("底色为太阳高度，淡线为月亮高度，底部细条越亮云越多（预报）")}
             aria-label={t(mode === "night" ? "夜间时间滑杆（中午到次日中午）" : "24 小时时间滑杆")}
             min={0}
             max={1439}
@@ -389,22 +370,13 @@ export function Timeline({
               attempt(() => instantAtWindowMinute(axis, Number(event.target.value), timeZone))
             }
           />
+          <span className="time-cursor" aria-hidden="true" style={{ left: `${(minute / 1439) * 100}%` }} />
         </span>
-        <span
-          className={`cloud-strip ${clouds ? "has-clouds" : ""}`}
-          aria-hidden="true"
-          title={t(clouds ? "逐小时总云量（Open-Meteo 预报），越深云越多" : undefined)}
-          style={clouds ? { background: clouds } : undefined}
-        />
-        <span className="time-slider-ticks" aria-hidden="true">
-          {ticks.map(({ label, minute: at, strong }) => (
-            <span key={label} className={strong ? "is-date" : undefined} style={{ left: `${(at / 1439) * 100}%` }}>
-              {t(label)}
-            </span>
-          ))}
-        </span>
+        <div className="sun-events" role="group" aria-label={t("日出日落与天黑天亮")}>
+          {sunEvents.map((event) => marker(event, "sun-event", describe(event)))}
+        </div>
       </div>
-      <div className="time-actions" role="group" aria-label={t("调整拍摄时刻")}>
+      <div className="event-steps">
         <button
           type="button"
           className="time-event-step"
@@ -412,17 +384,8 @@ export function Timeline({
           aria-label={t(previous ? `跳到上一事件：${describe(previous)}` : "没有上一事件")}
           title={t(previous ? `上一事件：${describe(previous)}` : "本时段没有更早的事件")}
           onClick={() => previous && attempt(() => previous.instant)}
-        >{t("‹ 上一事件")}</button>
-        <div className="time-steps" role="group" aria-label={t("微调拍摄时刻")}>
-          {t(timeSteps.slice(0, 3).map(stepButton))}
-          <button
-            type="button"
-            className="time-now"
-            title={t("设为此刻（精确到分钟）")}
-            onClick={() => attempt(currentMinute)}
-          >{t("现在")}</button>
-          {t(timeSteps.slice(3).map(stepButton))}
-        </div>
+        >‹ {previous ? describe(previous) : t("无更早事件")}</button>
+        <Segmented className="span-switch" label="时间轴范围" options={spans} value={mode} onChange={(timeSpan) => update({ timeSpan })} />
         <button
           type="button"
           className="time-event-step"
@@ -430,7 +393,10 @@ export function Timeline({
           aria-label={t(next ? `跳到下一事件：${describe(next)}` : "没有下一事件")}
           title={t(next ? `下一事件：${describe(next)}` : "本时段没有更晚的事件")}
           onClick={() => next && attempt(() => next.instant)}
-        >{t("下一事件 ›")}</button>
+        >{next ? describe(next) : t("无更晚事件")} ›</button>
+      </div>
+      <div className="time-steps" role="group" aria-label={t("微调拍摄时刻")}>
+        {t(timeSteps.map(stepButton))}
       </div>
       {/* One line for the input error, the zone change and missing events, in
           that order, so none of them pushes the layout. */}

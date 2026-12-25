@@ -8,7 +8,7 @@ import { CREDITS } from "keshiki-engine/data/credits";
 import { landmarks } from "../../src/domain/buildings/landmarks.ts";
 import { milkyWayArch } from "../../src/domain/sky/milky-way-arch.ts";
 import { initialPlan } from "../../src/domain/core/plan.ts";
-import { appModule, openAbout, ridge, TestMap, groundRequests, settle, workspace, shootingDateTime, setShootingDateTime, value, button, setControl, waitUntil, currentPreview, readyPreview } from "./harness.mjs";
+import { appModule, openAbout, ridge, TestMap, groundRequests, settle, showSpan, workspace, shootingDateTime, setShootingDateTime, value, button, setControl, waitUntil, currentPreview, readyPreview } from "./harness.mjs";
 
 test('星空与银河独立开关、朝向与预览联动，不重载 DEM 或修改其他参数',async t=>{
   await workspace(t);const preview=await readyPreview(),requests=groundRequests.length;
@@ -49,28 +49,7 @@ test('银河分组的银拱一行：写出最高点与两端，“朝向”对�
   assert.equal(document.querySelector('[data-sky-status="银拱"]') === null, true);
 });
 
-test('银河对比度滑杆即时联动，重置/关闭重开/布局保留正确，未重载地形或作废几何状态',async t=>{
-  await workspace(t);const preview=await readyPreview(),requests=groundRequests.length;
-  assert.equal(document.querySelector('#galaxy-contrast').disabled,true);
-  await settle(()=>document.querySelector('[aria-label="显示银河"]').click());
-  const slider=()=>document.querySelector('#galaxy-contrast');
-  assert.equal(slider().value,'100');assert.equal(document.querySelector('[aria-label="重置银河对比度"]').disabled,true);
-  const fields=['经度','纬度','焦距','离地高度','方位角','俯仰角'].map(value),time=shootingDateTime();
-  for (const percent of [25,200]) {
-    await settle(()=>setControl(slider(),percent));assert.equal(preview.plan.milkyWayContrast,percent);
-    assert.equal(slider().getAttribute('aria-valuetext'),`${percent}%`);
-    assert.equal(document.querySelector('.galaxy-contrast output').textContent,`${percent}%`);
-    assert.equal(currentPreview(),preview);assert.equal(groundRequests.length,requests);
-    assert.deepEqual(['经度','纬度','焦距','离地高度','方位角','俯仰角'].map(value),fields);assert.equal(shootingDateTime(),time);
-  }
-  await settle(()=>document.querySelector('[aria-label="重置银河对比度"]').click());assert.equal(slider().value,'100');assert.equal(preview.plan.milkyWayContrast,100);
-  await settle(()=>setControl(slider(),150));await settle(()=>document.querySelector('[aria-label="显示银河"]').click());assert.equal(slider().disabled,true);
-  await settle(()=>document.querySelector('[aria-label="显示银河"]').click());assert.equal(slider().value,'150');
-  await settle(()=>document.querySelector('[aria-label="对调地图与预览位置"]').click());assert.equal(slider().value,'150');
-  await settle(()=>document.querySelector('[aria-label="对调地图与预览位置"]').click());assert.equal(slider().value,'150');
-});
-
-test('深空搜索开启与朝向，未改机/改机响应切换保留几何、时刻与 DEM',async t=>{
+test('深空搜索开启与朝向；相机类型在预览下方，肉眼时不出现，切换保留几何、时刻与 DEM',async t=>{
   await workspace(t);const preview=await readyPreview();
   await setShootingDateTime('2026-11-09T01:00');
   await settle(()=>setControl(document.querySelector('#target-search'),'M42'));
@@ -81,15 +60,19 @@ test('深空搜索开启与朝向，未改机/改机响应切换保留几何、�
   assert.equal(document.querySelector('[aria-label="显示深空天体"]').checked,true);
   assert.match(document.querySelector('[data-search-target="dso-ngc1976"]').textContent,/未被地形遮挡/);
   const requests=groundRequests.length,aim=['方位角','俯仰角'].map(value);
-  // The response setting lives in the deep-sky group, shown once the search is cleared.
   await settle(()=>document.querySelector('[aria-label="清除目标搜索"]').click());
-  await settle(()=>setControl(document.querySelector('[aria-label="深空相机响应"]'),'ha-modified'));
+  const bodies=()=>[...document.querySelectorAll('.panel-preview .camera-bar .camera-body button')];
+  assert.deepEqual(bodies(),[],'the eye has no camera');
+  await settle(()=>button('相机').click());assert.equal(preview.plan.viewing,'camera');
+  assert.deepEqual(bodies().map(entry=>entry.textContent),['普通','改机','窄带']);
+  await settle(()=>bodies()[1].click());
   assert.equal(preview.plan.cameraResponse,'ha-modified');assert.equal(groundRequests.length,requests);assert.equal(currentPreview(),preview);assert.deepEqual(['方位角','俯仰角'].map(value),aim);
   assert.deepEqual(['经度','纬度','焦距','离地高度'].map(value),fields);assert.equal(shootingDateTime(),time);
-  assert.equal(document.querySelectorAll('[data-dso-status]').length,15);assert.match(document.querySelector('.preview-meta').textContent,/天文改机/);
+  assert.equal(document.querySelectorAll('[data-dso-status]').length,15);assert.doesNotMatch(document.querySelector('.preview-meta').textContent,/后期合成/);
+  await settle(()=>bodies()[2].click());assert.equal(preview.plan.cameraResponse,'narrowband');assert.match(document.querySelector('.preview-meta').textContent,/窄带效果须后期合成/);
   assert.doesNotMatch(document.querySelector('#info-deepSky-body').textContent,/源图色彩|未作具体相机定标|遮挡按画面内/);
   await settle(()=>document.querySelector('[aria-label="显示深空天体"]').click());assert.equal(preview.plan.layers.deepSky,false);
-  await settle(()=>document.querySelector('[aria-label="显示深空天体"]').click());assert.equal(document.querySelector('[aria-label="深空相机响应"]').value,'ha-modified');
+  await settle(()=>button('肉眼').click());await settle(()=>button('相机').click());assert.equal(bodies()[2].getAttribute('aria-pressed'),'true','the camera is as it was left');
 });
 
 test('深空遮挡按中心写出，影像加载失败单独反馈',async t=>{
@@ -150,14 +133,15 @@ test('白昼星点隐藏独立于 DEM 遮挡，夜间恢复，银心参考仍可
   await workspace(t);const preview=await readyPreview(),requests=groundRequests.length;
   await settle(()=>document.querySelector('[aria-label="显示星空"]').click());
   await settle(()=>document.querySelector('[aria-label="显示银河"]').click());
-  // Night layers put the slider on noon-to-noon: minute 0 is 12:00, 600 is 22:00.
+  // Over the night the slider runs noon to noon: minute 0 is 12:00, 600 is 22:00.
+  await showSpan('整夜');
   assert.equal(document.querySelector('.timeline').dataset.mode,'night');
   await settle(()=>setControl(document.querySelector('.time-slider'),0));
   assert.equal(document.querySelector('input[type="time"]').value,'12:00:00');
   await settle(()=>document.querySelector('[aria-label="朝向北极星"]').click());
   const status=()=>document.querySelector('[data-sky-status="北极星"]');
   assert.match(status().textContent,/天空较亮/);assert.equal(status().dataset.skyOpacity,'0.000');
-  assert.match(document.querySelector('.preview-lighting').textContent,/白昼/);
+  assert.match(document.querySelector('.light-now').textContent,/白昼/);
   assert.equal(document.querySelector('[data-sky-status="银心"]').dataset.skyOpacity,'1.000');
   await settle(()=>preview.set({horizon:{skyline:ridge(60)}}));
   assert.match(status().textContent,/山体遮挡/);
@@ -324,15 +308,14 @@ test('空间站加载取消忽略迟到响应，后台恢复按到期检查，�
   delete document.visibilityState;
 });
 
-test('星座默认关闭并从属于星空；主要亮星名称、星座定位与开关联动',async t=>{
+test('星座从属于星空，随星空的标注开启；主要亮星名称、星座定位与开关联动',async t=>{
   await workspace(t);const preview=await readyPreview(),requests=groundRequests.length;
   assert.equal(document.querySelector('[aria-label="显示星座名称与连线"]').checked,false);
   await setShootingDateTime('2026-11-09T01:00');
   await settle(()=>document.querySelector('[aria-label="显示星空"]').click());
-  assert.ok(document.querySelectorAll('[data-sky-status]').length>=90);
+  await waitUntil(()=>document.querySelectorAll('[data-sky-status]').length>=90);
   await settle(()=>document.querySelector('[aria-label="朝向参宿五"]').click());
   assert.match(document.querySelector('[data-sky-status="参宿五"]').textContent,/未被地形遮挡/);
-  await settle(()=>document.querySelector('[aria-label="显示星座名称与连线"]').click());
   await settle(()=>document.querySelector('[aria-label="朝向猎户座"]').click());
   assert.equal(preview.plan.layers.constellations,true);
   await settle(()=>document.querySelector('[aria-label="显示星空"]').click());

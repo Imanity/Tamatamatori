@@ -9,16 +9,16 @@ import { landmarks } from "../../src/domain/buildings/landmarks.ts";
 import { ellipsoidalRay } from "../../src/domain/core/geodesy.ts";
 import { stubs, dom, weatherRequests, pollutionRequests, groundRequests, settle, workspace, input, setShootingDateTime, value, button, setControl, geometry, waitUntil, currentPreview, readyPreview, installGlobal } from "./harness.mjs";
 
-test('精简工作区：没有左栏，图层开关位于分组标题，光照与环境默认展开，分组随开关展开与折叠', async t => {
+test('精简工作区：地图与时间一栏、预览一栏，图层与标注开关位于分组标题，分组默认折叠且只由标题展开', async t => {
   await workspace(t); const map = await readyPreview(), requests = groundRequests.length;
   // Map and preview side by side, the preview wider; no separate parameter panel.
   const layout = document.querySelector('.workgrid');
   assert.equal(layout.dataset.order, 'map-first');
-  assert.equal(layout.style.getPropertyValue('--first-track'), '36fr');
-  assert.equal(layout.style.getPropertyValue('--second-track'), '64fr');
-  assert.equal(document.querySelector('[aria-label="调整地图与预览宽度"]').getAttribute('aria-valuenow'), '36');
+  assert.equal(layout.style.getPropertyValue('--first-track'), '25fr');
+  assert.equal(layout.style.getPropertyValue('--second-track'), '75fr');
+  assert.equal(document.querySelector('[aria-label="调整地图与预览宽度"]').getAttribute('aria-valuenow'), '25');
   assert.equal(document.querySelector('[aria-label="调整面板高度"]') === null, true);
-  for (const selector of ['.workspace-heading', '.workspace-footer', '.base-layer', '.sidebar-bottom', '.layer-hint', '.map-footer-note', '.viewfinder-label', '.viewfinder-focal', '.terrain-height', '.parameter-note', '.info-header', '.layer-settings', '[aria-label$="设置与信息"]'])
+  for (const selector of ['.workspace-heading', '.workspace-footer', '.base-layer', '.sidebar-bottom', '.layer-hint', '.map-footer-note', '.viewfinder-label', '.viewfinder-focal', '.terrain-height', '.parameter-note', '.info-header', '.layer-settings', '[aria-label$="设置与信息"]', '.panel-header', '.info-navigation'])
     assert.equal(document.querySelector(selector), null, selector);
   const groups = [...document.querySelectorAll('.info-group h2 button')];
   assert.deepEqual(groups.map(group => group.id), ['info-global', 'info-buildings', 'info-sun', 'info-moon', 'info-stars', 'info-milkyWay', 'info-deepSky', 'info-stations', 'info-meteors', 'info-comets', 'info-aurora', 'info-tides']);
@@ -27,50 +27,36 @@ test('精简工作区：没有左栏，图层开关位于分组标题，光照�
   for (const [id, name] of [['buildings', '建筑'], ['sun', '太阳'], ['moon', '月亮'], ['stars', '星空'], ['milkyWay', '银河'], ['deepSky', '深空天体'], ['stations', '空间站'], ['meteors', '流星雨'], ['comets', '彗星'], ['aurora', '极光'], ['tides', '潮汐']])
     assert.ok(document.querySelector(`[aria-label="显示${name}"]`).closest(`.info-group[data-info-group="${id}"] .info-group-header`), id);
   assert.equal(document.querySelector('.info-group[data-info-group="global"] .info-group-switch') === null, true);
+  // Beside it the switch for the names; aurora and tides put none over the picture.
+  assert.deepEqual([...document.querySelectorAll('.info-group-header .label-switch')].map((entry) => entry.closest('.info-group').dataset.infoGroup),
+    ['global', 'buildings', 'sun', 'moon', 'stars', 'milkyWay', 'deepSky', 'stations', 'meteors', 'comets']);
   assert.equal(document.querySelector('#info-global').textContent.includes('光照与环境'), true);
-  // The first group is open; layer groups start in step with their switches.
+  // Every group starts folded, with a line that sums it up.
   const expanded = () => Object.fromEntries([...document.querySelectorAll('.info-group h2 button')].map(group => [group.id.slice(5), group.getAttribute('aria-expanded') === 'true']));
-  assert.deepEqual(expanded(), { global: true, buildings: false, sun: true, moon: true, stars: false, milkyWay: false, deepSky: false, stations: false, meteors: false, comets: false, aurora: false, tides: false });
-  assert.equal(document.querySelector('#info-sun-body').hidden, false);
+  assert.deepEqual(Object.values(expanded()), groups.map(() => false));
+  assert.equal(document.querySelector('#info-sun-body').hidden, true);
+  assert.match(document.querySelector('[data-summary="global"]').textContent, /暮光/);
+  assert.equal(document.querySelector('[data-summary="sun"]').textContent, '地平线下');
   assert.equal(document.querySelector('#info-sun-body [data-body-status="moon"]') === null, true);
   const global = document.querySelector('#info-global-body').textContent;
   assert.match(global, /方位.*水平视场/s); assert.match(global, /太阳高度/);
   for (const debug of [/曲面构图/, /高程基准/, /World Atlas/, /格网/, /几何高度/, /月光参考/, /明暗近似/])
     assert.doesNotMatch(global, debug);
-  const moon = document.querySelector('[aria-label="显示月亮"]'), search = () => document.querySelector('#target-search');
-  const collapsed = () => document.querySelector('.info-sidebar').classList.contains('is-collapsed');
-  // Turning a layer off collapses its group without moving focus.
-  moon.focus(); await settle(() => moon.click());
-  assert.equal(moon.checked, false); assert.equal(expanded().moon, false); assert.equal(document.activeElement, moon);
-  // Turning it on clears the search, reopens the rail and expands the group.
-  await settle(() => setControl(search(), 'Vega'));
-  await settle(() => document.querySelector('[aria-label="收起图层与信息"]').click());
-  await settle(() => moon.click());
-  assert.equal(search().value, ''); assert.equal(collapsed(), false);
-  assert.equal(expanded().moon, true); assert.equal(document.activeElement, moon);
-  // Turning it off leaves the search and a collapsed rail alone.
-  await settle(() => setControl(search(), 'Vega'));
-  await settle(() => document.querySelector('[aria-label="收起图层与信息"]').click());
-  await settle(() => moon.click());
-  assert.equal(search().value, 'Vega'); assert.equal(collapsed(), true);
-  await settle(() => document.querySelector('[aria-label="展开图层与信息"]').click());
-  await settle(() => setControl(search(), ''));
-  assert.equal(expanded().moon, false);
-  await settle(() => moon.click()); assert.equal(expanded().moon, true);
-  // Group headers still collapse or expand by hand without changing the layer.
+  const moon = document.querySelector('[aria-label="显示月亮"]');
+  // Its heading alone folds and unfolds a group; the switch neither does nor moves the focus.
   await settle(() => document.querySelector('#info-moon').click());
-  assert.equal(expanded().moon, false); assert.equal(moon.checked, true);
-  await settle(() => document.querySelector('#info-global').click());
-  assert.equal(expanded().global, false);
+  assert.equal(expanded().moon, true); assert.equal(moon.checked, true);
+  moon.focus(); await settle(() => moon.click());
+  assert.equal(moon.checked, false); assert.equal(expanded().moon, true); assert.equal(document.activeElement, moon);
+  await settle(() => document.querySelector('#info-moon').click());
+  assert.equal(expanded().moon, false); assert.equal(moon.checked, false);
   assert.equal(currentPreview(), map); assert.equal(groundRequests.length, requests);
 });
 
 test('建筑入口联动右栏、转向调焦复用几何，失败独立重试且不重建 DEM', async t => {
   await workspace(t);const preview=await readyPreview(),requests=groundRequests.length;
   const toggle=document.querySelector('[aria-label="显示建筑"]');assert.equal(toggle.checked,false);
-  assert.equal(document.querySelector('#info-buildings').getAttribute('aria-expanded'),'false');
   await settle(()=>toggle.click());
-  assert.equal(document.querySelector('#info-buildings').getAttribute('aria-expanded'),'true');
   assert.equal(document.querySelector('.building-readout').dataset.buildingPhase,'ready');
   const loads=preview.buildingLoads;
   await settle(()=>setControl(input('焦距'),85));
@@ -81,11 +67,10 @@ test('建筑入口联动右栏、转向调焦复用几何，失败独立重试�
   await settle(()=>[...document.querySelectorAll('.building-readout button')].find(b=>b.textContent==='重新读取建筑').click());
   assert.equal(preview.buildingLoads,loads+1);await settle(()=>preview.set({buildings:undefined}));assert.equal(document.querySelector('.building-readout').dataset.buildingPhase,'ready');
   await settle(()=>toggle.click());assert.equal(document.querySelector('.building-readout').dataset.buildingPhase,'off');
-  assert.equal(document.querySelector('#info-buildings').getAttribute('aria-expanded'),'false');
   assert.equal(currentPreview(),preview);assert.equal(groundRequests.length,requests);
 });
 
-test('分组标题的图层开关开启时就地展开、不滚动信息栏也不移动焦点，关闭即折叠', async t => {
+test('分组标题的图层开关不展开分组、不滚动信息栏也不移动焦点', async t => {
   await workspace(t); await readyPreview();
   const body = document.querySelector('.info-body'), scrolls = [];
   body.scrollTo = (options) => scrolls.push(options);
@@ -94,7 +79,7 @@ test('分组标题的图层开关开启时就地展开、不滚动信息栏也�
     const toggle = document.querySelector(`[aria-label="显示${name}"]`);
     toggle.focus();
     await settle(() => toggle.click());
-    assert.equal(document.querySelector(`#info-${id}`).getAttribute('aria-expanded'), 'true', id);
+    assert.equal(document.querySelector(`#info-${id}`).getAttribute('aria-expanded'), 'false', id);
     assert.equal(document.activeElement, toggle);
     await act(async () => { await delay(30); });
     await settle(() => toggle.click());
@@ -111,7 +96,6 @@ test('建筑分组显示加载进度、范围与精模朝向，不显示缓存�
   await settle(()=>setControl(input('经度'),longitude));await settle(()=>setControl(input('纬度'),latitude));
   const preview=await readyPreview();
   await settle(()=>document.querySelector('[aria-label="显示建筑"]').click());
-  assert.equal(document.querySelector('#info-buildings').getAttribute('aria-expanded'),'true');
   const readout=()=>document.querySelector('.building-readout');
   await settle(()=>preview.set({buildings:{phase:'loading',progress:{stage:'map',share:0.25}}}));
   const bar=readout().querySelector('progress');assert.equal(bar.value,0.25);assert.equal(bar.max,1);
@@ -132,28 +116,29 @@ test('建筑分组显示加载进度、范围与精模朝向，不显示缓存�
   for(const removed of [/缓存/,/清理/])assert.doesNotMatch(readout().textContent,removed);
 });
 
-test('星座和银河子设置位于右栏；镜头与时间在预览下方，坐标、方向与高度在地图下方，不再有参数栏', async t => {
+test('星座设置位于右栏；镜头与相机在预览下方，坐标、方向、高度与时间在地图下方，不再有参数栏', async t => {
   await workspace(t); await readyPreview();
   const stars = document.querySelector('[aria-label="显示星座名称与连线"]');
   assert.ok(stars.closest('#info-stars-body')); assert.equal(stars.disabled, true);
   assert.equal(document.querySelector('.sidebar [aria-label="显示星座名称与连线"]') === null, true);
-  assert.ok(document.querySelector('#galaxy-contrast').closest('#info-milkyWay-body'));
+  assert.equal(document.querySelector('#galaxy-contrast') === null, true, 'the Milky Way is as bright as it is');
   await settle(() => document.querySelector('[aria-label="显示星空"]').click());
-  await settle(() => stars.click()); assert.equal(stars.checked, true);
+  // The names of the stars are on, so the lines come with the layer.
+  assert.equal(stars.checked, true);
   await settle(() => document.querySelector('[aria-label="显示星空"]').click());
   assert.equal(stars.checked, false); assert.equal(stars.disabled, true);
   assert.equal(document.querySelector('.panel-parameters') === null, true);
   assert.equal(document.querySelectorAll('.panel').length, 2);
-  // Direction sits under the coordinates below the map; lens and time below the frame.
+  // Direction and time sit under the coordinates below the map; the lens below the frame.
   for (const label of ['方位角', '俯仰角']) assert.ok(input(label).closest('.panel-map .position-bar .position-view'), label);
   assert.equal(document.querySelector('.preview-meta input') === null, true);
   for (const control of [input('焦距'), document.querySelector('[aria-label="焦距滑块"]'), document.querySelector('[aria-label="传感器"]'),
     document.querySelector('[aria-label="画幅比例"]'), document.querySelector('[aria-label="拍摄画幅方向"]')])
     assert.ok(control.closest('.panel-preview .camera-bar'));
   const date = document.querySelector('input[type="date"]'), clock = document.querySelector('input[type="time"]');
-  assert.equal(date.closest('.time-row'), clock.closest('.time-row'));
-  assert.equal(document.querySelector('.timezone-trigger').closest('.time-row'), clock.closest('.time-row'));
-  assert.ok(clock.closest('.panel-preview .timeline'));
+  assert.equal(document.querySelector('.timezone-trigger').closest('.time-row'), date.closest('.time-row'));
+  assert.equal(date.closest('.timeline'), clock.closest('.timeline'));
+  assert.ok(clock.closest('.panel-map .time-host'));
   // Position and height below the map; the ground elevation comes from the preview.
   for (const label of ['纬度', '经度', '离地高度']) assert.ok(input(label).closest('.panel-map .position-bar'), label);
   const bar = document.querySelector('.position-bar');
@@ -162,15 +147,73 @@ test('星座和银河子设置位于右栏；镜头与时间在预览下方，�
   assert.equal(document.querySelector('.preview-meta').textContent.includes('1000.0'), false);
   // Rare settings move next to what they affect.
   assert.ok(document.querySelector('[aria-label="大气折射模型"]').closest('#info-global-body .environment-settings'));
-  assert.ok(document.querySelector('[aria-label="深空相机响应"]').closest('#info-deepSky-body'));
   await settle(() => setControl(clock, '19:35:12'));
   await settle(() => setControl(date, '2026-11-07'));
   assert.equal(clock.value, '19:35:12');
-  assert.doesNotMatch(document.querySelector('.preview-meta').textContent, /未改机/);
-  await settle(() => document.querySelector('[aria-label="显示深空天体"]').click());
-  assert.match(document.querySelector('.preview-meta').textContent, /未改机/);
-  await settle(() => setControl(document.querySelector('[aria-label="深空相机响应"]'), 'ha-modified'));
-  assert.match(document.querySelector('.preview-meta').textContent, /天文改机/);
+});
+
+test('首次打开：各图层、天气与光污染全开，标注全关，肉眼观看', async t => {
+  await workspace(t, undefined, { plan: null }); const preview = await readyPreview();
+  const { layers, labels, viewing, weather, lightPollution } = preview.plan;
+  assert.deepEqual(Object.keys(layers).filter((key) => !layers[key]).sort(), ['constellations', 'halo', 'meteorDensity', 'moonPath', 'rainbow', 'sunPath']);
+  assert.deepEqual(Object.values(labels).filter(Boolean), []);
+  assert.deepEqual([viewing, weather, lightPollution], ['eye', true, true]);
+  assert.ok([...document.querySelectorAll('.info-group-switch')].every((entry) => entry.checked));
+  assert.ok([...document.querySelectorAll('.label-switch')].every((entry) => entry.getAttribute('aria-checked') === 'false'));
+  assert.equal(document.querySelector('.celestial-direction') === null, true, 'no arrows towards the Sun and the Moon either');
+});
+
+test('标注开关：与显示分开，逐类或一次全开全关；日月与星空的标注带上轨迹与星座，随图层关闭与恢复', async t => {
+  await workspace(t, undefined, { plan: null }); const preview = await readyPreview();
+  const label = (name) => document.querySelector(`[aria-label="标注${name}"]`), all = document.querySelector('[aria-label="显示全部标注"]');
+  const names = () => Object.keys(preview.plan.labels).filter((key) => preview.plan.labels[key]);
+  assert.equal(all.getAttribute('aria-pressed'), 'false');
+  await settle(() => label('太阳的位置与轨迹').click());
+  assert.deepEqual(names(), ['sun']); assert.equal(preview.plan.layers.sunPath, true); assert.equal(preview.plan.layers.moonPath, false);
+  assert.equal(all.getAttribute('aria-pressed'), 'true');
+  // One press clears whatever is on; the next puts every name on.
+  await settle(() => all.click()); assert.deepEqual(names(), []); assert.equal(preview.plan.layers.sunPath, false);
+  await settle(() => all.click()); assert.equal(names().length, 10);
+  assert.deepEqual([preview.plan.layers.constellations, preview.plan.layers.meteorDensity], [true, false], 'an estimate over the whole night is no label');
+  await settle(() => all.click());
+  // What is not drawn cannot be named; its choice waits for the layer.
+  await settle(() => label('恒星、行星与星座').click());
+  await settle(() => document.querySelector('[aria-label="显示星空"]').click());
+  assert.deepEqual([label('恒星、行星与星座').disabled, preview.plan.layers.constellations], [true, false]);
+  await settle(() => document.querySelector('[aria-label="显示星空"]').click());
+  assert.deepEqual([label('恒星、行星与星座').getAttribute('aria-checked'), preview.plan.layers.constellations], ['true', true]);
+});
+
+test('肉眼与相机：镜头参数两者共用；曝光、白平衡只属于相机，首次改为手动时按当时光线给出参数，切换保留', async t => {
+  await workspace(t); const preview = await readyPreview(), requests = groundRequests.length;
+  const row = () => document.querySelector('.camera-bar .exposure-row'), pick = (label) => row().querySelector(`select[aria-label="${label}"]`);
+  await setShootingDateTime('2026-11-04T12:00');
+  assert.match(row().textContent, /模拟双眼看到的景象/);
+  await setShootingDateTime('2026-11-04T22:00');
+  assert.match(row().textContent, /暗适应.*星光闪烁为示意/s);
+  await settle(() => setControl(input('焦距'), 85)); assert.equal(preview.plan.focalLength, 85);
+  await settle(() => button('相机').click());
+  assert.equal(preview.plan.viewing, 'camera'); assert.equal(value('焦距'), 85);
+  await settle(() => setControl(row().querySelector('input[aria-label="曝光补偿"]'), 1.5));
+  assert.deepEqual([preview.plan.exposure.manual, preview.plan.exposure.compensation], [false, 1.5]);
+  await settle(() => button('手动').click());
+  assert.deepEqual(preview.plan.exposure, { manual: true, compensation: 1.5, shutter: 20, aperture: 2.8, iso: 6400 });
+  await settle(() => setControl(pick('快门'), 1 / 250)); await settle(() => setControl(pick('光圈'), 8)); await settle(() => setControl(pick('ISO'), 200));
+  await settle(() => setControl(pick('白平衡'), 3800));
+  assert.deepEqual(preview.plan.exposure, { manual: true, compensation: 1.5, shutter: 1 / 250, aperture: 8, iso: 200 }); assert.equal(preview.plan.whiteBalance, 3800);
+  await settle(() => button('肉眼').click()); assert.equal(pick('快门'), null);
+  await settle(() => button('相机').click());
+  assert.equal(pick('快门').selectedOptions[0].textContent, '1/250 s'); assert.equal(pick('白平衡').value, '3800');
+  await settle(() => setControl(pick('白平衡'), 0)); assert.equal(preview.plan.whiteBalance, null);
+  assert.equal(groundRequests.length, requests); assert.equal(currentPreview(), preview);
+});
+
+test('白天首次改为手动曝光时从日光下的参数开始', async t => {
+  await workspace(t); const preview = await readyPreview();
+  await setShootingDateTime('2026-11-04T12:00');
+  await settle(() => button('相机').click()); await settle(() => button('手动').click());
+  const { shutter, aperture, iso } = preview.plan.exposure;
+  assert.deepEqual([shutter, aperture, iso], [1 / 500, 8, 100]);
 });
 
 test('滚轮调焦与地图和参数同步，连续事件累积，缩放边界和浏览器组合键保留', async t => {
@@ -224,7 +267,7 @@ test('光污染位于“光照与环境”组，按当地数据更新天空和�
   await setShootingDateTime('2026-11-09T01:00');
   await settle(() => document.querySelector('[aria-label="显示星空"]').click());
   const button = document.querySelector('input[aria-label="当地光污染"]');
-  assert.deepEqual([...document.querySelectorAll('.preview-tools button')].map(e => e.getAttribute('aria-label')), ['显示构图线']);
+  assert.deepEqual([...document.querySelectorAll('.preview-tools button')].map(e => e.getAttribute('aria-label')), ['显示全部标注', '显示构图线', '对调地图与预览位置']);
   assert.ok(document.querySelector('.environment-settings').contains(button));
   assert.equal(button.checked, false); assert.equal(pollutionRequests.length, 0);
   const requests = groundRequests.length;
@@ -331,7 +374,10 @@ test('天气机位请求取消、错误重试、超范围与缺值分别反馈�
   assert.ok(document.querySelector('[data-weather-phase="missing"]'));
   await setShootingDateTime('2026-11-20T17:00');
   assert.ok(document.querySelector('[data-weather-phase="outside"]'));
-  assert.equal(document.querySelector('.weather-status button').textContent, '使用当前时间');
+  // Beyond the forecast is no fault: a line above the frame, nothing over it.
+  assert.equal(document.querySelector('.weather-status') === null, true);
+  assert.match(document.querySelector('[data-weather-fact]').textContent, /天气未应用/);
+  assert.equal(document.querySelector('.weather-readout button').textContent, '使用当前时间');
   assert.equal(weatherRequests.length, 3);
   await settle(() => button.click()); assert.equal(document.querySelector('.weather-status') === null, true);
 });

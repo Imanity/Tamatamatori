@@ -16,12 +16,12 @@ export interface BodyLine {
   instant: string;
 }
 
-type LinePlan = Pick<ShootingPlan, "latitude" | "longitude" | "instant" | "timeZone" | "refraction" | "layers">;
+type LinePlan = Pick<ShootingPlan, "latitude" | "longitude" | "instant" | "timeZone" | "refraction" | "layers" | "timeSpan">;
 
 /**
  * Azimuth lines for the map: Sun, Moon and Milky Way core at the shooting
  * instant, plus their rises and sets inside the same span as the timeline.
- * Each body follows its layer switch (the core follows the Milky Way).
+ * Each body follows its layer switch (the core follows the Milky Way, on a timeline over the night).
  */
 export function bodyLines(plan: LinePlan): BodyLine[] {
   const lines: BodyLine[] = [];
@@ -32,14 +32,14 @@ export function bodyLines(plan: LinePlan): BodyLine[] {
     const position = now[body];
     lines.push({ body, kind: "now", azimuth: position.azimuth, above: apparentElevation(position.elevation, plan) > 0, instant: plan.instant });
   }
-  const window = timelineWindow(plan.instant, plan.timeZone, timelineMode(plan.layers));
+  const window = timelineWindow(plan.instant, plan.timeZone, timelineMode(plan));
   if (plan.layers.sun || plan.layers.moon)
     for (const event of sunMoonEvents(plan, Temporal.Instant.from(window.start), Temporal.Instant.from(window.end))) {
       const body = event.id.startsWith("sun") ? "sun" : event.id.startsWith("moon") ? "moon" : null;
       if (!body || !plan.layers[body] || !event.instant) continue;
       lines.push({ body, kind: event.id.endsWith("rise") ? "rise" : "set", azimuth: at(event.instant)[body].azimuth, above: true, instant: event.instant });
     }
-  if (plan.layers.milkyWay) {
+  if (plan.layers.milkyWay && window.mode === "night") {
     const core = fixedHorizontal(plan, galacticCentre.ra, galacticCentre.dec, plan.instant);
     lines.push({ body: "core", kind: "now", azimuth: core.azimuth, above: apparentElevation(core.altitude, plan) > 0, instant: plan.instant });
     for (const { direction, time } of fixedRiseSet(plan, window, galacticCentre.ra, galacticCentre.dec)) {

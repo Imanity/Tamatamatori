@@ -29,7 +29,7 @@ test('三语切换更新控件、无障碍名称和文档语言，保留相机�
   };
   await choose('en');
   assert.equal(document.documentElement.lang, 'en');
-  assert.equal(document.querySelector('.panel-preview h2').textContent, 'Camera preview');
+  assert.equal(document.querySelector('.panel-preview').getAttribute('aria-label'), 'Camera preview');
   assert.ok(input('Focal length'));
   assert.ok(document.querySelector('[aria-label="Show Sun"]'));
   assert.equal(document.querySelector('.shot-button-label').textContent, '地图');
@@ -38,7 +38,7 @@ test('三语切换更新控件、无障碍名称和文档语言，保留相机�
   assert.ok(document.querySelector('.shot-panel').textContent.includes('地图'));
   await choose('ja');
   assert.equal(document.documentElement.lang, 'ja');
-  assert.equal(document.querySelector('.panel-preview h2').textContent, '撮影プレビュー');
+  assert.equal(document.querySelector('.panel-preview').getAttribute('aria-label'), '撮影プレビュー');
   assert.ok(input('焦点距離'));
   assert.equal(document.querySelector('.shot-button-label').textContent, '地图');
   assert.deepEqual(camera().getLngLat(), originalPosition);

@@ -8,7 +8,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   SHOT_FORMAT, SHOT_VERSION, SHOT_TEXT_LIMIT, SHOT_NAME_LIMIT, SHOT_NOTE_LIMIT, SHARE_PREFIX,
-  shotLimits, shotLayerKeys, shotLayerNames, shotLayerRequires, parseShot, shotJson, shotLink,
+  shotLimits, shotLayerKeys, shotLayerNames, shotLayerRequires, shotLabelNames, cameraResponses, viewings, shotDefaults, parseShot, shotJson, shotLink,
 } from '../src/domain/shots/shot.ts';
 import {
   SOLVE_FORMAT, SOLVE_VERSION, SOLVE_VERSION_2, SOLVE_TEXT_LIMIT, SOLVE_NAME_LIMIT, solveBodies,
@@ -16,7 +16,8 @@ import {
 } from '../src/domain/solve/solve.ts';
 import { darkSkyChoices, dayChoices, dayLabel, DEFAULT_TOLERANCE, distanceChoices as cameraDistances, MAX_LINE_DAYS, nearestChoices, TARGET_LIMIT } from '../src/domain/solve/composition.ts';
 import { PUBLIC_SITE, SHOT_SCHEMA_FILE, SOLVE_SCHEMA_FILE } from '../src/domain/core/site.ts';
-import { aspectRatios, customSensorLimits, initialPlan, sensors } from '../src/domain/core/plan.ts';
+import { aspectRatios, customSensorLimits, initialPlan, labelKeys, sensors } from '../src/domain/core/plan.ts';
+import { exposureLimits, initialExposure } from '../src/domain/core/exposure.ts';
 import { lensOf } from '../src/domain/solve/composition.ts';
 import { weatherModels } from '../src/domain/environment/weather.ts';
 import { skyConditions, skyConditionNames } from '../src/domain/solve/alignment.ts';
@@ -39,7 +40,7 @@ function shotExample() {
     format: SHOT_FORMAT, version: SHOT_VERSION, name: '富士 · 冬夜银河',
     position: { latitude: 35.4172, longitude: 138.8729, heightAboveGround: 1.6 },
     view: { azimuth: 200, pitch: 18 },
-    camera: { focalLength: 24, sensor: 'full-frame', aspectRatio: '3:2', orientation: 'landscape' },
+    camera: { focalLength: 24, sensor: 'full-frame', aspectRatio: '3:2', orientation: 'landscape', viewing: 'camera' },
     time: { local: '2026-12-14T23:40', timeZone: 'Asia/Tokyo' },
     layers: { sun: true, moon: true, stars: true, milkyWay: true },
   });
@@ -143,7 +144,18 @@ const shotSchema = {
         },
         aspectRatio: { enum: Object.keys(aspectRatios), default: initialPlan.aspectRatio },
         orientation: { enum: ['landscape', 'portrait'], default: initialPlan.orientation },
-        response: { enum: ['stock', 'ha-modified'], default: initialPlan.cameraResponse, description: '深空显示：未改机或 Hα 天文改机（示意）' },
+        response: { enum: cameraResponses, default: initialPlan.cameraResponse, description: '相机类型：未改机、Hα 天文改机、改机加窄带后期合成；只在 viewing 为 "camera" 时生效' },
+        viewing: { enum: viewings, default: shotDefaults.viewing, description: '观看方式："eye" 模拟肉眼，"camera" 模拟照片' },
+        exposure: {
+          type: 'object', additionalProperties: false, description: '相机的曝光；manual 为 false 时自动曝光，只用 compensation',
+          properties: {
+            manual: { type: 'boolean', default: initialExposure.manual, description: '按 shutter、aperture、iso 手动曝光' },
+            ...Object.fromEntries(Object.entries({ compensation: '自动曝光的补偿，EV', shutter: '快门，秒', aperture: '光圈 f 值', iso: '感光度' }).map(([key, description]) => [
+              key, { type: 'number', minimum: exposureLimits[key][0], maximum: exposureLimits[key][1], default: initialExposure[key], description },
+            ])),
+          },
+        },
+        whiteBalance: { anyOf: [{ const: 'auto' }, { type: 'number', minimum: exposureLimits.whiteBalance[0], maximum: exposureLimits.whiteBalance[1] }], default: 'auto', description: '白平衡，"auto" 或色温（K）' },
       },
       allOf: [{ if: { required: ['sensor'], properties: { sensor: { const: 'custom' } } }, then: { required: ['sensorSize'] }, else: { not: { required: ['sensorSize'] } } }],
     },
@@ -160,20 +172,24 @@ const shotSchema = {
     },
     layers: {
       type: 'object', additionalProperties: false,
-      properties: Object.fromEntries(shotLayerKeys.map((key) => [key, { type: 'boolean', default: !!initialPlan.layers[key], description: shotLayerNames[key] }])),
+      properties: Object.fromEntries(shotLayerKeys.map((key) => [key, { type: 'boolean', default: shotDefaults.layers.includes(key), description: shotLayerNames[key] }])),
       allOf: Object.entries(shotLayerRequires).map(([key, base]) => ({
         if: { required: [key], properties: { [key]: { const: true } } }, then: { required: [base], properties: { [base]: { const: true } } },
       })),
     },
+    labels: {
+      type: 'object', additionalProperties: false, description: '画面上的名称与位置标注，与 layers 的显示分开；整组缺省时按 sunPath、moonPath、constellations 推出',
+      properties: Object.fromEntries(labelKeys.map((key) => [key, { type: 'boolean', default: false, description: shotLabelNames[key] }])),
+    },
     sky: {
-      type: 'object', additionalProperties: false,
-      properties: { milkyWayContrast: { type: 'number', minimum: shotLimits.milkyWayContrast[0], maximum: shotLimits.milkyWayContrast[1], default: initialPlan.milkyWayContrast } },
+      type: 'object', additionalProperties: false, description: '已停用，读取时忽略', deprecated: true,
+      properties: { milkyWayContrast: { type: 'number' } },
     },
     environment: {
       type: 'object', additionalProperties: false,
       properties: {
-        lightPollution: { type: 'boolean', default: !!initialPlan.lightPollution },
-        weather: { type: 'boolean', default: !!initialPlan.weather },
+        lightPollution: { type: 'boolean', default: shotDefaults.lightPollution },
+        weather: { type: 'boolean', default: shotDefaults.weather },
         weatherModel: { enum: Object.keys(weatherModels), default: 'best_match' },
       },
     },
@@ -312,15 +328,20 @@ const shotMarkdown = `# Tamatamatori 机位格式 v${SHOT_VERSION}
 | \`camera.sensorSize\` | \`{ "width", "height" }\`，${range(customSensorLimits, ' mm')}；只在 \`custom\` 时使用且必填 | — |
 | \`camera.aspectRatio\` | ${list(Object.keys(aspectRatios))} | \`"${initialPlan.aspectRatio}"\` |
 | \`camera.orientation\` | ${list(['landscape', 'portrait'])} | \`"${initialPlan.orientation}"\` |
-| \`camera.response\` | ${list(['stock', 'ha-modified'])}（深空显示示意） | \`"${initialPlan.cameraResponse}"\` |
+| \`camera.viewing\` | ${list(viewings)}：模拟肉眼或照片 | \`"${shotDefaults.viewing}"\` |
+| \`camera.response\` | ${list(cameraResponses)}：未改机、改机、窄带合成；只对照片生效 | \`"${initialPlan.cameraResponse}"\` |
+| \`camera.exposure.manual\` | 布尔，按下面三项手动曝光；只对照片生效 | \`${initialExposure.manual}\`（自动） |
+| \`camera.exposure.shutter\` / \`aperture\` / \`iso\` | 秒，1/8000—${exposureLimits.shutter[1]} / f 值，${range(exposureLimits.aperture)} / ${range(exposureLimits.iso)} | ${initialExposure.shutter} / ${initialExposure.aperture} / ${initialExposure.iso} |
+| \`camera.exposure.compensation\` | ${range(exposureLimits.compensation, ' EV')}，自动曝光时的补偿 | ${initialExposure.compensation} |
+| \`camera.whiteBalance\` | \`"auto"\` 或 ${range(exposureLimits.whiteBalance, ' K')} | \`"auto"\` |
 | \`time.instant\` | 带 Z 或时差的 ISO 时刻 | 与 \`local\` 二选一 |
 | \`time.local\` | 当地日期时间，如 \`"2026-12-14T23:40"\` | 需配合 \`timeZone\` 或 \`followLocalZone\` |
 | \`time.timeZone\` | IANA 时区 | 只给 \`instant\` 时为 \`"UTC"\` |
 | \`time.followLocalZone\` | 布尔，显示时区跟随机位 | \`false\` |
 | \`time.refraction\` | ${list(['standard', 'none'])} | \`"${initialPlan.refraction}"\` |
-| \`layers.*\` | 布尔：${shotLayerKeys.map((key) => `\`${key}\` ${shotLayerNames[key]}`).join('、')} | ${shotLayerKeys.filter((key) => initialPlan.layers[key]).map((key) => `\`${key}\``).join('、')} 开启，其余关闭 |
-| \`sky.milkyWayContrast\` | ${range(shotLimits.milkyWayContrast)} | ${initialPlan.milkyWayContrast} |
-| \`environment.lightPollution\` / \`weather\` | 布尔 | \`false\` |
+| \`layers.*\` | 布尔：${shotLayerKeys.map((key) => `\`${key}\` ${shotLayerNames[key]}`).join('、')} | ${shotDefaults.layers.map((key) => `\`${key}\``).join('、')} 开启，其余关闭 |
+| \`labels.*\` | 布尔，画面上的名称与位置标注：${labelKeys.map((key) => `\`${key}\` ${shotLabelNames[key]}`).join('、')} | 关闭 |
+| \`environment.lightPollution\` / \`weather\` | 布尔 | \`${shotDefaults.lightPollution}\` / \`${shotDefaults.weather}\` |
 | \`environment.weatherModel\` | ${list(Object.keys(weatherModels))} | \`"best_match"\` |
 
 ## 规则
@@ -328,6 +349,8 @@ const shotMarkdown = `# Tamatamatori 机位格式 v${SHOT_VERSION}
 - 未知字段与越界取值报错，不截断、不猜测；错误一次列全并带字段路径（如 \`view.azimuth：应为数字\`）。
 - ${Object.entries(shotLayerRequires).map(([key, base]) => `\`${key}\` 需要 \`${base}\``).join('，')}。
 - \`instant\` 与 \`local\` 都给出时，\`local\` 须按其精度与 \`instant\` 一致；夏令时跳过或重复的当地时间报错。
+- \`layers\` 决定画什么，\`labels\` 决定标注什么。整组缺省 \`labels\` 时按 \`layers\` 的 \`sunPath\`、\`moonPath\`、\`constellations\` 推出太阳、月亮与星空的标注。
+- \`sky.milkyWayContrast\` 已停用，读取时忽略。
 - 范围内的数值原样保留；方位与经度只在越界时取模。
 - 预览是基于地理与天文数据的构图模拟，不是实景照片，不保证实景可见。
 

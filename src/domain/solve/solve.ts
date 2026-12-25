@@ -709,7 +709,7 @@ export function solvePlan2(request: SolveRequest2, plan: ShootingPlan): Shooting
     } catch {
       instant = null;
     }
-    if (!instant || timelineWindow(instant, next.timeZone, timelineMode(next.layers)).date !== date)
+    if (!instant || timelineWindow(instant, next.timeZone, timelineMode(next)).date !== date)
       instant = instantFromLocal(`${date}T12:00`, next.timeZone);
     next.instant = instant;
   }

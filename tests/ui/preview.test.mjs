@@ -100,7 +100,7 @@ test("日月开关、主动朝向与状态联动，关闭太阳不改变机位�
   const preview = await readyPreview();
   const toggleStyle = dom.window.getComputedStyle(document.querySelector('input[aria-label="显示太阳"]'));
   assert.ok(parseFloat(toggleStyle.width) <= 40);
-  assert.ok(parseFloat(toggleStyle.minHeight) <= 20, "layer switches must not inherit text-field sizing");
+  assert.ok(parseFloat(toggleStyle.height) <= 20 && !(parseFloat(toggleStyle.minHeight) > 20), "layer switches must not inherit text-field sizing");
   const slider = document.querySelector('input[aria-label="24 小时时间滑杆"]');
   await settle(() => setControl(slider, 720));
   const fields = ["经度", "纬度", "焦距", "离地高度"].map(value);

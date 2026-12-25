@@ -113,20 +113,21 @@ export function mapSelection(
     : { azimuth };
 }
 
-export function viewRadiusMeters(point: MapPoint, zoom: number) {
+/** How far from the camera the view sector reaches on the map, in screen pixels. */
+export const VIEW_REACH_PX = 140;
+export function viewRadiusMeters(point: MapPoint, zoom: number, reachPx = VIEW_REACH_PX) {
   if (!isMapPosition(point) || !Number.isFinite(zoom)) return 0;
-  const pixelRadius = 140;
   const onScreen =
     ((2 * Math.PI * EARTH_RADIUS * Math.cos(radians(point.latitude))) /
       (512 * 2 ** zoom)) *
-    pixelRadius;
+    reachPx;
   const toCoverageEdge =
     radians(MAX_MAP_LATITUDE - Math.abs(point.latitude)) * EARTH_RADIUS * 0.75;
   return Math.max(0, Math.min(Math.max(25, onScreen), 250_000, toCoverageEdge));
 }
 
-export function viewGeometry(plan: ShootingPlan, zoom: number): ViewGeometry {
-  const radius = viewRadiusMeters(plan, zoom);
+export function viewGeometry(plan: ShootingPlan, zoom: number, reachPx = VIEW_REACH_PX): ViewGeometry {
+  const radius = viewRadiusMeters(plan, zoom, reachPx);
   if (radius < 1) return { type: "FeatureCollection", features: [] };
   const origin: Position = [plan.longitude, plan.latitude];
   const coordinates = (point: MapPoint): Position => [

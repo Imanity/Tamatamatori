@@ -8,7 +8,8 @@ import { bodyLines } from "../../domain/sun-moon/body-lines";
 import type { BodyLine } from "../../domain/sun-moon/body-lines";
 import { timelineMode, timelineWindow } from "../../domain/time/timeline";
 import { centralEclipseInSpan, centralPath, umbraFootprint } from "../../domain/sun-moon/eclipses";
-import { auroraLines, kpAt, ovationApplies, ovationCells } from "../../domain/environment/aurora";
+import { auroraLines, auroraView, kpAt, ovationApplies, ovationCells } from "../../domain/environment/aurora";
+import { byTheSea } from "../../domain/environment/tides";
 import type { TideFeed } from "../environment/TideScene";
 import type { AuroraFeed } from "../environment/AuroraScene";
 import type { CompositionState } from "../solve/useComposition";
@@ -26,9 +27,9 @@ export function useMapOverlays(plan: ShootingPlan, tides: TideFeed | undefined, 
     } catch {
       return [] as BodyLine[];
     }
-  }, [plan.latitude, plan.longitude, plan.instant, plan.timeZone, plan.refraction, layers.sun, layers.moon, layers.milkyWay, timelineMode(layers)]);
+  }, [plan.latitude, plan.longitude, plan.instant, plan.timeZone, plan.refraction, layers.sun, layers.moon, layers.milkyWay, timelineMode(plan)]);
   // A total or annular eclipse in the timeline's span: its band, and the umbra at the shooting instant.
-  const span = timelineWindow(plan.instant, plan.timeZone, timelineMode(layers));
+  const span = timelineWindow(plan.instant, plan.timeZone, timelineMode(plan));
   const central = useMemo(() => {
     if (!layers.sun) return null;
     try {
@@ -48,7 +49,7 @@ export function useMapOverlays(plan: ShootingPlan, tides: TideFeed | undefined, 
   }, [central, plan.instant]);
   // The sea cell used for tides; the auroral oval edge and view line for the
   // shooting instant's Kp, and the OVATION nowcast when it applies.
-  const tideCell = layers.tides && tides?.phase === "ready" ? tides.series?.cell ?? null : null;
+  const tideCell = layers.tides && tides?.series && tides.phase === "ready" && byTheSea(tides.series) ? tides.series.cell : null;
   const auroraKp = layers.aurora && aurora?.phase === "ready"
     ? kpAt(Date.parse(plan.instant), aurora.kp ?? null, aurora.outlook ?? null)?.kp ?? null : null;
   const nowcast = layers.aurora && aurora?.ovation && ovationApplies(aurora.ovation, Date.parse(plan.instant)) ? aurora.ovation : null;
@@ -74,5 +75,7 @@ export function useMapOverlays(plan: ShootingPlan, tides: TideFeed | undefined, 
   );
   const alignmentBody = solve?.run?.basis.bodies[0] ?? solve?.composition.targets.find((target) => target.kind === "sky")?.body ?? "sun";
   const alignmentKind = solve ? solve.module.bodyKind(alignmentBody) : "sun";
-  return { lines, eclipse, environment, tideCell, auroraKp, solve, placingTarget, alignmentFeatures, alignmentKind };
+  // The oval is always there to be found by zooming out; the key names it where the aurora could be seen.
+  const auroraSeen = auroraKp !== null && auroraView(plan, plan.instant, auroraKp).kind !== "none";
+  return { lines, eclipse, environment, tideCell, auroraSeen, solve, placingTarget, alignmentFeatures, alignmentKind };
 }

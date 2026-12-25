@@ -139,10 +139,73 @@
         "response": {
           "enum": [
             "stock",
-            "ha-modified"
+            "ha-modified",
+            "narrowband"
           ],
           "default": "stock",
-          "description": "深空显示：未改机或 Hα 天文改机（示意）"
+          "description": "相机类型：未改机、Hα 天文改机、改机加窄带后期合成；只在 viewing 为 \"camera\" 时生效"
+        },
+        "viewing": {
+          "enum": [
+            "eye",
+            "camera"
+          ],
+          "default": "camera",
+          "description": "观看方式：\"eye\" 模拟肉眼，\"camera\" 模拟照片"
+        },
+        "exposure": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "相机的曝光；manual 为 false 时自动曝光，只用 compensation",
+          "properties": {
+            "manual": {
+              "type": "boolean",
+              "default": false,
+              "description": "按 shutter、aperture、iso 手动曝光"
+            },
+            "compensation": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 5,
+              "default": 0,
+              "description": "自动曝光的补偿，EV"
+            },
+            "shutter": {
+              "type": "number",
+              "minimum": 0.000125,
+              "maximum": 3600,
+              "default": 20,
+              "description": "快门，秒"
+            },
+            "aperture": {
+              "type": "number",
+              "minimum": 0.7,
+              "maximum": 64,
+              "default": 2.8,
+              "description": "光圈 f 值"
+            },
+            "iso": {
+              "type": "number",
+              "minimum": 25,
+              "maximum": 409600,
+              "default": 6400,
+              "description": "感光度"
+            }
+          }
+        },
+        "whiteBalance": {
+          "anyOf": [
+            {
+              "const": "auto"
+            },
+            {
+              "type": "number",
+              "minimum": 2000,
+              "maximum": 12000
+            }
+          ],
+          "default": "auto",
+          "description": "白平衡，\"auto\" 或色温（K）"
         }
       },
       "allOf": [
@@ -398,15 +461,71 @@
         }
       ]
     },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "画面上的名称与位置标注，与 layers 的显示分开；整组缺省时按 sunPath、moonPath、constellations 推出",
+      "properties": {
+        "compass": {
+          "type": "boolean",
+          "default": false,
+          "description": "方位"
+        },
+        "buildings": {
+          "type": "boolean",
+          "default": false,
+          "description": "地标"
+        },
+        "sun": {
+          "type": "boolean",
+          "default": false,
+          "description": "太阳"
+        },
+        "moon": {
+          "type": "boolean",
+          "default": false,
+          "description": "月亮"
+        },
+        "stars": {
+          "type": "boolean",
+          "default": false,
+          "description": "恒星与行星"
+        },
+        "milkyWay": {
+          "type": "boolean",
+          "default": false,
+          "description": "银心"
+        },
+        "deepSky": {
+          "type": "boolean",
+          "default": false,
+          "description": "深空天体"
+        },
+        "stations": {
+          "type": "boolean",
+          "default": false,
+          "description": "空间站"
+        },
+        "meteors": {
+          "type": "boolean",
+          "default": false,
+          "description": "流星雨辐射点"
+        },
+        "comets": {
+          "type": "boolean",
+          "default": false,
+          "description": "彗星"
+        }
+      }
+    },
     "sky": {
       "type": "object",
       "additionalProperties": false,
+      "description": "已停用，读取时忽略",
+      "deprecated": true,
       "properties": {
         "milkyWayContrast": {
-          "type": "number",
-          "minimum": 25,
-          "maximum": 200,
-          "default": 100
+          "type": "number"
         }
       }
     },

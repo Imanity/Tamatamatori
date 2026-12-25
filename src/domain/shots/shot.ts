@@ -1,6 +1,8 @@
 import { Temporal } from "@js-temporal/polyfill";
-import { aspectRatios, cameraHeightLimits, customSensorLimits, initialPlan, sensorSize, sensors } from "../core/plan.ts";
-import type { SensorSize } from "../core/plan.ts";
+import { exposureLimits, initialExposure } from "../core/exposure.ts";
+import type { Exposure } from "../core/exposure.ts";
+import { aspectRatios, cameraHeightLimits, customSensorLimits, initialPlan, labelKeys, noLabels, sensorSize, sensors } from "../core/plan.ts";
+import type { LabelKey, PlanLabels, SensorSize } from "../core/plan.ts";
 import type { ShootingPlan } from "../core/plan.ts";
 import { retiredWeatherModels, weatherModels } from "../environment/weather.ts";
 import { localTimeZone } from "../time/zone-lookup.ts";
@@ -23,7 +25,6 @@ export const shotLimits = {
   pitch: [-90, 90],
   heightAboveGround: cameraHeightLimits,
   focalLength: [8, 1000],
-  milkyWayContrast: [25, 200],
   year: [1900, 2100],
 } as const;
 
@@ -73,6 +74,30 @@ export const shotLayerRequires: Partial<Record<LayerKey, LayerKey>> = {
   moonPath: "moon",
   meteorDensity: "meteors",
 };
+export const shotLabelNames: Record<LabelKey, string> = {
+  compass: "方位",
+  buildings: "地标",
+  sun: "太阳",
+  moon: "月亮",
+  stars: "恒星与行星",
+  milkyWay: "银心",
+  deepSky: "深空天体",
+  stations: "空间站",
+  meteors: "流星雨辐射点",
+  comets: "彗星",
+};
+export const cameraResponses = ["stock", "ha-modified", "narrowband"] as const satisfies readonly ShootingPlan["cameraResponse"][];
+export const viewings = ["eye", "camera"] as const satisfies readonly ShootingPlan["viewing"][];
+/**
+ * What a field left out means. Fixed with the format, whatever the application opens
+ * with, so that a link once shared keeps showing the same picture.
+ */
+export const shotDefaults = {
+  viewing: "camera" as ShootingPlan["viewing"],
+  layers: ["sun", "moon"] as readonly LayerKey[],
+  lightPollution: false,
+  weather: false,
+};
 // Adding a layer to the plan without listing it here fails to compile.
 const allLayersListed: [Exclude<keyof ShootingPlan["layers"], LayerKey>] extends [never] ? true : never = true;
 void allLayersListed;
@@ -92,6 +117,10 @@ export interface Shot {
     aspectRatio: ShootingPlan["aspectRatio"];
     orientation: ShootingPlan["orientation"];
     response: ShootingPlan["cameraResponse"];
+    viewing: ShootingPlan["viewing"];
+    exposure: Exposure;
+    /** Kelvin. */
+    whiteBalance: "auto" | number;
   };
   time: {
     instant: string;
@@ -102,7 +131,7 @@ export interface Shot {
     refraction: ShootingPlan["refraction"];
   };
   layers: Record<LayerKey, boolean>;
-  sky: { milkyWayContrast: number };
+  labels: PlanLabels;
   environment: { lightPollution: boolean; weather: boolean; weatherModel: WeatherModel };
 }
 
@@ -152,6 +181,9 @@ export function shotFromPlan(plan: ShootingPlan, name = "", note = ""): Shot {
       aspectRatio: plan.aspectRatio,
       orientation: plan.orientation,
       response: plan.cameraResponse,
+      viewing: plan.viewing,
+      exposure: { ...plan.exposure },
+      whiteBalance: plan.whiteBalance ?? "auto",
     },
     time: {
       instant: plan.instant,
@@ -161,7 +193,7 @@ export function shotFromPlan(plan: ShootingPlan, name = "", note = ""): Shot {
       refraction: plan.refraction,
     },
     layers: Object.fromEntries(shotLayerKeys.map((key) => [key, !!plan.layers[key]])) as Shot["layers"],
-    sky: { milkyWayContrast: plan.milkyWayContrast },
+    labels: { ...plan.labels },
     environment: {
       lightPollution: !!plan.lightPollution,
       weather: !!plan.weather,
@@ -185,16 +217,19 @@ export function planFromShot(shot: Shot): ShootingPlan {
     aspectRatio: shot.camera.aspectRatio,
     orientation: shot.camera.orientation,
     cameraResponse: shot.camera.response,
+    viewing: shot.camera.viewing,
+    exposure: { ...shot.camera.exposure },
+    whiteBalance: shot.camera.whiteBalance === "auto" ? null : shot.camera.whiteBalance,
     instant: shot.time.instant,
     timeZone: shot.time.timeZone,
     followLocalZone: shot.time.followLocalZone,
     refraction: shot.time.refraction,
     layers: { ...shot.layers },
-    milkyWayContrast: shot.sky.milkyWayContrast,
+    labels: { ...shot.labels },
     lightPollution: shot.environment.lightPollution,
     weather: shot.environment.weather,
     weatherModel: shot.environment.weatherModel,
-  } satisfies Required<Omit<ShootingPlan, "eyeElevation">>;
+  } satisfies Required<Omit<ShootingPlan, "eyeElevation" | "timeSpan">>;
   return plan;
 }
 
@@ -274,19 +309,20 @@ export function parseShotText(text: string): ShotParse {
   return parseShot(value);
 }
 
-const topKeys = ["$schema", "format", "version", "name", "note", "position", "view", "camera", "time", "layers", "sky", "environment"];
+const topKeys = ["$schema", "format", "version", "name", "note", "position", "view", "camera", "time", "layers", "labels", "sky", "environment"];
 const groupKeys: Record<string, readonly string[]> = {
   position: ["latitude", "longitude", "heightAboveGround"],
   view: ["azimuth", "pitch"],
-  camera: ["focalLength", "sensor", "sensorSize", "aspectRatio", "orientation", "response"],
+  camera: ["focalLength", "sensor", "sensorSize", "aspectRatio", "orientation", "response", "viewing", "exposure", "whiteBalance"],
   time: ["instant", "local", "timeZone", "followLocalZone", "refraction"],
   layers: shotLayerKeys,
-  sky: ["milkyWayContrast"],
+  labels: labelKeys,
+  sky: [],
   environment: ["lightPollution", "weather", "weatherModel"],
 };
-// Written only by an unreleased development build (2026-11-09, meteor shooting hours);
-// accepted and ignored so locally saved test shots still load.
-const retiredKeys: Record<string, readonly string[]> = { sky: ["meteorHours"] };
+// Accepted and ignored, so that older shots still load: the Milky Way contrast set by hand
+// (until 2026-12-26) and the meteor shooting hours of an unreleased development build (2026-11-09).
+const retiredKeys: Record<string, readonly string[]> = { sky: ["meteorHours", "milkyWayContrast"] };
 
 /** Validates a decoded shot; reports every problem with its field path. */
 export function parseShot(value: unknown): ShotParse {
@@ -313,7 +349,7 @@ export function parseShot(value: unknown): ShotParse {
     return item;
   };
   function number(source: Record<string, unknown>, path: string, fallback: number | undefined, range?: readonly [number, number], normalize?: (value: number) => number) {
-    const item = source[path.split(".")[1]];
+    const item = source[path.split(".").at(-1)!];
     if (item === undefined) {
       if (fallback === undefined) errors.push(`${path}：缺少该字段`);
       else defaults.push(path);
@@ -342,7 +378,7 @@ export function parseShot(value: unknown): ShotParse {
     return item as T;
   }
   function flag(source: Record<string, unknown>, path: string, fallback: boolean) {
-    const item = source[path.split(".")[1]];
+    const item = source[path.split(".").at(-1)!];
     if (item === undefined) {
       defaults.push(path);
       return fallback;
@@ -394,7 +430,19 @@ export function parseShot(value: unknown): ShotParse {
   } else if (sensor === "custom") errors.push(`camera.sensorSize：自定义传感器需要宽和高，例如 { "width": 43.8, "height": 32.9 }`);
   const aspectRatio = choice(camera, "camera.aspectRatio", Object.keys(aspectRatios) as ShootingPlan["aspectRatio"][], initialPlan.aspectRatio);
   const orientation = choice(camera, "camera.orientation", ["landscape", "portrait"] as const, initialPlan.orientation);
-  const response = choice(camera, "camera.response", ["stock", "ha-modified"] as const, initialPlan.cameraResponse);
+  const response = choice(camera, "camera.response", cameraResponses, initialPlan.cameraResponse);
+  const viewing = choice(camera, "camera.viewing", viewings, shotDefaults.viewing);
+  const exposure = { ...initialExposure };
+  if (camera.exposure !== undefined && !isObject(camera.exposure)) errors.push(`camera.exposure：应为对象，收到 ${shown(camera.exposure)}`);
+  else if (camera.exposure !== undefined) {
+    const written = camera.exposure;
+    for (const field of Object.keys(written)) if (!Object.hasOwn(initialExposure, field)) errors.push(`camera.exposure.${field}：未知字段`);
+    exposure.manual = flag(written, "camera.exposure.manual", initialExposure.manual);
+    for (const field of ["compensation", "shutter", "aperture", "iso"] as const)
+      exposure[field] = number(written, `camera.exposure.${field}`, initialExposure[field], exposureLimits[field]);
+  }
+  const whiteBalance = camera.whiteBalance === undefined || camera.whiteBalance === "auto" ? "auto"
+    : number(camera, "camera.whiteBalance", undefined, exposureLimits.whiteBalance);
 
   const time = group("time", true);
   const refraction = choice(time, "time.refraction", ["standard", "none"] as const, initialPlan.refraction);
@@ -462,15 +510,21 @@ export function parseShot(value: unknown): ShotParse {
 
   const layers = group("layers", false);
   const layerValues = Object.fromEntries(
-    shotLayerKeys.map((key) => [key, flag(layers, `layers.${key}`, !!initialPlan.layers[key])]),
+    shotLayerKeys.map((key) => [key, flag(layers, `layers.${key}`, shotDefaults.layers.includes(key))]),
   ) as Shot["layers"];
   for (const [key, base] of Object.entries(shotLayerRequires) as [LayerKey, LayerKey][])
     if (layerValues[key] && !layerValues[base]) errors.push(`layers.${key}：需要同时开启 layers.${base}`);
-  const sky = group("sky", false);
-  const milkyWayContrast = number(sky, "sky.milkyWayContrast", initialPlan.milkyWayContrast, shotLimits.milkyWayContrast);
+  group("sky", false);
+  // Older shots named whatever they drew; only the lines someone had asked for are kept.
+  const labels: PlanLabels = value.labels === undefined
+    ? { ...noLabels, sun: layerValues.sunPath, moon: layerValues.moonPath, stars: layerValues.constellations } : { ...noLabels };
+  if (value.labels !== undefined) {
+    const written = group("labels", false);
+    for (const key of labelKeys) labels[key] = flag(written, `labels.${key}`, noLabels[key]);
+  }
   const environment = group("environment", false);
-  const lightPollution = flag(environment, "environment.lightPollution", !!initialPlan.lightPollution);
-  const weather = flag(environment, "environment.weather", !!initialPlan.weather);
+  const lightPollution = flag(environment, "environment.lightPollution", shotDefaults.lightPollution);
+  const weather = flag(environment, "environment.weather", shotDefaults.weather);
   // A retired model (ECMWF IFS 0.25°, until 2026-11-11) reads as its replacement.
   const writtenModel = environment.weatherModel;
   const weatherModel = typeof writtenModel === "string" && Object.hasOwn(retiredWeatherModels, writtenModel)
@@ -485,10 +539,10 @@ export function parseShot(value: unknown): ShotParse {
     note,
     position: { latitude, longitude, heightAboveGround },
     view: { azimuth, pitch },
-    camera: { focalLength, sensor, ...(customSize ? { sensorSize: customSize } : {}), aspectRatio, orientation, response },
+    camera: { focalLength, sensor, ...(customSize ? { sensorSize: customSize } : {}), aspectRatio, orientation, response, viewing, exposure, whiteBalance },
     time: { instant: resolvedInstant, local: shotLocalTime(resolvedInstant, timeZone), timeZone, followLocalZone, refraction },
     layers: layerValues,
-    sky: { milkyWayContrast },
+    labels,
     environment: { lightPollution, weather, weatherModel },
   };
   return { ok: true, shot, plan: planFromShot(shot), defaults };

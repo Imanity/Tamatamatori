@@ -1,4 +1,4 @@
-import { t, message } from "../../domain/i18n/locale";
+import { getLocale, t, message } from "../../domain/i18n/locale";
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { Map as MapLibreMap, Marker, GeoJSONSource } from "maplibre-gl";
@@ -12,9 +12,10 @@ import { Icon } from "../common/Icon";
 import { MapSearch } from "./MapSearch";
 import type { MapTarget } from "./MapSearch";
 import type { CompositionState } from "../solve/useComposition";
-import { addOverlays, drawnOverlays, updateOverlays, viewSourceId } from "./map-overlays";
+import { addOverlays, drawnOverlays, updateOverlays, viewReach, viewSourceId } from "./map-overlays";
 import { useMapOverlays } from "./useMapOverlays";
 import { MapLegend } from "./MapLegend";
+import { BASE_MAP_URL, dressBaseMap, renameBaseMap } from "./base-map";
 import type { SavedShot } from "../../domain/shots/shot-library";
 import { shotLensText, shotTimeText } from "../shots/shot-text";
 import { useSavedShotMarkers } from "./useSavedShotMarkers";
@@ -52,9 +53,8 @@ function refreshMapLabels(map: MapLibreMap) {
 }
 
 const noShots: readonly SavedShot[] = [];
-const styleUrl =
-  import.meta.env.VITE_MAP_STYLE_URL?.trim() ||
-  "https://tiles.openfreemap.org/styles/liberty";
+/** Another style is shown as it is. */
+const customStyle = import.meta.env.VITE_MAP_STYLE_URL?.trim();
 type LoadStatus = {
   phase: "loading" | "ready" | "error" | "unavailable";
   message: string;
@@ -85,7 +85,7 @@ export function MapPanel({
   const synchronize = useRef<((followPosition?: boolean) => void) | null>(null);
   const [mode, setMode] = useState<MapMode>("browse");
   // What the overlays show: body lines, eclipse, aurora and tides, 推算 results.
-  const { lines, eclipse, environment, tideCell, auroraKp, solve, placingTarget, alignmentFeatures, alignmentKind } =
+  const { lines, eclipse, environment, tideCell, auroraSeen, solve, placingTarget, alignmentFeatures, alignmentKind } =
     useMapOverlays(plan, tides, aurora, alignment);
   const solveRef = useRef({ placing: placingTarget, place: solve?.placeTarget, cancel: () => solve?.setPlacing(null) });
   solveRef.current = { placing: placingTarget, place: solve?.placeTarget, cancel: () => solve?.setPlacing(null) };
@@ -120,6 +120,9 @@ export function MapPanel({
     latest.current = { plan, update, mode, lines, eclipse, environment, alignmentFeatures, alignmentKind };
     synchronize.current?.(true);
   }, [plan, update, mode, lines, eclipse, environment, alignmentFeatures, alignmentKind, locale]);
+  useEffect(() => {
+    if (!customStyle && instance.current) renameBaseMap(instance.current, locale);
+  }, [locale]);
   // A finished search: show its ground target, range and lines once.
   const fittedResult = useRef<unknown>(null);
   const finished = solve?.run?.phase === "done" ? solve.run : null;
@@ -217,6 +220,7 @@ export function MapPanel({
     let followRequested = false;
     let activeDrag: "camera" | "direction" | null = null;
     let geometryKey = "";
+    let credits: ReturnType<typeof setTimeout> | undefined;
     const drawn = drawnOverlays();
     let geometry = viewGeometry(latest.current.plan, viewport.current.zoom);
     let previousPosition = {
@@ -262,9 +266,10 @@ export function MapPanel({
         current.aspectRatio,
         current.orientation,
         map.getZoom(),
+        viewReach(map),
       ].join("/");
       if (nextGeometryKey !== geometryKey) {
-        geometry = viewGeometry(current, map.getZoom());
+        geometry = viewGeometry(current, map.getZoom(), viewReach(map));
         geometryKey = nextGeometryKey;
         source.setData(geometry);
       }
@@ -321,7 +326,6 @@ export function MapPanel({
         try {
           map = new sdk.Map({
             container: container.current,
-            style: styleUrl,
             center: [viewport.current.longitude, viewport.current.latitude],
             zoom: viewport.current.zoom,
             bearing: viewport.current.bearing,
@@ -488,6 +492,8 @@ export function MapPanel({
           try {
             addOverlays(map, latest.current, drawn);
             scheduleDraw(true);
+            // The credits fold into their "i" once read; OpenStreetMap asks for at least five seconds.
+            credits ??= setTimeout(() => map?.getContainer().querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"), 8000);
           } catch {
             reportFailure("地图叠加未能建立，可重试；拍摄参数已保留。");
           }
@@ -497,6 +503,8 @@ export function MapPanel({
           if (!disposed && !failed)
             setStatus({ phase: "ready", message: "底图已加载" });
         });
+        if (customStyle) map.setStyle(customStyle);
+        else map.setStyle(BASE_MAP_URL, { transformStyle: (_, style) => dressBaseMap(style, getLocale()) });
         timeout = setTimeout(
           () =>
             reportFailure("地图加载超时，检查网络后可重试；拍摄参数仍可编辑。"),
@@ -524,6 +532,7 @@ export function MapPanel({
     return () => {
       disposed = true;
       clearTimeout(timeout);
+      clearTimeout(credits);
       cancelAnimationFrame(frame);
       observer?.disconnect();
       synchronize.current = null;
@@ -674,7 +683,7 @@ export function MapPanel({
           </p>
         )}
       </div>
-      <MapLegend lines={lines} eclipse={eclipse} auroraKp={auroraKp} tideCell={tideCell} alignmentFeatures={alignmentFeatures} />
+      <MapLegend lines={lines} eclipse={eclipse} auroraSeen={auroraSeen} tideCell={tideCell} alignmentFeatures={alignmentFeatures} />
       {target && (
         <div className="map-target-card" role="group" aria-label={message("地图标记：{0}", [target.kind === "device" ? t(target.name) : target.name])}>
           <span>

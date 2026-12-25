@@ -115,8 +115,9 @@ test("载入请求（版本 1 转换后）：找时间转向期望位置并移�
   const day = convert(position);
   const kept = solvePlan2(day, { ...plan, instant: "2026-11-04T08:00:00Z" });
   assert.equal(localDateTime(kept.instant, "Asia/Tokyo"), "2026-12-21T17:00");
-  const night = solvePlan2(day, { ...plan, instant: "2026-11-04T20:00:00Z", layers: { ...plan.layers, stars: true } });
+  const night = solvePlan2(day, { ...plan, instant: "2026-11-04T20:00:00Z", timeSpan: "night" });
   assert.equal(localDateTime(night.instant, "Asia/Tokyo"), "2026-12-21T12:00", "05:00 would belong to the night before");
+  assert.equal(localDateTime(solvePlan2(day, { ...plan, instant: "2026-11-04T20:00:00Z" }).instant, "Asia/Tokyo"), "2026-12-21T05:00", "over a calendar day it stays");
   const zoned = solvePlan2({ ...day, timeZone: "Europe/Paris" }, { ...plan, instant: "2026-11-04T08:00:00Z" });
   assert.equal(zoned.timeZone, "Europe/Paris");
   assert.equal(localDateTime(zoned.instant, "Europe/Paris"), "2026-12-21T09:00");

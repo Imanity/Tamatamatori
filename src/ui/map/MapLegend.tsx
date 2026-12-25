@@ -4,14 +4,14 @@ import type { BodyLine } from "../../domain/sun-moon/body-lines";
 import { bodyColors, bodyNames } from "./map-overlays";
 import type { EclipseMap } from "./map-overlays";
 
-export function MapLegend({ lines, eclipse, auroraKp, tideCell, alignmentFeatures }: {
+export function MapLegend({ lines, eclipse, auroraSeen, tideCell, alignmentFeatures }: {
   lines: BodyLine[];
   eclipse: EclipseMap;
-  auroraKp: number | null;
+  auroraSeen: boolean;
   tideCell: object | null;
   alignmentFeatures: GeoJSON.FeatureCollection;
 }) {
-  if (!(lines.length > 0 || eclipse || auroraKp !== null || tideCell || alignmentFeatures.features.length > 0)) return null;
+  if (!(lines.length > 0 || eclipse || auroraSeen || tideCell || alignmentFeatures.features.length > 0)) return null;
   return (
     <div className="map-legend" aria-label={t("方位线图例")}>
       {(["sun", "moon", "core"] as const).filter((body) => lines.some((line) => line.body === body)).map((body) => (
@@ -21,7 +21,7 @@ export function MapLegend({ lines, eclipse, auroraKp, tideCell, alignmentFeature
       {eclipse && <span data-eclipse-legend title={t("中心食带：两侧界线之间可见全食或环食，虚线为中心线，深色为拍摄时刻的本影位置。不含月面边缘地形（界线约有 1—3 km 出入）。")}>
         <i className="map-legend-band" />{t(eclipse.kind === "total" ? "全食带" : eclipse.kind === "annular" ? "环食带" : "全环食带")}
       </span>}
-      {auroraKp !== null && <span data-aurora-legend title={t("实线：拍摄时刻 Kp 下极光带的赤道侧边界（Carbary 2005，偏心偶极地磁坐标）；虚线：200 km 高的极光顶部高出地平线 5° 的可见线。绿色块为 OVATION 临近预报的极光概率。均为近似。")}>
+      {auroraSeen && <span data-aurora-legend title={t("实线：拍摄时刻 Kp 下极光带的赤道侧边界（Carbary 2005，偏心偶极地磁坐标）；虚线：200 km 高的极光顶部高出地平线 5° 的可见线。绿色块为 OVATION 临近预报的极光概率。均为近似。")}>
         <i className="map-legend-aurora" />{t("极光带 · 虚线可见")}</span>}
       {tideCell && <span data-tide-legend title={t("潮位所用的海洋格点（约 8 km）")}><i className="map-legend-tide" />{t("潮位格点")}</span>}
       {alignmentFeatures.features.length > 0 && (alignmentFeatures.features.some((feature) => feature.properties?.kind === "area")

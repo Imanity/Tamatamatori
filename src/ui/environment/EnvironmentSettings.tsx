@@ -1,4 +1,4 @@
-import { t } from "../../domain/i18n/locale";
+import { message, t } from "../../domain/i18n/locale";
 import type { ReactNode } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
 import type { SunMoonElevations } from "../../domain/environment/sky-arcs";
@@ -22,9 +22,9 @@ export function EnvironmentSettings({ plan, update, children, elevations, autoSo
   autoSource?: { phase: "loading" | "ready" | "error"; label: string | null } | null;
 }) {
   const autoNote = !autoSource ? ""
-    : autoSource.phase === "loading" ? "（识别来源中）"
-      : autoSource.phase === "error" ? "（来源未知）"
-        : `（${autoSource.label ?? "来源未能确定"}）`;
+    : autoSource.phase === "loading" ? t("（识别来源中）")
+      : autoSource.phase === "error" ? t("（来源未知）")
+        : message("（{0}）", [t(autoSource.label ?? "来源未能确定")]);
   return <div className="environment-settings">
     <div className="environment-row">
       <label className="subsetting-toggle layer-toggle">
@@ -50,7 +50,7 @@ export function EnvironmentSettings({ plan, update, children, elevations, autoSo
         <select aria-label={t("天气预测模型")} value={plan.weatherModel ?? "best_match"}
           onChange={event => update({ weatherModel: event.target.value as WeatherModel })}>
           {Object.entries(weatherModels).map(([id, name]) =>
-            <option key={id} value={id}>{t(id === "best_match" ? `${name}${autoNote}` : name)}</option>)}
+            <option key={id} value={id}>{t(name)}{id === "best_match" && autoNote}</option>)}
         </select>
       </label>
       <label className="environment-model" title={t("标准折射取标准大气，按机位海拔减弱，同时抬升天体与远处的地面；无折射显示几何位置")}>

@@ -1,9 +1,9 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { Body, DefineStar, Equator, HelioVector, Horizon, MakeTime, Observer, SearchAltitude } from "astronomy-engine";
-import type { ShootingPlan } from "../core/plan.ts";
+import type { ShootingPlan, TimelineMode } from "../core/plan.ts";
 import { instantFromLocal } from "../core/plan.ts";
 import { limbAltitude, sunMoonEvents } from "./day-events.ts";
-import { sunPosition } from "../core/ephemeris.ts";
+import { celestialBodies, sunPosition } from "../core/ephemeris.ts";
 import type { activeShowers } from "../sky/meteor-showers.ts";
 import { eclipsesInSpan, lunarKindNames, solarKindNames } from "../sun-moon/eclipses.ts";
 import { tideCovers, tideExtremes, tideHeight } from "../environment/tides.ts";
@@ -18,14 +18,20 @@ import type { visiblePasses } from "../stations/station-passes.ts";
 
 /**
  * The time slider covers one 24-hour span of local wall-clock time: the
- * calendar day, or, while a night-sky layer is on, noon to noon so a whole
- * night stays on one axis (early morning belongs to the previous night).
+ * calendar day, or noon to noon so a whole night stays on one axis (early
+ * morning belongs to the previous night).
  */
-export type TimelineMode = "day" | "night";
+export type { TimelineMode };
+/** Civil twilight is over: the brightest stars are out. */
+const DARK_ELEVATION = -6;
 export const nightLayers = ["stars", "milkyWay", "deepSky", "meteors", "comets", "aurora"] as const;
 
-export function timelineMode(layers: ShootingPlan["layers"]): TimelineMode {
-  return nightLayers.some((key) => layers[key]) ? "night" : "day";
+export const timelineMode = (plan: Pick<ShootingPlan, "timeSpan">): TimelineMode => plan.timeSpan ?? "day";
+
+/** The span a plan opens on: the night when it is dark at its instant, otherwise the day. */
+export function withOpeningSpan(plan: ShootingPlan): ShootingPlan {
+  const dark = sunPosition(plan).elevation < DARK_ELEVATION;
+  return { ...plan, timeSpan: dark ? "night" : "day" };
 }
 
 export interface TimelineWindow {
@@ -64,13 +70,14 @@ export function instantAtWindowMinute(window: TimelineWindow, minute: number, ti
   return instantFromLocal(windowOrigin(window).add({ minutes: minute }).toString(), timeZone);
 }
 
-/** Geometric Sun elevation every `step` wall-clock minutes of the span; minute 1440 is its end. */
-export function sunElevationAcross(plan: Pick<ShootingPlan, "latitude" | "longitude">, window: TimelineWindow, timeZone: string, step = 10) {
+/** Geometric elevation of the Sun or the Moon every `step` wall-clock minutes of the span; minute 1440 is its end. */
+export function elevationAcross(body: "sun" | "moon", plan: Pick<ShootingPlan, "latitude" | "longitude">, window: TimelineWindow, timeZone: string, step = 10) {
   const origin = windowOrigin(window);
   const samples: { minute: number; elevation: number }[] = [];
   for (let minute = 0; minute <= 1440; minute += step) {
     const instant = origin.add({ minutes: minute }).toZonedDateTime(timeZone, { disambiguation: "compatible" }).toInstant().toString();
-    samples.push({ minute, elevation: sunPosition({ latitude: plan.latitude, longitude: plan.longitude, instant }).elevation });
+    const at = { latitude: plan.latitude, longitude: plan.longitude, instant };
+    samples.push({ minute, elevation: (body === "sun" ? sunPosition(at) : celestialBodies(at).moon).elevation });
   }
   return samples;
 }
@@ -178,6 +185,8 @@ export function timelineEvents(
   const events: TimelineEvent[] = [], missing: string[] = [];
   const start = Temporal.Instant.from(window.start), end = Temporal.Instant.from(window.end);
   const night = nightLayers.some((key) => plan.layers[key]);
+  // Rises and sets that matter in the dark alone would only crowd a calendar day.
+  const overnight = window.mode === "night";
   const horizon = horizonNote(plan.refraction);
   const allSpan = (found: { aboveAtStart: boolean }) => `（全程在地平线${found.aboveAtStart ? "上" : "下"}）`;
   if (plan.layers.sun || plan.layers.moon || night) {
@@ -224,12 +233,12 @@ export function timelineEvents(
       }
     }
   }
-  if (plan.layers.milkyWay) {
+  if (plan.layers.milkyWay && overnight) {
     const found = fixedRiseSet(plan, window, galacticCentre.ra, galacticCentre.dec);
     if (!pairs(found, "core", ["银心升", "银心落"], (rise) => `银心${rise ? "升起" : "落下"}：${horizon}`)) missing.push(`银心升落${allSpan(found)}`);
   }
   const middle = new Date((Date.parse(window.start) + Date.parse(window.end)) / 2).toISOString();
-  if (plan.layers.meteors && inputs.showers) {
+  if (plan.layers.meteors && overnight && inputs.showers) {
     const strongest = inputs.showers({ latitude: plan.latitude, longitude: plan.longitude, instant: middle })
       .filter((shower) => shower.zhr !== null)
       .sort((a, b) => b.zhr! - a.zhr!)[0];
@@ -240,7 +249,7 @@ export function timelineEvents(
         missing.push(`${strongest.shower.name}辐射点升落${allSpan(found)}`);
     }
   }
-  if (plan.layers.comets && inputs.comets) {
+  if (plan.layers.comets && overnight && inputs.comets) {
     const brightest = cometScene({ latitude: plan.latitude, longitude: plan.longitude, instant: middle }, inputs.comets).views[0];
     if (!brightest) missing.push("列表彗星");
     else {
@@ -288,7 +297,7 @@ export function timelineEvents(
         instant: round(chance.from),
         detail: `可能看到极光约 ${Math.round((chance.to - chance.from) / 60_000)} 分钟（Kp ${kpLabel(chance.best.kp)}${chance.kind === "outlook" ? "，27 天展望" : ""}；太阳低于 −12°）`,
       });
-    if (!chances.length) missing.push("极光机会");
+    if (!chances.length && overnight) missing.push("极光机会");
   }
   events.sort((a, b) => Date.parse(a.instant) - Date.parse(b.instant) || a.key.localeCompare(b.key));
   return { events, missing };

@@ -87,7 +87,7 @@ test("遮挡由天际线判断：点只有清晰与遮挡，圆面还有部分�
   assert.equal(state(5, 10, 0.25, { key: "elsewhere" }), "waiting");
   // Turning, zooming and time leave the horizon; the place, the eye height, refraction and buildings change it.
   assert.equal(horizonKey({ ...plan, azimuth: 1, pitch: 30, focalLength: 200, instant: "2026-01-01T00:00:00Z" }), horizonKey(plan));
-  for (const change of [{ longitude: 1 }, { latitude: 1 }, { cameraHeight: 9 }, { refraction: "none" }, { layers: { ...plan.layers, buildings: true } }])
+  for (const change of [{ longitude: 1 }, { latitude: 1 }, { cameraHeight: 9 }, { refraction: "none" }, { layers: { ...plan.layers, buildings: false } }])
     assert.notEqual(horizonKey({ ...plan, ...change }), horizonKey(plan));
   assert.equal(occlusionText("blocked", { ...plan, layers: { ...plan.layers, buildings: false } }), "山体遮挡");
   assert.equal(occlusionText("blocked", { ...plan, layers: { ...plan.layers, buildings: true } }), "场景遮挡");

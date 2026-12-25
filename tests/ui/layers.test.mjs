@@ -11,7 +11,7 @@ import { validateCometCatalog } from "../../src/domain/comets/comet-catalog.ts";
 import { parseWeather } from "../../src/domain/environment/weather.ts";
 import { parseGroundWeather } from "../../src/domain/environment/ground-weather.ts";
 import { groundResponse, weatherResponse } from "../fixtures/weather.mjs";
-import { appModule, stubs, TestMarker, server, dom, groundRequests, installGlobal, settle, workspace, input, chooseTimeZone, shootingDateTime, setShootingDateTime, value, setControl, waitUntil, currentPreview, readyPreview, cometCatalogAt } from "./harness.mjs";
+import { appModule, stubs, TestMarker, server, dom, groundRequests, installGlobal, settle, showSpan, workspace, input, chooseTimeZone, shootingDateTime, setShootingDateTime, value, setControl, waitUntil, currentPreview, readyPreview, cometCatalogAt } from "./harness.mjs";
 
 test('太阳、月亮分组各有运行轨迹开关：从属于天体图层，开启后预览画出轨迹', async t => {
   await workspace(t); const preview = await readyPreview();
@@ -40,13 +40,13 @@ test('太阳、月亮分组各有运行轨迹开关：从属于天体图层，�
   await settle(() => toggle('moon').click());
   assert.match(document.querySelector('[data-path-status="moon"]').textContent, new RegExp(`^${{ current: '本次', next: '下一次', previous: '上一次' }[moon.pass]}出没 · `));
   assert.deepEqual(drawn(), ['sun', 'moon']);
-  // Switching the Sun off takes its path with it, and switching it on again does not restore it.
+  // Switching the Sun off takes its path with it; its names are on, so the path comes back with it.
   await settle(() => document.querySelector('input[aria-label="显示太阳"]').click());
   assert.deepEqual([toggle('sun').checked, toggle('sun').disabled], [false, true]);
   assert.equal(document.querySelector('[data-path-status="sun"]') === null, true);
   assert.deepEqual(drawn(), ['moon']);
   await settle(() => document.querySelector('input[aria-label="显示太阳"]').click());
-  assert.deepEqual([toggle('sun').checked, toggle('sun').disabled], [false, false]);
+  assert.deepEqual([toggle('sun').checked, toggle('sun').disabled], [true, false]);
   assert.equal(toggle('moon').checked, true);
 });
 
@@ -64,7 +64,7 @@ test('流星雨图层：左栏开启后列出拍摄日期的活动流星雨与�
   const requests = groundRequests.length;
   await settle(() => layerSwitch().click());
   await waitUntil(() => document.querySelector('[data-meteor-status]'));
-  assert.equal(document.getElementById('info-meteors').getAttribute('aria-expanded'), 'true');
+  assert.equal(document.getElementById('info-meteors').getAttribute('aria-expanded'), 'false', 'a layer switch leaves its group folded');
   const rows = [...document.querySelectorAll('[data-meteor-status]')].map((row) => row.dataset.meteorStatus);
   assert.equal(rows[0], 'PER', 'strongest shower first');
   assert.deepEqual([...rows].sort(), ['ANT', 'CAP', 'ERI', 'KCG', 'PER', 'SDA']);
@@ -122,7 +122,6 @@ test('彗星图层：左栏开启后读取已发布目录，列出拍摄时刻�
   await setShootingDateTime('2020-07-15T20:30');
   const requests = groundRequests.length;
   await settle(() => layerSwitch().click());
-  assert.equal(document.getElementById('info-comets').getAttribute('aria-expanded'), 'true');
   assert.deepEqual(calls, ['/comets/catalog.json']);
   const catalog = validateCometCatalog(served);
   const plan = { latitude: value('纬度'), longitude: value('经度'), instant: '2020-07-15T11:30:00Z' };
@@ -251,7 +250,7 @@ test('天气“自动匹配”在选项后标注拍摄时刻的云量来源，�
   assert.doesNotMatch(document.querySelector('.weather-source')?.textContent ?? '', /云量来自/);
 });
 
-test('地图方位线：日月默认画出，随图层开关增减，银心跟随银河；图例只列出现的天体', async t => {
+test('地图方位线：日月默认画出，随图层开关增减，银心跟随银河且只在整夜时间轴上；图例只列出现的天体', async t => {
   const { map } = await workspace(t); await readyPreview();
   const features = () => map.getSource('tamatamatori-body-lines').data.features;
   const bodies = () => [...new Set(features().map((feature) => feature.properties.body))].sort();
@@ -277,6 +276,8 @@ test('地图方位线：日月默认画出，随图层开关增减，银心跟�
   assert.ok(!texts().some((text) => /月/.test(text)), 'labels follow the layers');
   assert.deepEqual(bodies(), ['sun']);
   await settle(() => document.querySelector('[aria-label="显示银河"]').click());
+  assert.deepEqual(bodies(), ['sun'], 'over a calendar day the core would only crowd the map');
+  await showSpan('整夜');
   assert.deepEqual(bodies(), ['core', 'sun']);
   assert.ok(features().some((feature) => feature.properties.body === 'core' && feature.properties.kind !== 'now'));
   assert.deepEqual([...document.querySelectorAll('.map-legend span:not(.map-legend-note)')].map((item) => item.textContent), ['太阳', '银心']);
@@ -386,7 +387,7 @@ test('时间轴标出黄金时刻与蓝调时刻：属于太阳图层，点击�
 test('自定义传感器：从当前尺寸开始，修改宽高即改变视场，切回预设恢复预设尺寸', async t => {
   await workspace(t); await readyPreview();
   const sensor = document.querySelector('[aria-label="传感器"]');
-  const horizontal = () => Number(document.querySelector('[aria-label^="取景辅助线"]').getAttribute('aria-label').match(/水平视场 ([\d.]+)/)[1]);
+  const horizontal = () => Number(document.querySelector('#info-global-body').textContent.match(/水平视场 ([\d.]+)/)[1]);
   const fullFrame = horizontal();
   assert.equal(document.querySelector('.custom-sensor') === null, true);
   await settle(() => setControl(sensor, 'custom'));
@@ -480,18 +481,18 @@ test('雨雪由画面绘制，不再盖一层示意；读数只在有雨雪时�
   assert.equal(document.querySelector('.viewfinder canvas.precipitation'), null);
 });
 
-test('预览周围的行固定存在：云量条、黄金/蓝调行与状态行不随数据或图层出现消失，数据提示浮在画面上', async t => {
+test('时间轴各行固定存在，不随数据或图层出现消失；云量画在时间轴底色上，数据提示浮在画面上', async t => {
   await workspace(t); const map = await readyPreview();
-  const rows = () => ['.light-periods', '.cloud-strip', '.time-status', '.time-markers'].map((selector) => document.querySelectorAll(`.timeline ${selector}`).length);
+  const rows = () => ['.light-periods', '.time-markers', '.sun-events', '.time-status'].map((selector) => document.querySelectorAll(`.timeline ${selector}`).length);
   assert.deepEqual(rows(), [1, 1, 1, 1]);
-  // Without weather the strip is an empty slot; with a forecast it is painted.
-  assert.equal(document.querySelector('.cloud-strip').classList.contains('has-clouds'), false);
+  // The hourly cloud lies along the bottom of the sky's colours, taking no room of its own.
+  assert.equal(document.querySelector('.cloud-band') === null, true);
   await settle(() => document.querySelector('[aria-label="天气效果"]').click());
-  await waitUntil(() => document.querySelector('.cloud-strip.has-clouds'));
-  // Switching the model clears the forecast for a moment; the slot stays.
+  await waitUntil(() => document.querySelector('.time-track .cloud-band'));
+  // Switching the model clears the forecast for a moment.
   stubs.weatherLoader = () => new Promise(() => {});
   await settle(() => setControl(document.querySelector('[aria-label="天气预测模型"]'), 'gfs_seamless'));
-  assert.equal(document.querySelector('.cloud-strip.has-clouds') === null, true);
+  assert.equal(document.querySelector('.cloud-band') === null, true);
   assert.deepEqual(rows(), [1, 1, 1, 1]);
   // The Sun layer off leaves the golden/blue row empty but in place.
   await settle(() => document.querySelector('[aria-label="显示太阳"]').click());
@@ -584,7 +585,7 @@ test('潮汐图层：读取最近海洋格点，右栏给出潮位与涨落，�
   assert.ok(document.querySelector('.tide-chart path.tide-curve').getAttribute('d').startsWith('M'));
   const marks = [...document.querySelectorAll('.time-marker[data-event^="tide-"]')].map((marker) => marker.dataset.event);
   assert.ok(marks.includes('tide-high') && marks.includes('tide-low'), marks.join());
-  assert.match(document.querySelector('[data-tide-fact]').textContent, /^潮位 [+−]\d\.\d\d m · (涨潮|落潮)$/);
+  assert.match(document.querySelector('[data-summary="tides"]').textContent, /^潮位 [+−]\d\.\d\d m · (涨潮|落潮)$/);
   await waitUntil(() => map.getSource('tamatamatori-environment')?.data.features.some((feature) => feature.properties.kind === 'tide-cell'));
   assert.ok(document.querySelector('[data-tide-legend]'));
   // A failed request offers a retry; out-of-range and no-sea answers are explained, not retried.
@@ -602,11 +603,11 @@ test('潮汐图层：读取最近海洋格点，右栏给出潮位与涨落，�
   assert.equal(document.querySelectorAll('.time-marker[data-event^="tide-"]').length, 0);
   // Off: no markers, no fact, no map cell.
   await settle(() => document.querySelector('[aria-label="显示潮汐"]').click());
-  assert.equal(document.querySelector('[data-tide-fact]') === null, true);
+  assert.equal(document.querySelector('[data-summary="tides"]') === null, true);
   await waitUntil(() => !map.getSource('tamatamatori-environment').data.features.length);
 });
 
-test('极光图层：按拍摄时刻选 Kp 口径，给出能否看到与方向，时间轴标出可能时段，地图画边界与可见线，并把时间轴改为夜间', async t => {
+test('极光图层：按拍摄时刻选 Kp 口径，给出能否看到与方向，时间轴标出可能时段，地图画边界与可见线', async t => {
   const { map } = await workspace(t); await readyPreview();
   const start = Date.UTC(2026, 10, 10, 0);
   const kp = Array.from({ length: 40 }, (_, index) => ({ start: start + index * 3 * 3_600_000, end: start + (index + 1) * 3 * 3_600_000, kp: 6, kind: 'predicted' }));
@@ -619,18 +620,19 @@ test('极光图层：按拍摄时刻选 Kp 口径，给出能否看到与方向�
   await setShootingDateTime('2026-11-11T23:00');
   await settle(() => document.querySelector('[aria-label="显示极光"]').click());
   await waitUntil(() => document.querySelector('.aurora-verdict'));
-  assert.equal(document.querySelector('.timeline').dataset.mode, 'night');
+  assert.equal(document.querySelector('.timeline').dataset.mode, 'day', 'a layer does not move the time slider');
+  await showSpan('整夜');
   assert.match(document.querySelector('.aurora-source').textContent, /Kp 预报/);
   assert.match(document.querySelector('.aurora-verdict').textContent, /Kp 6 · 可能低悬北方天空，顶部约 \d+°/);
   assert.match(document.querySelector('.aurora-need').textContent, /本地需 Kp ≥/);
   assert.equal(document.querySelectorAll('.time-marker[data-event="aurora"]').length, 1);
-  assert.match(document.querySelector('[data-aurora-fact]').textContent, /^极光 Kp 6 · 北方低空$/);
+  assert.match(document.querySelector('[data-summary="aurora"]').textContent, /^极光 Kp 6 · 北方低空$/);
   await waitUntil(() => map.getSource('tamatamatori-environment')?.data.features.filter((feature) => /^aurora-(edge|view)$/.test(feature.properties.kind)).length === 4);
   assert.ok(document.querySelector('[data-aurora-legend]'));
   // Daytime: the verdict stays but the sky is too bright; no preview fact.
   await setShootingDateTime('2026-11-11T13:00');
   assert.match(document.querySelector('.aurora-dark').textContent, /天太亮/);
-  assert.equal(document.querySelector('[data-aurora-fact]') === null, true);
+  assert.equal(document.querySelector('[data-summary="aurora"]') === null, true);
   // Outlook days and beyond.
   await setShootingDateTime('2026-11-20T23:00');
   assert.match(document.querySelector('.aurora-source').textContent, /27 天展望/);
@@ -680,6 +682,7 @@ test('流星雨模块按需读取：开启流星雨才读取，读取中与失�
   const get = t.mock.method(meteorModule, 'get', () => new Promise((resolve, reject) => { pending = { resolve, reject }; }));
   await workspace(t); await readyPreview();
   await setShootingDateTime('2026-08-13T00:30');
+  await showSpan('整夜');
   assert.equal(get.mock.callCount(), 0, 'not read with the meteor layer off');
   await settle(() => document.querySelector('input[aria-label="显示流星雨"]').click());
   assert.equal(get.mock.callCount(), 1);

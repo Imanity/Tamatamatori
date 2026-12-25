@@ -1,7 +1,7 @@
 import { t, message } from "../../domain/i18n/locale";
 import { useMemo } from "react";
 import { Detail, where } from "../common/readout";
-import type { ShootingPlan } from "../../domain/core/plan";
+import type { PlanLabels, ShootingPlan } from "../../domain/core/plan";
 import { bodyPath, pathView, PATH_SEARCH_HOURS } from "../../domain/sun-moon/body-paths";
 import type { PathPass } from "../../domain/sun-moon/body-paths";
 import { celestialBodies, moonPhaseLabel } from "../../domain/core/ephemeris";
@@ -33,8 +33,8 @@ type CelestialScene = ReturnType<typeof useCelestialScene>;
 const name = (id: "sun" | "moon") => id === "sun" ? "太阳" : "月亮";
 
 /** Which way to turn for the Sun and Moon outside the frame. Inside it the preview names them itself. */
-export function CelestialDirections({ scene }: { scene: CelestialScene }) {
-  const outside = scene.views.filter(view=>view.enabled&&view.indicator);
+export function CelestialDirections({ scene, labels }: { scene: CelestialScene; labels: PlanLabels }) {
+  const outside = scene.views.filter(view=>view.enabled&&labels[view.body.id]&&view.indicator);
   // At conjunction keep both names readable instead of drawing overlapping pills.
   const close = outside.length===2 && Math.hypot(outside[0].indicator!.x-outside[1].indicator!.x,
     outside[0].indicator!.y-outside[1].indicator!.y)<0.6;

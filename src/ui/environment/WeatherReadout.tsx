@@ -1,4 +1,4 @@
-import { t } from "../../domain/i18n/locale";
+import { message, t } from "../../domain/i18n/locale";
 import type { ShootingPlan } from "../../domain/core/plan";
 import type { FreshSnow } from "../../domain/core/preview-report";
 import type { WeatherFeed } from "./useWeather";
@@ -49,11 +49,11 @@ export function WeatherReadout({ feed, plan, freshSnow, update }: {
   const sample = feed.sample, scene = sample && feed.forecast?.scene, { eyeElevation } = plan;
   // Conclusion first: sky cover in words and the chance of precipitation.
   const summary = feed.phase === "ready" && sample
-    ? `${cloudLevel(sample.cloud)} · 降水概率 ${(sample.probability * 100).toFixed(0)}%`
-    : weatherMessage(feed);
+    ? message("{0} · 降水概率 {1}%", [t(cloudLevel(sample.cloud)), (sample.probability * 100).toFixed(0)])
+    : t(weatherMessage(feed));
   const lowCloud = sample && lowCloudNotes(sample, eyeElevation);
   return <section className="weather-readout" aria-label={t("当地天气数据")} data-weather-phase={feed.phase}>
-    <p role="status">{t(summary)}</p>
+    <p role="status">{summary}</p>
     {scene && <Thunder scene={scene} plan={plan} />}
     {lowCloud?.standing && <p data-low-cloud>{t(lowCloud.standing)}</p>}
     {sample && isFalling(sample, eyeElevation) && <p data-falling>{t("雨滴与雪片的位置、大小是示意；雨丝很淡，多半看不出，天暗、曝光长时雪也会抹匀")}</p>}
@@ -64,7 +64,7 @@ export function WeatherReadout({ feed, plan, freshSnow, update }: {
       {lowCloud?.height && <p className="info-detail" data-cloud-height>{t(lowCloud.height)}</p>}
     </>}
     {feed.phase !== "off" && <p className="weather-source">{t("天气数据来自 ")}<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
-      {feed.autoSource?.label && <>{t("，自动匹配此刻的云量来自")}{t(feed.autoSource.label)}</>}
+      {feed.autoSource?.label && message("，自动匹配此刻的云量来自{0}", [t(feed.autoSource.label)])}
     </p>}
     <WeatherActions feed={feed} update={update} />
   </section>;

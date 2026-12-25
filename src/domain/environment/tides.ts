@@ -10,6 +10,8 @@ export const TIDE_TTL = 3 * 3_600_000;
 const HOUR = 3_600_000;
 /** Beyond this the chosen sea cell may differ noticeably from the coast at the camera. */
 export const TIDE_FAR_KM = 20;
+/** Whether the tide says anything about this place: inland, the nearest sea cell is only that. */
+export const byTheSea = (series: TideSeries) => series.cell.distance <= TIDE_FAR_KM;
 
 export interface TideSeries {
   fetchedAt: number;

@@ -145,6 +145,8 @@ test("视场扇形角度随焦距收窄，而缩放只改变示意半径", () =>
   assert.ok(
     viewRadiusMeters(initialPlan, 13) < viewRadiusMeters(initialPlan, 12),
   );
+  // Half as many pixels, half as far; a small map draws a small cone.
+  close(viewRadiusMeters(initialPlan, 13, 70), viewRadiusMeters(initialPlan, 13) / 2);
 });
 
 test("覆盖外机位被保留，不产生截断到边界的标记或扇形", () => {

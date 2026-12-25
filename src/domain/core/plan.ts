@@ -1,5 +1,7 @@
 import { Temporal } from "@js-temporal/polyfill";
 import type { WeatherModel } from "../environment/weather.ts";
+import { initialExposure } from "./exposure.ts";
+import type { Exposure } from "./exposure.ts";
 
 export const sensors = {
   "full-frame": { label: "全画幅", width: 36, height: 24 },
@@ -17,6 +19,14 @@ export interface SensorSize {
 /** A preset sensor or "custom", whose size is `ShootingPlan.customSensor`. */
 export type SensorId = keyof typeof sensors | "custom";
 export const customSensorLimits = [1, 100] as const;
+
+/** Groups whose places can be named in the picture; `compass` marks the directions along the horizon. */
+export const labelKeys = ["compass", "buildings", "sun", "moon", "stars", "milkyWay", "deepSky", "stations", "meteors", "comets"] as const;
+export type LabelKey = (typeof labelKeys)[number];
+export type PlanLabels = Record<LabelKey, boolean>;
+export const noLabels = Object.fromEntries(labelKeys.map((key) => [key, false])) as PlanLabels;
+/** The 24 hours of the timeline: a calendar day, or noon to noon so that a night stays whole. */
+export type TimelineMode = "day" | "night";
 
 export interface ShootingPlan {
   latitude: number;
@@ -68,8 +78,18 @@ export interface ShootingPlan {
   refraction: "standard" | "none";
   /** Elevation of the eye in metres once the terrain is read; derived, never saved. Thinner air refracts less. */
   eyeElevation?: number | null;
-  milkyWayContrast: number;
-  cameraResponse: "stock" | "ha-modified";
+  /** Names and lines drawn over the picture, by group; a group that is not drawn is not named either. */
+  labels: PlanLabels;
+  /** What the preview imitates: the eye on the spot, framed like a viewfinder, or a photograph. */
+  viewing: "eye" | "camera";
+  /** The camera alone; the eye adapts by itself. */
+  exposure: Exposure;
+  /** Kelvin; null for automatic. The camera alone. */
+  whiteBalance: number | null;
+  /** How the camera sees Hα red. */
+  cameraResponse: "stock" | "ha-modified" | "narrowband";
+  /** Chosen when a plan is opened and by hand; never saved. Absent means a calendar day. */
+  timeSpan?: TimelineMode;
   lightPollution?: boolean;
   weather?: boolean;
   weatherModel?: WeatherModel;
@@ -90,29 +110,33 @@ export const initialPlan: ShootingPlan = {
   timeZone: "Asia/Tokyo",
   followLocalZone: true,
   layers: {
-    buildings: false,
+    buildings: true,
     sun: true,
     sunPath: false,
     moon: true,
     moonPath: false,
-    stars: false,
-    milkyWay: false,
+    stars: true,
+    milkyWay: true,
     constellations: false,
-    deepSky: false,
-    stations: false,
-    meteors: false,
+    deepSky: true,
+    stations: true,
+    meteors: true,
+    // A whole night's meteors in one picture: an estimate to ask for, not what one frame catches.
     meteorDensity: false,
-    comets: false,
-    tides: false,
-    aurora: false,
+    comets: true,
+    tides: true,
+    aurora: true,
     rainbow: false,
     halo: false,
   },
+  labels: noLabels,
   refraction: "standard",
-  milkyWayContrast: 100,
+  viewing: "eye",
+  exposure: initialExposure,
+  whiteBalance: null,
   cameraResponse: "stock",
-  lightPollution: false,
-  weather: false,
+  lightPollution: true,
+  weather: true,
 };
 
 export function normalizeLongitude(longitude: number) {

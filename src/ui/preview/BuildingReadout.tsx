@@ -1,9 +1,8 @@
 import { t, message } from "../../domain/i18n/locale";
 import { useMemo } from "react";
 import type { BuildingStatus } from "../../domain/buildings/buildings";
-import { landmarksInRange, LANDMARK_RADIUS } from "../../domain/buildings/landmarks";
+import { landmarkRay, landmarksInRange, LANDMARK_RADIUS } from "../../domain/buildings/landmarks";
 import type { Landmark } from "../../domain/buildings/landmarks";
-import { ellipsoidalRay } from "../../domain/core/geodesy";
 import type { ShootingPlan } from "../../domain/core/plan";
 
 const stages = { map: "地图上的建筑", models: "实测城市模型" } as const;
@@ -17,9 +16,7 @@ export function BuildingReadout({ status, retry, plan, update, cameraGround }: {
   const nearby = useMemo(() => landmarksInRange(plan), [plan.longitude, plan.latitude]);
   const landmark = (id: string) => status.landmarks.find((entry) => entry.id === id);
   const aim = (target: Landmark, ground?: number) => {
-    const base = ground ?? cameraGround ?? 0;
-    const eye = { longitude: plan.longitude, latitude: plan.latitude, ellipsoidalHeight: (cameraGround ?? base) + plan.cameraHeight };
-    const [east, north, up] = ellipsoidalRay(eye, { longitude: target.longitude, latitude: target.latitude, ellipsoidalHeight: base + target.height / 2 });
+    const [east, north, up] = landmarkRay(plan, target, cameraGround, ground, 0.5);
     const round = (value: number) => Math.round(value * 100) / 100;
     update({
       azimuth: round(((Math.atan2(east, north) * 180) / Math.PI + 360) % 360),
