@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "pipelineVersion": 1,
+  "id": "empire-state-building",
+  "name": "帝国大厦",
+  "version": 3,
+  "recipeHash": "f3fca57a32fda9b8d208413fe75a30bb69a8629b8d6ffea69fee41759cace9bc",
+  "format": "TTLM 1; float32 ENU+normal stride6, uint32 indices; little-endian; gzip",
+  "source": {
+    "sha256": "51a328a06d83ab7cdc7832016370e6e22699c12ecefde7a021eb0ac62e4ac331",
+    "filename": "empire-state-building.glb",
+    "title": "Empire State Building · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "upstreamNotes": "项目自制。scripts/build-empire-state-building.py 在 Blender 5.3.1 中生成裙楼、H 形塔身、窗带、两层观景台、系泊桅杆和广播天线。网页排除次要斜撑与小附件，不使用实拍纹理或既有社区网格。",
+    "bytes": 1738196,
+    "vertices": 61440,
+    "triangles": 34324
+  },
+  "frame": {
+    "space": "world",
+    "axes": [
+      "+x",
+      "-z",
+      "+y"
+    ],
+    "center": [
+      0,
+      0
+    ],
+    "height": 443.2,
+    "heightReference": "https://www.esbnyc.com/visit/faq",
+    "yawDegrees": -29.16,
+    "requireSharedTransform": false,
+    "normalizeNormals": true,
+    "foundationDepth": 2,
+    "minimum": [
+      -66.05000305175781,
+      -28.149999618530273,
+      -2
+    ],
+    "maximum": [
+      67.19999694824219,
+      33.75,
+      443.20001220703125
+    ],
+    "scale": 0.9999999725807931
+  },
+  "processing": {
+    "targetTriangles": 34324,
+    "maxErrorMetres": 0.01,
+    "normalWeight": 0.01,
+    "weld": false,
+    "excludeNodes": [
+      "E Secondary braces"
+    ],
+    "reportedError": 0
+  },
+  "selection": {
+    "excludedNodes": 1,
+    "excludedTriangles": 1616,
+    "ignoredLinePrimitives": 0
+  },
+  "geo": {
+    "latitude": 40.74842131,
+    "longitude": -73.98567259,
+    "partRadius": 20,
+    "parts": [
+      {
+        "id": 1374251292,
+        "height": 290,
+        "base": 255
+      },
+      {
+        "id": 1374251252,
+        "height": 310,
+        "base": 290
+      },
+      {
+        "id": 1374251442,
+        "height": 320,
+        "base": 0
+      },
+      {
+        "id": 1374251422,
+        "height": 330,
+        "base": 0
+      },
+      {
+        "id": 2659326182,
+        "height": 390,
+        "base": 330
+      },
+      {
+        "id": 1374251452,
+        "height": 444,
+        "base": 330
+      },
+      {
+        "id": 1374251312,
+        "height": 75,
+        "base": 18
+      },
+      {
+        "id": 1374251282,
+        "height": 115,
+        "base": 90
+      },
+      {
+        "id": 1374251272,
+        "height": 255,
+        "base": 115
+      },
+      {
+        "id": 108720540,
+        "height": 17,
+        "base": 0
+      },
+      {
+        "id": 1374251332,
+        "height": 90,
+        "base": 75
+      }
+    ],
+    "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取 75 至 330 m 各层包围盒中心的中位数定轴，按轮廓边向拟合，本地 +X 在 ENU 中顺时针转 29.16°，朝第五大道。推算与模型共用 443.2 m 天线尖端。各层退台、桅杆与天线为公开资料与照片约束下的近似造型，非测绘定位。",
+    "references": [
+      {
+        "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "帝国大厦官网 · 建筑和天线高度",
+        "url": "https://www.esbnyc.com/visit/faq"
+      },
+      {
+        "title": "退台、立面与桅杆改造",
+        "url": "https://en.wikipedia.org/wiki/Empire_State_Building#Architecture"
+      }
+    ]
+  },
+  "bounds": {
+    "horizontal": 73,
+    "height": 443.2,
+    "foundationDepth": 2
+  },
+  "asset": {
+    "file": "empire-state-building-v3.ttlm.gz",
+    "sha256": "1d0b028f2a42ba9ebfe1e5f05f7600873ba62ce698e94ab2d0d8ea7320f82a90",
+    "decodedSha256": "f00c1c3083145ff6ae9f2fb45ba9b0ae84526cf23b83f82b9df7785014b2d0cf",
+    "bytes": 393360,
+    "decodedBytes": 1886480,
+    "vertices": 61440,
+    "triangles": 34324
+  },
+  "tools": {
+    "@gltf-transform/core": "4.5.0",
+    "meshoptimizer": "1.3.0"
+  },
+  "limitations": [
+    "地标外观模型，定位与朝向近似，不提供测绘精度。",
+    "无纹理、不透明共享光照，不模拟玻璃或夜景灯光。",
+    "地面沿用同源 DEM，不套固定高程偏移。"
+  ]
+}

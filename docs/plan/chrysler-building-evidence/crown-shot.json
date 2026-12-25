@@ -1,0 +1,54 @@
+{
+  "format": "tamatamatori.shot",
+  "version": 1,
+  "name": "克莱斯勒大厦 · 塔冠",
+  "note": "用于新旧构图对照的合成机位，未核实可达性。",
+  "position": {
+    "latitude": 40.74922,
+    "longitude": -73.96863,
+    "heightAboveGround": 78
+  },
+  "view": {
+    "azimuth": 295.02452834159453,
+    "pitch": 15.187897071209132
+  },
+  "camera": {
+    "focalLength": 178,
+    "sensor": "full-frame",
+    "aspectRatio": "3:2",
+    "orientation": "portrait",
+    "response": "stock"
+  },
+  "time": {
+    "instant": "2026-05-11T13:30:00Z",
+    "local": "2026-05-11T09:30:00",
+    "timeZone": "America/New_York",
+    "followLocalZone": true,
+    "refraction": "standard"
+  },
+  "layers": {
+    "buildings": true,
+    "sun": false,
+    "sunPath": false,
+    "moon": false,
+    "moonPath": false,
+    "stars": false,
+    "constellations": false,
+    "milkyWay": false,
+    "deepSky": false,
+    "stations": false,
+    "meteors": false,
+    "meteorDensity": false,
+    "comets": false,
+    "tides": false,
+    "aurora": false
+  },
+  "sky": {
+    "milkyWayContrast": 100
+  },
+  "environment": {
+    "lightPollution": false,
+    "weather": false,
+    "weatherModel": "best_match"
+  }
+}

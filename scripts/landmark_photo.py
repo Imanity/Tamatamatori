@@ -47,11 +47,18 @@ def mesh_edges(data):
     return v, a, b
 
 
-def evaluate(data, poses, images, test, project, *, yaw=0, rim=False, skyline=False):
+def evaluate(
+    data, poses, images, test, project, *, yaw=0, rim=False, skyline=False, roof_column=False, min_height=None
+):
     v, a, b = mesh_edges(data)
+    triangles = len(a) // 3
     # 两版均消去同一个真北旋转，保留原有摆放差。
     u = (v[:, 0] + 1j * v[:, 1]) * np.exp(-1j * np.radians(yaw))
     z = v[:, 2]
+    if min_height is not None:
+        # 仰拍塔身时，脚下的裙房可能跨过相机平面，不能把背后顶点投影到画面上。
+        keep = (z[a] >= min_height) & (z[b] >= min_height)
+        a, b = a[keep], b[keep]
     tip = z > z.max() - 0.001
     samples = {}
     for i, p in poses.items():
@@ -62,7 +69,14 @@ def evaluate(data, poses, images, test, project, *, yaw=0, rim=False, skyline=Fa
             start, end = a[hit], b[hit]
             xx = x[start] + (x[end] - x[start]) * (row - y[start]) / (y[end] - y[start])
             offset.append([xx.min() - left, xx.max() - right])
-        if skyline:
+        if roof_column:
+            # 平顶宽楼在照片指定列上取最上方的可见屋顶，左右轮廓仍用独立水平测线。
+            column = images[i]["tip"][0]
+            hit = (x[a] < column) != (x[b] < column)
+            start, end = a[hit], b[hit]
+            yy = y[start] + (y[end] - y[start]) * (column - x[start]) / (x[end] - x[start])
+            pred = np.array([column, yy.min()])
+        elif skyline:
             # 斜切宽塔冠的可见顶缘由机位决定。取最高一像素内轮廓的中点。
             upper = x[y <= y.min() + 1]
             pred = np.array([(upper.min() + upper.max()) / 2, y.min()])
@@ -80,7 +94,7 @@ def evaluate(data, poses, images, test, project, *, yaw=0, rim=False, skyline=Fa
     agg = np.concatenate([np.array(samples[i]["edgeOffsets"]).ravel() for i in test])
     return {
         "sha256": hashlib.sha256(data).hexdigest(),
-        "triangles": len(a) // 3,
+        "triangles": triangles,
         "bytes": len(data),
         "validationPixels": stats(agg),
         "images": samples,

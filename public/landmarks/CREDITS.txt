@@ -36,16 +36,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：e79cec922edacff54b3af73b71e6d3e0c00f0effa7cd450c8ae3e0fd973895f6
 画面：已有独立验收记录
 
-克莱斯勒大厦 / Chrysler Building
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/chrysler-building-26be9287b12d4234af009e4162135897
+克莱斯勒大厦 / Chrysler Building · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 242.75°，各层 IoU 0.21–0.91，地面层尺度比约 0.90；次优候选 58.50°（得分 0.665，最优 0.667）。塔冠及 61 层装饰小分部一并替换；与 180° 翻转候选得分接近，底部裙房轮廓与 OSM 有差异。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：chrysler-building-v1.json
-资源 SHA-256：feb86f03df22e2f3aca0b6e77a164c9579f84f0cdabced4f666819a90d9f99fb
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取塔身与冠部多层包围盒中点的中位数定轴，按矩形分部边向拟合，本地 +X 在 ENU 中顺时针 28.77°，指向东河。高 318.9 m，鹰饰、拱带、窗洞、底部退台和天线均为照片及公开资料约束下的近似造型，非测绘定位。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；CTBUH · Chrysler Building https://www.skyscrapercenter.com/building/chrysler-building/422；立面、退台与塔冠构造 https://en.wikipedia.org/wiki/Chrysler_Building#Architecture
+清单：chrysler-building-v2.json
+资源 SHA-256：a7524df3694320c06c7e1d94c6a910d8c930c324dfcd396414a801ccb77fb784
 画面：已有独立验收记录
 
 加拿大国家电视塔 / CN Tower · Blender
@@ -72,16 +72,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：32faa75a3f70176e1fc5a2eae2c1773eac2c4acd40d74ad5897241d60043eb20
 画面：已有独立验收记录
 
-帝国大厦 / Empire State Building
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/empire-state-building-2174e71baa1d43e896461ed149dad54a
+帝国大厦 / Empire State Building · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 150.70°，各层 IoU 0.05–0.86，地面层尺度比约 1.02；次优候选 331.00°（得分 0.668，最优 0.669）。与 180° 翻转候选得分接近，前后立面存在歧义；中段各层 IoU 约 0.83。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：empire-state-building-v1.json
-资源 SHA-256：b5d8df10a0ee579cc82dd35d3a1d94b40d13518b0a79dd4300b35fa2e586199f
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取 75 至 330 m 各层包围盒中心的中位数定轴，按轮廓边向拟合，本地 +X 在 ENU 中顺时针转 29.16°，朝第五大道。推算与模型共用 443.2 m 天线尖端。各层退台、桅杆与天线为公开资料与照片约束下的近似造型，非测绘定位。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；帝国大厦官网 · 建筑和天线高度 https://www.esbnyc.com/visit/faq；退台、立面与桅杆改造 https://en.wikipedia.org/wiki/Empire_State_Building#Architecture
+清单：empire-state-building-v3.json
+资源 SHA-256：1d0b028f2a42ba9ebfe1e5f05f7600873ba62ce698e94ab2d0d8ea7320f82a90
 画面：已有独立验收记录
 
 神户港塔 / Kobe Port Tower · Blender
@@ -108,16 +108,16 @@ Tamatamatori 地标模型署名（自动生成）
 资源 SHA-256：90a19205009f82569a77dd07e94d7a768097d91eaa1945f1148d70209736108b
 画面：已有独立验收记录
 
-大都会人寿大厦 / MetLife Building
-作者：NanoRay
-作者页：https://sketchfab.com/NanoRay
-来源：https://sketchfab.com/3d-models/metlife-building-32d3a4a1810a4d64abb9547bb661f7f3
+大都会人寿大厦 / MetLife Building · Blender
+作者：Tamatamatori
+作者页：https://imanity.github.io/Tamatamatori/
+来源：https://github.com/Imanity/Tamatamatori
 许可：CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。
-注册：锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 331.75°，各层 IoU 0.53–0.93，地面层尺度比约 1.05；次优候选 150.90°（得分 0.821，最优 0.859）。塔楼与裙房均与 OSM 吻合，朝向较确定。属近似注册，不提供测绘精度。
-参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright
-清单：metlife-building-v1.json
-资源 SHA-256：2099ee34ec83c2ca1929f2369dc7e7fb5059fb7da324b18bea24b7e22a6ce4c6
+加工：无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。
+注册：参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。以 246 m 八边形轮廓两条长边定向，ENU 顺时针 28.99°，局部包围盒中心为 246.3 m 屋顶推算轴。裙房向北延伸。塔身宽深、开窗、两道设备层及标识参考照片近似，非测绘定位。
+参考：© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度 https://www.openstreetmap.org/copyright；200 Park Avenue · 八边形塔楼 https://www.200parkavenue.com/；形体、预制板与设备层 https://en.wikipedia.org/wiki/MetLife_Building#Architecture
+清单：metlife-building-v2.json
+资源 SHA-256：1dce0a22316aca34251891afe0d9356ccc1cb652aadb3c72d7e9fc8b7234678e
 画面：已有独立验收记录
 
 世贸中心一号楼 / One World Trade Center

@@ -30,12 +30,12 @@
     },
     {
       "id": "chrysler-building",
-      "version": 1,
-      "recipeHash": "712b4707bebad84f17207f2eadbd02a63fb15bf4aab719c809623b8104d2269d",
-      "assetSha256": "feb86f03df22e2f3aca0b6e77a164c9579f84f0cdabced4f666819a90d9f99fb",
-      "placementHash": "818b5f4089828e68aeafd28599e5f4160d53c50c008bdd6debc2a8f88bef4667",
+      "version": 2,
+      "recipeHash": "a6d60a36af570e79d44bf8a73a01a64a68bd338e12875fcd9cb18d86463fd25b",
+      "assetSha256": "a7524df3694320c06c7e1d94c6a910d8c930c324dfcd396414a801ccb77fb784",
+      "placementHash": "0a8132f95464809a67041aea4d61e934202747f349c924a5469c0ec5fb6a4caf",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/chrysler-building-gpu.json"
+      "visualEvidence": "docs/plan/chrysler-building-evidence/gpu.json"
     },
     {
       "id": "cn-tower",
@@ -57,12 +57,12 @@
     },
     {
       "id": "empire-state-building",
-      "version": 1,
-      "recipeHash": "5244503fc691ac55333d936bb40ead03e90a637b5c4aff7ce6c620b7c411fccd",
-      "assetSha256": "b5d8df10a0ee579cc82dd35d3a1d94b40d13518b0a79dd4300b35fa2e586199f",
-      "placementHash": "eed9e1e27392a722a1d6bd48d6e67fb06a7301c30368ccd5f692187addda0d81",
+      "version": 3,
+      "recipeHash": "f3fca57a32fda9b8d208413fe75a30bb69a8629b8d6ffea69fee41759cace9bc",
+      "assetSha256": "1d0b028f2a42ba9ebfe1e5f05f7600873ba62ce698e94ab2d0d8ea7320f82a90",
+      "placementHash": "d6c411cd511f19f2371e800362833ba84610f09a14217ffdde8d2af74c142b82",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/empire-state-building-gpu.json"
+      "visualEvidence": "docs/plan/empire-state-building-evidence/gpu.json"
     },
     {
       "id": "kobe-port-tower",
@@ -84,12 +84,12 @@
     },
     {
       "id": "metlife-building",
-      "version": 1,
-      "recipeHash": "a74f84f46ffd39863b2cbddc5fcc9fbac5a4a2ddd47e01fa5baed7d19a1b52e3",
-      "assetSha256": "2099ee34ec83c2ca1929f2369dc7e7fb5059fb7da324b18bea24b7e22a6ce4c6",
-      "placementHash": "6cbc36c76d32f99942d7ff655046350ef366f255bdbc024835f824ae47c34ec5",
+      "version": 2,
+      "recipeHash": "cbaf9396717fe756d4c407a00669b5b7932df3b25310e32f5febde6d64d2c038",
+      "assetSha256": "1dce0a22316aca34251891afe0d9356ccc1cb652aadb3c72d7e9fc8b7234678e",
+      "placementHash": "8d73bfdbbaae8e8c9692a872cd55e93ebaa67d69be94e771f5a33b28dcf7aba0",
       "visual": "verified",
-      "visualEvidence": "docs/plan/landmark-batch-evidence/metlife-building-gpu.json"
+      "visualEvidence": "docs/plan/metlife-building-evidence/gpu.json"
     },
     {
       "id": "one-world-trade-center",

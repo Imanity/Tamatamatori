@@ -8,7 +8,7 @@ import { Footprints } from "keshiki-engine/core/buildings/footprints";
 import { hullOf, Trimmings } from "keshiki-engine/core/buildings/landmark";
 import { eastNorthOf } from "keshiki-engine/core/terrain/geodesy";
 import { RAD } from "keshiki-engine/core/math/vec3";
-import { sceneLandmark } from "../../src/render/preview/landmark-models.ts";
+import { sceneLandmark, sceneSurfaces } from "../../src/render/preview/landmark-models.ts";
 import { skytree, shanghaiTower, tokyoTower, landmarks, landmarksInRange, decodeLandmark } from "../../src/domain/buildings/landmarks.ts";
 import { loadLandmark, loadSkytree, clearLandmarkCache } from "../../src/io/landmarks.ts";
 
@@ -20,8 +20,11 @@ const close=(a,b,t=1e-6)=>assert.ok(Math.abs(a-b)<t,`${a} vs ${b}`);
  */
 function replacedOn(target, polys) {
   const footprints = new Footprints(), trimmings = new Trimmings();
-  const hull = hullOf(sceneLandmark(target, registeredModels.get(target.id).model, target.id).positions);
-  footprints.fill(hull, 0); trimmings.add(hull, 0);
+  const model = sceneLandmark(target, registeredModels.get(target.id).model, target.name);
+  for (const [owner, part] of sceneSurfaces(target, model).entries()) {
+    const hull = hullOf(part.positions);
+    footprints.fill(hull, owner); trimmings.add(hull, owner);
+  }
   const local = eastNorthOf({ latitude: target.latitude * RAD, longitude: target.longitude * RAD });
   const gone = [], kept = [];
   for (const part of polys.filter(({ hide }) => !hide)) {
@@ -196,6 +199,71 @@ function checkTowerEvidence(id, previous, current, detail = "widthPixels") {
   }
   return {tower, model, angle, gone, kept, polys, report};
 }
+
+test("大都会人寿大厦按八边形屋顶定轴，保留北侧裙房偏移和邻楼", () => {
+  const {tower, model, angle, gone, kept, report} = checkTowerEvidence("metlife-building", "v1", "v2");
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [246.3, 2]);
+  assert.equal(gone.length, 7);
+  assert.ok(gone.every(p => tower.parts.some(q => p.id === q.id && p.height === q.height && p.base === q.base)));
+  assert.equal(kept.length, 73);
+  assert.ok(kept.some(p => p.id === 2833387622 && p.height === 173));
+  assert.ok(report.v2.tipPixels.median < report.v1.tipPixels.median);
+  assert.ok(report.v2.validationPixels.median < 7 && report.v2.validationPixels.p95 < 30);
+  const front = landmarkProjection(model, angle), side = landmarkProjection(model, angle + Math.PI / 2);
+  assert.ok(front(48, 143) && !front(50, 143));
+  assert.ok(side(21, 143) && !side(23, 143));
+  assert.ok(side(63, 18) && !side(-63, 18));
+  assert.ok(side(51, 34) && !side(51, 44));
+  assert.ok(front(48, 236) && !front(48, 242) && front(48, 245));
+});
+
+test("帝国大厦的推算目标在广播天线正下方，H 形楼身逐层内收，邻楼保留", () => {
+  const {tower, model, angle, gone, kept, report} = checkTowerEvidence("empire-state-building", "v1", "v3");
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [443.2, 2]);
+  assert.equal(gone.length, 11);
+  assert.ok(gone.every(p => tower.parts.some(q => p.id === q.id && p.height === q.height && p.base === q.base)));
+  assert.deepEqual(kept.map(p => p.height).sort((a,b) => a-b), [6,9,13,16,20,23,23,24,49,50]);
+  assert.ok(report.v3.tipPixels.median < report.v1.tipPixels.median);
+  assert.ok(report.v3.validationPixels.median < 6);
+  const front = landmarkProjection(model, angle), side = landmarkProjection(model, angle + Math.PI / 2);
+  assert.ok(front(60, 10) && !front(60, 42));
+  assert.ok(front(44, 50) && !front(44, 98));
+  assert.ok(front(27, 241) && !front(27, 280));
+  assert.ok(side(20, 238) && !side(20, 280));
+  assert.ok(front(19, 311) && !front(19, 328));
+  assert.ok(front(5, 360) && !front(5, 402));
+  assert.ok(front(0, 442) && !front(1.5, 442));
+
+  // 正对 34 街穿过两面相同窗带的射线，只能遇到玻璃或横档。后方整片墙会在长焦下盖住窗格。
+  const scene = sceneLandmark(tower, model, tower.name);
+  const layers = sceneSurfaces(tower, scene);
+  let offset = 0;
+  const profiles = layers.map(part => {
+    const indices = part.indices.subarray(0, -3).map(i => i + offset);
+    offset += part.positions.length / 3 - 3;
+    return landmarkProjection({vertices: model.vertices, indices}, angle);
+  });
+  const hits = (x, z) => layers.filter((_, i) => profiles[i](x, z)).map(p => p.id);
+  assert.deepEqual(hits(-26.27, 145.47), ["empire-state-building-glass"]);
+  assert.deepEqual(hits(-26.27, 147.17), ["empire-state-building-aluminum"]);
+  assert.deepEqual(hits(-25.54, 145.47), ["empire-state-building-limestone"]);
+});
+
+test("克莱斯勒大厦按塔轴放置，保留鹰饰、退台和细尖顶，替换塔冠下方全部旧体量", () => {
+  const {tower, model, angle, gone, kept, report} = checkTowerEvidence("chrysler-building", "v1", "v2");
+  assert.deepEqual([tower.bounds.height, tower.bounds.foundationDepth], [318.9, 2]);
+  assert.equal(gone.length, 71);
+  assert.ok(gone.every(p => tower.parts.some(q => p.id === q.id && p.height === q.height && p.base === q.base)));
+  assert.deepEqual(kept.map(p => p.id).sort((a,b) => a-b), [291853740, 2610603122]);
+  assert.ok(report.v2.validationPixels.median < 8);
+  assert.ok(report.v2.tipPixels.median < report.v1.tipPixels.median + 1);
+  const front = landmarkProjection(model, angle), side = landmarkProjection(model, angle + Math.PI / 2);
+  assert.ok(front(28, 30) && !front(28, 73));
+  assert.ok(front(13, 151) && !front(15, 151));
+  assert.ok(side(20, 199.8) && !side(20, 210));
+  assert.ok(front(8, 240) && !front(8, 266));
+  assert.ok(front(0, 301) && !front(2, 301));
+});
 
 test("悉尼歌剧院的推算目标在最高帆尖，保留两厅和餐厅的高差及南侧同号建筑", () => {
   const {tower,model,gone,kept,polys,report} = checkTowerEvidence("sydney-opera-house","v1","v2","tipPixels");

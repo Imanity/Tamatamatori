@@ -21,7 +21,7 @@ import type { Locale } from "../../domain/i18n/locale.ts";
 import type { ActiveShower, MeteorStreak } from "../../domain/sky/meteor-showers.ts";
 import type { OrbitSnapshot } from "../../domain/stations/orbit-data.ts";
 import { loadLandmark } from "../../io/landmarks.ts";
-import { sceneLandmark } from "./landmark-models.ts";
+import { sceneLandmark, sceneSurfaces } from "./landmark-models.ts";
 import { aimOf, cameraOf, layersOf, outlookOf, placeOf, sceneOf } from "./plan-scene.ts";
 import { isSameReport, reportOf } from "./scene-report.ts";
 import { createSceneStore } from "./scene-store.ts";
@@ -168,7 +168,10 @@ export class Preview {
     const { signal } = this.landmarkLoad;
     this.landmarks = ids.map((id) => ({ id, phase: "loading" }));
     const models = await Promise.all(targets.map(async (target) => {
-      try { return sceneLandmark(target, await loadLandmark(target, signal), t(target.name)); }
+      try {
+        const model = sceneLandmark(target, await loadLandmark(target, signal), t(target.name));
+        return sceneSurfaces(target, model);
+      }
       catch (error) {
         if (!signal.aborted) console.warn(`${target.name}的模型未能载入，画出地图上的同一座`, error);
         return null;
@@ -176,7 +179,7 @@ export class Preview {
     }));
     if (signal.aborted) return;
     this.landmarks = ids.map((id, index) => ({ id, phase: models[index] ? "loading" : "failed" }));
-    this.scene.setState({ landmarks: models.filter((model) => model !== null) });
+    this.scene.setState({ landmarks: models.flatMap(parts => parts ?? []) });
   }
 
   private publish() {

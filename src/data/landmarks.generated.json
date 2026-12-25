@@ -396,8 +396,8 @@
   {
     "id": "chrysler-building",
     "name": "克莱斯勒大厦",
-    "latitude": 40.751599222,
-    "longitude": -73.975332345,
+    "latitude": 40.7516013,
+    "longitude": -73.97533268,
     "tile": {
       "z": 14,
       "x": 4825,
@@ -470,7 +470,7 @@
         "base": 267
       },
       {
-        "id": 2609040722,
+        "id": 2609040720,
         "height": 282,
         "base": 0
       },
@@ -508,35 +508,59 @@
         "id": 2609141210,
         "height": 186,
         "base": 185
+      },
+      {
+        "id": 2609040680,
+        "height": 50,
+        "base": 0
+      },
+      {
+        "id": 2609040750,
+        "height": 91,
+        "base": 89
+      },
+      {
+        "id": 2609141330,
+        "height": 201,
+        "base": 198
       }
     ],
-    "partRadius": 23,
+    "partRadius": 25,
     "bounds": {
-      "horizontal": 33,
-      "height": 318.9
+      "horizontal": 44,
+      "height": 318.9,
+      "foundationDepth": 2
     },
     "asset": {
-      "file": "chrysler-building-v1.ttlm.gz",
-      "sha256": "feb86f03df22e2f3aca0b6e77a164c9579f84f0cdabced4f666819a90d9f99fb",
-      "decodedSha256": "89229602a256c68f1064a6a7a7eb69386aca264c7aa34964f73e4e1d8b99f90b",
-      "bytes": 222336,
-      "decodedBytes": 809348,
-      "vertices": 25050,
-      "triangles": 17343
+      "file": "chrysler-building-v2.ttlm.gz",
+      "sha256": "a7524df3694320c06c7e1d94c6a910d8c930c324dfcd396414a801ccb77fb784",
+      "decodedSha256": "f294f46cbc49f346f914e28a0da542c7c7178ba05a51d6e5a90a98a88e1e33a9",
+      "bytes": 497536,
+      "decodedBytes": 1645232,
+      "vertices": 51268,
+      "triangles": 34564
     },
     "credit": {
-      "title": "Chrysler Building",
-      "author": "NanoRay",
-      "authorPage": "https://sketchfab.com/NanoRay",
-      "page": "https://sketchfab.com/3d-models/chrysler-building-26be9287b12d4234af009e4162135897",
+      "title": "Chrysler Building · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 242.75°，各层 IoU 0.21–0.91，地面层尺度比约 0.90；次优候选 58.50°（得分 0.665，最优 0.667）。塔冠及 61 层装饰小分部一并替换；与 180° 翻转候选得分接近，底部裙房轮廓与 OSM 有差异。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取塔身与冠部多层包围盒中点的中位数定轴，按矩形分部边向拟合，本地 +X 在 ENU 中顺时针 28.77°，指向东河。高 318.9 m，鹰饰、拱带、窗洞、底部退台和天线均为照片及公开资料约束下的近似造型，非测绘定位。",
       "references": [
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "CTBUH · Chrysler Building",
+          "url": "https://www.skyscrapercenter.com/building/chrysler-building/422"
+        },
+        {
+          "title": "立面、退台与塔冠构造",
+          "url": "https://en.wikipedia.org/wiki/Chrysler_Building#Architecture"
         }
       ]
     },
@@ -870,8 +894,8 @@
   {
     "id": "empire-state-building",
     "name": "帝国大厦",
-    "latitude": 40.74848264,
-    "longitude": -73.985776336,
+    "latitude": 40.74842131,
+    "longitude": -73.98567259,
     "tile": {
       "z": 14,
       "x": 4824,
@@ -936,31 +960,40 @@
     ],
     "partRadius": 20,
     "bounds": {
-      "horizontal": 84,
-      "height": 443.2
+      "horizontal": 73,
+      "height": 443.2,
+      "foundationDepth": 2
     },
     "asset": {
-      "file": "empire-state-building-v1.ttlm.gz",
-      "sha256": "b5d8df10a0ee579cc82dd35d3a1d94b40d13518b0a79dd4300b35fa2e586199f",
-      "decodedSha256": "d9a742231a2168b16c86451318b1bd361628b2734e5a9bab724242089972925d",
-      "bytes": 527018,
-      "decodedBytes": 1623236,
-      "vertices": 48877,
-      "triangles": 37513
+      "file": "empire-state-building-v3.ttlm.gz",
+      "sha256": "1d0b028f2a42ba9ebfe1e5f05f7600873ba62ce698e94ab2d0d8ea7320f82a90",
+      "decodedSha256": "f00c1c3083145ff6ae9f2fb45ba9b0ae84526cf23b83f82b9df7785014b2d0cf",
+      "bytes": 393360,
+      "decodedBytes": 1886480,
+      "vertices": 61440,
+      "triangles": 34324
     },
     "credit": {
-      "title": "Empire State Building",
-      "author": "NanoRay",
-      "authorPage": "https://sketchfab.com/NanoRay",
-      "page": "https://sketchfab.com/3d-models/empire-state-building-2174e71baa1d43e896461ed149dad54a",
+      "title": "Empire State Building · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 150.70°，各层 IoU 0.05–0.86，地面层尺度比约 1.02；次优候选 331.00°（得分 0.668，最优 0.669）。与 180° 翻转候选得分接近，前后立面存在歧义；中段各层 IoU 约 0.83。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取 75 至 330 m 各层包围盒中心的中位数定轴，按轮廓边向拟合，本地 +X 在 ENU 中顺时针转 29.16°，朝第五大道。推算与模型共用 443.2 m 天线尖端。各层退台、桅杆与天线为公开资料与照片约束下的近似造型，非测绘定位。",
       "references": [
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "帝国大厦官网 · 建筑和天线高度",
+          "url": "https://www.esbnyc.com/visit/faq"
+        },
+        {
+          "title": "退台、立面与桅杆改造",
+          "url": "https://en.wikipedia.org/wiki/Empire_State_Building#Architecture"
         }
       ]
     },
@@ -1184,8 +1217,8 @@
   {
     "id": "metlife-building",
     "name": "大都会人寿大厦",
-    "latitude": 40.753578582,
-    "longitude": -73.976608495,
+    "latitude": 40.75341841,
+    "longitude": -73.97672162,
     "tile": {
       "z": 14,
       "x": 4825,
@@ -1215,31 +1248,40 @@
     ],
     "partRadius": 61,
     "bounds": {
-      "horizontal": 77,
-      "height": 246.3
+      "horizontal": 83,
+      "height": 246.3,
+      "foundationDepth": 2
     },
     "asset": {
-      "file": "metlife-building-v1.ttlm.gz",
-      "sha256": "2099ee34ec83c2ca1929f2369dc7e7fb5059fb7da324b18bea24b7e22a6ce4c6",
-      "decodedSha256": "12ec2f536d728eea76fc96fc6695673b281d36cb23bae8873f1fdac27c44bbd1",
-      "bytes": 1081953,
-      "decodedBytes": 3415088,
-      "vertices": 103740,
-      "triangles": 77108
+      "file": "metlife-building-v2.ttlm.gz",
+      "sha256": "1dce0a22316aca34251891afe0d9356ccc1cb652aadb3c72d7e9fc8b7234678e",
+      "decodedSha256": "f06d628a95e2e8b43b63f0c2339105a9295a86440c0cd3714484c23be5095c0e",
+      "bytes": 565258,
+      "decodedBytes": 2967152,
+      "vertices": 98888,
+      "triangles": 49484
     },
     "credit": {
-      "title": "MetLife Building",
-      "author": "NanoRay",
-      "authorPage": "https://sketchfab.com/NanoRay",
-      "page": "https://sketchfab.com/3d-models/metlife-building-32d3a4a1810a4d64abb9547bb661f7f3",
+      "title": "MetLife Building · Blender",
+      "author": "Tamatamatori",
+      "authorPage": "https://imanity.github.io/Tamatamatori/",
+      "page": "https://github.com/Imanity/Tamatamatori",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向并减面。",
-      "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 331.75°，各层 IoU 0.53–0.93，地面层尺度比约 1.05；次优候选 150.90°（得分 0.821，最优 0.859）。塔楼与裙房均与 OSM 吻合，朝向较确定。属近似注册，不提供测绘精度。",
+      "changes": "无纹理、不透明共享光照，转换坐标与尺度、近似注册朝向。",
+      "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。以 246 m 八边形轮廓两条长边定向，ENU 顺时针 28.99°，局部包围盒中心为 246.3 m 屋顶推算轴。裙房向北延伸。塔身宽深、开窗、两道设备层及标识参考照片近似，非测绘定位。",
       "references": [
         {
           "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
           "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "title": "200 Park Avenue · 八边形塔楼",
+          "url": "https://www.200parkavenue.com/"
+        },
+        {
+          "title": "形体、预制板与设备层",
+          "url": "https://en.wikipedia.org/wiki/MetLife_Building#Architecture"
         }
       ]
     },

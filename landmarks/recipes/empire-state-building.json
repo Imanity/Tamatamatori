@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "id": "empire-state-building",
   "name": "帝国大厦",
-  "version": 1,
+  "version": 3,
   "source": {
-    "sha256": "a7c649647504a08d32a4b7c99b9d60826361bc39266da22e079fa1e42df44d16",
-    "filename": "empire_state_building.glb",
-    "title": "Empire State Building",
-    "author": "NanoRay",
-    "authorPage": "https://sketchfab.com/NanoRay",
-    "page": "https://sketchfab.com/3d-models/empire-state-building-2174e71baa1d43e896461ed149dad54a",
+    "sha256": "51a328a06d83ab7cdc7832016370e6e22699c12ecefde7a021eb0ac62e4ac331",
+    "filename": "empire-state-building.glb",
+    "title": "Empire State Building · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-empire-state-building.py 在 Blender 5.3.1 中生成裙楼、H 形塔身、窗带、两层观景台、系泊桅杆和广播天线。网页排除次要斜撑与小附件，不使用实拍纹理或既有社区网格。"
   },
   "frame": {
     "space": "world",
@@ -21,25 +21,29 @@
       "-z",
       "+y"
     ],
-    "center": "base-bounds",
+    "center": [
+      0,
+      0
+    ],
     "height": 443.2,
-    "heightReference": "https://en.wikipedia.org/wiki/Empire_State_Building",
-    "yawDegrees": 150.7,
+    "heightReference": "https://www.esbnyc.com/visit/faq",
+    "yawDegrees": -29.16,
     "requireSharedTransform": false,
-    "normalizeNormals": true
+    "normalizeNormals": true,
+    "foundationDepth": 2
   },
   "processing": {
-    "targetTriangles": 30000,
-    "maxErrorMetres": 0.1,
+    "targetTriangles": 34324,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true,
-    "positionMergeTolerance": 0.0001,
-    "normalMergeTolerance": 0.001,
-    "permissive": true
+    "weld": false,
+    "excludeNodes": [
+      "E Secondary braces"
+    ]
   },
   "geo": {
-    "latitude": 40.74848264,
-    "longitude": -73.985776336,
+    "latitude": 40.74842131,
+    "longitude": -73.98567259,
     "partRadius": 20,
     "parts": [
       {
@@ -98,11 +102,19 @@
         "base": 75
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 150.70°，各层 IoU 0.05–0.86，地面层尺度比约 1.02；次优候选 331.00°（得分 0.668，最优 0.669）。与 180° 翻转候选得分接近，前后立面存在歧义；中段各层 IoU 约 0.83。属近似注册，不提供测绘精度。",
+    "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取 75 至 330 m 各层包围盒中心的中位数定轴，按轮廓边向拟合，本地 +X 在 ENU 中顺时针转 29.16°，朝第五大道。推算与模型共用 443.2 m 天线尖端。各层退台、桅杆与天线为公开资料与照片约束下的近似造型，非测绘定位。",
     "references": [
       {
         "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
         "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "帝国大厦官网 · 建筑和天线高度",
+        "url": "https://www.esbnyc.com/visit/faq"
+      },
+      {
+        "title": "退台、立面与桅杆改造",
+        "url": "https://en.wikipedia.org/wiki/Empire_State_Building#Architecture"
       }
     ]
   },

@@ -1,0 +1,690 @@
+{
+  "id": "metlife-building",
+  "assetSha256": "1dce0a22316aca34251891afe0d9356ccc1cb652aadb3c72d7e9fc8b7234678e",
+  "placementHash": "8d73bfdbbaae8e8c9692a872cd55e93ebaa67d69be94e771f5a33b28dcf7aba0",
+  "gpuPassed": true,
+  "screenshots": [
+    "docs/plan/metlife-building-evidence/north.jpg",
+    "docs/plan/metlife-building-evidence/south.jpg",
+    "docs/plan/metlife-building-evidence/east.jpg",
+    "docs/plan/metlife-building-evidence/west.jpg",
+    "docs/plan/metlife-building-evidence/rock.jpg",
+    "docs/plan/metlife-building-evidence/tower.jpg",
+    "docs/plan/metlife-building-evidence/crown.jpg",
+    "docs/plan/metlife-building-evidence/detail.jpg",
+    "docs/plan/metlife-building-evidence/low.jpg",
+    "docs/plan/metlife-building-evidence/far.jpg",
+    "docs/plan/metlife-building-evidence/roof.jpg",
+    "docs/plan/metlife-building-evidence/avenue.jpg",
+    "docs/plan/metlife-building-evidence/mobile.jpg",
+    "docs/plan/metlife-building-evidence/fail.jpg"
+  ],
+  "scenes": [
+    {
+      "name": "north",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75813,
+        "longitude": -73.97339,
+        "heightAboveGround": 26
+      },
+      "view": {
+        "azimuth": 208.284223823107,
+        "pitch": 10.584985922832841
+      },
+      "camera": {
+        "focalLength": 64,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "south",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.74888,
+        "longitude": -73.97999,
+        "heightAboveGround": 110
+      },
+      "view": {
+        "azimuth": 28.69048322799273,
+        "pitch": 3.382172882311668
+      },
+      "camera": {
+        "focalLength": 62,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "east",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75167,
+        "longitude": -73.97244,
+        "heightAboveGround": 195
+      },
+      "view": {
+        "azimuth": 298.2694071328494,
+        "pitch": -7.494341722090047
+      },
+      "camera": {
+        "focalLength": 46,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z",
+      "occluded": true
+    },
+    {
+      "name": "west",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75406,
+        "longitude": -73.97861,
+        "heightAboveGround": 200
+      },
+      "view": {
+        "azimuth": 113.99173573256707,
+        "pitch": -9.754593406646464
+      },
+      "camera": {
+        "focalLength": 27,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z"
+    },
+    {
+      "name": "rock",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75905,
+        "longitude": -73.97933,
+        "heightAboveGround": 200
+      },
+      "view": {
+        "azimuth": 160.59100088618152,
+        "pitch": -1.4722779991907595
+      },
+      "camera": {
+        "focalLength": 108,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z",
+      "occluded": true
+    },
+    {
+      "name": "tower",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75183,
+        "longitude": -73.97843,
+        "heightAboveGround": 185
+      },
+      "view": {
+        "azimuth": 39.22724131231189,
+        "pitch": 0.2501751552553105
+      },
+      "camera": {
+        "focalLength": 39,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z"
+    },
+    {
+      "name": "crown",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75539,
+        "longitude": -73.97519,
+        "heightAboveGround": 146
+      },
+      "view": {
+        "azimuth": 210.61208050865167,
+        "pitch": 15.611943468048565
+      },
+      "camera": {
+        "focalLength": 86,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z",
+      "occluded": true
+    },
+    {
+      "name": "detail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75253,
+        "longitude": -73.97472,
+        "heightAboveGround": 193
+      },
+      "view": {
+        "azimuth": 300.33869480004836,
+        "pitch": 6.4067978492794175
+      },
+      "camera": {
+        "focalLength": 57,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z"
+    },
+    {
+      "name": "low",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.754036,
+        "longitude": -73.976274,
+        "heightAboveGround": 6
+      },
+      "view": {
+        "azimuth": 208.98464201232858,
+        "pitch": 37.077621372500154
+      },
+      "camera": {
+        "focalLength": 14,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z"
+    },
+    {
+      "name": "far",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.7636,
+        "longitude": -73.96935,
+        "heightAboveGround": 71
+      },
+      "view": {
+        "azimuth": 208.84429015271348,
+        "pitch": 4.3369811065226305
+      },
+      "camera": {
+        "focalLength": 168,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T20:00:00Z",
+      "occluded": true
+    },
+    {
+      "name": "roof",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75228,
+        "longitude": -73.97716,
+        "heightAboveGround": 153
+      },
+      "view": {
+        "azimuth": 16.2735169543314,
+        "pitch": 19.98261845442019
+      },
+      "camera": {
+        "focalLength": 29,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z"
+    },
+    {
+      "name": "avenue",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75534,
+        "longitude": -73.97533,
+        "heightAboveGround": 190
+      },
+      "view": {
+        "azimuth": 208.88200470372777,
+        "pitch": -6.09878521861683
+      },
+      "camera": {
+        "focalLength": 38,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z",
+      "occluded": true
+    },
+    {
+      "name": "mobile",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        390,
+        844
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "applied"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75183,
+        "longitude": -73.97843,
+        "heightAboveGround": 185
+      },
+      "view": {
+        "azimuth": 39.22724131231189,
+        "pitch": 0.2501751552553105
+      },
+      "camera": {
+        "focalLength": 39,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z"
+    },
+    {
+      "name": "fail",
+      "gl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "viewport": [
+        2240,
+        1720
+      ],
+      "states": [
+        {
+          "id": "metlife-building",
+          "phase": "failed"
+        },
+        {
+          "id": "chrysler-building",
+          "phase": "applied"
+        },
+        {
+          "id": "empire-state-building",
+          "phase": "applied"
+        },
+        {
+          "id": "one-world-trade-center",
+          "phase": "applied"
+        },
+        {
+          "id": "three-world-trade-center",
+          "phase": "applied"
+        }
+      ],
+      "position": {
+        "latitude": 40.75183,
+        "longitude": -73.97843,
+        "heightAboveGround": 185
+      },
+      "view": {
+        "azimuth": 39.22724131231189,
+        "pitch": 0.2501751552553105
+      },
+      "camera": {
+        "focalLength": 39,
+        "sensor": "full-frame",
+        "aspectRatio": "3:2",
+        "orientation": "portrait",
+        "response": "stock"
+      },
+      "instant": "2026-05-11T13:30:00Z",
+      "aborted": "metlife-building-v2.ttlm.gz"
+    }
+  ]
+}

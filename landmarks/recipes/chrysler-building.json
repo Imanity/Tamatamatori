@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "id": "chrysler-building",
   "name": "克莱斯勒大厦",
-  "version": 1,
+  "version": 2,
   "source": {
-    "sha256": "4285460ff234916b8c0fc442318124b4dd3df9d21dacd83fdabae5ac96981c2e",
-    "filename": "chrysler_building.glb",
-    "title": "Chrysler Building",
-    "author": "NanoRay",
-    "authorPage": "https://sketchfab.com/NanoRay",
-    "page": "https://sketchfab.com/3d-models/chrysler-building-26be9287b12d4234af009e4162135897",
+    "sha256": "ae6cb492534f5e8ad11395508e8906b590477f52f4a6262fcc220254ae197b92",
+    "filename": "chrysler-building.glb",
+    "title": "Chrysler Building · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-chrysler-building.py 在 Blender 5.3.1 中独立生成台基、退台、八只鹰饰、七层放射拱、三角窗和方尖柱。网页省略细立缝和部分天线等细节，不包含实拍贴图或社区模型网格。"
   },
   "frame": {
     "space": "world",
@@ -21,23 +21,30 @@
       "-z",
       "+y"
     ],
-    "center": "base-bounds",
+    "center": [
+      0,
+      0
+    ],
     "height": 318.9,
-    "heightReference": "https://en.wikipedia.org/wiki/Chrysler_Building",
-    "yawDegrees": 242.75,
+    "heightReference": "https://www.skyscrapercenter.com/building/chrysler-building/422",
+    "yawDegrees": -28.77,
     "requireSharedTransform": false,
-    "normalizeNormals": true
+    "normalizeNormals": true,
+    "foundationDepth": 2
   },
   "processing": {
-    "targetTriangles": 15000,
-    "maxErrorMetres": 0.05,
+    "targetTriangles": 34564,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true
+    "weld": false,
+    "excludeNodes": [
+      "D Thin flutes and aerials"
+    ]
   },
   "geo": {
-    "latitude": 40.751599222,
-    "longitude": -73.975332345,
-    "partRadius": 23,
+    "latitude": 40.7516013,
+    "longitude": -73.97533268,
+    "partRadius": 25,
     "parts": [
       {
         "id": 1450385020,
@@ -105,7 +112,7 @@
         "base": 267
       },
       {
-        "id": 2609040722,
+        "id": 2609040720,
         "height": 282,
         "base": 0
       },
@@ -143,13 +150,36 @@
         "id": 2609141210,
         "height": 186,
         "base": 185
+      },
+      {
+        "id": 2609040680,
+        "height": 50,
+        "base": 0
+      },
+      {
+        "id": 2609040750,
+        "height": 91,
+        "base": 89
+      },
+      {
+        "id": 2609141330,
+        "height": 201,
+        "base": 198
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 242.75°，各层 IoU 0.21–0.91，地面层尺度比约 0.90；次优候选 58.50°（得分 0.665，最优 0.667）。塔冠及 61 层装饰小分部一并替换；与 180° 翻转候选得分接近，底部裙房轮廓与 OSM 有差异。属近似注册，不提供测绘精度。",
+    "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。取塔身与冠部多层包围盒中点的中位数定轴，按矩形分部边向拟合，本地 +X 在 ENU 中顺时针 28.77°，指向东河。高 318.9 m，鹰饰、拱带、窗洞、底部退台和天线均为照片及公开资料约束下的近似造型，非测绘定位。",
     "references": [
       {
         "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
         "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "CTBUH · Chrysler Building",
+        "url": "https://www.skyscrapercenter.com/building/chrysler-building/422"
+      },
+      {
+        "title": "立面、退台与塔冠构造",
+        "url": "https://en.wikipedia.org/wiki/Chrysler_Building#Architecture"
       }
     ]
   },

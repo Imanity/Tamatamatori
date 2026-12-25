@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "id": "metlife-building",
   "name": "大都会人寿大厦",
-  "version": 1,
+  "version": 2,
   "source": {
-    "sha256": "a32214c7865ff178063dcd31cdb794c6e193b856bbf2e1799f28bed368733b90",
-    "filename": "metlife_building.glb",
-    "title": "MetLife Building",
-    "author": "NanoRay",
-    "authorPage": "https://sketchfab.com/NanoRay",
-    "page": "https://sketchfab.com/3d-models/metlife-building-32d3a4a1810a4d64abb9547bb661f7f3",
+    "sha256": "31e8c077340166721a8b6683ca3b34bd3e65dd93c689e0b51ea229bce2e1e34c",
+    "filename": "metlife-building.glb",
+    "title": "MetLife Building · Blender",
+    "author": "Tamatamatori",
+    "authorPage": "https://imanity.github.io/Tamatamatori/",
+    "page": "https://github.com/Imanity/Tamatamatori",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "upstreamNotes": "社区作者模型；其上游制作资料未独立认证，不作为测绘数据。"
+    "upstreamNotes": "项目自制。scripts/build-metlife-building.py 在 Blender 5.3.1 中生成八边形塔楼、裙房、预制板窗格、设备层、屋顶和简化标识。无外部字体、纹理或既有社区网格。模型许可不授予商标权。"
   },
   "frame": {
     "space": "world",
@@ -21,25 +21,26 @@
       "-z",
       "+y"
     ],
-    "center": "base-bounds",
+    "center": [
+      0,
+      0
+    ],
     "height": 246.3,
     "heightReference": "https://en.wikipedia.org/wiki/MetLife_Building",
-    "yawDegrees": 331.75,
+    "yawDegrees": -28.99,
     "requireSharedTransform": false,
-    "normalizeNormals": true
+    "normalizeNormals": true,
+    "foundationDepth": 2
   },
   "processing": {
-    "targetTriangles": 30000,
-    "maxErrorMetres": 0.3,
+    "targetTriangles": 49484,
+    "maxErrorMetres": 0.01,
     "normalWeight": 0.01,
-    "weld": true,
-    "positionMergeTolerance": 0.0001,
-    "normalMergeTolerance": 0.001,
-    "permissive": true
+    "weld": false
   },
   "geo": {
-    "latitude": 40.753578582,
-    "longitude": -73.976608495,
+    "latitude": 40.75341841,
+    "longitude": -73.97672162,
     "partRadius": 61,
     "parts": [
       {
@@ -63,11 +64,19 @@
         "base": 0
       }
     ],
-    "registration": "锚点、朝向与替换分部参考 © OpenStreetMap contributors（OpenFreeMap 20261101_080013_pt）。多高度层俯视轮廓 IoU 拟合，ENU 逆时针 331.75°，各层 IoU 0.53–0.93，地面层尺度比约 1.05；次优候选 150.90°（得分 0.821，最优 0.859）。塔楼与裙房均与 OSM 吻合，朝向较确定。属近似注册，不提供测绘精度。",
+    "registration": "参考 © OpenStreetMap contributors（OpenFreeMap 20261220_080001_pt）。以 246 m 八边形轮廓两条长边定向，ENU 顺时针 28.99°，局部包围盒中心为 246.3 m 屋顶推算轴。裙房向北延伸。塔身宽深、开窗、两道设备层及标识参考照片近似，非测绘定位。",
     "references": [
       {
         "title": "© OpenStreetMap contributors，WGS84 建筑分部轮廓与高度",
         "url": "https://www.openstreetmap.org/copyright"
+      },
+      {
+        "title": "200 Park Avenue · 八边形塔楼",
+        "url": "https://www.200parkavenue.com/"
+      },
+      {
+        "title": "形体、预制板与设备层",
+        "url": "https://en.wikipedia.org/wiki/MetLife_Building#Architecture"
       }
     ]
   },
