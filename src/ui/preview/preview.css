@@ -12,13 +12,6 @@
   width: 100%;
   height: 100%;
 }
-.precipitation {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
 .terrain-canvas[data-rendered="false"] {
   visibility: hidden;
 }
@@ -73,7 +66,7 @@
 .sky-readout { flex-shrink: 0; margin-top: 6px; font-size: 9px; line-height: 1.5; text-align: center; color: #64765e; }
 .sky-readout summary { cursor: pointer; padding: 3px; }
 .sky-limit { color: #8d805f; }
-.viewfinder:has(.terrain-canvas[data-ready="false"]) :is(.sky-label, .precipitation) { visibility: hidden; }
+.viewfinder:has(.terrain-canvas[data-ready="false"]) .sky-label { visibility: hidden; }
 .viewfinder:has(.terrain-canvas[data-ready="false"]) .celestial-direction-group { visibility: hidden; }
 .celestial-directions { position: absolute; inset: 0; pointer-events: none; }
 .celestial-direction-group {

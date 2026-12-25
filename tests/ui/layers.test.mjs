@@ -404,28 +404,28 @@ test('自定义传感器：从当前尺寸开始，修改宽高即改变视场�
   assert.equal(value('传感器宽'), 43.8, 'the custom size is remembered while the page is open');
 });
 
-test('雨雪示意只在预报有降水时盖在画面上，关闭天气或无降水时撤去', async t => {
-  const sky = () => document.querySelectorAll('.viewfinder-wrap .precipitation').length;
+test('雨雪由画面绘制，不再盖一层示意；读数只在有雨雪时说明雨滴雪片是示意，并给出推算的低云高度', async t => {
+  const falling = () => document.querySelector('.weather-readout [data-falling]');
   const forecast = (field, amount) => async () => {
     const response = weatherResponse();
     for (const name of ['rain', 'showers', 'precipitation']) response.hourly[name].fill(0);
     response.hourly[field].fill(amount); response.hourly.precipitation.fill(amount);
     return parseWeather(response, Date.now());
   };
-  await workspace(t); await readyPreview();
+  await workspace(t); const preview = await readyPreview();
   stubs.weatherLoader = forecast('rain', 0);
-  const toggle = () => document.querySelector('[aria-label="天气效果"]');
-  await settle(() => toggle().click());
+  await settle(() => document.querySelector('[aria-label="天气效果"]').click());
   await waitUntil(() => document.querySelector('[data-weather-phase="ready"]'));
-  assert.equal(sky(), 0, 'dry');
-  for (const [field, model] of [['rain', 'gfs_seamless'], ['snowfall', 'best_match']]) {
+  assert.equal(falling(), null, 'dry');
+  assert.match(document.querySelector('[data-cloud-height]').textContent, /^云底约 \d+ m，云顶约 \d+ m（推算/);
+  for (const [field, model, drawn] of [['rain', 'gfs_seamless', 'rainMmH'], ['snowfall', 'best_match', 'snowCmH']]) {
     stubs.weatherLoader = forecast(field, 2);
     await settle(() => setControl(document.querySelector('[aria-label="天气预测模型"]'), model));
-    await waitUntil(() => sky() === 1);
+    await waitUntil(() => falling());
+    assert.match(falling().textContent, /雨滴与雪片的位置、大小是示意/);
+    assert.equal(preview.input.forecast.scene.hours[0][drawn], 2);
   }
-  assert.equal(document.querySelector('.precipitation').getAttribute('aria-hidden'), 'true');
-  await settle(() => toggle().click());
-  assert.equal(sky(), 0);
+  assert.equal(document.querySelector('.viewfinder canvas.precipitation'), null);
 });
 
 test('预览周围的行固定存在：云量条、黄金/蓝调行与状态行不随数据或图层出现消失，数据提示浮在画面上', async t => {

@@ -33,6 +33,6 @@ export function OpenMeteoUsage({ active }: { active: boolean }) {
   return <p className="api-usage" data-usage={limited ? "limited" : near ? "near" : "ok"} aria-label={t("Open-Meteo 用量")}>{t("Open-Meteo 用量（本浏览器）：近 24 小时约 ")}{t(count(totals.day))} / {t(count(OPEN_METEO_LIMITS.day))}{t(" 次")}{t(limited ? `；已限流，约 ${Math.ceil((log.limitedUntil! - now) / 1000)} 秒后恢复` : near ? "；接近免费上限" : "")}
     <Detail>{t("近 1 小时 ")}{t(count(totals.hour))} / {t(count(OPEN_METEO_LIMITS.hour))}{t(" · 近 1 分钟 ")}{t(count(totals.minute))} / {t(count(OPEN_METEO_LIMITS.minute))}
       {t(server ? ` · 同一 IP 本分钟剩余 ${count(server.remaining)}` : "")}
-      {t(" · ")}{t("按访问者 IP 计数，同一网络的其他设备与其他使用 Open-Meteo 的应用也计入，这里看不到 · 每次读取约计：天气 1.2 次、自动匹配来源 1.6 次、潮汐 13 次（按查询的坐标数估算）")}</Detail>
+      {t(" · ")}{t("按访问者 IP 计数，同一网络的其他设备与其他使用 Open-Meteo 的应用也计入，这里看不到 · 每次读取约计：天气 3.9 次、自动匹配来源 1.6 次、潮汐 13 次（按查询的坐标数估算）")}</Detail>
   </p>;
 }

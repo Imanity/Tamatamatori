@@ -99,7 +99,7 @@ export function TargetSearchResults({
           const sky = catalogs.skyReference(plan), appearance = skyAppearance(sky.sunElevation, sky.moon, artificialMcd);
           const baseOpacity = target.body || target.layer === "constellations" ? 1
             : target.deep ? appearance.galaxyStrength : starOpacity(target, appearance);
-          if (baseOpacity >= STAR_LABEL_ALPHA && baseOpacity * cloudTransmission(weather, ray) < STAR_LABEL_ALPHA)
+          if (baseOpacity >= STAR_LABEL_ALPHA && baseOpacity * cloudTransmission(weather, ray, plan.eyeElevation) < STAR_LABEL_ALPHA)
             status = "云层遮蔽";
         }
         const action = !enabled ? (below ? "开启图层" : "开启并朝向") : "朝向";

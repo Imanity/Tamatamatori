@@ -1,4 +1,4 @@
-import { parseWeather, weatherLocationKey, weatherVariables, weatherModels, WEATHER_TTL } from "../domain/environment/weather.ts";
+import { parseWeather, requestedVariables, weatherLocationKey, weatherModels, WEATHER_TTL } from "../domain/environment/weather.ts";
 import type { WeatherModel } from "../domain/environment/weather.ts";
 import type { WeatherForecast } from "../domain/environment/weather.ts";
 import type { MapPoint } from "../domain/core/map.ts";
@@ -65,12 +65,14 @@ export async function loadWeather(point: MapPoint, signal: AbortSignal, now = Da
   }
   const parameters = new URLSearchParams({
     latitude: String(point.latitude), longitude: String(point.longitude),
-    hourly: Object.values(weatherVariables).join(","), forecast_days: "7",
+    hourly: requestedVariables.join(","), forecast_days: "7",
+    // The reply's elevation is then the model's own ground, which tells the pressure levels below it.
+    elevation: "nan",
     timezone: "GMT", timeformat: "unixtime", wind_speed_unit: "ms",
     models: model,
   });
   const value = await weatherJson(`https://api.open-meteo.com/v1/forecast?${parameters}`, signal,
-    estimateOpenMeteoCost({ variables: Object.keys(weatherVariables).length, days: 7 }), { onRetry });
+    estimateOpenMeteoCost({ variables: requestedVariables.length, days: 7 }), { onRetry });
   const data = parseWeather(value, now);
   signal.throwIfAborted();
   cache.delete(key);

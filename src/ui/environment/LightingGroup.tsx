@@ -66,7 +66,7 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
                 )}
               </div>
             ),
-            weather: <WeatherReadout feed={weatherFeed} update={update} />,
+            weather: <WeatherReadout feed={weatherFeed} eyeElevation={plan.eyeElevation} update={update} />,
           })}
         </EnvironmentSettings>
         <OpenMeteoUsage active={!!plan.weather || !!plan.layers.tides} />

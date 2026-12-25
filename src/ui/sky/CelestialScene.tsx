@@ -88,7 +88,7 @@ export function CelestialReadout({ scene, plan, update, bodyId, weather }: {
       {enabled && <>
         <span className="celestial-coordinates">{t(where(body.azimuth, visualElevation))}<Detail>{t(body.azimuth.toFixed(1))}{t("° / 视 ")}{t(visualElevation.toFixed(2))}{t("°（几何 ")}{t(body.elevation.toFixed(2))}°）</Detail></span>
         {body.id === "moon" && <span>{t(moonPhaseLabel(body.phaseAngle))}{t(" · 亮面 ")}{t((body.illuminatedFraction * 100).toFixed(0))}%</span>}
-        {weather && <span>{t("云层平均透过约 ")}{t((cloudTransmission(weather, refractDirection(body.direction, plan)) * 100).toFixed(0))}%</span>}
+        {weather && <span>{t("云层平均透过约 ")}{t((cloudTransmission(weather, refractDirection(body.direction, plan), plan.eyeElevation) * 100).toFixed(0))}%</span>}
         <button aria-label={message("朝向{0}", [t(name(body.id))])} disabled={state === "地平线下"}
           onClick={() => update({ azimuth: body.azimuth, pitch: visualElevation })}>{t("朝向")}</button>
       </>}

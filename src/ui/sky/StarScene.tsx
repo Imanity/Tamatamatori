@@ -83,7 +83,7 @@ export function useStarScene(plan: ShootingPlan, report: PreviewReport, artifici
     const ray = refractDirection(point.direction, plan);
     const baseOpacity = reference ? 1 : isDeep ? (result.appearance?.galaxyStrength ?? 0)
       : result.appearance ? starOpacity(point, result.appearance) : 0;
-    const opacity = baseOpacity * cloudTransmission(weather, ray);
+    const opacity = baseOpacity * cloudTransmission(weather, ray, plan.eyeElevation);
     return {
       point,
       ...projected,

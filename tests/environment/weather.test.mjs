@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { weatherResponse } from "../fixtures/weather.mjs";
 import { parseWeather, sampleWeather, weatherLocationKey, WEATHER_TTL } from "../../src/domain/environment/weather.ts";
 import { loadWeather } from "../../src/io/weather.ts";
-import { cloudTransmission } from "../../src/domain/environment/clouds.ts";
+import { cloudTransmission, isFalling, lowCloudNotes } from "../../src/domain/environment/clouds.ts";
 import { direction } from "../../src/domain/core/ephemeris.ts";
 
 const start = Date.UTC(2026, 10, 4);
@@ -49,6 +49,10 @@ test("天气七天请求、半小时缓存、四机位驻留和过期更新保�
   const url = new URL(urls[0]);
   assert.equal(url.host, "api.open-meteo.com"); assert.equal(url.searchParams.get("forecast_days"), "7");
   assert.equal(url.searchParams.get("timeformat"), "unixtime"); assert.equal(url.searchParams.get("wind_speed_unit"), "ms");
+  // The model's own ground, and what the picture needs from above it.
+  assert.equal(url.searchParams.get("elevation"), "nan");
+  for (const variable of ["wind_speed_300hPa", "cloud_cover_850hPa", "geopotential_height_850hPa", "relative_humidity_2m"])
+    assert.ok(url.searchParams.get("hourly").split(",").includes(variable), variable);
   const next = await loadWeather(point, signal, start + WEATHER_TTL);
   assert.notEqual(next, first); assert.equal(urls.length, 2);
   for (let index = 0; index < 4; index++) await loadWeather({ latitude: 33, longitude: index }, signal, start + WEATHER_TTL);
@@ -69,7 +73,8 @@ test("天气取消后不写入缓存，失败和限流可以重试", async t => 
 });
 
 test("云层平均透过率：晴空全透，云量越多越少，斜看更少，薄的高云比低云透光", () => {
-  const under = (cover, elevation = 60) => cloudTransmission({ ...sample(), low: 0, mid: 0, high: 0, ...cover }, direction(30, elevation));
+  const under = ({ low = 0, mid = 0, high = 0, rainMmH = 0, lowCloud = null }, elevation = 60, eye = 0) =>
+    cloudTransmission({ ...sample(), air: { ...sample().air, cover: [low, mid, high], rainMmH, lowCloud } }, direction(30, elevation), eye);
   assert.equal(cloudTransmission(undefined, direction(0, 45)), 1);
   assert.equal(under({}), 1);
   for (const layer of ["low", "mid", "high"]) {
@@ -83,6 +88,10 @@ test("云层平均透过率：晴空全透，云量越多越少，斜看更少�
   }
   assert.ok(under({ high: 1 }) > under({ low: 1 }));
   assert.ok(under({ low: 0.5, mid: 0.5 }) < under({ low: 0.5 }));
+  assert.ok(under({ mid: 1, rainMmH: 2 }) < under({ mid: 1 }), "rain clouds are thicker");
+  const lowCloud = { baseM: 1000, topM: 1800, extinction: 0.03, fog: 0 };
+  assert.equal(under({ low: 1, lowCloud }, 60, 2500), 1, "above the low clouds they no longer cover the sky");
+  assert.ok(under({ low: 1, lowCloud }, 60, 500) < 0.1);
 });
 
 test("预报模型隔离缓存，缺失能见度单独表达且仍应用有效云雨", async t => {
@@ -125,4 +134,49 @@ test("自动匹配的数据源按拍摄时刻前后连续一致的云量识别�
   assert.equal(bestMatchSource(parseBestMatchSeries({ hourly: { time, cloud_cover_best_match: lone, cloud_cover_gfs_seamless: gfs } }), at(40)), null);
   assert.throws(() => parseBestMatchSeries({ hourly: { time, cloud_cover_best_match: best.slice(1) } }));
   assert.throws(() => parseBestMatchSeries(null));
+});
+
+test("画面的预报：与读数同一份云量和雨雪，云随各层的风漂移，模型没有高空风时随地面风", () => {
+  const raw = weatherResponse(); raw.hourly.snowfall.fill(0.7);
+  const { scene, hours } = parseWeather(raw, start);
+  assert.equal(scene.startMs, hours[0].time); assert.equal(scene.loadedAtMs, start); assert.equal(scene.hours.length, hours.length);
+  scene.hours.forEach((hour, index) => {
+    assert.deepEqual(hour.cover, ["low", "mid", "high"].map((layer) => hours[index][layer]));
+    assert.equal(hour.rainMmH, hours[index].rain + hours[index].showers); assert.equal(hour.snowCmH, 0.7);
+  });
+  // A west wind blows towards the east; 8 m/s for an hour is 28.8 km.
+  const east = (forecast, hour) => forecast.hours[hour].drift.map(([x]) => Math.round(x * 10) / 10);
+  assert.deepEqual(east(scene, 1), [28.8, 72, 126]);
+  // ECMWF IFS 9 km: nothing but nulls above the ground, in no unit.
+  for (const variable of Object.keys(raw.hourly).filter((name) => name.endsWith("hPa"))) {
+    raw.hourly[variable].fill(null); raw.hourly_units[variable] = "undefined";
+  }
+  raw.hourly.wind_speed_10m.fill(10); raw.hourly.wind_direction_10m.fill(270);
+  const bare = parseWeather(raw, start).scene;
+  assert.deepEqual(east(bare, 2), [72, 72, 72]); assert.equal(bare.hours[0].lowCloud, null);
+});
+
+test("画面的预报：缺云量的时刻不应用天气，高空数据残缺或异常时拒绝", () => {
+  const raw = weatherResponse(); raw.hourly.cloud_cover_mid[1] = null;
+  assert.equal(parseWeather(raw, start).scene, null);
+  assert.equal(sampleWeather(parseWeather(raw, start), at(0)), null);
+  for (const alter of [r => delete r.hourly.cloud_cover_850hPa, r => r.hourly.geopotential_height_850hPa.pop(),
+    r => r.hourly.wind_speed_300hPa[3] = "8", r => r.hourly_units.geopotential_height_850hPa = "ft"]) {
+    const response = weatherResponse(); alter(response); assert.throws(() => parseWeather(response, start), /字段或单位不完整/);
+  }
+});
+
+test("低云说明：给出推算的云底云顶与机位是否在云中或云上，推不出时说明；山顶在低云之上时不受其降水", () => {
+  const weather = sample(), height = "云底约 1230 m，云顶约 1710 m（推算，可差数百米）";
+  assert.deepEqual(lowCloudNotes(weather, 900), { standing: null, height });
+  assert.deepEqual(lowCloudNotes(weather, 1500), { standing: "机位在云雾之中，四周看不远", height });
+  assert.deepEqual(lowCloudNotes(weather, 2400), { standing: "机位在低云之上，脚下是云海；降水与能见度是山下的", height });
+  assert.deepEqual(lowCloudNotes(weather), { standing: null, height }, "the terrain is not there yet");
+  const air = (change) => ({ ...weather, air: { ...weather.air, ...change } });
+  assert.deepEqual(lowCloudNotes(air({ lowCloud: null }), 900), { standing: null, height: "推不出低云有多高，画面按典型高度画" });
+  assert.deepEqual(lowCloudNotes(air({ lowCloud: null, cover: [0, 0.5, 0] }), 900), { standing: null, height: null });
+  assert.deepEqual(lowCloudNotes(air({ lowCloud: { baseM: -500, topM: 640, extinction: 0.01, fog: 1 } }), 700).height, "云雾接到地面，顶部约 640 m（推算，可差数百米）");
+  assert.equal(isFalling(weather, 900), true);
+  assert.equal(isFalling(air({ cover: [0.4, 0, 0] }), 2400), false);
+  assert.equal(isFalling(air({ rainMmH: 0, snowCmH: 0 }), 900), false);
 });

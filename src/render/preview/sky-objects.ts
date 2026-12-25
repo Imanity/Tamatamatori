@@ -1,4 +1,4 @@
-// The application's own comets, stations, meteors and forecast in the library's terms,
+// The application's own comets, stations and meteors in the library's terms,
 // so the picture and the readouts rest on the same data.
 import type { OMMJsonObject } from "satellite.js";
 import { cometOf } from "keshiki-engine/core/astro/comet";
@@ -7,9 +7,7 @@ import { parseStations } from "keshiki-engine/core/astro/station";
 import { RAD } from "keshiki-engine/core/math/vec3";
 import type { Vec3 } from "keshiki-engine/core/math/vec3";
 import type { Meteor } from "keshiki-engine/core/meteors/simulate";
-import type { Forecast, Weather } from "keshiki-engine/core/weather/forecast";
 import type { CometView } from "../../domain/comets/comets.ts";
-import type { WeatherForecast, WeatherHour } from "../../domain/environment/weather.ts";
 import type { ActiveShower, MeteorStreak } from "../../domain/sky/meteor-showers.ts";
 import { add, dot, scale, unit } from "../../domain/core/ephemeris.ts";
 
@@ -62,30 +60,4 @@ export function sceneMeteors(streaks: readonly MeteorStreak[], showers: readonly
       distance: METEOR_HEIGHT / Math.max(0.1, direction[2]),
     } satisfies Meteor];
   }).sort((a, b) => a.timeMs - b.timeMs);
-}
-
-const HOUR = 3_600_000;
-/** m/s and the bearing it blows from → km per hour towards east and north. */
-const towards = ({ windSpeed, windDirection }: WeatherHour): [number, number] | null => {
-  if (windSpeed === null || windDirection === null) return null;
-  const heading = (windDirection + 180) * RAD;
-  return [windSpeed * Math.sin(heading), windSpeed * Math.cos(heading)];
-};
-
-/**
- * The point forecast in the library's terms. The clouds' shapes are
- * illustrative, and so is their motion: the request has no wind aloft, so
- * every layer drifts with the wind at the ground.
- */
-export function sceneForecast({ hours, fetchedAt }: WeatherForecast): Forecast {
-  let position: [number, number] = [0, 0];
-  return {
-    startMs: hours[0].time, loadedAtMs: fetchedAt,
-    hours: hours.map((hour): Weather => {
-      const wind = towards(hour), drift = position;
-      if (wind) position = [drift[0] + (wind[0] * HOUR) / 1e6, drift[1] + (wind[1] * HOUR) / 1e6];
-      return { cover: [hour.low ?? 0, hour.mid ?? 0, hour.high ?? 0], drift: [drift, drift, drift], wind,
-        visibilityM: hour.visibility, aerosolDepth: null };
-    }),
-  };
 }

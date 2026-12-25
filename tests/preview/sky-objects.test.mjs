@@ -6,15 +6,12 @@ import { readFileSync } from "node:fs";
 import { celestialToHorizontal } from "keshiki-engine/core/astro/ephemeris";
 import { rotate } from "keshiki-engine/core/math/mat3";
 import { trailOf } from "keshiki-engine/core/meteors/trail";
-import { weatherAt } from "keshiki-engine/core/weather/forecast";
 import { validateCometCatalog } from "../../src/domain/comets/comet-catalog.ts";
 import { cometScene } from "../../src/domain/comets/comets.ts";
 import { initialPlan } from "../../src/domain/core/plan.ts";
 import { activeShowers, meteorSample } from "../../src/domain/sky/meteor-showers.ts";
 import { stationPosition } from "../../src/domain/stations/stations.ts";
-import { parseWeather } from "../../src/domain/environment/weather.ts";
-import { sceneComet, sceneForecast, sceneMeteors, sceneStations } from "../../src/render/preview/sky-objects.ts";
-import { weatherResponse } from "../fixtures/weather.mjs";
+import { sceneComet, sceneMeteors, sceneStations } from "../../src/render/preview/sky-objects.ts";
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const degrees = Math.PI / 180;
@@ -81,20 +78,4 @@ test("示意流星：数量、星等与时刻照搬，画出的轨迹沿估计�
     assert.ok(trailOf(meteor).length > 1);
   }
   assert.deepEqual(sceneMeteors(streaks, []), []);
-});
-
-test("预报：云量按小时照搬，风吹向与来向相反，云随地面风漂移，缺测不当作零风", () => {
-  const start = Date.UTC(2026, 10, 4), response = weatherResponse();
-  response.hourly.wind_speed_10m.fill(10); response.hourly.wind_direction_10m.fill(270);
-  response.hourly.wind_direction_10m[3] = null; response.hourly.visibility[2] = null;
-  const forecast = parseWeather(response, start), scene = sceneForecast(forecast);
-  assert.equal(scene.startMs, forecast.hours[0].time); assert.equal(scene.loadedAtMs, forecast.fetchedAt);
-  assert.equal(scene.hours.length, forecast.hours.length);
-  scene.hours.forEach((hour, index) => assert.deepEqual(hour.cover, ["low", "mid", "high"].map((layer) => forecast.hours[index][layer])));
-  const [east, north] = scene.hours[0].wind;
-  assert.ok(Math.abs(east - 10) < 1e-9 && Math.abs(north) < 1e-9, "a west wind blows towards the east");
-  // 10 m/s for an hour is 36 km; the hour without a direction leaves the clouds where they are.
-  assert.deepEqual([1, 2, 3, 4, 5].map((hour) => Math.round(scene.hours[hour].drift[0][0])), [36, 72, 108, 108, 144]);
-  assert.equal(scene.hours[3].wind, null); assert.equal(scene.hours[2].visibilityM, null);
-  assert.ok(weatherAt(scene, start + 1_800_000).cover.every((share) => share >= 0 && share <= 1));
 });

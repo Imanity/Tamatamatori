@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { frameAspectRatio, fieldOfView } from "../../domain/core/plan";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { Icon } from "../common/Icon";
-import { Precipitation } from "../preview/Precipitation";
 import { TerrainScene } from "../preview/TerrainScene";
 import { InfoGroup } from "../common/InfoGroup";
 import type { InfoGroupId, InfoNavigation } from "../common/InfoGroup";
@@ -308,7 +307,6 @@ export function PreviewPanel({
             onReport={setReport}
             buildingAttempt={buildingAttempt}
           />
-          {weather && <Precipitation sample={weather} azimuth={plan.azimuth} />}
           <CelestialDirections scene={celestialScene} />
           <SkyFeedback milkyWay={report.milkyWay} deepSky={report.deepSky} />
           <MeteorLabels plan={view} scene={meteorScene} horizon={horizon} />
@@ -379,7 +377,7 @@ export function PreviewPanel({
                   "global",
                   "光照与环境",
                   <LightingGroup
-                    plan={plan}
+                    plan={view}
                     update={update}
                     phase={phase}
                     skyNote={skyNote}

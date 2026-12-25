@@ -1076,9 +1076,9 @@
   "拖动或用方向键微调{0}在画面中的位置（Shift 加大步长）": "Drag or use the arrow keys to fine-tune the position of {0} in the screen (Shift increases the step size)",
   "按 id 读取已保存的一个机位。": "Read a saved camera position by id.",
   "按日心星等与日距估算彗尾物理长度和目视彗发直径，原作者称多数情况误差约 30%。": "Estimate the physical length of the comet tail and visual coma diameter based on heliocentric magnitude and solar distance. The original author claims that the error is about 30% in most cases.",
-  "按机位读取七天逐小时序列。云层覆盖受点位云量约束，云块位置、透光与降水外观为显示近似，实际预报精度随地区、时效与气象条件变化。": "Read the seven-day hour-by-hour sequence by camera location. Cloud coverage is subject to point cloud cover. Cloud position, light transmission, and precipitation appearance are approximate. Actual forecast accuracy varies with region, time, and meteorological conditions.",
+  "按机位读取七天逐小时序列。云量、雨雪与能见度来自预报，低云的高度由各高度上的云量推算；云的形状与雨滴、雪片的位置是示意。实际预报精度随地区、时效与气象条件变化。": "Reads seven days of hourly data for the camera position. Cloud cover, rain, snow and visibility come from the forecast; the height of the low clouds is inferred from the cover at each level. Cloud shapes and the positions of raindrops and snowflakes are illustrative. Actual accuracy varies with region, lead time and weather.",
   "按设定的主体大小，机位应在所选范围之外：请放宽范围，或调整底部位置。": "According to the set subject size, the camera position should be outside the selected range: please widen the range or adjust the bottom position.",
-  "按访问者 IP 计数，同一网络的其他设备与其他使用 Open-Meteo 的应用也计入，这里看不到 · 每次读取约计：天气 1.2 次、自动匹配来源 1.6 次、潮汐 13 次（按查询的坐标数估算）": "Counted by visitor IP, other devices on the same network and other applications using Open-Meteo are also counted, not visible here · Approximate number of each read: weather 1.2 times, automatic matching source 1.6 times, tide 13 times (estimated by the number of coordinates queried)",
+  "按访问者 IP 计数，同一网络的其他设备与其他使用 Open-Meteo 的应用也计入，这里看不到 · 每次读取约计：天气 3.9 次、自动匹配来源 1.6 次、潮汐 13 次（按查询的坐标数估算）": "Counted by visitor IP, other devices on the same network and other applications using Open-Meteo are also counted, not visible here · Approximate number of each read: weather 3.9 times, automatic matching source 1.6 times, tide 13 times (estimated by the number of coordinates queried)",
   "挪威气象局 MET Norway": "MET Norway",
   "排除贴近地面目标的机位（如站在山顶上）": "Exclude camera positions close to ground targets (such as standing on top of a mountain)",
   "接口不存在": "Interface does not exist",
@@ -2098,7 +2098,7 @@
   "标准折射 · 按机位海拔": "Standard refraction · by camera elevation",
   "标准折射取标准大气，按机位海拔减弱，同时抬升天体与远处的地面；无折射显示几何位置": "Standard refraction uses the standard atmosphere, weakens with the camera's elevation, and lifts both celestial bodies and distant ground. No refraction shows geometric positions.",
   "没有读到山峰的实测海拔，山顶按地形数据计算，尖峰可能偏低几十米。": "The surveyed elevation of the peak could not be read. The summit follows the terrain data; sharp peaks may be tens of metres too low.",
-  "真实地形山体与水体预览，积雪、波浪、云的形状与灯光为推算或示意": "Preview of real terrain and water; snow, waves, cloud shapes and lights are estimated or illustrative",
+  "真实地形山体与水体预览，积雪、波浪、雨雪、云的形状与灯光为推算或示意": "Preview of real terrain and water; snow cover, waves, rain, snowfall, cloud shapes and lights are estimated or illustrative",
   "建筑来自 OpenStreetMap 等开放地图，部分地区缺失；没有高度的按类别与占地估计，外墙、窗户与灯光为示意。日本部分城市采用国土交通省 PLATEAU 的实测模型。": "Buildings come from OpenStreetMap and other open maps and are missing in some areas. Missing heights are estimated from type and footprint; walls, windows and lights are illustrative. Some Japanese cities use surveyed models from MLIT PLATEAU.",
   "地图上的建筑：约 {0} 内 {1} 栋，其中 {2} 栋的高度为估计": "Buildings on the map: {1} within about {0}, {2} of them with estimated heights",
   "更远处的高楼：{0} 栋": "Tall buildings farther away: {0}",
@@ -2121,5 +2121,11 @@
   "积雪影像加载失败，画面未计积雪。": "Snow imagery failed to load; the picture leaves out snow.",
   "正在由卫星影像判断积雪…": "Working out the snow cover from satellite images…",
   "全部软件的许可证原文": "Licence texts of all bundled software",
-  "深空目录：位置、大小与名称，另补两处大范围星云。": "Deep-sky catalogue: positions, sizes and names, with two wide clouds added."
+  "深空目录：位置、大小与名称，另补两处大范围星云。": "Deep-sky catalogue: positions, sizes and names, with two wide clouds added.",
+  "机位在低云之上，脚下是云海；降水与能见度是山下的": "The camera is above the low clouds, with a sea of clouds below; precipitation and visibility are those below",
+  "机位在云雾之中，四周看不远": "The camera is inside cloud or fog and cannot see far",
+  "推不出低云有多高，画面按典型高度画": "The height of the low clouds cannot be inferred; the picture uses a typical height",
+  "云雾接到地面，顶部约 {0} m（推算，可差数百米）": "Cloud or fog reaches the ground, top about {0} m (inferred; may be off by hundreds of metres)",
+  "云底约 {0} m，云顶约 {1} m（推算，可差数百米）": "Cloud base about {0} m, top about {1} m (inferred; may be off by hundreds of metres)",
+  "雨滴与雪片的位置、大小是示意；雨丝很淡，多半看不出，天暗、曝光长时雪也会抹匀": "Positions and sizes of the drops and flakes are illustrative. Rain is faint and mostly cannot be seen; long exposures in the dark smear out snow as well"
 }

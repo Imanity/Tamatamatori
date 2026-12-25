@@ -1,4 +1,7 @@
 import { beamThroughClouds } from "keshiki-engine/core/photometry/clouds";
+import { cloudsFrom, weatherAround } from "keshiki-engine/core/weather/cloud-layers";
+import { downfall, isHeightUnknown } from "keshiki-engine/core/weather/forecast";
+import { standingOf } from "keshiki-engine/core/weather/low-cloud";
 import type { Vector3 } from "../core/ephemeris.ts";
 import type { WeatherSample } from "./weather.ts";
 
@@ -6,6 +9,37 @@ import type { WeatherSample } from "./weather.ts";
  * Share of the light from an apparent direction that passes the clouds, on
  * average. A point forecast gives amounts, not where the gaps are: the clouds
  * in the picture are illustrative and may be open or shut at that very spot.
+ * Seen from above the low clouds, they no longer cover the sky.
  */
-export const cloudTransmission = (weather: WeatherSample | undefined, ray: Vector3) =>
-  weather ? beamThroughClouds([weather.low, weather.mid, weather.high], ray[2]) : 1;
+export function cloudTransmission(weather: WeatherSample | undefined, ray: Vector3, eyeElevation: number | null = 0) {
+  if (!weather) return 1;
+  const elevation = eyeElevation ?? 0;
+  return beamThroughClouds(cloudsFrom(weatherAround(weather.air, elevation), elevation), ray[2]);
+}
+
+const standings = {
+  above: "机位在低云之上，脚下是云海；降水与能见度是山下的",
+  inside: "机位在云雾之中，四周看不远",
+  below: null,
+};
+const rounded = (metres: number) => Math.round(metres / 10) * 10;
+
+/**
+ * How high the low clouds are, and what it means for the camera when it stands
+ * in or above them. The forecast does not say; this is inferred.
+ */
+export function lowCloudNotes({ air }: WeatherSample, eyeElevation?: number | null): { standing: string | null; height: string | null } {
+  if (isHeightUnknown(air)) return { standing: null, height: "推不出低云有多高，画面按典型高度画" };
+  if (!air.lowCloud) return { standing: null, height: null };
+  const { baseM, topM, fog } = air.lowCloud;
+  const height = fog > 0 ? `云雾接到地面，顶部约 ${rounded(topM)} m（推算，可差数百米）`
+    : `云底约 ${rounded(baseM)} m，云顶约 ${rounded(topM)} m（推算，可差数百米）`;
+  // Until the terrain is there, nobody knows how high the camera stands.
+  return { standing: typeof eyeElevation === "number" ? standings[standingOf(air.lowCloud, eyeElevation)] : null, height };
+}
+
+/** Less than this, 0–1, and the picture hardly shows it. */
+const SLIGHT = 0.05;
+/** Whether rain or snow falls at the camera; above the low clouds theirs falls below. */
+export const isFalling = ({ air }: WeatherSample, eyeElevation: number | null = 0) =>
+  downfall(weatherAround(air, eyeElevation ?? 0)) > SLIGHT;

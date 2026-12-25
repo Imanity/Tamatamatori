@@ -1,3 +1,5 @@
+import { COVER_FIELDS, HEIGHT_FIELDS, parseForecast, weatherAt, WIND_LEVELS } from "keshiki-engine/core/weather/forecast";
+import type { Forecast, ForecastReply, Weather } from "keshiki-engine/core/weather/forecast";
 import type { MapPoint } from "../core/map.ts";
 
 export const WEATHER_TTL = 30 * 60_000;
@@ -27,6 +29,15 @@ export const weatherVariables = {
   windDirection: "wind_direction_10m",
 } as const;
 type WeatherField = keyof typeof weatherVariables;
+/**
+ * Only the picture needs these: the wind aloft moves the clouds, and the
+ * pressure levels tell how high the low ones are. A model may lack them.
+ */
+const aloftUnits: Record<string, string> = Object.fromEntries([
+  ...WIND_LEVELS.flatMap((level) => [[`wind_speed_${level}`, "m/s"], [`wind_direction_${level}`, "°"]]),
+  ...HEIGHT_FIELDS.map((variable) => [variable, variable.startsWith("geopotential_height") ? "m" : "%"]),
+]);
+export const requestedVariables = [...Object.values(weatherVariables), ...Object.keys(aloftUnits)];
 type WeatherValues = Record<WeatherField, number>;
 export type WeatherHour = { time: number } & Record<WeatherField, number | null>;
 export interface WeatherForecast {
@@ -34,8 +45,11 @@ export interface WeatherForecast {
   longitude: number;
   fetchedAt: number;
   hours: WeatherHour[];
+  /** The same reply as the picture draws it; null when it starts without clouds. */
+  scene: Forecast | null;
 }
-export type WeatherSample = Omit<WeatherValues, "visibility"> & { time: number; visibility: number | null };
+/** `air` is what the picture shows at that instant, so the readouts can follow it. */
+export type WeatherSample = Omit<WeatherValues, "visibility"> & { time: number; visibility: number | null; air: Weather };
 const fractionFields = new Set<WeatherField>(["cloud", "low", "mid", "high", "probability"]);
 const continuousFields: WeatherField[] = ["cloud", "low", "mid", "high", "visibility", "windSpeed"];
 const intervalFields: WeatherField[] = ["precipitation", "probability", "rain", "showers", "snow"];
@@ -47,9 +61,26 @@ export function weatherLocationKey(point: MapPoint) {
   return `${point.latitude}/${point.longitude}`;
 }
 
+type Series = (number | null)[];
+/**
+ * The reply as the rendering library reads it. Without wind aloft (ECMWF IFS
+ * 9 km) every layer of clouds drifts with the wind at the ground instead.
+ */
+function sceneForecast({ elevation, hourly }: ForecastReply, fetchedAt: number): Forecast | null {
+  // The library interpolates between two hours at least.
+  if (COVER_FIELDS.some((variable) => hourly[variable][0] === null || hourly[variable][1] === null)) return null;
+  const filled = { ...hourly };
+  for (const level of WIND_LEVELS) {
+    const names = [`wind_speed_${level}`, `wind_direction_${level}`];
+    if (names.every((name) => hourly[name].every((entry) => entry === null)))
+      [filled[names[0]], filled[names[1]]] = [hourly.wind_speed_10m, hourly.wind_direction_10m];
+  }
+  return parseForecast({ elevation, hourly: filled }, null, fetchedAt);
+}
+
 export function parseWeather(value: unknown, fetchedAt: number): WeatherForecast {
   const data = value as {
-    latitude: number; longitude: number; utc_offset_seconds: number;
+    latitude: number; longitude: number; elevation?: number; utc_offset_seconds: number;
     hourly?: Record<string, unknown[]>; hourly_units?: Record<string, string>;
   } | null;
   const times = data?.hourly?.time;
@@ -68,6 +99,13 @@ export function parseWeather(value: unknown, fetchedAt: number): WeatherForecast
         (!unavailableVisibility && data.hourly_units?.[variable] !== expected))
       throw new Error("天气数据字段或单位不完整");
   }
+  for (const [variable, unit] of Object.entries(aloftUnits)) {
+    const values = data.hourly![variable];
+    if (!Array.isArray(values) || values.length !== times.length ||
+        values.some((entry) => entry !== null && !Number.isFinite(entry)) ||
+        (data.hourly_units?.[variable] !== unit && values.some((entry) => entry !== null)))
+      throw new Error("天气数据字段或单位不完整");
+  }
   const hours = times.map((time: unknown, index: number) => {
     if (typeof time !== "number" || !Number.isSafeInteger(time) || Math.abs(time) > 8.64e12 ||
         (index > 0 && time - (times[index - 1] as number) !== 3600))
@@ -82,15 +120,18 @@ export function parseWeather(value: unknown, fetchedAt: number): WeatherForecast
     }
     return hour;
   });
-  return { latitude: data.latitude, longitude: data.longitude, fetchedAt, hours };
+  const scene = sceneForecast({ elevation: data.elevation, hourly: data.hourly as { time: number[] } & Record<string, Series> }, fetchedAt);
+  return { latitude: data.latitude, longitude: data.longitude, fetchedAt, hours, scene };
 }
 
 export function sampleWeather(forecast: WeatherForecast, instant: string): WeatherSample | null {
   const time = Date.parse(instant), hours = forecast.hours;
   if (!Number.isFinite(time) || time < hours[0].time || time > hours.at(-1)!.time) return null;
+  const air = forecast.scene && weatherAt(forecast.scene, time);
+  if (!air) return null;
   const position = (time - hours[0].time) / 3_600_000;
   const a = hours[Math.floor(position)], b = hours[Math.ceil(position)], weight = position % 1;
-  const result = { time } as WeatherSample;
+  const result = { time, air } as WeatherSample;
   for (const field of continuousFields) {
     if (a[field] === null || b[field] === null) {
       if (field !== "visibility") return null;

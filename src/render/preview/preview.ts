@@ -25,7 +25,7 @@ import { sceneLandmark, sceneSurfaces } from "./landmark-models.ts";
 import { aimOf, cameraOf, layersOf, outlookOf, placeOf, sceneOf } from "./plan-scene.ts";
 import { isSameReport, reportOf } from "./scene-report.ts";
 import { createSceneStore } from "./scene-store.ts";
-import { sceneComet, sceneForecast, sceneMeteors, sceneStations } from "./sky-objects.ts";
+import { sceneComet, sceneMeteors, sceneStations } from "./sky-objects.ts";
 
 export interface PreviewInput {
   plan: ShootingPlan;
@@ -70,7 +70,6 @@ export class Preview {
   private shots: ShotList;
   private meteors: MeteorStack | null = null;
 
-  private readonly forecast = memoize(sceneForecast);
   private readonly stations = memoize((snapshot: OrbitSnapshot) => sceneStations(snapshot.objects));
   private readonly comets = memoize((comets: CometScene, _language: Locale) => comets.views.map((view) => sceneComet(view, t(view.comet.name))));
   private readonly stack = memoize((streaks: readonly MeteorStreak[], showers: readonly ActiveShower[]): MeteorStack =>
@@ -141,7 +140,7 @@ export class Preview {
       // The library waits for the horizon whenever this is another object.
       outlook: equal(outlook, state.outlook) ? state.outlook : outlook,
       layers: { ...state.layers, ...layersOf(plan, { weather: !!forecast, lightPollution: artificialMcd !== undefined }) },
-      forecast: loaded(forecast ? this.forecast(forecast) : null),
+      forecast: loaded(forecast?.scene ?? null),
       stations: loaded(orbits ? this.stations(orbits) : []),
       comets: loaded(comets ? this.comets(comets, language) : []),
     };
