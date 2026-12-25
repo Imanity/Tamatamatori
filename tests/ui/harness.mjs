@@ -304,7 +304,8 @@ before(async () => {
     mode: process.env.TMT_UI_MODE || "development",
     cacheDir: "node_modules/.vite-tests",
     optimizeDeps: { noDiscovery: true, include: [] },
-    server: { middlewareMode: true },
+    // Nothing is edited while the tests run, and a build beside them rewrites dist-local: the watcher then never settles.
+    server: { middlewareMode: true, watch: null, hmr: false },
     appType: "custom",
     plugins: [
       {
