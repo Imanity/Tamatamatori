@@ -1,20 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { GROUND_PAST_DAYS, groundVariables } from "../../src/domain/environment/ground-weather.ts";
 import { requestedVariables } from "../../src/domain/environment/weather.ts";
 import {
   OPEN_METEO_LIMITS, addUsage, emptyUsage, estimateOpenMeteoCost, rateLimitMessage, readUsage, retryAfterSeconds, usageTotals,
 } from "../../src/domain/environment/api-usage.ts";
 import { openMeteoUsage, recordOpenMeteo, subscribeUsage } from "../../src/io/api-usage.ts";
 
-test("Open-Meteo 计费估算与实测响应头一致：天气 3.9、自动匹配来源 1.6、两坐标 2.0、潮汐 13", () => {
-  // Measured X-RateLimit-Cost on 2026-11-11.
-  assert.equal(estimateOpenMeteoCost({ variables: requestedVariables.length, days: 7 }), 3.9);
+test("Open-Meteo 计费估算与实测响应头一致：天气 4.0 与地面 1.6、自动匹配来源 1.6、两坐标 2.0、潮汐 13", () => {
+  // Measured X-RateLimit-Cost on 2026-11-11 and, beyond two weeks, 2026-12-25.
+  assert.equal(estimateOpenMeteoCost({ variables: requestedVariables.length, days: 7 }), 4);
+  assert.equal(estimateOpenMeteoCost({ variables: groundVariables.length, days: GROUND_PAST_DAYS + 7 }), 1.6);
   assert.equal(estimateOpenMeteoCost({ models: 16, days: 7 }), 1.6);
   assert.equal(estimateOpenMeteoCost({ locations: 2 }), 2);
   assert.equal(estimateOpenMeteoCost({ locations: 13, days: 3 }), 13);
-  // Beyond two weeks or ten variables the cost grows proportionally.
+  // Beyond ten variables for two weeks the cost grows proportionally; a single one for four weeks still costs one.
   assert.equal(estimateOpenMeteoCost({ variables: 15, days: 14 }), 1.5);
-  assert.equal(estimateOpenMeteoCost({ days: 28 }), 2);
+  assert.equal(estimateOpenMeteoCost({ days: 28 }), 1);
+  assert.equal(estimateOpenMeteoCost({ locations: 2, days: 28 }), 2);
   assert.deepEqual(OPEN_METEO_LIMITS, { minute: 600, hour: 5000, day: 10000 });
 });
 

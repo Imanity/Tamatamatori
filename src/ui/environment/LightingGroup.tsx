@@ -2,6 +2,8 @@ import { t } from "../../domain/i18n/locale";
 // The "光照与环境" group: lighting phase and moonlight, the light pollution and
 // weather settings with their readouts, and the framing values.
 import type { ShootingPlan } from "../../domain/core/plan";
+import type { FreshSnow } from "../../domain/core/preview-report";
+import type { SunMoonElevations } from "../../domain/environment/sky-arcs";
 import { Detail, pollutionLevel } from "../common/readout";
 import { EnvironmentSettings } from "./EnvironmentSettings";
 import { WeatherReadout } from "./WeatherReadout";
@@ -9,15 +11,18 @@ import { OpenMeteoUsage } from "./ApiUsage";
 import type { useLightPollution } from "./useLightPollution";
 import type { useWeather } from "./useWeather";
 
-export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon, pollution, weatherFeed, fov }: {
+export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon, elevations, pollution, weatherFeed, freshSnow, fov }: {
   plan: ShootingPlan;
   update: (patch: Partial<ShootingPlan>) => void;
   phase: string;
   skyNote: string;
   sunElevation: number;
   moon: { elevation: number; illuminatedFraction: number } | null;
+  /** Apparent, as the picture shows them. */
+  elevations: SunMoonElevations | null;
   pollution: ReturnType<typeof useLightPollution>;
   weatherFeed: ReturnType<typeof useWeather>;
+  freshSnow: FreshSnow | null;
   fov: { horizontal: number; vertical: number };
 }) {
   const artificialMcd = pollution.phase === "ready" ? pollution.sample?.artificialMcd : undefined;
@@ -45,7 +50,7 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
         </p>
       </section>
       <section className="info-section environment-section">
-        <EnvironmentSettings plan={plan} update={update} autoSource={weatherFeed.autoSource}>
+        <EnvironmentSettings plan={plan} update={update} elevations={elevations} autoSource={weatherFeed.autoSource}>
           {t({
             pollution: (
               <div className="pollution-readout" aria-label={t("当地光污染数据")}>
@@ -66,7 +71,7 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
                 )}
               </div>
             ),
-            weather: <WeatherReadout feed={weatherFeed} eyeElevation={plan.eyeElevation} update={update} />,
+            weather: <WeatherReadout feed={weatherFeed} plan={plan} freshSnow={freshSnow} update={update} />,
           })}
         </EnvironmentSettings>
         <OpenMeteoUsage active={!!plan.weather || !!plan.layers.tides} />

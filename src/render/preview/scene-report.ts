@@ -1,12 +1,14 @@
 // The library's scene state as the page's readouts need it.
 import { isLookSettled } from "keshiki-engine/state/scene";
 import type { SceneState } from "keshiki-engine/state/scene";
+import { freshSnowOf } from "keshiki-engine/state/weather";
 import { buildingKey } from "../../domain/buildings/buildings.ts";
 import type { BuildingStatus, LandmarkStatus } from "../../domain/buildings/buildings.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
 import type { ImageStatus, PreviewReport } from "../../domain/core/preview-report.ts";
 import { horizonKey } from "../../domain/core/visibility.ts";
 import type { Horizon } from "../../domain/core/visibility.ts";
+import { freshSnowIn } from "../../domain/environment/ground-weather.ts";
 
 function horizonIn(state: SceneState, key: string): Horizon {
   const { terrain, buildings, layers } = state;
@@ -39,6 +41,12 @@ const imagesIn = ({ layers, sources, survey }: SceneState): { milkyWay: ImageSta
     ? { phase: "error", message: "部分深空影像加载失败，正在自动重试。" } : { phase: survey.pending ? "loading" : "ready" },
 });
 
+function newSnowIn(state: SceneState) {
+  const depths = freshSnowOf(state), { snow, terrain: { ground } } = state;
+  if (!depths || !snow.items || !ground) return null;
+  return freshSnowIn(depths, snow.items.toMs, Math.max(...ground.levels.map(({ groundElevationM, highestM }) => groundElevationM + highestM)));
+}
+
 function noticeOf({ terrain, sources, water, snow, downloads }: SceneState): PreviewReport["notice"] {
   if (terrain.status === "unavailable") return { phase: "error", message: "地形数据加载失败，画面按平地显示，请重试。" };
   if (sources.stars === "unavailable") return { phase: "error", message: "星表加载失败，画面缺少恒星，请重试。" };
@@ -58,6 +66,7 @@ export function reportOf(state: SceneState, plan: ShootingPlan, landmarks: Landm
     horizon: horizonIn(state, horizonKey(plan)),
     buildings: buildingsIn(state, buildingKey(plan), landmarks),
     ...imagesIn(state),
+    freshSnow: newSnowIn(state),
     notice: noticeOf(state),
     retained: terrain.status === "loading" && terrain.ground !== null,
   };

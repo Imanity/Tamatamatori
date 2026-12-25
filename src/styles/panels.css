@@ -265,7 +265,7 @@
 .pollution-status { flex-shrink: 0; display: flex; align-items: center; gap: 8px; margin: 0 0 7px; font-size: 9px; line-height: 1.6; color: #788368; }
 .pollution-error, .pollution-unavailable { color: #966538; }
 .pollution-readout { margin-top: 10px; font-size: 10px; line-height: 1.8; color: #788368; }
-.weather-readout { margin-top: 14px; font-size: 10px; line-height: 1.8; color: #788368; }
+.weather-readout, .arc-note { margin-top: 14px; font-size: 10px; line-height: 1.8; color: #788368; }
 .building-readout { font-size: 10px; line-height: 1.8; color: #788368; }
 .building-readout button { border: 1px solid #d6dfcc; border-radius: 4px; background: #f7f9f2; color: #647c57; font-size: 10px; padding: 2px 7px; }
 .building-readout button:disabled { opacity: .5; cursor: default; }

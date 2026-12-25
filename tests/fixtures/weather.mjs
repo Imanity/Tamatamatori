@@ -7,10 +7,20 @@ export function weatherResponse(start = Date.UTC(2026, 10, 4), length = 168) {
     cloud_cover: [60, "%"], cloud_cover_low: [40, "%"], cloud_cover_mid: [25, "%"], cloud_cover_high: [20, "%"],
     precipitation: [1, "mm"], precipitation_probability: [40, "%"], rain: [0.8, "mm"], showers: [0.2, "mm"],
     snowfall: [0, "cm"], visibility: [10000, "m"], wind_speed_10m: [3, "m/s"], wind_direction_10m: [350, "°"],
-    relative_humidity_2m: [70, "%"],
+    relative_humidity_2m: [70, "%"], weather_code: [3, "wmo code"],
     ...Object.fromEntries(Object.entries(aloft).flatMap(([level, speed]) => [[`wind_speed_${level}hPa`, [speed, "m/s"]], [`wind_direction_${level}hPa`, [270, "°"]]])),
     ...Object.fromEntries(Object.entries(levels).flatMap(([level, [height, cover]]) => [[`geopotential_height_${level}hPa`, [height, "m"]], [`cloud_cover_${level}hPa`, [cover, "%"]]])),
   };
+  return reply(values, start, length);
+}
+
+/** Dry and mild for the 38 days from `start`. */
+export function groundResponse(start = Date.UTC(2026, 9, 4), length = 912) {
+  return reply({ rain: [0, "mm"], showers: [0, "mm"], snowfall: [0, "cm"], temperature_2m: [10, "°C"],
+    freezing_level_height: [2500, "m"], et0_fao_evapotranspiration: [0.05, "mm"] }, start, length);
+}
+
+function reply(values, start, length) {
   return { latitude: 35.4, longitude: 138.875, elevation: 800, utc_offset_seconds: 0,
     hourly_units: Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value[1]])),
     hourly: { time: Array.from({ length }, (_, index) => start / 1000 + index * 3600),

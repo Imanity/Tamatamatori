@@ -1,19 +1,23 @@
 import { t } from "../../domain/i18n/locale";
 import type { ReactNode } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
+import type { SunMoonElevations } from "../../domain/environment/sky-arcs";
 import { weatherModels } from "../../domain/environment/weather";
 import type { WeatherModel } from "../../domain/environment/weather";
 import { Icon } from "../common/Icon";
+import { SkyArcs } from "./SkyArcs";
 
 /**
  * Environment switches inside the "光照与环境" group: light pollution and the
- * weather effect, each followed by its conclusion, then the forecast model and
- * the refraction model.
+ * weather effect, each followed by its conclusion, the places of a rainbow and
+ * halo, then the forecast model and the refraction model.
  */
-export function EnvironmentSettings({ plan, update, children, autoSource = null }: {
+export function EnvironmentSettings({ plan, update, children, elevations, autoSource = null }: {
   plan: ShootingPlan;
   update: (patch: Partial<ShootingPlan>) => void;
   children: { pollution: ReactNode; weather: ReactNode };
+  /** Of the Sun and Moon; null when they could not be computed. */
+  elevations: SunMoonElevations | null;
   /** The model "自动匹配" uses at the shooting hour, while weather is on and it is chosen. */
   autoSource?: { phase: "loading" | "ready" | "error"; label: string | null } | null;
 }) {
@@ -38,6 +42,7 @@ export function EnvironmentSettings({ plan, update, children, autoSource = null 
       </label>
       {t(children.weather)}
     </div>
+    <SkyArcs plan={plan} update={update} elevations={elevations} />
     <div className="environment-selects">
       <label className="environment-model"
         title={t("自动匹配由 Open-Meteo 按地区选用当地最合适的模型（如日本使用日本气象厅 JMA 模型），该模型不提供的变量（如能见度）取自其他模型；其余为单一全球模型，结果可能明显不同。")}>

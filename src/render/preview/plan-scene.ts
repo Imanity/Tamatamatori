@@ -44,6 +44,7 @@ export function layersOf(plan: ShootingPlan, has: { weather: boolean; lightPollu
     solarSystem: layers.sun || layers.moon || layers.stars || comets,
     sunPath: layers.sun && !!layers.sunPath, moonPath: layers.moon && !!layers.moonPath,
     stations: layers.stations, deepSky: layers.deepSky, radiants: false, galacticCenter: layers.milkyWay, galacticPlane: false,
+    rainbow: !!layers.rainbow, halo: !!layers.halo,
   };
 }
 

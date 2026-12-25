@@ -57,6 +57,10 @@ test("图层开关：主项关闭时轨迹、名称随之关闭，未接入的�
   for (const id of ["sun", "moon", "stars", "starNames", "milkyWay", "galacticCenter", "survey", "deepSky", "constellations", "comets", "stations", "buildings", "models", "sunPath", "moonPath", "meteors", "solarSystem", "weather", "lightPollution"])
     assert.equal(all[id], true, id);
   for (const id of ["compass", "radiants", "galacticPlane"]) assert.equal(all[id], false, id);
+  // Where a rainbow or halo would be follows its own switch, whatever the Sun, the Moon and the weather do.
+  assert.deepEqual([all.rainbow, all.halo], [false, false]);
+  const arcs = layers({ sun: false, moon: false, rainbow: true, halo: true }, { weather: false, lightPollution: false });
+  assert.deepEqual([arcs.rainbow, arcs.halo], [true, true]);
   assert.equal(layers({ sun: false }).sunPath, false);
   assert.equal(layers({ moon: false }).moonPath, false);
   assert.equal(layers({ stars: false }).starNames, false);

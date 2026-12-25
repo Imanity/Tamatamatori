@@ -60,6 +60,10 @@ export interface ShootingPlan {
     tides?: boolean;
     /** Aurora chances from NOAA SWPC forecasts. */
     aurora?: boolean;
+    /** Where a rainbow would be, if there is one. */
+    rainbow?: boolean;
+    /** Where the 22° halo of the Sun, or of the Moon at night, would be, if there is one. */
+    halo?: boolean;
   };
   refraction: "standard" | "none";
   /** Elevation of the eye in metres once the terrain is read; derived, never saved. Thinner air refracts less. */
@@ -101,6 +105,8 @@ export const initialPlan: ShootingPlan = {
     comets: false,
     tides: false,
     aurora: false,
+    rainbow: false,
+    halo: false,
   },
   refraction: "standard",
   milkyWayContrast: 100,

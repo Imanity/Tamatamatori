@@ -43,6 +43,8 @@ export const shotLayerKeys = [
   "comets",
   "tides",
   "aurora",
+  "rainbow",
+  "halo",
 ] as const;
 type LayerKey = (typeof shotLayerKeys)[number];
 export const shotLayerNames: Record<LayerKey, string> = {
@@ -61,6 +63,8 @@ export const shotLayerNames: Record<LayerKey, string> = {
   comets: "彗星",
   tides: "潮汐",
   aurora: "极光",
+  rainbow: "彩虹的位置",
+  halo: "日晕与月晕的位置",
 };
 /** A layer that only exists on top of another (constellation figures on the stars, a path on its body). */
 export const shotLayerRequires: Partial<Record<LayerKey, LayerKey>> = {

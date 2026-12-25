@@ -8,7 +8,8 @@ import { readFileSync } from "node:fs";
 import { createElement, act } from "react";
 import { JSDOM } from "jsdom";
 import { createServer } from "vite";
-import { weatherResponse } from "../fixtures/weather.mjs";
+import { groundResponse, weatherResponse } from "../fixtures/weather.mjs";
+import { parseGroundWeather } from "../../src/domain/environment/ground-weather.ts";
 import { parseWeather } from "../../src/domain/environment/weather.ts";
 import { projectDirection } from "../../src/domain/core/celestial-projection.ts";
 import { emptyReport } from "../../src/domain/core/preview-report.ts";
@@ -214,7 +215,7 @@ export class TestMarker extends Events {
 export let server, App, createRoot, dom;
 export let sequence = 0;
 // Loaders a test may replace (stubs.weatherLoader = …).
-export const stubs = { groundResponse: undefined, pollutionResponse: undefined, weatherLoader: undefined, previewFailure: undefined };
+export const stubs = { groundResponse: undefined, pollutionResponse: undefined, weatherLoader: undefined, groundWeather: undefined, previewFailure: undefined };
 export const weatherRequests = [];
 export const pollutionRequests = [];
 export const resizeObservers = [];
@@ -234,6 +235,7 @@ export function installGlobal(name, value) {
 
 before(async () => {
   installGlobal("__testWeatherLoader", (point, signal, now, model, onRetry) => { weatherRequests.push({ point, signal, model }); return stubs.weatherLoader(point, signal, now, model, onRetry); });
+  installGlobal("__testGroundWeather", (...args) => stubs.groundWeather(...args));
   installGlobal("__testPreview", TestPreview);
   dom = new JSDOM("<!doctype html><html><body></body></html>", {
     url: "http://localhost/",
@@ -320,6 +322,7 @@ before(async () => {
               "export const sampleLightPollution = (...args) => globalThis.__testPollutionLoader(...args);";
           if (id.replaceAll("\\", "/").endsWith("/src/io/weather.ts"))
             return "export const loadWeather = (...args) => globalThis.__testWeatherLoader(...args);\n" +
+              "export const loadGroundWeather = (...args) => globalThis.__testGroundWeather(...args);\n" +
               "export const loadWeatherSource = (...args) => (globalThis.__testWeatherSourceLoader ?? (() => Promise.reject(new Error('no source'))))(...args);";
           if (id.replaceAll("\\", "/").endsWith("/src/io/tides.ts"))
             return "export const loadTides = (...args) => (globalThis.__testTideLoader ?? (() => Promise.reject(new Error('no tides'))))(...args);";
@@ -396,6 +399,7 @@ export async function workspace(
   pollutionRequests.length = 0;
   weatherRequests.length = 0;
   stubs.weatherLoader = async () => parseWeather(weatherResponse(), Date.now());
+  stubs.groundWeather = async () => parseGroundWeather(groundResponse());
   stubs.pollutionResponse = async () => ({ artificialMcd: 6.5 });
   groundRequests.length = 0;
   resizeObservers.length = 0;

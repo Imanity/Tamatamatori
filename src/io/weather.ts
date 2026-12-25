@@ -1,6 +1,8 @@
 import { parseWeather, requestedVariables, weatherLocationKey, weatherModels, WEATHER_TTL } from "../domain/environment/weather.ts";
 import type { WeatherModel } from "../domain/environment/weather.ts";
 import type { WeatherForecast } from "../domain/environment/weather.ts";
+import { GROUND_PAST_DAYS, groundVariables, parseGroundWeather } from "../domain/environment/ground-weather.ts";
+import type { GroundHistory } from "../domain/environment/ground-weather.ts";
 import type { MapPoint } from "../domain/core/map.ts";
 import { bestMatchCandidates, parseBestMatchSeries } from "../domain/environment/weather-source.ts";
 import { estimateOpenMeteoCost, rateLimitMessage } from "../domain/environment/api-usage.ts";
@@ -79,6 +81,29 @@ export async function loadWeather(point: MapPoint, signal: AbortSignal, now = Da
   cache.set(key, data);
   if (cache.size > 4) cache.delete(cache.keys().next().value!);
   return data;
+}
+
+const groundCache = new Map<string, { fetchedAt: number; history: GroundHistory }>();
+
+/** The past month's rain, snow and warmth and the week ahead, for the damp ground and the new snow. */
+export async function loadGroundWeather(point: MapPoint, signal: AbortSignal, now = Date.now(), model: WeatherModel = "best_match") {
+  signal.throwIfAborted();
+  const key = `${weatherLocationKey(point)}/${model}`, cached = groundCache.get(key);
+  if (cached && now >= cached.fetchedAt && now - cached.fetchedAt < WEATHER_TTL) return cached.history;
+  const parameters = new URLSearchParams({
+    latitude: String(point.latitude), longitude: String(point.longitude),
+    hourly: groundVariables.join(","), past_days: String(GROUND_PAST_DAYS), forecast_days: "7",
+    elevation: "nan", timezone: "GMT", timeformat: "unixtime", models: model,
+  });
+  // The weather is complete without it, so it gets one try.
+  const value = await weatherJson(`https://api.open-meteo.com/v1/forecast?${parameters}`, signal,
+    estimateOpenMeteoCost({ variables: groundVariables.length, days: GROUND_PAST_DAYS + 7 }), { attempts: 1 });
+  const history = parseGroundWeather(value);
+  signal.throwIfAborted();
+  groundCache.delete(key);
+  groundCache.set(key, { fetchedAt: now, history });
+  if (groundCache.size > 4) groundCache.delete(groundCache.keys().next().value!);
+  return history;
 }
 
 const sourceCache = new Map<string, { fetchedAt: number; series: BestMatchSeries }>();

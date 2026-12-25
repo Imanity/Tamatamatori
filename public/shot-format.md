@@ -34,7 +34,7 @@
 | `time.timeZone` | IANA 时区 | 只给 `instant` 时为 `"UTC"` |
 | `time.followLocalZone` | 布尔，显示时区跟随机位 | `false` |
 | `time.refraction` | `"standard"` / `"none"` | `"standard"` |
-| `layers.*` | 布尔：`buildings` 建筑、`sun` 太阳、`sunPath` 太阳轨迹、`moon` 月亮、`moonPath` 月亮轨迹、`stars` 星空、`constellations` 星座、`milkyWay` 银河、`deepSky` 深空天体、`stations` 空间站、`meteors` 流星雨、`meteorDensity` 流星密度、`comets` 彗星、`tides` 潮汐、`aurora` 极光 | `sun`、`moon` 开启，其余关闭 |
+| `layers.*` | 布尔：`buildings` 建筑、`sun` 太阳、`sunPath` 太阳轨迹、`moon` 月亮、`moonPath` 月亮轨迹、`stars` 星空、`constellations` 星座、`milkyWay` 银河、`deepSky` 深空天体、`stations` 空间站、`meteors` 流星雨、`meteorDensity` 流星密度、`comets` 彗星、`tides` 潮汐、`aurora` 极光、`rainbow` 彩虹的位置、`halo` 日晕与月晕的位置 | `sun`、`moon` 开启，其余关闭 |
 | `sky.milkyWayContrast` | 25—200 | 100 |
 | `environment.lightPollution` / `weather` | 布尔 | `false` |
 | `environment.weatherModel` | `"best_match"` / `"gfs_seamless"` / `"icon_seamless"` / `"ecmwf_ifs"` | `"best_match"` |
@@ -94,7 +94,9 @@
     "meteorDensity": false,
     "comets": false,
     "tides": false,
-    "aurora": false
+    "aurora": false,
+    "rainbow": false,
+    "halo": false
   },
   "sky": {
     "milkyWayContrast": 100
@@ -110,5 +112,5 @@
 链接：
 
 ```text
-https://imanity.github.io/Tamatamatori/#shot=tmt1:eyJmb3JtYXQiOiJ0YW1hdGFtYXRvcmkuc2hvdCIsInZlcnNpb24iOjEsIm5hbWUiOiLlr4zlo6sgwrcg5Yas5aSc6ZO25rKzIiwibm90ZSI6IiIsInBvc2l0aW9uIjp7ImxhdGl0dWRlIjozNS40MTcyLCJsb25naXR1ZGUiOjEzOC44NzI5LCJoZWlnaHRBYm92ZUdyb3VuZCI6MS42fSwidmlldyI6eyJhemltdXRoIjoyMDAsInBpdGNoIjoxOH0sImNhbWVyYSI6eyJmb2NhbExlbmd0aCI6MjQsInNlbnNvciI6ImZ1bGwtZnJhbWUiLCJhc3BlY3RSYXRpbyI6IjM6MiIsIm9yaWVudGF0aW9uIjoibGFuZHNjYXBlIiwicmVzcG9uc2UiOiJzdG9jayJ9LCJ0aW1lIjp7Imluc3RhbnQiOiIyMDI2LTEyLTE0VDE0OjQwOjAwWiIsImxvY2FsIjoiMjAyNi0xMi0xNFQyMzo0MDowMCIsInRpbWVab25lIjoiQXNpYS9Ub2t5byIsImZvbGxvd0xvY2FsWm9uZSI6ZmFsc2UsInJlZnJhY3Rpb24iOiJzdGFuZGFyZCJ9LCJsYXllcnMiOnsiYnVpbGRpbmdzIjpmYWxzZSwic3VuIjp0cnVlLCJzdW5QYXRoIjpmYWxzZSwibW9vbiI6dHJ1ZSwibW9vblBhdGgiOmZhbHNlLCJzdGFycyI6dHJ1ZSwiY29uc3RlbGxhdGlvbnMiOmZhbHNlLCJtaWxreVdheSI6dHJ1ZSwiZGVlcFNreSI6ZmFsc2UsInN0YXRpb25zIjpmYWxzZSwibWV0ZW9ycyI6ZmFsc2UsIm1ldGVvckRlbnNpdHkiOmZhbHNlLCJjb21ldHMiOmZhbHNlLCJ0aWRlcyI6ZmFsc2UsImF1cm9yYSI6ZmFsc2V9LCJza3kiOnsibWlsa3lXYXlDb250cmFzdCI6MTAwfSwiZW52aXJvbm1lbnQiOnsibGlnaHRQb2xsdXRpb24iOmZhbHNlLCJ3ZWF0aGVyIjpmYWxzZSwid2VhdGhlck1vZGVsIjoiYmVzdF9tYXRjaCJ9fQ
+https://imanity.github.io/Tamatamatori/#shot=tmt1:eyJmb3JtYXQiOiJ0YW1hdGFtYXRvcmkuc2hvdCIsInZlcnNpb24iOjEsIm5hbWUiOiLlr4zlo6sgwrcg5Yas5aSc6ZO25rKzIiwibm90ZSI6IiIsInBvc2l0aW9uIjp7ImxhdGl0dWRlIjozNS40MTcyLCJsb25naXR1ZGUiOjEzOC44NzI5LCJoZWlnaHRBYm92ZUdyb3VuZCI6MS42fSwidmlldyI6eyJhemltdXRoIjoyMDAsInBpdGNoIjoxOH0sImNhbWVyYSI6eyJmb2NhbExlbmd0aCI6MjQsInNlbnNvciI6ImZ1bGwtZnJhbWUiLCJhc3BlY3RSYXRpbyI6IjM6MiIsIm9yaWVudGF0aW9uIjoibGFuZHNjYXBlIiwicmVzcG9uc2UiOiJzdG9jayJ9LCJ0aW1lIjp7Imluc3RhbnQiOiIyMDI2LTEyLTE0VDE0OjQwOjAwWiIsImxvY2FsIjoiMjAyNi0xMi0xNFQyMzo0MDowMCIsInRpbWVab25lIjoiQXNpYS9Ub2t5byIsImZvbGxvd0xvY2FsWm9uZSI6ZmFsc2UsInJlZnJhY3Rpb24iOiJzdGFuZGFyZCJ9LCJsYXllcnMiOnsiYnVpbGRpbmdzIjpmYWxzZSwic3VuIjp0cnVlLCJzdW5QYXRoIjpmYWxzZSwibW9vbiI6dHJ1ZSwibW9vblBhdGgiOmZhbHNlLCJzdGFycyI6dHJ1ZSwiY29uc3RlbGxhdGlvbnMiOmZhbHNlLCJtaWxreVdheSI6dHJ1ZSwiZGVlcFNreSI6ZmFsc2UsInN0YXRpb25zIjpmYWxzZSwibWV0ZW9ycyI6ZmFsc2UsIm1ldGVvckRlbnNpdHkiOmZhbHNlLCJjb21ldHMiOmZhbHNlLCJ0aWRlcyI6ZmFsc2UsImF1cm9yYSI6ZmFsc2UsInJhaW5ib3ciOmZhbHNlLCJoYWxvIjpmYWxzZX0sInNreSI6eyJtaWxreVdheUNvbnRyYXN0IjoxMDB9LCJlbnZpcm9ubWVudCI6eyJsaWdodFBvbGx1dGlvbiI6ZmFsc2UsIndlYXRoZXIiOmZhbHNlLCJ3ZWF0aGVyTW9kZWwiOiJiZXN0X21hdGNoIn19
 ```

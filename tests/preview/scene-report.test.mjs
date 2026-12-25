@@ -2,6 +2,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { flatSkyline } from "keshiki-engine/core/terrain/skyline";
+import { parseGroundWeather } from "../../src/domain/environment/ground-weather.ts";
+import { parseWeather } from "../../src/domain/environment/weather.ts";
+import { groundResponse, weatherResponse } from "../fixtures/weather.mjs";
 import { initialScene } from "keshiki-engine/state/scene";
 import { initialPlan } from "../../src/domain/core/plan.ts";
 import { buildingKey } from "../../src/domain/buildings/buildings.ts";
@@ -33,6 +36,21 @@ test("全部载入后没有提示，给出机位海拔、天际线与建筑统�
     [buildingKey(plan), "ready", 120, 30, 2000, 7, 4]);
   assert.deepEqual(buildings.landmarks, [{ id: "tokyo-tower", phase: "applied", ground: 18 }, { id: "tokyo-skytree", phase: "failed" }]);
   assert.equal(milkyWay.phase, "ready"); assert.equal(deepSky.phase, "ready");
+});
+
+test("影像之后的新雪：开着天气、有近来的雨雪与今年的影像时才报告", () => {
+  const start = Date.UTC(2026, 9, 4), hour = 3_600_000, toMs = start + 800 * hour, raw = groundResponse(start);
+  raw.hourly.snowfall.fill(0.7, 805, 815); raw.hourly.temperature_2m.fill(-5); raw.hourly.freezing_level_height.fill(0);
+  const forecast = (ground) => ({ status: "ready", items: { ...parseWeather(weatherResponse(start + 744 * hour), start).scene, ground } });
+  const snow = (past) => ({ status: "ready", items: { toMs, source: { past } } });
+  const land = (highestM) => terrain({ ground: { levels: [{ groundElevationM: 981, highestM: 400 }, { groundElevationM: 981, highestM }] } });
+  const change = { ...layers({ weather: true }), ...land(2795), timeMs: start + 820 * hour, forecast: forecast(parseGroundWeather(raw)), snow: snow(false) };
+  const { freshSnow } = report(change);
+  assert.equal(freshSnow.since, toMs); assert.ok(freshSnow.line >= 0 && freshSnow.line < 800, `${freshSnow.line}`);
+  for (const without of [layers({ weather: false }), { forecast: forecast(null) }, { snow: snow(true) }, { snow: { status: "ready", items: null } }, { timeMs: toMs }, terrain({ ground: null })])
+    assert.equal(report({ ...change, ...without }).freshSnow, null, Object.keys(without)[0]);
+  assert.equal(isSameReport(report(change), report(change)), true);
+  assert.equal(isSameReport(report(change), report({ ...change, snow: snow(true) })), false);
 });
 
 test("地形：载入中没有海拔，换机位时说明仍是上一处的画面，失败按平地显示且遮挡未知", () => {

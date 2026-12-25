@@ -1,8 +1,13 @@
 import { t } from "../../domain/i18n/locale";
 import type { ShootingPlan } from "../../domain/core/plan";
+import type { FreshSnow } from "../../domain/core/preview-report";
 import type { WeatherFeed } from "./useWeather";
 import { cloudLevel } from "../common/readout";
 import { isFalling, lowCloudNotes } from "../../domain/environment/clouds";
+import { freshSnowNote, wetGroundNote } from "../../domain/environment/ground-weather";
+import { THUNDER_CAUTION, thunderSpan } from "../../domain/environment/thunder";
+
+type Scene = NonNullable<NonNullable<WeatherFeed["forecast"]>["scene"]>;
 
 export function weatherMessage(feed: WeatherFeed) {
   if (feed.phase === "off") return "天气效果已关闭";
@@ -20,10 +25,28 @@ export function WeatherActions({ feed, update }: { feed: WeatherFeed; update: (p
   </>;
 }
 
-export function WeatherReadout({ feed, eyeElevation, update }: {
-  feed: WeatherFeed; eyeElevation?: number | null; update: (patch: Partial<ShootingPlan>) => void;
+/** Thunder cannot be placed, so it is only told; a missed one is as dangerous. */
+function Thunder({ scene, plan }: { scene: Scene; plan: ShootingPlan }) {
+  const span = thunderSpan(scene, plan.instant, plan.timeZone);
+  return span && <p data-thunder><strong>{t(span)}</strong>{t(" · ")}{t(THUNDER_CAUTION)}</p>;
+}
+
+/** What the forecast changed on the ground: none of it is seen, so each line says so. */
+function GroundNotes({ scene, phase, freshSnow, plan }: {
+  scene: Scene; phase: WeatherFeed["groundPhase"]; freshSnow: FreshSnow | null; plan: ShootingPlan;
 }) {
-  const sample = feed.sample;
+  if (phase === "error") return <p data-ground="missing">{t("近来的雨雪未能读取，地面按干燥、没有新雪画")}</p>;
+  const wet = scene.ground && wetGroundNote(scene.ground, plan.instant);
+  return <>
+    {wet && <p data-ground="wet">{t(wet)}</p>}
+    {freshSnow && <p data-ground="snow">{t(freshSnowNote(freshSnow, plan.timeZone))}</p>}
+  </>;
+}
+
+export function WeatherReadout({ feed, plan, freshSnow, update }: {
+  feed: WeatherFeed; plan: ShootingPlan; freshSnow: FreshSnow | null; update: (patch: Partial<ShootingPlan>) => void;
+}) {
+  const sample = feed.sample, scene = sample && feed.forecast?.scene, { eyeElevation } = plan;
   // Conclusion first: sky cover in words and the chance of precipitation.
   const summary = feed.phase === "ready" && sample
     ? `${cloudLevel(sample.cloud)} · 降水概率 ${(sample.probability * 100).toFixed(0)}%`
@@ -31,8 +54,10 @@ export function WeatherReadout({ feed, eyeElevation, update }: {
   const lowCloud = sample && lowCloudNotes(sample, eyeElevation);
   return <section className="weather-readout" aria-label={t("当地天气数据")} data-weather-phase={feed.phase}>
     <p role="status">{t(summary)}</p>
+    {scene && <Thunder scene={scene} plan={plan} />}
     {lowCloud?.standing && <p data-low-cloud>{t(lowCloud.standing)}</p>}
     {sample && isFalling(sample, eyeElevation) && <p data-falling>{t("雨滴与雪片的位置、大小是示意；雨丝很淡，多半看不出，天暗、曝光长时雪也会抹匀")}</p>}
+    {scene && <GroundNotes scene={scene} phase={feed.groundPhase} freshSnow={freshSnow} plan={plan} />}
     {sample && <>
       <p className="info-detail">{t("总云量 ")}{t((sample.cloud * 100).toFixed(0))}{t("% · 低 ")}{t((sample.low * 100).toFixed(0))}{t("% / 中 ")}{t((sample.mid * 100).toFixed(0))}{t("% / 高 ")}{t((sample.high * 100).toFixed(0))}%</p>
       <p className="info-detail">{t("降水 ")}{t(sample.precipitation.toFixed(1))}{t(" mm/小时 · 概率 ")}{t((sample.probability * 100).toFixed(0))}{t("% · 能见度 ")}{t(sample.visibility === null ? "模型未提供" : `${(sample.visibility / 1000).toFixed(1)} km`)}</p>

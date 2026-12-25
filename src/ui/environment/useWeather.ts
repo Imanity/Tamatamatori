@@ -5,6 +5,7 @@ import type { WeatherForecast } from "../../domain/environment/weather";
 import { loadWeather, loadWeatherSource } from "../../io/weather";
 import { bestMatchSource } from "../../domain/environment/weather-source";
 import type { BestMatchSeries } from "../../domain/environment/weather-source";
+import { useGroundWeather } from "./useGroundWeather";
 
 interface WeatherState {
   key: string;
@@ -24,7 +25,9 @@ export function useWeather(plan: ShootingPlan) {
   const [clock, setClock] = useState(Date.now);
   const now = Math.max(clock, Date.now());
   const expired = !!state.forecast && (now < state.forecast.fetchedAt || now - state.forecast.fetchedAt >= WEATHER_TTL);
-  const sourceEnabled = sourceWanted && state.key === key && state.phase === "ready" && !expired;
+  const applied = enabled && state.key === key && state.phase === "ready" && !expired;
+  const sourceEnabled = sourceWanted && applied;
+  const ground = useGroundWeather(plan, model, { key, enabled: applied, revision: state.forecast?.fetchedAt });
   useEffect(() => {
     if (!enabled) return;
     const update = () => setClock(Date.now());
@@ -81,13 +84,14 @@ export function useWeather(plan: ShootingPlan) {
   }, [enabled, expired, state.phase]);
   const current = !enabled ? { key, phase: "off" as const }
     : state.key !== key || state.phase === "off" ? { key, phase: "loading" as const } : state;
-  const forecast = current.forecast;
+  const read = current.forecast, history = ground.history;
+  const forecast = useMemo(() => read?.scene && history ? { ...read, scene: { ...read.scene, ground: history } } : read, [read, history]);
   const outside = !!forecast && (Date.parse(plan.instant) < forecast.hours[0].time || Date.parse(plan.instant) > forecast.hours.at(-1)!.time);
   const sample = useMemo(() => current.phase === "ready" && !expired && forecast ? sampleWeather(forecast, plan.instant) : null,
     [current.phase, expired, forecast, plan.instant]);
   const phase = (current.phase === "ready" || current.phase === "loading") && expired ? "stale"
     : current.phase === "ready" ? outside ? "outside" : sample ? "ready" : "missing" : current.phase;
-  return { phase, forecast, sample, message: current.message, autoSource,
+  return { phase, forecast, sample, message: current.message, autoSource, groundPhase: ground.phase,
     retry: () => { setClock(Date.now()); setAttempt(value => value + 1); } };
 }
 export type WeatherFeed = ReturnType<typeof useWeather>;

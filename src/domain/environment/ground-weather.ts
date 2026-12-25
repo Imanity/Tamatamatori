@@ -1,0 +1,47 @@
+import { FRESH_SNOW, freshSnowLine, GROUND_FIELDS, parseGroundHistory, wetnessAt } from "keshiki-engine/core/weather/ground-history";
+import type { GroundHistory } from "keshiki-engine/core/weather/ground-history";
+import type { ForecastReply } from "keshiki-engine/core/weather/forecast";
+import { localDateTime } from "../core/plan.ts";
+import type { FreshSnow } from "../core/preview-report.ts";
+import { checkSeries, isHourly } from "./weather.ts";
+
+export type { GroundHistory };
+
+/** What wets the ground and whitens it again: the weather of the past month, in a request of its own. */
+export const groundVariables = GROUND_FIELDS;
+/** The satellite images of the snow are at most a month and a half old, most of them less than a month. */
+export const GROUND_PAST_DAYS = 31;
+const units: Record<string, string> = {
+  rain: "mm", showers: "mm", snowfall: "cm", temperature_2m: "°C", freezing_level_height: "m", et0_fao_evapotranspiration: "mm",
+};
+
+export function parseGroundWeather(value: unknown): GroundHistory {
+  const reply = value as (ForecastReply & { hourly_units?: Record<string, string> }) | null;
+  if (!reply?.hourly || !isHourly(reply.hourly.time)) throw new Error("近来的天气时间序列无效");
+  checkSeries(reply.hourly, reply.hourly_units, units);
+  return parseGroundHistory(reply);
+}
+
+/** Below this share of damp ground the picture hardly darkens. */
+const SLIGHT_WETNESS = 0.1;
+export function wetGroundNote(ground: GroundHistory, instant: string) {
+  const wetness = wetnessAt(ground, Date.parse(instant));
+  return wetness < SLIGHT_WETNESS ? null : `露出的地面约 ${Math.round(wetness * 100)}% 潮湿，画得较暗；干湿由雨量与蒸发推算，是示意`;
+}
+
+/**
+ * The snow since the satellite image, with the height above which it covers
+ * half of the ground. Snow higher than any ground around, `highestM`, is none.
+ */
+export function freshSnowIn(depthsCm: number[], sinceMs: number, highestM: number): FreshSnow | null {
+  const onGround = depthsCm.slice(0, Math.max(0, Math.ceil(highestM / FRESH_SNOW.stepM)) + 1);
+  if (!onGround.some((depth) => depth > 0)) return null;
+  const line = freshSnowLine(onGround);
+  return { since: sinceMs, line: line === null || line > highestM ? null : Math.round(line / 50) * 50 };
+}
+
+export function freshSnowNote({ since, line }: FreshSnow, timeZone: string) {
+  const day = localDateTime(new Date(since).toISOString(), timeZone).slice(5, 10);
+  const extent = line === null ? "只有薄薄一层" : line > 0 ? `约 ${line} m 以上盖住一半以上的地面` : "各处都盖住一半以上的地面";
+  return `卫星影像（${day}）之后的新雪按预报补画：${extent}；是推算的示意`;
+}

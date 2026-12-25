@@ -295,6 +295,16 @@
           "type": "boolean",
           "default": false,
           "description": "极光"
+        },
+        "rainbow": {
+          "type": "boolean",
+          "default": false,
+          "description": "彩虹的位置"
+        },
+        "halo": {
+          "type": "boolean",
+          "default": false,
+          "description": "日晕与月晕的位置"
         }
       },
       "allOf": [

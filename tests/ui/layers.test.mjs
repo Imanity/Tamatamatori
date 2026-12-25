@@ -9,7 +9,8 @@ import { meteorEstimate, meteorSample } from "../../src/domain/sky/meteor-shower
 import { cometScene } from "../../src/domain/comets/comets.ts";
 import { validateCometCatalog } from "../../src/domain/comets/comet-catalog.ts";
 import { parseWeather } from "../../src/domain/environment/weather.ts";
-import { weatherResponse } from "../fixtures/weather.mjs";
+import { parseGroundWeather } from "../../src/domain/environment/ground-weather.ts";
+import { groundResponse, weatherResponse } from "../fixtures/weather.mjs";
 import { appModule, stubs, TestMarker, server, dom, groundRequests, installGlobal, settle, workspace, input, chooseTimeZone, shootingDateTime, setShootingDateTime, value, setControl, waitUntil, currentPreview, readyPreview, cometCatalogAt } from "./harness.mjs";
 
 test('太阳、月亮分组各有运行轨迹开关：从属于天体图层，开启后预览画出轨迹', async t => {
@@ -402,6 +403,57 @@ test('自定义传感器：从当前尺寸开始，修改宽高即改变视场�
   assert.ok(horizontal() < fullFrame);
   await settle(() => setControl(sensor, 'custom'));
   assert.equal(value('传感器宽'), 43.8, 'the custom size is remembered while the page is open');
+});
+
+test('地面干湿与新雪：随天气读取并交给预览，读数注明是推算；读取失败时说明，天气照常显示', async t => {
+  const note = (kind) => document.querySelector(`.weather-readout [data-ground="${kind}"]`);
+  await workspace(t); const preview = await readyPreview();
+  const wet = groundResponse(); wet.hourly.rain.fill(2);
+  stubs.groundWeather = async () => parseGroundWeather(wet);
+  assert.equal(note('wet'), null);
+  await settle(() => document.querySelector('[aria-label="天气效果"]').click());
+  await waitUntil(() => note('wet'));
+  assert.match(note('wet').textContent, /^露出的地面约 \d+% 潮湿，画得较暗；干湿由雨量与蒸发推算，是示意$/);
+  assert.equal(preview.input.forecast.scene.ground.hours.length, 912);
+  assert.equal(note('snow'), null);
+  await settle(() => preview.set({ freshSnow: { since: Date.UTC(2026, 10, 1, 1), line: 1950 } }));
+  assert.match(note('snow').textContent, /^卫星影像（11-01）之后的新雪按预报补画：约 1950 m 以上/);
+  await settle(() => preview.set({ freshSnow: null }));
+
+  t.mock.method(console, 'warn', () => {});
+  stubs.groundWeather = async () => { throw new Error('天气数据请求失败（503）'); };
+  await settle(() => setControl(document.querySelector('[aria-label="天气预测模型"]'), 'gfs_seamless'));
+  await waitUntil(() => note('missing'));
+  assert.equal(note('wet'), null); assert.equal(preview.input.forecast.scene.ground, null);
+  assert.ok(document.querySelector('[data-weather-phase="ready"]'));
+  await settle(() => document.querySelector('[aria-label="天气效果"]').click());
+  assert.equal(document.querySelector('[data-ground]'), null);
+});
+
+test('雷暴只用文字提示并说明会漏报；没有预报雷暴时不写', async t => {
+  const thunder = () => document.querySelector('.weather-readout [data-thunder]');
+  await workspace(t); await readyPreview();
+  await settle(() => document.querySelector('[aria-label="天气效果"]').click());
+  await waitUntil(() => document.querySelector('[data-weather-phase="ready"]'));
+  assert.equal(thunder(), null);
+  // 08:00 UTC is 17:00 in Tokyo; the code tells of the hour before.
+  stubs.weatherLoader = async () => { const raw = weatherResponse(); raw.hourly.weather_code[11] = 95; return parseWeather(raw, Date.now()); };
+  await settle(() => setControl(document.querySelector('[aria-label="天气预测模型"]'), 'gfs_seamless'));
+  await waitUntil(() => thunder());
+  assert.match(thunder().textContent, /^预报 19:00—20:00 可能有雷暴.*没有这条提示时也可能有雷暴/);
+});
+
+test('彩虹与晕的位置：默认关闭，不随天气，开启后写进拍摄计划并注明无法预报', async t => {
+  const toggle = (label) => document.querySelector(`[aria-label="${label}"]`), note = (id) => document.querySelector(`[data-arc="${id}"]`);
+  await workspace(t); const preview = await readyPreview();
+  for (const [id, label, text] of [['rainbow', '标出彩虹的位置', /彩虹/], ['halo', '标出日晕与月晕的位置', /晕/]]) {
+    assert.equal(toggle(label).checked, false); assert.equal(note(id), null);
+    await settle(() => toggle(label).click());
+    assert.equal(toggle(label).checked, true); assert.equal(preview.plan.layers[id], true);
+    assert.match(note(id).textContent, text);
+    assert.match(note(id).textContent, /是否出现无法预报|^此刻/);
+  }
+  assert.equal(document.querySelector('[data-weather-phase]').dataset.weatherPhase, 'off');
 });
 
 test('雨雪由画面绘制，不再盖一层示意；读数只在有雨雪时说明雨滴雪片是示意，并给出推算的低云高度', async t => {

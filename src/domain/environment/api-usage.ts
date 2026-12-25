@@ -1,7 +1,7 @@
 /**
  * Open-Meteo's free API: 600 calls a minute, 5,000 an hour and 10,000 a day,
  * counted per IP address. A request costs locations × max(1, variables ×
- * models / 10) × max(1, days / 14) calls; the forecast API reports the cost in
+ * models / 10 × max(1, days / 14)) calls; the forecast API reports the cost in
  * `X-RateLimit-Cost`, the marine API does not.
  */
 export const OPEN_METEO_LIMITS = { minute: 600, hour: 5_000, day: 10_000 } as const;
@@ -10,7 +10,7 @@ const MINUTE = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 export function estimateOpenMeteoCost({ locations = 1, variables = 1, models = 1, days = 1 }: {
   locations?: number; variables?: number; models?: number; days?: number;
 }) {
-  return Math.round(locations * Math.max(1, (variables * models) / 10) * Math.max(1, days / 14) * 10) / 10;
+  return Math.round(locations * Math.max(1, ((variables * models) / 10) * Math.max(1, days / 14)) * 10) / 10;
 }
 
 /** Calls per started minute (UTC milliseconds), the last minute-window report and any rate limit. */

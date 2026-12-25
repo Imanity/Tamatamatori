@@ -201,6 +201,8 @@ export function PreviewPanel({
   const fov = fieldOfView(plan);
   const sun = solarPosition(plan);
   const celestialScene = useCelestialScene(view, horizon);
+  const [sunView, moonView] = celestialScene.views;
+  const elevations = sunView && moonView ? { sun: sunView.visualElevation, moon: moonView.visualElevation } : null;
   // The try-out's first body (the Sun or the Moon has an occlusion reading).
   const triedBody = alignment?.run?.basis.bodies.find((body) => body === "sun" || body === "moon") ?? null;
   const alignedBody = triedBody ? celestialScene.views.find((entry) => entry.body.id === triedBody) : undefined;
@@ -383,8 +385,10 @@ export function PreviewPanel({
                     skyNote={skyNote}
                     sunElevation={sun.elevation}
                     moon={celestialScene.bodies?.moon ?? null}
+                    elevations={elevations}
                     pollution={pollution}
                     weatherFeed={weatherFeed}
+                    freshSnow={report.freshSnow}
                     fov={fov}
                   />,
                 ))}

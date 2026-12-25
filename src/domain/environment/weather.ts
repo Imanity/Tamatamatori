@@ -30,14 +30,16 @@ export const weatherVariables = {
 } as const;
 type WeatherField = keyof typeof weatherVariables;
 /**
- * Only the picture needs these: the wind aloft moves the clouds, and the
- * pressure levels tell how high the low ones are. A model may lack them.
+ * Only the rendering library needs these: the wind aloft moves the clouds, the
+ * pressure levels tell how high the low ones are, and the weather code names
+ * thunderstorms. A model may lack them.
  */
-const aloftUnits: Record<string, string> = Object.fromEntries([
+const sceneUnits: Record<string, string> = Object.fromEntries([
+  ["weather_code", "wmo code"],
   ...WIND_LEVELS.flatMap((level) => [[`wind_speed_${level}`, "m/s"], [`wind_direction_${level}`, "°"]]),
   ...HEIGHT_FIELDS.map((variable) => [variable, variable.startsWith("geopotential_height") ? "m" : "%"]),
 ]);
-export const requestedVariables = [...Object.values(weatherVariables), ...Object.keys(aloftUnits)];
+export const requestedVariables = [...Object.values(weatherVariables), ...Object.keys(sceneUnits)];
 type WeatherValues = Record<WeatherField, number>;
 export type WeatherHour = { time: number } & Record<WeatherField, number | null>;
 export interface WeatherForecast {
@@ -62,6 +64,18 @@ export function weatherLocationKey(point: MapPoint) {
 }
 
 type Series = (number | null)[];
+export const isHourly = (times: unknown): times is number[] => Array.isArray(times) && times.every((time, index) =>
+  typeof time === "number" && Number.isSafeInteger(time) && Math.abs(time) <= 8.64e12 && (index === 0 || time - times[index - 1] === 3600));
+/** Every variable has an entry for each hour, in its unit; one the model lacks is all nulls and has none. */
+export function checkSeries(hourly: Record<string, unknown[]>, given: Record<string, string> | undefined, units: Record<string, string>) {
+  for (const [variable, unit] of Object.entries(units)) {
+    const values = hourly[variable];
+    if (!Array.isArray(values) || values.length !== hourly.time.length ||
+        values.some((entry) => entry !== null && !Number.isFinite(entry)) ||
+        (given?.[variable] !== unit && values.some((entry) => entry !== null)))
+      throw new Error("天气数据字段或单位不完整");
+  }
+}
 /**
  * The reply as the rendering library reads it. Without wind aloft (ECMWF IFS
  * 9 km) every layer of clouds drifts with the wind at the ground instead.
@@ -99,17 +113,9 @@ export function parseWeather(value: unknown, fetchedAt: number): WeatherForecast
         (!unavailableVisibility && data.hourly_units?.[variable] !== expected))
       throw new Error("天气数据字段或单位不完整");
   }
-  for (const [variable, unit] of Object.entries(aloftUnits)) {
-    const values = data.hourly![variable];
-    if (!Array.isArray(values) || values.length !== times.length ||
-        values.some((entry) => entry !== null && !Number.isFinite(entry)) ||
-        (data.hourly_units?.[variable] !== unit && values.some((entry) => entry !== null)))
-      throw new Error("天气数据字段或单位不完整");
-  }
-  const hours = times.map((time: unknown, index: number) => {
-    if (typeof time !== "number" || !Number.isSafeInteger(time) || Math.abs(time) > 8.64e12 ||
-        (index > 0 && time - (times[index - 1] as number) !== 3600))
-      throw new Error("天气时间序列无效");
+  checkSeries(data.hourly!, data.hourly_units, sceneUnits);
+  if (!isHourly(times)) throw new Error("天气时间序列无效");
+  const hours = times.map((time, index) => {
     const hour = { time: time * 1000 } as WeatherHour;
     for (const [field, variable] of Object.entries(weatherVariables)) {
       const raw = data.hourly![variable][index];
