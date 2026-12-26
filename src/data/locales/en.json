@@ -1065,7 +1065,6 @@
   "拍摄目标搜索": "Shooting target search",
   "拍摄计划不变，只载入推算条件。": "The shooting plan remains unchanged, only the estimated conditions are loaded.",
   "拍摄预览": "Camera preview",
-  "拍摄预览，拖动调整拍摄视角，滚轮或双指捏合调整焦距；方向键转动视角，W A S D 在机位附近行走，Shift 加速": "Shooting preview. Drag to turn the camera, scroll or pinch to change the focal length; arrow keys turn, W A S D walk around the camera position, Shift goes faster",
   "拖动修改拍摄方向；也可在参数区输入方位角": "Drag to modify the shooting direction; you can also enter the azimuth angle in the parameter area",
   "拖动修改机位；也可在参数区输入坐标": "Drag to modify the camera position; you can also enter coordinates in the parameter area",
   "拖动或用方向键微调{0}在画面中的位置（Shift 加大步长）": "Drag or use the arrow keys to fine-tune the position of {0} in the screen (Shift increases the step size)",
@@ -2247,5 +2246,6 @@
   "{0} km 内未见树与建筑遮挡": "No trees or buildings in the way within {0} km",
   "{0} km 内未见建筑遮挡": "No buildings in the way within {0} km",
   "搜索只看地形的遮挡；树林、建筑随后粗查，天气未计。": "The search looks at the terrain only; trees and buildings get a rough check afterwards, and weather is not counted.",
-  "在林中或紧挨树林，可能被树挡住": "In or right beside woodland, possibly behind trees"
+  "在林中或紧挨树林，可能被树挡住": "In or right beside woodland, possibly behind trees",
+  "拍摄预览，拖动调整拍摄视角，滚轮或双指捏合调整焦距；方向键转动视角，W A S D 在机位附近行走，Shift 加速；触屏上按住左下角的圆钮拖动来行走": "Shooting preview. Drag to turn the camera, scroll or pinch to change the focal length; arrow keys turn, W A S D walk around the camera position, Shift goes faster; on a touch screen, hold and pull the round button at the bottom left to walk"
 }

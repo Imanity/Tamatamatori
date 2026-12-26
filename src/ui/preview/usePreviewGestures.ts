@@ -1,5 +1,6 @@
 // Turning and zooming the preview by hand: drag to turn, pinch or the wheel to
-// change the focal length, arrow keys to turn (Shift for 5°), W A S D to walk (Shift to hurry).
+// change the focal length, arrow keys to turn (Shift for 5°), W A S D to walk (Shift to hurry),
+// or the thumb stick (WalkStick.tsx), which leads through the same `lead`.
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, RefObject } from "react";
 import { dragView, zoomFocalLength } from "../../domain/core/plan";
@@ -10,7 +11,7 @@ import type { Stride } from "../../domain/core/walk";
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable], dialog") !== null;
 
-/** Which way the held keys lead. They count while the pointer or the focus is on the preview. */
+/** Which way the walk goes. The keys count while the pointer or the focus is on the preview. */
 function useStride(viewfinder: RefObject<HTMLDivElement | null>) {
   const [stride, setStride] = useState<Stride | null>(null);
   useEffect(() => {
@@ -39,7 +40,7 @@ function useStride(viewfinder: RefObject<HTMLDivElement | null>) {
       window.removeEventListener("blur", letGo);
     };
   }, []);
-  return stride;
+  return [stride, setStride] as const;
 }
 
 /** `latestPlan` is the panel's ref to the newest plan; the wheel and pinch update it ahead of React. */
@@ -50,7 +51,7 @@ export function usePreviewGestures(
   viewfinder: RefObject<HTMLDivElement | null>,
 ) {
   const [dragging, setDragging] = useState(false);
-  const stride = useStride(viewfinder);
+  const [stride, lead] = useStride(viewfinder);
   useEffect(() => {
     const element = viewfinder.current;
     if (!element) return;
@@ -98,6 +99,12 @@ export function usePreviewGestures(
     height: number;
     plan: ShootingPlan;
   } | null>(null);
+  const letGo = (event: PointerEvent<HTMLDivElement>) => {
+    endPointer(event.pointerId);
+    if (drag.current?.pointerId !== event.pointerId) return;
+    drag.current = null;
+    setDragging(false);
+  };
   const handlers = {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
       if (event.button !== 0) return;
@@ -165,24 +172,12 @@ export function usePreviewGestures(
       );
     },
     onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
-      endPointer(event.pointerId);
-      if (drag.current?.pointerId !== event.pointerId) return;
-      drag.current = null;
-      setDragging(false);
+      letGo(event);
       if (event.currentTarget.hasPointerCapture(event.pointerId))
         event.currentTarget.releasePointerCapture(event.pointerId);
     },
-    onPointerCancel: (event: PointerEvent<HTMLDivElement>) => {
-      endPointer(event.pointerId);
-      drag.current = null;
-      setDragging(false);
-    },
-    onLostPointerCapture: (event: PointerEvent<HTMLDivElement>) => {
-      endPointer(event.pointerId);
-      if (drag.current?.pointerId !== event.pointerId) return;
-      drag.current = null;
-      setDragging(false);
-    },
+    onPointerCancel: letGo,
+    onLostPointerCapture: letGo,
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
       if (
         !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
@@ -212,5 +207,5 @@ export function usePreviewGestures(
         });
     },
   };
-  return { dragging, stride, handlers };
+  return { dragging, stride, lead, handlers };
 }

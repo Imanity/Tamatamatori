@@ -13,7 +13,7 @@
 
 - `preview.ts`：`Preview` 类，建立场景与引擎，把计划的改动写进场景。首屏不含它，页面打开后用 `import()` 读取。
 - `plan-scene.ts`：计划 → 库的机位、相机、图层与时间，纯函数。
-- `stroll.ts`：按住 W、A、S、D 时逐帧移动库中的机位；离载入处 300 m 以内沿用已有的地形，只重看天际线。速度与方向在 `src/domain/core/walk.ts`。
+- `stroll.ts`：按住 W、A、S、D 或触屏的行走圆钮（`src/ui/preview/WalkStick.tsx`）时逐帧移动库中的机位；离载入处 300 m 以内沿用已有的地形，只重看天际线。速度与方向在 `src/domain/core/walk.ts`。
 - `sky-objects.ts`：彗星、空间站与流星 → 库的格式，纯函数。预报由 `src/domain/environment/weather.ts` 直接用库的解析函数转换。
 - `scene-report.ts`：场景 → 界面需要的 `PreviewReport`（机位高程、天际线、建筑统计、树高、各类内容的载入比例与失败）。
 

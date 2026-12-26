@@ -19,6 +19,22 @@
 .terrain-scene:has(.terrain-feedback) ~ .walk-hint { visibility: hidden; }
 @keyframes walk-hint { 0%, 100% { opacity: 0; } 10%, 80% { opacity: 1; } }
 @media (hover: hover) and (pointer: fine) { .walk-hint { display: flex; } }
+/* The thumb stick: a button in the corner that opens into a ring while held. Its reach is STICK_REACH in walk.ts. */
+.walk-stick { position: absolute; bottom: 28px; left: 28px; z-index: 3; display: none; place-items: center; width: 56px; height: 56px; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* The frame lets its layers be touched through; this one takes the touch. */
+.viewfinder > .walk-stick { pointer-events: auto; }
+.walk-stick::before { content: ""; position: absolute; inset: -18px; border: 1px solid rgb(255 255 255 / 34%); border-radius: 50%; background: rgb(10 14 26 / 30%); opacity: 0; transform: scale(0.6); transition: opacity 0.15s, transform 0.15s; }
+.walk-knob { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid rgb(255 255 255 / 26%); border-radius: 50%; background: rgb(10 14 26 / 50%); color: rgb(255 255 255 / 86%); transition: transform 0.15s, background-color 0.15s; }
+.walk-stick.is-held::before { opacity: 1; transform: none; }
+.walk-stick.is-held .walk-knob { border-color: transparent; background: rgb(120 160 255 / 62%); transition: background-color 0.15s; }
+.viewfinder:has(.terrain-canvas[data-rendered="false"]) .walk-stick { visibility: hidden; }
+@media (pointer: coarse) {
+  .walk-stick { display: grid; }
+  .walk-hint.is-walking { display: flex; }
+  .walk-hint kbd { display: none; }
+  /* Beside the stick, not under it. */
+  .terrain-feedback-partial { left: calc(50% + 46px); max-width: calc(100% - 112px); }
+}
 .sky-label { position: absolute; z-index: 1; transform: translate(-50%, -100%); color: #f3f5ff; font-size: 12px; line-height: 1.3; text-shadow: 0 1px 3px #091322, 0 0 3px #091322; white-space: nowrap; }
 .sky-label small { display: block; font-size: 10px; text-align: center; }
 .meteor-label { color: #b6f5cf; }

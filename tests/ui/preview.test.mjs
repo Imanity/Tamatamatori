@@ -62,9 +62,9 @@ test("焦点在预览上时按 W A S D 行走，输入文字时不理会，停�
   assert.ok(!preview.strides.at(-1), "焦点不在预览上");
   await settle(() => frame.focus());
   await press("keydown", "KeyW");
-  assert.deepEqual(preview.strides.at(-1), { ahead: 1, right: 0, brisk: false });
+  assert.deepEqual(preview.strides.at(-1), { ahead: 1, right: 0, speed: 6 });
   await press("keydown", "ShiftLeft", frame, { shiftKey: true });
-  assert.deepEqual(preview.strides.at(-1), { ahead: 1, right: 0, brisk: true });
+  assert.deepEqual(preview.strides.at(-1), { ahead: 1, right: 0, speed: 30 });
   assert.match(document.querySelector(".walk-hint.is-walking").textContent, /30 m\/s/);
   await press("keyup", "KeyW");
   assert.equal(preview.strides.at(-1), null);
@@ -75,6 +75,41 @@ test("焦点在预览上时按 W A S D 行走，输入文字时不理会，停�
   await settle(() => preview.events.onWalked({ latitude: 35.4173, longitude: 138.873 }));
   assert.equal(value("纬度"), 35.4173);
   assert.equal(preview.plan.longitude, 138.873);
+});
+
+test("触屏按住圆钮拖动来行走，同时另一根手指转动画面，松手停下", async (t) => {
+  await workspace(t);
+  const preview = await readyPreview(), frame = document.querySelector(".viewfinder"), stick = frame.querySelector(".walk-stick");
+  frame.getBoundingClientRect = () => ({ left: 0, top: 0, width: 360, height: 240 });
+  stick.getBoundingClientRect = () => ({ left: 28, top: 156, width: 56, height: 56 });
+  for (const element of [frame, stick]) {
+    const captured = new Set();
+    element.setPointerCapture = (id) => captured.add(id);
+    element.hasPointerCapture = (id) => captured.has(id);
+    element.releasePointerCapture = (id) => captured.delete(id);
+  }
+  const touch = (target, type, pointerId, clientX, clientY) => settle(() => {
+    const event = new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX, clientY });
+    Object.defineProperties(event, { pointerId: { value: pointerId }, pointerType: { value: "touch" } });
+    target.dispatchEvent(event);
+  });
+  const azimuth = value("方位角"), focalLength = value("焦距");
+  await touch(stick, "pointerdown", 1, 56, 184);
+  assert.ok(!preview.strides.at(-1), "standing until pulled");
+  await touch(stick, "pointermove", 1, 56, 100);
+  assert.deepEqual(preview.strides.at(-1), { ahead: 84, right: 0, speed: 30 });
+  assert.match(stick.querySelector(".walk-knob").style.transform, /translate\(0px, -40px\)/, "the knob stays inside its ring");
+  assert.match(document.querySelector(".walk-hint.is-walking").textContent, /30 m\/s/);
+  // The other hand turns the picture: neither a pinch nor the end of the walk.
+  await touch(frame, "pointerdown", 2, 250, 100);
+  await touch(frame, "pointermove", 2, 200, 100);
+  assert.notEqual(value("方位角"), azimuth);
+  assert.equal(value("焦距"), focalLength);
+  await touch(frame, "pointerup", 2, 200, 100);
+  assert.equal(preview.strides.at(-1).speed, 30);
+  await touch(stick, "pointercancel", 1, 56, 100);
+  assert.equal(preview.strides.at(-1), null);
+  assert.equal(stick.classList.contains("is-held"), false);
 });
 
 test("时间驱动预览，连续更新以最后一次为准，切换时区保留时刻，对调面板保留最新夜景", async (t) => {
