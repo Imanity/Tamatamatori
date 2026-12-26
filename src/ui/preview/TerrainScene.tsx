@@ -4,15 +4,19 @@ import { isMapPosition } from "../../domain/core/map";
 import { emptyReport } from "../../domain/core/preview-report";
 import type { PreviewReport } from "../../domain/core/preview-report";
 import { horizonKey } from "../../domain/core/visibility";
-import type { Preview, PreviewInput } from "../../render/preview/preview";
+import type { Stride } from "../../domain/core/walk";
+import type { Position, Preview, PreviewInput } from "../../render/preview/preview";
 import { useLocale } from "../common/Language";
 
 /** Shorter waits pass without a notice, so dragging the time or the lens does not make it flicker. */
 const NOTICE_AFTER = 800;
 
 /** The photographic preview. The renderer is read once the page is up (docs/plan/lazy-loading.md). */
-export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, meteors, onReport, buildingAttempt = 0 }: Omit<PreviewInput, "language"> & {
+export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, meteors, onReport, buildingAttempt = 0, stride = null, onWalked }: Omit<PreviewInput, "language"> & {
   onReport?: (report: PreviewReport) => void;
+  /** Which way to walk, null to stand still. */
+  stride?: Stride | null;
+  onWalked?: (position: Position) => void;
   /** Counts the requests to read the buildings again. */
   buildingAttempt?: number;
 }) {
@@ -26,6 +30,8 @@ export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, me
   const input: PreviewInput = { plan, language, artificialMcd, forecast, comets, orbits, meteors };
   const latest = useRef(input);
   latest.current = input;
+  const arrive = useRef(onWalked);
+  arrive.current = onWalked;
 
   useEffect(() => {
     const host = container.current;
@@ -38,6 +44,7 @@ export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, me
       try {
         preview.current = new module.Preview(host, latest.current, {
           onReport: setReport,
+          onWalked: (position) => arrive.current?.(position),
           onLost: () => setFailure("预览图形环境已中断，请重试。"),
         });
       } catch (error) {
@@ -54,6 +61,7 @@ export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, me
 
   useEffect(() => preview.current?.update(latest.current),
     [plan, language, artificialMcd, forecast, comets, orbits, meteors]);
+  useEffect(() => preview.current?.walk(stride), [stride]);
   useEffect(() => { if (buildingAttempt) preview.current?.reloadBuildings(); }, [buildingAttempt]);
 
   const key = horizonKey(plan), broken = !covered || !!failure;

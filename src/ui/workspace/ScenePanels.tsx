@@ -57,6 +57,7 @@ import type { ModuleLoad } from "../common/lazy-module";
 import { ModuleStatus } from "../common/ModuleStatus";
 import type { TimelineEvent } from "../../domain/time/timeline";
 import { usePreviewGestures } from "../preview/usePreviewGestures";
+import { WalkHint } from "../preview/WalkHint";
 import { FrameGuides } from "../preview/FrameGuides";
 import { LightingGroup } from "../environment/LightingGroup";
 import { ConstellationSwitch } from "../sky/SkySettings";
@@ -159,7 +160,7 @@ export function PreviewPanel({
   const [grid, setGrid] = useState(false);
   const composite = plan.viewing === "camera" && plan.cameraResponse === "narrowband";
   const labelled = hasLabels(plan);
-  const { dragging, handlers: gestureHandlers } = usePreviewGestures(plan, update, latestPlan, viewfinder);
+  const { dragging, stride, handlers: gestureHandlers } = usePreviewGestures(plan, update, latestPlan, viewfinder);
   const [buildingAttempt,setBuildingAttempt] = useState(0);
   const buildings = report.buildings;
   const buildingStatus = !plan.layers.buildings ? {...emptyBuildings,key:buildingKey(plan)} : buildings.key===buildingKey(plan)&&buildings.phase!=="off"
@@ -337,7 +338,7 @@ export function PreviewPanel({
           className={`viewfinder ${dragging ? "is-dragging" : ""}`}
           ref={viewfinder}
           role="group"
-          aria-label={t("拍摄预览，拖动调整拍摄视角，滚轮或双指捏合调整焦距，也可使用方向键，Shift 加速")}
+          aria-label={t("拍摄预览，拖动调整拍摄视角，滚轮或双指捏合调整焦距；方向键转动视角，W A S D 在机位附近行走，Shift 加速")}
           tabIndex={0}
           {...gestureHandlers}
           style={
@@ -356,7 +357,10 @@ export function PreviewPanel({
             meteors={meteorScene.drawn}
             onReport={setReport}
             buildingAttempt={buildingAttempt}
+            stride={stride}
+            onWalked={update}
           />
+          <WalkHint stride={stride} />
           <CelestialDirections scene={celestialScene} labels={plan.labels} />
           <SkyFeedback milkyWay={report.milkyWay} deepSky={report.deepSky} />
           {plan.labels.meteors && <MeteorLabels plan={view} scene={meteorScene} horizon={horizon} />}

@@ -60,7 +60,8 @@ export function weatherLocationKey(point: MapPoint) {
   if (!Number.isFinite(point.latitude) || Math.abs(point.latitude) > 90 ||
       !Number.isFinite(point.longitude) || Math.abs(point.longitude) > 180)
     throw new RangeError("天气需要有效的机位经纬度");
-  return `${point.latitude}/${point.longitude}`;
+  // Within some 100 m it is the same weather; a few steps must not cost another request.
+  return `${point.latitude.toFixed(3)}/${point.longitude.toFixed(3)}`;
 }
 
 type Series = (number | null)[];

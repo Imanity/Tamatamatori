@@ -188,6 +188,8 @@ export class TestPreview {
     });
   }
   reloadBuildings() { this.buildingLoads++; this.report(); }
+  strides = [];
+  walk(stride) { this.strides.push(stride); }
   dispose() { this.disposed = true; this.request?.abort(); }
 }
 /** A horizon of one height all around, in degrees. */

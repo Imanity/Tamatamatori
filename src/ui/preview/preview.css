@@ -9,6 +9,16 @@
 .terrain-feedback button { padding: 3px 11px; border: 0; border-radius: 6px; background: var(--fill-active); color: var(--ink); font-size: 12px; pointer-events: auto; }
 .frame-guides path { fill: none; stroke: rgb(255 255 255 / 34%); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .frame-guides .frame-centre { stroke: rgb(255 255 255 / 70%); }
+/* Shown while walking, and for a moment whenever the pointer comes in; hidden from fingers. */
+.walk-hint { position: absolute; bottom: 10px; left: 50%; z-index: 2; display: none; align-items: center; gap: 3px; margin: 0; padding: 4px 10px; transform: translateX(-50%); border-radius: 8px; background: rgb(10 14 26 / 66%); color: var(--ink-dim); font-size: 11px; line-height: 1.4; white-space: nowrap; opacity: 0; }
+.walk-hint kbd { min-width: 16px; padding: 0 3px; border: 1px solid var(--edge-strong); border-radius: 4px; color: var(--ink); font: inherit; font-size: 10px; text-align: center; }
+.walk-hint kbd:last-of-type { margin-right: 5px; }
+.viewfinder:hover .walk-hint { animation: walk-hint 5s ease-in-out 0.6s; }
+.viewfinder.is-dragging .walk-hint { animation: none; }
+.viewfinder .walk-hint.is-walking { opacity: 1; animation: none; }
+.terrain-scene:has(.terrain-feedback) ~ .walk-hint { visibility: hidden; }
+@keyframes walk-hint { 0%, 100% { opacity: 0; } 10%, 80% { opacity: 1; } }
+@media (hover: hover) and (pointer: fine) { .walk-hint { display: flex; } }
 .sky-label { position: absolute; z-index: 1; transform: translate(-50%, -100%); color: #f3f5ff; font-size: 12px; line-height: 1.3; text-shadow: 0 1px 3px #091322, 0 0 3px #091322; white-space: nowrap; }
 .sky-label small { display: block; font-size: 10px; text-align: center; }
 .meteor-label { color: #b6f5cf; }

@@ -1,5 +1,6 @@
 // The photographic preview: the rendering library (keshiki-engine) fed with the
-// shooting plan and the application's own sky data. It reads the plan, never changes it.
+// shooting plan and the application's own sky data. It reads the plan, never changes it;
+// where a walk ends is for the page to take over.
 import { loadCatalog } from "keshiki-engine/data/catalog";
 import { SkyEngine } from "keshiki-engine/engine";
 import { runBuildings } from "keshiki-engine/state/buildings";
@@ -12,8 +13,10 @@ import { runTerrain } from "keshiki-engine/state/terrain";
 import { runWater } from "keshiki-engine/state/water";
 import { runRoads } from "keshiki-engine/state/roads";
 import type { CometScene } from "../../domain/comets/comets.ts";
+import { normalizeLongitude } from "../../domain/core/plan.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
 import type { PreviewReport } from "../../domain/core/preview-report.ts";
+import type { Stride } from "../../domain/core/walk.ts";
 import type { WeatherForecast } from "../../domain/environment/weather.ts";
 import { t } from "../../domain/i18n/locale.ts";
 import type { Locale } from "../../domain/i18n/locale.ts";
@@ -23,6 +26,7 @@ import { aimOf, cameraOf, layersOf, outlookOf, placeOf, sceneOf } from "./plan-s
 import { isSameHorizon, isSameReport, reportOf } from "./scene-report.ts";
 import { createSceneStore } from "./scene-store.ts";
 import { sceneComet, sceneMeteors, sceneStations } from "./sky-objects.ts";
+import { Stroll } from "./stroll.ts";
 
 export interface PreviewInput {
   plan: ShootingPlan;
@@ -35,8 +39,11 @@ export interface PreviewInput {
   orbits?: OrbitSnapshot;
   meteors?: { streaks: readonly MeteorStreak[]; showers: readonly ActiveShower[] };
 }
+export type Position = Pick<ShootingPlan, "latitude" | "longitude">;
 export interface PreviewEvents {
   onReport(report: PreviewReport): void;
+  /** The photographer has walked here and stands still. */
+  onWalked(position: Position): void;
   /** The picture is gone for good; the preview has to be built again. */
   onLost(): void;
 }
@@ -49,6 +56,9 @@ function memoize<Input extends unknown[], Output>(compute: (...input: Input) => 
     return last.output;
   };
 }
+const isSamePosition = (a: Position, b: Position) => a.latitude === b.latitude && a.longitude === b.longitude;
+/** Six decimals are 0.1 m. */
+const rounded = (degrees: number) => Math.round(degrees * 1e6) / 1e6;
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const loaded = <T>(items: T) => ({ status: "ready" as const, items });
 const services = [runTerrain, runRoads, runSnow, runWater, runLightPollution];
@@ -64,6 +74,9 @@ export class Preview {
   private report: PreviewReport | null = null;
   private shots: ShotList;
   private meteors: MeteorStack | null = null;
+  /** Where the scene stands; ahead of the plan at the end of a walk. */
+  private standing: Position;
+  private readonly stroll: Stroll;
 
   private readonly stations = memoize((snapshot: OrbitSnapshot) => sceneStations(snapshot.objects));
   private readonly comets = memoize((comets: CometScene, _language: Locale) => comets.views.map((view) => sceneComet(view, t(view.comet.name))));
@@ -87,6 +100,8 @@ export class Preview {
       selectShot: () => {}, changeAim: () => {}, changeCamera: () => {},
     };
     this.engine = new SkyEngine(container, this.scene, host, events.onLost, { interactive: false });
+    this.standing = plan;
+    this.stroll = new Stroll(this.scene, () => this.shots.aims[0].azimuth, (position) => this.rest(position));
     this.stops = services.map((run) => run(this.scene));
     this.stopBuildings = runBuildings(this.scene);
     this.stops.push(this.scene.subscribe(() => this.publish()));
@@ -97,13 +112,28 @@ export class Preview {
   update(input: PreviewInput) {
     const { plan } = input, former = this.input.plan;
     this.input = input;
-    if (plan.latitude !== former.latitude || plan.longitude !== former.longitude) moveTo(this.scene, placeOf(plan));
+    if (!isSamePosition(plan, former) && !isSamePosition(plan, this.standing)) this.stand(plan);
     const camera = cameraOf(plan), aim = aimOf(plan), [shown] = this.shots.aims;
     if (!equal(camera, this.shots.camera)) this.shots = { ...this.shots, camera };
     if (!equal(aim, shown)) this.shots = { ...this.shots, aims: [aim] };
     // After the move: loading another place resets what was set by hand.
     this.scene.setState((state) => this.change(state));
     this.publish();
+  }
+
+  /** Walk on in this direction until told otherwise. */
+  walk(stride: Stride | null) {
+    this.stroll.head(stride);
+  }
+
+  private stand(position: Position) {
+    this.standing = position;
+    moveTo(this.scene, placeOf(position));
+  }
+
+  private rest({ latitude, longitude }: Position) {
+    this.stand({ latitude: rounded(latitude), longitude: rounded(normalizeLongitude(longitude)) });
+    this.events.onWalked(this.standing);
   }
 
   reloadBuildings() {
@@ -114,6 +144,7 @@ export class Preview {
 
   dispose() {
     this.disposal.abort();
+    this.stroll.stop();
     this.stopBuildings();
     for (const stop of this.stops) stop();
     this.engine.dispose();
@@ -147,7 +178,10 @@ export class Preview {
   }
 
   private publish() {
-    const report = reportOf(this.scene.getState(), this.input.plan);
+    const state = this.scene.getState();
+    // The page's overlays and tables belong to the plan, which stays behind during a walk.
+    if (state.strolling) return;
+    const report = reportOf(state, this.input.plan);
     if (this.report && isSameReport(report, this.report)) return;
     // What hides behind the skyline is worked out again only for another skyline.
     if (this.report && isSameHorizon(report.horizon, this.report.horizon)) report.horizon = this.report.horizon;

@@ -1,9 +1,46 @@
 // Turning and zooming the preview by hand: drag to turn, pinch or the wheel to
-// change the focal length, arrow keys to turn (Shift for 5°).
+// change the focal length, arrow keys to turn (Shift for 5°), W A S D to walk (Shift to hurry).
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, RefObject } from "react";
 import { dragView, zoomFocalLength } from "../../domain/core/plan";
 import type { ShootingPlan } from "../../domain/core/plan";
+import { isWalkKey, strideOf } from "../../domain/core/walk";
+import type { Stride } from "../../domain/core/walk";
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable], dialog") !== null;
+
+/** Which way the held keys lead. They count while the pointer or the focus is on the preview. */
+function useStride(viewfinder: RefObject<HTMLDivElement | null>) {
+  const [stride, setStride] = useState<Stride | null>(null);
+  useEffect(() => {
+    const held = new Set<string>();
+    const press = (event: globalThis.KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return;
+      const frame = viewfinder.current;
+      if (isWalkKey(event.code) && (frame?.matches(":hover") || frame?.contains(document.activeElement))) {
+        event.preventDefault();
+        held.add(event.code);
+      }
+      if (!event.repeat && held.size) setStride(strideOf(held, event.shiftKey));
+    };
+    const release = (event: globalThis.KeyboardEvent) => {
+      if (!held.size) return;
+      held.delete(event.code);
+      setStride(strideOf(held, event.shiftKey));
+    };
+    const letGo = () => { held.clear(); setStride(null); };
+    window.addEventListener("keydown", press);
+    window.addEventListener("keyup", release);
+    window.addEventListener("blur", letGo);
+    return () => {
+      window.removeEventListener("keydown", press);
+      window.removeEventListener("keyup", release);
+      window.removeEventListener("blur", letGo);
+    };
+  }, []);
+  return stride;
+}
 
 /** `latestPlan` is the panel's ref to the newest plan; the wheel and pinch update it ahead of React. */
 export function usePreviewGestures(
@@ -13,6 +50,7 @@ export function usePreviewGestures(
   viewfinder: RefObject<HTMLDivElement | null>,
 ) {
   const [dragging, setDragging] = useState(false);
+  const stride = useStride(viewfinder);
   useEffect(() => {
     const element = viewfinder.current;
     if (!element) return;
@@ -174,5 +212,5 @@ export function usePreviewGestures(
         });
     },
   };
-  return { dragging, handlers };
+  return { dragging, stride, handlers };
 }

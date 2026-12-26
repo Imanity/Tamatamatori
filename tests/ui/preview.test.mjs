@@ -53,6 +53,30 @@ test("预览随高度、方向、镜头、横竖幅与时间更新，不重复�
   assert.equal(groundRequests.length, requests);
 });
 
+test("焦点在预览上时按 W A S D 行走，输入文字时不理会，停下后机位随之更新", async (t) => {
+  await workspace(t);
+  const preview = await readyPreview(), frame = document.querySelector(".viewfinder");
+  const press = (type, code, target = frame, options = {}) =>
+    settle(() => target.dispatchEvent(new dom.window.KeyboardEvent(type, { code, bubbles: true, ...options })));
+  await press("keydown", "KeyW", document.body);
+  assert.ok(!preview.strides.at(-1), "焦点不在预览上");
+  await settle(() => frame.focus());
+  await press("keydown", "KeyW");
+  assert.deepEqual(preview.strides.at(-1), { ahead: 1, right: 0, brisk: false });
+  await press("keydown", "ShiftLeft", frame, { shiftKey: true });
+  assert.deepEqual(preview.strides.at(-1), { ahead: 1, right: 0, brisk: true });
+  assert.match(document.querySelector(".walk-hint.is-walking").textContent, /30 m\/s/);
+  await press("keyup", "KeyW");
+  assert.equal(preview.strides.at(-1), null);
+  const count = preview.strides.length;
+  await press("keydown", "KeyA", input("纬度"));
+  await press("keydown", "KeyA", frame, { ctrlKey: true });
+  assert.equal(preview.strides.length, count);
+  await settle(() => preview.events.onWalked({ latitude: 35.4173, longitude: 138.873 }));
+  assert.equal(value("纬度"), 35.4173);
+  assert.equal(preview.plan.longitude, 138.873);
+});
+
 test("时间驱动预览，连续更新以最后一次为准，切换时区保留时刻，对调面板保留最新夜景", async (t) => {
   await workspace(t);
   const preview = await readyPreview();
