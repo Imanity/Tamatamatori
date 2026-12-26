@@ -67,6 +67,24 @@ test("地形：载入中没有海拔，换机位时说明仍是上一处的画�
   assert.equal(report({ outlook: { ...outlook } }).horizon.phase, "waiting");
 });
 
+test("载入进度：地形、影像、积雪、水面与道路合为一项，载完、关闭或载不到时不再等待；其余各记各的", () => {
+  const share = (change) => report(change).loading;
+  assert.deepEqual(share(), {});
+  const blankLoading = reportOf({ ...blank, outlook, downloads: { terrain: 0.4, water: 0.8 } }, plan).loading;
+  assert.deepEqual(blankLoading, { ground: 0.44, stars: null, milkyWay: null });
+  assert.deepEqual(share({ downloads: { imagery: 0.5 } }), { ground: 0.88 });
+  assert.deepEqual(share({ snow: { status: "loading", items: null }, downloads: { snow: 0.2 } }), { ground: 0.84 });
+  assert.deepEqual(share({ downloads: { roads: 0 } }), { ground: 0.8 });
+  assert.deepEqual(share({ ...terrain({ status: "unavailable" }), snow: { status: "loading", items: null } }), {});
+  assert.deepEqual(share({ sources: { ...loaded.sources, milkyWay: "loading" }, downloads: { milkyWay: 0.25 } }), { milkyWay: 0.25 });
+  // Japanese cities have measured models to follow; Paris has none.
+  assert.deepEqual(share({ downloads: { buildings: 0.6 } }), { buildings: 0.28 });
+  assert.deepEqual(share({ downloads: { models: 0.5 } }), { buildings: 0.72 });
+  const paris = placeOf({ latitude: 48.8584, longitude: 2.2945 });
+  assert.deepEqual(share({ place: paris, ...terrain({ place: paris }), downloads: { buildings: 0.6 } }), { buildings: 0.6 });
+  assert.deepEqual(share({ survey: { wanted: 40, pending: 10, stalled: false } }), { deepSky: 0.72 });
+});
+
 test("建筑：关闭、载入中、失败、此处没有各不相同；只有要看建筑时才影响遮挡", () => {
   const off = report({ ...layers({ buildings: false }), buildings: { status: "unavailable", items: null } });
   assert.equal(off.buildings.phase, "off"); assert.equal(off.horizon.phase, "ready"); assert.equal(off.horizon.townscape, null);

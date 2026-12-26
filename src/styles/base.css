@@ -143,5 +143,5 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); curso
 :is(.module-status, .info-groups, .target-search-results, .station-readout, .preview-alerts) button:disabled { opacity: 0.45; }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, ::before, ::after { transition: none !important; animation: none !important; }
 }

@@ -14,7 +14,7 @@
 - `preview.ts`：`Preview` 类，建立场景与引擎，把计划的改动写进场景。首屏不含它，页面打开后用 `import()` 读取。
 - `plan-scene.ts`：计划 → 库的机位、相机、图层与时间，纯函数。
 - `sky-objects.ts`：彗星、空间站与流星 → 库的格式，纯函数。预报由 `src/domain/environment/weather.ts` 直接用库的解析函数转换。
-- `scene-report.ts`：场景 → 界面需要的 `PreviewReport`（机位高程、天际线、建筑统计、载入与失败）。
+- `scene-report.ts`：场景 → 界面需要的 `PreviewReport`（机位高程、天际线、建筑统计、各类内容的载入比例与失败）。
 
 领域层可以引用库的 `core`（纯函数），加载器还可以引用 `data`，场景与引擎只由绘制层引用；界面只读署名。由 `tests/core/boundaries.test.mjs` 检查。
 

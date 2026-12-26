@@ -2,6 +2,8 @@ import { t, message } from "../../domain/i18n/locale";
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 import type { IconName } from "./Icon";
+import { LoadBar } from "./LoadBar";
+import type { Share } from "../../domain/core/preview-report";
 
 export type InfoGroupId =
   | "buildings"
@@ -36,6 +38,7 @@ export function InfoGroup({
   open,
   toggle,
   summary,
+  loading,
   label,
   layer,
   children,
@@ -46,6 +49,8 @@ export function InfoGroup({
   open: boolean;
   toggle: () => void;
   summary?: string;
+  /** How far its data is; absent when none is on its way. */
+  loading?: Share;
   label?: GroupSwitch;
   layer?: GroupSwitch;
   children: ReactNode;
@@ -91,6 +96,7 @@ export function InfoGroup({
             onChange={layer.onToggle}
           />
         ) : <span className="info-group-switch-gap" />}
+        <LoadBar share={loading} name={t(title)} />
       </div>
       <div id={`info-${id}-body`} className="info-group-body" hidden={!open} aria-labelledby={`info-${id}`}>
         {children}

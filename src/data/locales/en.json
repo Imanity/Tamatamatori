@@ -180,6 +180,7 @@
   "{0}上缘{1}{2}，不含地形遮挡": "Upper limb of {0} {1} {2}; terrain excluded",
   "{0}与{1}": "{0} and {1}",
   "{0}内": "Within {0}",
+  "{0}加载进度": "{0} loading progress",
   "{0}区间选点": "{0} interval selection point",
   "{0}升落{1}": "{0}rise and fall{1}",
   "{0}可见过境，约 {1} 分钟，最高 {2}°（高于 10°、受照且太阳低于 −6°）": "{0} visible transit, ~{1} minutes, maximum {2}° (above 10°, illuminated and sun below −6°)",

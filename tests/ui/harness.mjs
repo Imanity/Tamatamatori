@@ -184,7 +184,7 @@ export class TestPreview {
         phase: !layers.buildings ? "off" : phase === "waiting" ? "loading" : phase, ...(layers.buildings && phase === "ready" ? { count: 200, estimated: 50, reach: 3000 } : {}), ...(layers.buildings ? buildings : {}) },
       milkyWay: { ...on(layers.milkyWay), ...(layers.milkyWay ? milkyWay : {}) }, deepSky: { ...on(layers.deepSky), ...(layers.deepSky ? deepSky : {}) },
       notice: phase === "error" ? { phase: "error", message: "地形数据加载失败，画面按平地显示，请重试。" } : phase === "waiting" ? { phase: "loading", message: "正在加载地形…" } : null,
-      retained: this.retained, ...rest,
+      loading: phase === "waiting" ? emptyReport.loading : {}, retained: this.retained, ...rest,
     });
   }
   reloadBuildings() { this.buildingLoads++; this.report(); }

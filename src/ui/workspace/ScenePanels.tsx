@@ -60,6 +60,7 @@ import { usePreviewGestures } from "../preview/usePreviewGestures";
 import { FrameGuides } from "../preview/FrameGuides";
 import { LightingGroup } from "../environment/LightingGroup";
 import { ConstellationSwitch } from "../sky/SkySettings";
+import { groupLoading } from "./group-loading";
 
 const noEvents: TimelineEvent[] = [];
 
@@ -138,6 +139,7 @@ export function PreviewPanel({
         open={!!expanded[id]}
         toggle={() => toggleGroup(id)}
         summary={summaries[id]}
+        loading={loading[id]}
         label={names && key !== "aurora" && key !== "tides" ? {
           name: names,
           checked: plan.labels[key] && (!layer || !!plan.layers[layer.id]),
@@ -239,6 +241,9 @@ export function PreviewPanel({
     aurora: auroraNote,
     tides: tideNote,
   };
+  const loading: Partial<Record<InfoGroupId, number | null>> = groupLoading(plan, report, buildingStatus, {
+    pollution, weather: weatherFeed, orbits, stations: stationLoad, meteors: meteorLoad, comets: cometFeed, aurora, tides,
+  });
   const timeline = (
     <Timeline
       key={`time-${generation}`}

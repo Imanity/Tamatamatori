@@ -116,6 +116,24 @@ test('建筑分组显示加载进度、范围与精模朝向，不显示缓存�
   for(const removed of [/缓存/,/清理/])assert.doesNotMatch(readout().textContent,removed);
 });
 
+test('右栏分类的载入进度：知道比例的写出百分比，不知道的只表示正在载入，载完或关闭图层后消失', async t => {
+  await workspace(t);
+  const preview = await readyPreview();
+  const bar = (id) => document.querySelector(`[data-info-group="${id}"] [role="progressbar"]`);
+  const percent = (id) => bar(id)?.getAttribute('aria-valuenow') ?? null;
+  for (const id of ['global', 'stars', 'milkyWay']) assert.equal(bar(id), null, id);
+  await settle(() => preview.set({ loading: { ground: 0.4, stars: null, milkyWay: 0.5, deepSky: 0.8 } }));
+  assert.equal(bar('stars'), null, 'a layer that is off waits for nothing');
+  for (const name of ['星空', '银河', '深空天体']) await settle(() => document.querySelector(`[aria-label="显示${name}"]`).click());
+  await settle(() => preview.set({}));
+  assert.equal(bar('stars').dataset.unknown, 'true'); assert.equal(percent('stars'), null);
+  assert.equal(percent('milkyWay'), '50'); assert.equal(percent('deepSky'), '80');
+  assert.equal(bar('milkyWay').getAttribute('aria-label'), '银河加载进度');
+  assert.ok(Number(percent('global')) >= 40 && Number(percent('global')) < 100);
+  await settle(() => preview.set({ loading: {} }));
+  for (const id of ['global', 'stars', 'milkyWay', 'deepSky']) assert.equal(bar(id), null, id);
+});
+
 test('星座设置位于右栏；镜头与相机在预览下方，坐标、方向、高度与时间在地图下方，不再有参数栏', async t => {
   await workspace(t); await readyPreview();
   const stars = document.querySelector('[aria-label="显示星座名称与连线"]');

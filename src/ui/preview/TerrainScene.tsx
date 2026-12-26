@@ -58,7 +58,7 @@ export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, me
 
   const key = horizonKey(plan), broken = !covered || !!failure;
   useEffect(() => {
-    onReport?.(broken ? { ...emptyReport, horizon: { ...emptyReport.horizon, key, phase: "error" } } : report);
+    onReport?.(broken ? { ...emptyReport, horizon: { ...emptyReport.horizon, key, phase: "error" }, loading: {} } : report);
   }, [report, broken, key, onReport]);
 
   const notice = !covered ? { phase: "error" as const, message: "当前机位超出地形约 ±85.05° 的覆盖范围。" }

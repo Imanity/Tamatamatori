@@ -19,7 +19,7 @@ small.info-detail { display: block; margin-top: 2px; font-size: 11px; font-weigh
 .info-columns { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 10px; padding: 8px 0 4px; background: var(--panel); color: var(--ink-faint); font-size: 11px; }
 .info-columns span { width: 30px; text-align: center; }
 .info-group + .info-group { border-top: 1px solid var(--edge); }
-.info-group-header { display: flex; align-items: center; gap: 10px; }
+.info-group-header { position: relative; display: flex; align-items: center; gap: 10px; }
 .info-group h2 { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; }
 .info-group h2 > button { display: grid; grid-template: auto auto / auto auto minmax(0, 1fr); align-content: center; align-items: center; gap: 0 8px; width: 100%; min-height: 46px; padding: 0; border: 0; background: none; text-align: left; }
 .info-group h2 > button > svg { grid-row: 1 / 3; color: var(--ink-dim); }
@@ -33,6 +33,12 @@ small.info-detail { display: block; margin-top: 2px; font-size: 11px; font-weigh
 .label-switch:hover:not(:disabled) { background: var(--fill-hover); color: var(--ink); }
 .label-switch[aria-checked="true"] { background: var(--fill-active); color: var(--accent); }
 .label-switch:disabled { opacity: 0.35; }
+/* A line under the heading: shown once a load takes longer than half a second, full for a moment at its end. */
+.load-bar { position: absolute; right: 0; bottom: 1px; left: 29px; height: 2px; overflow: hidden; border-radius: 1px; background: var(--fill-hover); opacity: 0; pointer-events: none; transition: opacity 0.3s 0.35s; }
+.load-bar.is-loading { opacity: 1; transition: opacity 0.3s 0.5s; }
+.load-bar::before { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform: scaleX(var(--share, 1)); transform-origin: left; transition: transform 0.3s; content: ""; }
+.load-bar[data-unknown="true"]::before { width: 35%; animation: load-seek 1.4s ease-in-out infinite alternate; }
+@keyframes load-seek { from { transform: translateX(0); } to { transform: translateX(186%); } }
 .info-group-body { padding: 2px 0 16px 29px; font-size: 12px; line-height: 1.7; }
 .info-group-body[hidden], .info-groups[hidden] { display: none; }
 

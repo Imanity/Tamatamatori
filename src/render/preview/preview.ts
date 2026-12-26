@@ -20,7 +20,7 @@ import type { Locale } from "../../domain/i18n/locale.ts";
 import type { ActiveShower, MeteorStreak } from "../../domain/sky/meteor-showers.ts";
 import type { OrbitSnapshot } from "../../domain/stations/orbit-data.ts";
 import { aimOf, cameraOf, layersOf, outlookOf, placeOf, sceneOf } from "./plan-scene.ts";
-import { isSameReport, reportOf } from "./scene-report.ts";
+import { isSameHorizon, isSameReport, reportOf } from "./scene-report.ts";
 import { createSceneStore } from "./scene-store.ts";
 import { sceneComet, sceneMeteors, sceneStations } from "./sky-objects.ts";
 
@@ -149,6 +149,8 @@ export class Preview {
   private publish() {
     const report = reportOf(this.scene.getState(), this.input.plan);
     if (this.report && isSameReport(report, this.report)) return;
+    // What hides behind the skyline is worked out again only for another skyline.
+    if (this.report && isSameHorizon(report.horizon, this.report.horizon)) report.horizon = this.report.horizon;
     this.report = report;
     this.events.onReport(report);
   }

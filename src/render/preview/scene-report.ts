@@ -1,11 +1,13 @@
 // The library's scene state as the page's readouts need it.
 import { isLookSettled } from "keshiki-engine/state/scene";
 import type { SceneState } from "keshiki-engine/state/scene";
+import { isSnowSettled } from "keshiki-engine/state/snow";
+import { wantsModels } from "keshiki-engine/state/buildings";
 import { freshSnowOf } from "keshiki-engine/state/weather";
 import { buildingKey } from "../../domain/buildings/buildings.ts";
 import type { BuildingStatus } from "../../domain/buildings/buildings.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
-import type { ImageStatus, PreviewReport } from "../../domain/core/preview-report.ts";
+import type { ImageStatus, PreviewLoading, PreviewReport } from "../../domain/core/preview-report.ts";
 import { horizonKey } from "../../domain/core/visibility.ts";
 import type { Horizon } from "../../domain/core/visibility.ts";
 import { freshSnowIn } from "../../domain/environment/ground-weather.ts";
@@ -44,6 +46,31 @@ function newSnowIn(state: SceneState) {
   return freshSnowIn(depths, snow.items.toMs, Math.max(...ground.levels.map(({ groundElevationM, highestM }) => groundElevationM + highestM)));
 }
 
+/** In steps of 4 %: the page is laid out again at every change. */
+const inSteps = (share: number) => Math.floor(share * 25) / 25;
+
+function loadingIn(state: SceneState): PreviewLoading {
+  const { terrain, water, sources, survey, downloads } = state;
+  const parts = [
+    terrain.status === "loading" ? downloads.terrain ?? 0 : 1,
+    sources.ground === "loading" ? 0 : downloads.imagery ?? 1,
+    isSnowSettled(state) ? 1 : downloads.snow ?? 0,
+    water.status === "loading" ? downloads.water ?? 0 : 1,
+    downloads.roads ?? 1,
+  ];
+  const ground = parts.reduce((sum, part) => sum + part, 0) / parts.length;
+  // First the map's buildings, then the measured models where a city has them.
+  const map = downloads.models === undefined ? downloads.buildings : 1;
+  const buildings = map === undefined || !wantsModels(state, state.place) ? map : (map + (downloads.models ?? 0)) / 2;
+  return {
+    ...(ground < 1 && { ground: inSteps(ground) }),
+    ...(buildings !== undefined && { buildings: inSteps(buildings) }),
+    ...(sources.stars === "loading" && { stars: null }),
+    ...(sources.milkyWay === "loading" && { milkyWay: downloads.milkyWay ?? null }),
+    ...(survey.pending > 0 && { deepSky: inSteps(1 - survey.pending / survey.wanted) }),
+  };
+}
+
 function noticeOf({ terrain, sources, water, snow, downloads }: SceneState): PreviewReport["notice"] {
   if (terrain.status === "unavailable") return { phase: "error", message: "地形数据加载失败，画面按平地显示，请重试。" };
   if (sources.stars === "unavailable") return { phase: "error", message: "星表加载失败，画面缺少恒星，请重试。" };
@@ -64,6 +91,7 @@ export function reportOf(state: SceneState, plan: ShootingPlan): PreviewReport {
     buildings: buildingsIn(state, buildingKey(plan)),
     ...imagesIn(state),
     freshSnow: newSnowIn(state),
+    loading: loadingIn(state),
     notice: noticeOf(state),
     // A short move is drawn from the new place right away.
     retained: terrain.status === "loading" && terrain.ground !== null && terrain.place !== state.place,
@@ -71,8 +99,8 @@ export function reportOf(state: SceneState, plan: ShootingPlan): PreviewReport {
 }
 
 /** The scene changes many times a second while loading; most changes leave the report as it was. */
-export function isSameReport(a: PreviewReport, b: PreviewReport) {
-  const { skyline, townscape } = a.horizon;
-  const flat = ({ horizon: { key, phase }, ...report }: PreviewReport) => JSON.stringify([key, phase, report]);
-  return skyline === b.horizon.skyline && townscape === b.horizon.townscape && flat(a) === flat(b);
+export function isSameReport({ horizon, ...rest }: PreviewReport, { horizon: former, ...others }: PreviewReport) {
+  return isSameHorizon(horizon, former) && JSON.stringify(rest) === JSON.stringify(others);
 }
+export const isSameHorizon = (a: Horizon, b: Horizon) =>
+  a.key === b.key && a.phase === b.phase && a.skyline === b.skyline && a.townscape === b.townscape;
