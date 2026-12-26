@@ -4,6 +4,7 @@
 import { loadCatalog } from "keshiki-engine/data/catalog";
 import { SkyEngine } from "keshiki-engine/engine";
 import { runBuildings } from "keshiki-engine/state/buildings";
+import { runForest } from "keshiki-engine/state/forest";
 import type { Host, MeteorStack, ShotList } from "keshiki-engine/state/host";
 import { runLightPollution } from "keshiki-engine/state/light-pollution";
 import { initialScene, moveTo, plainTerrain } from "keshiki-engine/state/scene";
@@ -70,7 +71,7 @@ const loaded = <T>(items: T) => ({ status: "ready" as const, items });
 /** The library asks for the swell once for each forecast, so the same one has to stay the same object. */
 const forecastFor = (items: SceneState["forecast"]["items"], current: SceneState["forecast"]): SceneState["forecast"] =>
   items === current.items ? current : items ? loaded(items) : { status: "loading", items: null };
-const services = [runTerrain, runRoads, runSnow, runSeason, runWater, runSwell, runSolarFlux, runLightPollution];
+const services = [runTerrain, runRoads, runForest, runSnow, runSeason, runWater, runSwell, runSolarFlux, runLightPollution];
 
 export class Preview {
   private readonly scene: SceneStore;

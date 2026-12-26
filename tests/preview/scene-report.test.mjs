@@ -20,7 +20,7 @@ const items = { count: 120, guessed: 30, modelled: 4, farCount: 7, reachM: 2000,
 const loaded = {
   ...blank, outlook,
   terrain: { ...blank.terrain, status: "ready", place: blank.place, outlook, skyline, elevationM: 981, ground: {} },
-  buildings: { status: "ready", items }, water: { status: "ready", items: [] }, snow: { status: "ready", items: null }, season: { status: "ready", items: null },
+  buildings: { status: "ready", items }, water: { status: "ready", items: [] }, snow: { status: "ready", items: null }, season: { status: "ready", items: null }, forest: { status: "ready", items: null },
   sources: { stars: "ready", milkyWay: "ready", ground: "ready" },
 };
 const report = (change = {}) => reportOf({ ...loaded, ...change }, plan);
@@ -97,11 +97,24 @@ test("涌浪：开着天气且近海有预报时才报告，方向为来向；�
   assert.equal(report(failed).notice.phase, "error"); assert.equal(report({ ...failed, ...layers({ weather: false }) }).notice, null);
 });
 
+test("树林：附近有林地时给出树高与来历；种树时等待，载不到时说明而遮挡仍按山与楼判断；关闭后不提", () => {
+  const wood = (status, items = null, change = {}) => report({ forest: { status, items }, ...change });
+  assert.deepEqual(wood("ready", { heightM: 18.4, measured: true }).forest, { phase: "ready", height: 18.4, measured: true });
+  assert.deepEqual(wood("ready", { heightM: null, measured: true }).forest, { phase: "ready", height: null, measured: false });
+  const planting = wood("loading", null, { downloads: { forest: 0.5 } });
+  assert.deepEqual([planting.horizon.phase, planting.loading, planting.notice.phase], ["waiting", { forest: 0.48 }, "loading"]);
+  assert.deepEqual(wood("loading").loading, { forest: null }, "still waiting for the buildings");
+  const failed = wood("unavailable");
+  assert.deepEqual([failed.forest.phase, failed.horizon.phase, failed.notice.phase], ["error", "ready", "error"]);
+  const off = wood("loading", null, layers({ forest: false }));
+  assert.deepEqual([off.forest.phase, off.horizon.phase, off.loading, off.notice], ["off", "ready", {}, null]);
+});
+
 test("载入进度：地形、影像、积雪、当季颜色、水面与道路合为一项，载完、关闭或载不到时不再等待；其余各记各的", () => {
   const share = (change) => report(change).loading;
   assert.deepEqual(share(), {});
   const blankLoading = reportOf({ ...blank, outlook, downloads: { terrain: 0.4, water: 0.8 } }, plan).loading;
-  assert.deepEqual(blankLoading, { ground: 0.36, stars: null, milkyWay: null });
+  assert.deepEqual(blankLoading, { ground: 0.36, forest: null, stars: null, milkyWay: null });
   assert.deepEqual(share({ downloads: { imagery: 0.5 } }), { ground: 0.88 });
   assert.deepEqual(share({ snow: { status: "loading", items: null }, downloads: { snow: 0.2 } }), { ground: 0.84 });
   assert.deepEqual(share({ downloads: { roads: 0 } }), { ground: 0.8 });

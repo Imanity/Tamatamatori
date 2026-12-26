@@ -78,10 +78,10 @@ test("标注开关：每一类名称各自交给渲染库，画面本身不变",
 });
 
 test("图层开关：主项关闭时轨迹、名称随之关闭，未接入的数据不画，辐射点只由应用标注", () => {
-  const on = Object.fromEntries(["sun", "moon", "stars", "milkyWay", "deepSky", "constellations", "comets", "stations", "buildings", "sunPath", "moonPath", "meteors", "meteorDensity"].map((id) => [id, true]));
+  const on = Object.fromEntries(["sun", "moon", "stars", "milkyWay", "deepSky", "constellations", "comets", "stations", "buildings", "forest", "sunPath", "moonPath", "meteors", "meteorDensity"].map((id) => [id, true]));
   const layers = (change, has = { weather: true, lightPollution: true }) => layersOf({ ...initialPlan, ...withAllLabels(initialPlan, true), layers: { ...on, ...change } }, has);
   const all = layers({});
-  for (const id of ["sun", "moon", "stars", "starNames", "milkyWay", "galacticCenter", "survey", "deepSky", "constellations", "comets", "stations", "buildings", "models", "sunPath", "moonPath", "meteors", "solarSystem", "weather", "lightPollution"])
+  for (const id of ["sun", "moon", "stars", "starNames", "milkyWay", "galacticCenter", "survey", "deepSky", "constellations", "comets", "stations", "buildings", "models", "forest", "sunPath", "moonPath", "meteors", "solarSystem", "weather", "lightPollution"])
     assert.equal(all[id], true, id);
   for (const id of ["radiants", "galacticPlane"]) assert.equal(all[id], false, id);
   // Where a rainbow or halo would be follows its own switch, whatever the Sun, the Moon and the weather do.
@@ -93,6 +93,7 @@ test("图层开关：主项关闭时轨迹、名称随之关闭，未接入的�
   assert.equal(layers({ stars: false }).starNames, false);
   assert.equal(layers({ deepSky: false }).survey, false);
   assert.equal(layers({ buildings: false }).models, false);
+  assert.equal(layers({ forest: undefined }).forest, false, "a shot from before the trees shows none");
   assert.equal(layers({ meteorDensity: false }).meteors, false);
   assert.equal(all.solarSystem, true, "which of its bodies are named is said apart");
   const none = layers({}, { weather: false, lightPollution: false });

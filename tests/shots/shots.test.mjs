@@ -15,7 +15,7 @@ import { searchTimeZones, zoneOffset, allTimeZones } from "../../src/domain/time
 const varied = {
   latitude: -33.8568, longitude: 151.2153, azimuth: 123.456789, pitch: -7.25, cameraHeight: 42.5, focalLength: 600.3,
   sensor: "aps-c", customSensor: null, aspectRatio: "16:9", orientation: "portrait", instant: "2026-12-14T09:31:12Z", timeZone: "Australia/Sydney", followLocalZone: true,
-  layers: { buildings: true, sun: false, sunPath: false, moon: false, moonPath: false, stars: true, milkyWay: true, constellations: true, deepSky: true, stations: true, meteors: true, meteorDensity: true, comets: true, tides: true, aurora: false, rainbow: true, halo: true },
+  layers: { buildings: true, forest: true, sun: false, sunPath: false, moon: false, moonPath: false, stars: true, milkyWay: true, constellations: true, deepSky: true, stations: true, meteors: true, meteorDensity: true, comets: true, tides: true, aurora: false, rainbow: true, halo: true },
   labels: { compass: true, buildings: false, sun: false, moon: true, stars: true, milkyWay: false, deepSky: true, stations: false, meteors: true, comets: false },
   refraction: "none", viewing: "camera", exposure: { manual: true, compensation: -0.7, shutter: 1 / 250, aperture: 5.6, iso: 3200 }, whiteBalance: 4200,
   cameraResponse: "narrowband", lightPollution: true, weather: true, weatherModel: "ecmwf_ifs",
@@ -39,7 +39,7 @@ test("机位覆盖全部拍摄计划字段，JSON、分享码与链接往返无�
     assert.deepEqual(parsed.defaults, []);
   }
   assert.ok(shareCode(shot).startsWith(SHARE_PREFIX)); assert.match(shareCode(shot), /^tmt1:[A-Za-z0-9_-]+$/);
-  assert.ok(shareCode(shot).length < 1500);
+  assert.ok(shareCode(shot).length < 1600);
   assert.equal(planSignature(varied), shotSignature(shot), "name and note do not count as picture changes");
   assert.notEqual(planSignature({ ...varied, azimuth: 123.45679 }), planSignature(varied));
   // Paths depend on their bodies, so they vary in a plan of their own.
@@ -67,6 +67,10 @@ test("机位覆盖全部拍摄计划字段，JSON、分享码与链接往返无�
   delete beforeArcs.layers.rainbow; delete beforeArcs.layers.halo;
   const arcDefaults = parseShot(beforeArcs);
   assert.deepEqual([arcDefaults.defaults, arcDefaults.plan.layers.rainbow, arcDefaults.plan.layers.halo], [["layers.rainbow", "layers.halo"], false, false]);
+  // A shared link from before the trees keeps showing the same picture.
+  const beforeTrees = shotFromPlan(varied);
+  delete beforeTrees.layers.forest;
+  assert.deepEqual([parseShot(beforeTrees).defaults, parseShot(beforeTrees).plan.layers.forest], [["layers.forest"], false]);
   // The Milky Way contrast set by hand and the shooting hours of a development build are read and ignored, never written.
   assert.equal("sky" in shotFromPlan(varied), false);
   const devBuild = parseShot({ ...shotFromPlan(varied), sky: { milkyWayContrast: 135, meteorHours: 7.5 } });
@@ -257,6 +261,11 @@ test("会话恢复往返当前计划与关联机位，损坏或缺失时安静�
   storage.setItem(SHOT_SESSION_KEY, JSON.stringify({ version: 1, activeId: null, shot: old }));
   const { layers, labels, lightPollution, weather, viewing } = initialPlan;
   assert.deepEqual(readSession(storage).plan, { ...varied, layers, labels, lightPollution, weather, viewing });
+  // A layer the application did not have yet starts as on a first visit; the others stay as they were.
+  const beforeTrees = shotFromPlan({ ...varied, layers: { ...varied.layers, comets: false } });
+  delete beforeTrees.layers.forest;
+  storage.setItem(SHOT_SESSION_KEY, JSON.stringify({ version: 1, activeId: null, shot: beforeTrees }));
+  assert.deepEqual(readSession(storage).plan, { ...varied, layers: { ...varied.layers, comets: false, forest: true } });
   storage.setItem(SHOT_SESSION_KEY, JSON.stringify({ version: 1, shot: { format: "tamatamatori.shot" } }));
   assert.equal(readSession(storage), null);
   storage.setItem(SHOT_SESSION_KEY, "{");

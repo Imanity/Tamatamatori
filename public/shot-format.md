@@ -39,7 +39,7 @@
 | `time.timeZone` | IANA 时区 | 只给 `instant` 时为 `"UTC"` |
 | `time.followLocalZone` | 布尔，显示时区跟随机位 | `false` |
 | `time.refraction` | `"standard"` / `"none"` | `"standard"` |
-| `layers.*` | 布尔：`buildings` 建筑、`sun` 太阳、`sunPath` 太阳轨迹、`moon` 月亮、`moonPath` 月亮轨迹、`stars` 星空、`constellations` 星座、`milkyWay` 银河、`deepSky` 深空天体、`stations` 空间站、`meteors` 流星雨、`meteorDensity` 流星密度、`comets` 彗星、`tides` 潮汐、`aurora` 极光、`rainbow` 彩虹的位置、`halo` 日晕与月晕的位置 | `sun`、`moon` 开启，其余关闭 |
+| `layers.*` | 布尔：`buildings` 建筑、`forest` 树林、`sun` 太阳、`sunPath` 太阳轨迹、`moon` 月亮、`moonPath` 月亮轨迹、`stars` 星空、`constellations` 星座、`milkyWay` 银河、`deepSky` 深空天体、`stations` 空间站、`meteors` 流星雨、`meteorDensity` 流星密度、`comets` 彗星、`tides` 潮汐、`aurora` 极光、`rainbow` 彩虹的位置、`halo` 日晕与月晕的位置 | `sun`、`moon` 开启，其余关闭 |
 | `labels.*` | 布尔，画面上的名称与位置标注：`compass` 方位、`buildings` 地标、`sun` 太阳、`moon` 月亮、`stars` 恒星与行星、`milkyWay` 银心、`deepSky` 深空天体、`stations` 空间站、`meteors` 流星雨辐射点、`comets` 彗星 | 关闭 |
 | `environment.lightPollution` / `weather` | 布尔 | `false` / `false` |
 | `environment.weatherModel` | `"best_match"` / `"gfs_seamless"` / `"icon_seamless"` / `"ecmwf_ifs"` | `"best_match"` |
@@ -97,6 +97,7 @@
   },
   "layers": {
     "buildings": false,
+    "forest": false,
     "sun": true,
     "sunPath": false,
     "moon": true,
@@ -137,5 +138,5 @@
 链接：
 
 ```text
-https://imanity.github.io/Tamatamatori/#shot=tmt1:eyJmb3JtYXQiOiJ0YW1hdGFtYXRvcmkuc2hvdCIsInZlcnNpb24iOjEsIm5hbWUiOiLlr4zlo6sgwrcg5Yas5aSc6ZO25rKzIiwibm90ZSI6IiIsInBvc2l0aW9uIjp7ImxhdGl0dWRlIjozNS40MTcyLCJsb25naXR1ZGUiOjEzOC44NzI5LCJoZWlnaHRBYm92ZUdyb3VuZCI6MS42fSwidmlldyI6eyJhemltdXRoIjoyMDAsInBpdGNoIjoxOH0sImNhbWVyYSI6eyJmb2NhbExlbmd0aCI6MjQsInNlbnNvciI6ImZ1bGwtZnJhbWUiLCJhc3BlY3RSYXRpbyI6IjM6MiIsIm9yaWVudGF0aW9uIjoibGFuZHNjYXBlIiwicmVzcG9uc2UiOiJzdG9jayIsInZpZXdpbmciOiJjYW1lcmEiLCJleHBvc3VyZSI6eyJtYW51YWwiOmZhbHNlLCJjb21wZW5zYXRpb24iOjAsInNodXR0ZXIiOjIwLCJhcGVydHVyZSI6Mi44LCJpc28iOjY0MDB9LCJ3aGl0ZUJhbGFuY2UiOiJhdXRvIn0sInRpbWUiOnsiaW5zdGFudCI6IjIwMjYtMTItMTRUMTQ6NDA6MDBaIiwibG9jYWwiOiIyMDI2LTEyLTE0VDIzOjQwOjAwIiwidGltZVpvbmUiOiJBc2lhL1Rva3lvIiwiZm9sbG93TG9jYWxab25lIjpmYWxzZSwicmVmcmFjdGlvbiI6InN0YW5kYXJkIn0sImxheWVycyI6eyJidWlsZGluZ3MiOmZhbHNlLCJzdW4iOnRydWUsInN1blBhdGgiOmZhbHNlLCJtb29uIjp0cnVlLCJtb29uUGF0aCI6ZmFsc2UsInN0YXJzIjp0cnVlLCJjb25zdGVsbGF0aW9ucyI6ZmFsc2UsIm1pbGt5V2F5Ijp0cnVlLCJkZWVwU2t5IjpmYWxzZSwic3RhdGlvbnMiOmZhbHNlLCJtZXRlb3JzIjpmYWxzZSwibWV0ZW9yRGVuc2l0eSI6ZmFsc2UsImNvbWV0cyI6ZmFsc2UsInRpZGVzIjpmYWxzZSwiYXVyb3JhIjpmYWxzZSwicmFpbmJvdyI6ZmFsc2UsImhhbG8iOmZhbHNlfSwibGFiZWxzIjp7ImNvbXBhc3MiOmZhbHNlLCJidWlsZGluZ3MiOmZhbHNlLCJzdW4iOmZhbHNlLCJtb29uIjpmYWxzZSwic3RhcnMiOmZhbHNlLCJtaWxreVdheSI6ZmFsc2UsImRlZXBTa3kiOmZhbHNlLCJzdGF0aW9ucyI6ZmFsc2UsIm1ldGVvcnMiOmZhbHNlLCJjb21ldHMiOmZhbHNlfSwiZW52aXJvbm1lbnQiOnsibGlnaHRQb2xsdXRpb24iOmZhbHNlLCJ3ZWF0aGVyIjpmYWxzZSwid2VhdGhlck1vZGVsIjoiYmVzdF9tYXRjaCJ9fQ
+https://imanity.github.io/Tamatamatori/#shot=tmt1:eyJmb3JtYXQiOiJ0YW1hdGFtYXRvcmkuc2hvdCIsInZlcnNpb24iOjEsIm5hbWUiOiLlr4zlo6sgwrcg5Yas5aSc6ZO25rKzIiwibm90ZSI6IiIsInBvc2l0aW9uIjp7ImxhdGl0dWRlIjozNS40MTcyLCJsb25naXR1ZGUiOjEzOC44NzI5LCJoZWlnaHRBYm92ZUdyb3VuZCI6MS42fSwidmlldyI6eyJhemltdXRoIjoyMDAsInBpdGNoIjoxOH0sImNhbWVyYSI6eyJmb2NhbExlbmd0aCI6MjQsInNlbnNvciI6ImZ1bGwtZnJhbWUiLCJhc3BlY3RSYXRpbyI6IjM6MiIsIm9yaWVudGF0aW9uIjoibGFuZHNjYXBlIiwicmVzcG9uc2UiOiJzdG9jayIsInZpZXdpbmciOiJjYW1lcmEiLCJleHBvc3VyZSI6eyJtYW51YWwiOmZhbHNlLCJjb21wZW5zYXRpb24iOjAsInNodXR0ZXIiOjIwLCJhcGVydHVyZSI6Mi44LCJpc28iOjY0MDB9LCJ3aGl0ZUJhbGFuY2UiOiJhdXRvIn0sInRpbWUiOnsiaW5zdGFudCI6IjIwMjYtMTItMTRUMTQ6NDA6MDBaIiwibG9jYWwiOiIyMDI2LTEyLTE0VDIzOjQwOjAwIiwidGltZVpvbmUiOiJBc2lhL1Rva3lvIiwiZm9sbG93TG9jYWxab25lIjpmYWxzZSwicmVmcmFjdGlvbiI6InN0YW5kYXJkIn0sImxheWVycyI6eyJidWlsZGluZ3MiOmZhbHNlLCJmb3Jlc3QiOmZhbHNlLCJzdW4iOnRydWUsInN1blBhdGgiOmZhbHNlLCJtb29uIjp0cnVlLCJtb29uUGF0aCI6ZmFsc2UsInN0YXJzIjp0cnVlLCJjb25zdGVsbGF0aW9ucyI6ZmFsc2UsIm1pbGt5V2F5Ijp0cnVlLCJkZWVwU2t5IjpmYWxzZSwic3RhdGlvbnMiOmZhbHNlLCJtZXRlb3JzIjpmYWxzZSwibWV0ZW9yRGVuc2l0eSI6ZmFsc2UsImNvbWV0cyI6ZmFsc2UsInRpZGVzIjpmYWxzZSwiYXVyb3JhIjpmYWxzZSwicmFpbmJvdyI6ZmFsc2UsImhhbG8iOmZhbHNlfSwibGFiZWxzIjp7ImNvbXBhc3MiOmZhbHNlLCJidWlsZGluZ3MiOmZhbHNlLCJzdW4iOmZhbHNlLCJtb29uIjpmYWxzZSwic3RhcnMiOmZhbHNlLCJtaWxreVdheSI6ZmFsc2UsImRlZXBTa3kiOmZhbHNlLCJzdGF0aW9ucyI6ZmFsc2UsIm1ldGVvcnMiOmZhbHNlLCJjb21ldHMiOmZhbHNlfSwiZW52aXJvbm1lbnQiOnsibGlnaHRQb2xsdXRpb24iOmZhbHNlLCJ3ZWF0aGVyIjpmYWxzZSwid2VhdGhlck1vZGVsIjoiYmVzdF9tYXRjaCJ9fQ
 ```

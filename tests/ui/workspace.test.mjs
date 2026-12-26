@@ -21,13 +21,13 @@ test('精简工作区：地图与时间一栏、预览一栏，图层与标注�
   for (const selector of ['.workspace-heading', '.workspace-footer', '.base-layer', '.sidebar-bottom', '.layer-hint', '.map-footer-note', '.viewfinder-label', '.viewfinder-focal', '.terrain-height', '.parameter-note', '.info-header', '.layer-settings', '[aria-label$="设置与信息"]', '.panel-header', '.info-navigation'])
     assert.equal(document.querySelector(selector), null, selector);
   const groups = [...document.querySelectorAll('.info-group h2 button')];
-  assert.deepEqual(groups.map(group => group.id), ['info-global', 'info-buildings', 'info-sun', 'info-moon', 'info-stars', 'info-milkyWay', 'info-deepSky', 'info-stations', 'info-meteors', 'info-comets', 'info-aurora', 'info-tides']);
+  assert.deepEqual(groups.map(group => group.id), ['info-global', 'info-buildings', 'info-forest', 'info-sun', 'info-moon', 'info-stars', 'info-milkyWay', 'info-deepSky', 'info-stations', 'info-meteors', 'info-comets', 'info-aurora', 'info-tides']);
   // No left rail: each layer switch sits in its group's heading row.
   assert.equal(document.querySelector('aside.sidebar') === null, true);
-  for (const [id, name] of [['buildings', '建筑'], ['sun', '太阳'], ['moon', '月亮'], ['stars', '星空'], ['milkyWay', '银河'], ['deepSky', '深空天体'], ['stations', '空间站'], ['meteors', '流星雨'], ['comets', '彗星'], ['aurora', '极光'], ['tides', '潮汐']])
+  for (const [id, name] of [['buildings', '建筑'], ['forest', '树林'], ['sun', '太阳'], ['moon', '月亮'], ['stars', '星空'], ['milkyWay', '银河'], ['deepSky', '深空天体'], ['stations', '空间站'], ['meteors', '流星雨'], ['comets', '彗星'], ['aurora', '极光'], ['tides', '潮汐']])
     assert.ok(document.querySelector(`[aria-label="显示${name}"]`).closest(`.info-group[data-info-group="${id}"] .info-group-header`), id);
   assert.equal(document.querySelector('.info-group[data-info-group="global"] .info-group-switch') === null, true);
-  // Beside it the switch for the names; aurora and tides put none over the picture.
+  // Beside it the switch for the names; trees, aurora and tides put none over the picture.
   assert.deepEqual([...document.querySelectorAll('.info-group-header .label-switch')].map((entry) => entry.closest('.info-group').dataset.infoGroup),
     ['global', 'buildings', 'sun', 'moon', 'stars', 'milkyWay', 'deepSky', 'stations', 'meteors', 'comets']);
   assert.equal(document.querySelector('#info-global').textContent.includes('光照与环境'), true);
@@ -114,6 +114,23 @@ test('建筑分组显示加载进度、范围与精模朝向，不显示缓存�
   assert.ok(Math.abs(value('方位角')-(Math.atan2(east,north)*180/Math.PI+360)%360)<0.06,`方位 ${value('方位角')}`);
   assert.ok(Math.abs(value('俯仰角')-Math.atan2(up,Math.hypot(east,north))*180/Math.PI)<0.06,`俯仰 ${value('俯仰角')}`);
   for(const removed of [/缓存/,/清理/])assert.doesNotMatch(readout().textContent,removed);
+});
+
+test('树林：标题写出附近的树高，展开后分清推算与示意；关闭后不再写', async t => {
+  await workspace(t);
+  const preview = await readyPreview(), body = () => document.querySelector('#info-forest-body').textContent;
+  const summary = () => document.querySelector('[data-summary="forest"]')?.textContent ?? '';
+  assert.match(body(), /树林已关闭/);
+  await settle(() => document.querySelector('[aria-label="显示树林"]').click());
+  await settle(() => preview.set({ forest: { phase: 'ready', height: 18.4, measured: true } }));
+  assert.equal(preview.plan.layers.forest, true); assert.equal(summary(), '约 18 m 高');
+  assert.match(body(), /约高 18 m，由卫星高程推算，误差约 6 m/); assert.match(body(), /位置与样子是示意/);
+  await settle(() => preview.set({ forest: { phase: 'ready', height: 20, measured: false } }));
+  assert.match(body(), /按 20 m 画：此处没有树高数据/);
+  await settle(() => preview.set({ forest: { phase: 'ready', height: null, measured: false } }));
+  assert.match(body(), /附近没有树林/); assert.equal(summary(), '');
+  await settle(() => preview.set({ forest: { phase: 'error', height: null, measured: false } }));
+  assert.match(body(), /树林未能载入/);
 });
 
 test('右栏分类的载入进度：知道比例的写出百分比，不知道的只表示正在载入，载完或关闭图层后消失', async t => {

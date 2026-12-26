@@ -20,7 +20,7 @@ export const emptyHorizon: Horizon = { key: "", phase: "waiting", skyline: null,
 
 /** Turning, zooming and time leave the horizon unchanged. */
 export const horizonKey = (plan: ShootingPlan) =>
-  [plan.longitude, plan.latitude, plan.cameraHeight, plan.refraction, !!plan.layers.buildings].join("/");
+  [plan.longitude, plan.latitude, plan.cameraHeight, plan.refraction, !!plan.layers.buildings, !!plan.layers.forest].join("/");
 
 /** Rings of a disc as shares of its radius; the last stays just inside the limb. */
 const RINGS = [0.35, 0.7, 0.98], SPOKES = 24;
@@ -52,6 +52,6 @@ export const occlusionLabels: Record<Occlusion, string> = {
 };
 
 export function occlusionText(state: Occlusion, plan: ShootingPlan) {
-  if (!plan.layers.buildings) return occlusionLabels[state];
+  if (!plan.layers.buildings && !plan.layers.forest) return occlusionLabels[state];
   return ({ clear: "已载场景未遮挡", partial: "部分场景遮挡", blocked: "场景遮挡" } as Partial<Record<Occlusion, string>>)[state] ?? occlusionLabels[state];
 }

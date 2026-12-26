@@ -1,11 +1,12 @@
 import type { IconName } from "./Icon";
 import type { ShootingPlan } from "../../domain/core/plan";
 
-type LayerKey = "buildings" | "sun" | "moon" | "stars" | "milkyWay" | "deepSky" | "stations" | "meteors" | "comets" | "aurora" | "tides";
+type LayerKey = "buildings" | "forest" | "sun" | "moon" | "stars" | "milkyWay" | "deepSky" | "stations" | "meteors" | "comets" | "aurora" | "tides";
 
 /** Layers switched from the heading of their information group, in panel order; `names` is what its label switch puts over the picture. */
 export const layerGroups: readonly { id: LayerKey & keyof ShootingPlan["layers"]; name: string; icon: IconName; names?: string }[] = [
   { id: "buildings", name: "建筑", icon: "building", names: "地标名称" },
+  { id: "forest", name: "树林", icon: "tree" },
   { id: "sun", name: "太阳", icon: "sun", names: "太阳的位置与轨迹" },
   { id: "moon", name: "月亮", icon: "moon", names: "月亮的位置与轨迹" },
   { id: "stars", name: "星空", icon: "stars", names: "恒星、行星与星座" },

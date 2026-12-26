@@ -30,6 +30,13 @@ export interface SwellReport {
   /** Where it comes from, degrees. */
   from: number;
 }
+/** The woodland around the camera. */
+export interface ForestStatus extends ImageStatus {
+  /** Height of the trees nearby, m; null when there are none. */
+  height: number | null;
+  /** The height was derived from elevation data here, rather than assumed. */
+  measured: boolean;
+}
 /** How much of some data is here, 0–1; null while nobody can tell. */
 export type Share = number | null;
 /** What the picture is still waiting for; absent once it is there. */
@@ -37,6 +44,8 @@ export interface PreviewLoading {
   /** Terrain with its photographs, snow and water. */
   ground?: number;
   buildings?: number;
+  /** Waits for the terrain and the buildings. */
+  forest?: Share;
   stars?: Share;
   milkyWay?: Share;
   /** Photographs of the deep sky. */
@@ -47,6 +56,7 @@ export interface PreviewReport {
   ground: number | null;
   horizon: Horizon;
   buildings: BuildingStatus;
+  forest: ForestStatus;
   milkyWay: ImageStatus;
   deepSky: ImageStatus;
   /** Null when there is none, or nothing to tell it from. */
@@ -64,7 +74,7 @@ export interface PreviewReport {
   retained: boolean;
 }
 export const emptyReport: PreviewReport = {
-  ground: null, horizon: emptyHorizon, buildings: emptyBuildings,
+  ground: null, horizon: emptyHorizon, buildings: emptyBuildings, forest: { phase: "loading", height: null, measured: false },
   milkyWay: { phase: "loading" }, deepSky: { phase: "loading" }, freshSnow: null, snow: null, season: null, swell: null,
-  loading: { ground: 0, stars: null, milkyWay: null }, notice: null, retained: false,
+  loading: { ground: 0, forest: null, stars: null, milkyWay: null }, notice: null, retained: false,
 };

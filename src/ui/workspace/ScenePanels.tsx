@@ -34,6 +34,7 @@ import { useWeather } from "../environment/useWeather";
 import { WeatherActions, weatherMessage } from "../environment/WeatherReadout";
 import { emptyBuildings, buildingKey } from "../../domain/buildings/buildings";
 import { BuildingReadout } from "../preview/BuildingReadout";
+import { ForestReadout } from "../preview/ForestReadout";
 import { MeteorLabels, MeteorReadout, meteorFact, useMeteorScene } from "../sky/MeteorScene";
 import { CometReadout, useCometScene } from "../sky/CometScene";
 import { LunarEclipseReadout, SolarEclipseReadout, eclipseFact, moonInUmbra, useEclipses } from "../sky/EclipseReadout";
@@ -141,7 +142,7 @@ export function PreviewPanel({
         toggle={() => toggleGroup(id)}
         summary={summaries[id]}
         loading={loading[id]}
-        label={names && key !== "aurora" && key !== "tides" ? {
+        label={names && key !== "forest" && key !== "aurora" && key !== "tides" ? {
           name: names,
           checked: plan.labels[key] && (!layer || !!plan.layers[layer.id]),
           disabled: !!layer && !plan.layers[layer.id],
@@ -231,6 +232,7 @@ export function PreviewPanel({
   const summaries: Partial<Record<InfoGroupId, string>> = {
     global: [phase, weather && cloudLevel(weather.cloud)].filter(Boolean).map((part) => t(part!)).join(" · "),
     buildings: buildingStatus.phase === "loading" ? "读取中…" : landmarks ? `${landmarks} 座精细地标` : buildingStatus.phase === "ready" ? `${buildingStatus.count} 栋` : "",
+    forest: report.forest.height === null ? "" : message("约 {0} m 高", [Math.round(report.forest.height)]),
     sun: bodySummary(sunView),
     moon: bodySummary(moonView),
     stars: plan.layers.stars ? skyNote : "",
@@ -442,6 +444,7 @@ export function PreviewPanel({
                 ))}
                 {t(group("buildings","建筑",<BuildingReadout status={buildingStatus} retry={()=>setBuildingAttempt(v=>v+1)}
                   plan={plan} update={update} cameraGround={ground} />))}
+                {t(group("forest", "树林", <ForestReadout forest={plan.layers.forest ? report.forest : { ...report.forest, phase: "off" }} />))}
                 {t(group(
                   "sun",
                   "太阳",

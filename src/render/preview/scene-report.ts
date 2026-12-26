@@ -9,15 +9,17 @@ import { freshSnowOf } from "keshiki-engine/state/weather";
 import { buildingKey } from "../../domain/buildings/buildings.ts";
 import type { BuildingStatus } from "../../domain/buildings/buildings.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
-import type { ImageStatus, PreviewLoading, PreviewReport, SeasonReport, SnowReport, SwellReport } from "../../domain/core/preview-report.ts";
+import type { ForestStatus, ImageStatus, PreviewLoading, PreviewReport, SeasonReport, SnowReport, SwellReport } from "../../domain/core/preview-report.ts";
 import { horizonKey } from "../../domain/core/visibility.ts";
 import type { Horizon } from "../../domain/core/visibility.ts";
 import { freshSnowIn } from "../../domain/environment/ground-weather.ts";
 
 function horizonIn(state: SceneState, key: string): Horizon {
-  const { terrain, buildings, layers } = state;
+  const { terrain, buildings, forest, layers } = state;
   const wanted = layers.buildings && terrain.status !== "unavailable" ? [terrain.status, buildings.status] : [terrain.status];
-  const phase = wanted.includes("unavailable") ? "error" : wanted.includes("loading") || !isLookSettled(state) ? "waiting" : "ready";
+  // Trees only illustrate: without them the horizon is still worth reading, and the notice says so.
+  const isPlanting = layers.forest && forest.status === "loading";
+  const phase = wanted.includes("unavailable") ? "error" : wanted.includes("loading") || isPlanting || !isLookSettled(state) ? "waiting" : "ready";
   return { key, phase, skyline: terrain.skyline, townscape: layers.buildings ? buildings.items : null };
 }
 
@@ -33,6 +35,12 @@ function buildingsIn({ layers, terrain, buildings, downloads }: SceneState, key:
     distant: items?.farCount ?? 0, surveyed: items?.modelled ?? 0,
     landmarks: items?.landmarks.map(({ id, elevationM }) => ({ id, ground: elevationM })) ?? [],
   };
+}
+
+function forestIn({ layers, terrain, forest: { status, items } }: SceneState): ForestStatus {
+  const phase = !layers.forest ? "off" : terrain.status === "unavailable" || status === "unavailable" ? "error" : status;
+  const height = phase === "ready" ? items?.heightM ?? null : null;
+  return { phase, height, measured: height !== null && !!items?.measured };
 }
 
 const imagesIn = ({ layers, sources, survey }: SceneState): { milkyWay: ImageStatus; deepSky: ImageStatus } => ({
@@ -72,7 +80,7 @@ function swellIn(state: SceneState): SwellReport | null {
 const inSteps = (share: number) => Math.floor(share * 25) / 25;
 
 function loadingIn(state: SceneState): PreviewLoading {
-  const { terrain, water, season, sources, survey, layers, downloads } = state;
+  const { terrain, water, season, forest, sources, survey, layers, downloads } = state;
   const parts = [
     terrain.status === "loading" ? downloads.terrain ?? 0 : 1,
     sources.ground === "loading" ? 0 : downloads.imagery ?? 1,
@@ -89,22 +97,26 @@ function loadingIn(state: SceneState): PreviewLoading {
   return {
     ...(ground < 1 && { ground: inSteps(ground) }),
     ...(buildings !== undefined && { buildings: inSteps(buildings) }),
+    ...(layers.forest && forest.status === "loading" && terrain.status !== "unavailable"
+      && { forest: downloads.forest === undefined ? null : inSteps(downloads.forest) }),
     ...(sources.stars === "loading" && { stars: null }),
     ...(sources.milkyWay === "loading" && { milkyWay: downloads.milkyWay ?? null }),
     ...(survey.pending > 0 && { deepSky: inSteps(1 - survey.pending / survey.wanted) }),
   };
 }
 
-function noticeOf({ terrain, sources, water, snow, season, swell, layers, downloads }: SceneState): PreviewReport["notice"] {
+function noticeOf({ terrain, sources, water, forest, snow, season, swell, layers, downloads }: SceneState): PreviewReport["notice"] {
   if (terrain.status === "unavailable") return { phase: "error", message: "地形数据加载失败，画面按平地显示，请重试。" };
   if (sources.stars === "unavailable") return { phase: "error", message: "星表加载失败，画面缺少恒星，请重试。" };
   if (terrain.status === "loading") return { phase: "loading", message: "正在加载地形…" };
   if (sources.ground === "loading") return { phase: "loading", message: "正在建立拍摄视角…" };
   if (water.status === "unavailable") return { phase: "error", message: "水体数据加载失败，画面可能缺少水面。" };
+  if (layers.forest && forest.status === "unavailable") return { phase: "error", message: "树林加载失败，画面中没有树，实际的视野可能更窄。" };
   if (snow.status === "unavailable") return { phase: "error", message: "积雪影像加载失败，画面未计积雪。" };
   if (season.status === "unavailable") return { phase: "error", message: "当季的地表颜色加载失败，画面用 2020 年影像的颜色。" };
   if (layers.weather && swell.status === "unavailable") return { phase: "error", message: "海浪预报加载失败，海面只有当地的风浪。" };
   if (downloads.imagery !== undefined || downloads.water !== undefined) return { phase: "loading", message: "视野内地形与水体正在细化…" };
+  if (downloads.forest !== undefined) return { phase: "loading", message: "正在种上四周的树林…" };
   if (downloads.snow !== undefined) return { phase: "loading", message: "正在由卫星影像判断积雪…" };
   if (downloads.season !== undefined) return { phase: "loading", message: "正在由卫星影像读取当季的地表颜色…" };
   return null;
@@ -116,6 +128,7 @@ export function reportOf(state: SceneState, plan: ShootingPlan): PreviewReport {
     ground: terrain.status === "ready" ? terrain.elevationM : null,
     horizon: horizonIn(state, horizonKey(plan)),
     buildings: buildingsIn(state, buildingKey(plan)),
+    forest: forestIn(state),
     ...imagesIn(state),
     freshSnow: newSnowIn(state),
     snow: snowIn(state),

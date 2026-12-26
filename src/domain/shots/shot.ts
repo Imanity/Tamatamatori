@@ -30,6 +30,7 @@ export const shotLimits = {
 
 export const shotLayerKeys = [
   "buildings",
+  "forest",
   "sun",
   "sunPath",
   "moon",
@@ -50,6 +51,7 @@ export const shotLayerKeys = [
 type LayerKey = (typeof shotLayerKeys)[number];
 export const shotLayerNames: Record<LayerKey, string> = {
   buildings: "建筑",
+  forest: "树林",
   sun: "太阳",
   sunPath: "太阳轨迹",
   moon: "月亮",

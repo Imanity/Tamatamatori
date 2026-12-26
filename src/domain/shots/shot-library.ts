@@ -99,6 +99,10 @@ const withNewDefaults = (plan: ShootingPlan): ShootingPlan => {
   return { ...plan, layers, labels, lightPollution, weather, viewing };
 };
 
+/** A layer newer than the session starts as on a first visit; one missing from a saved shot stays off. */
+const withNewLayers = (plan: ShootingPlan, known: object): ShootingPlan =>
+  ({ ...plan, layers: { ...initialPlan.layers, ...known } });
+
 /** Last working state, restored after a reload. Failures are silent: it is a convenience. */
 export function readSession(storage: Storage | null): { plan: ShootingPlan; activeId: string | null } | null {
   try {
@@ -108,8 +112,8 @@ export function readSession(storage: Storage | null): { plan: ShootingPlan; acti
     if (!isObject(data) || data.version !== 1) return null;
     const parsed = parseShot(data.shot);
     if (!parsed.ok) return null;
-    const plan = planFromShot(parsed.shot), current = isObject(data.shot) && data.shot.labels !== undefined;
-    return { plan: current ? plan : withNewDefaults(plan), activeId: typeof data.activeId === "string" ? data.activeId : null };
+    const plan = planFromShot(parsed.shot), { labels, layers } = data.shot as Partial<Shot>;
+    return { plan: labels ? withNewLayers(plan, layers ?? {}) : withNewDefaults(plan), activeId: typeof data.activeId === "string" ? data.activeId : null };
   } catch {
     return null;
   }

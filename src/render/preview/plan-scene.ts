@@ -38,7 +38,7 @@ export function layersOf(plan: ShootingPlan, has: { weather: boolean; lightPollu
   const { layers, labels } = plan, buildings = !!layers.buildings, comets = !!layers.comets;
   return {
     sun: layers.sun, moon: layers.moon, stars: layers.stars, milkyWay: layers.milkyWay,
-    survey: layers.deepSky, comets, buildings, models: buildings,
+    survey: layers.deepSky, comets, buildings, models: buildings, forest: !!layers.forest,
     weather: has.weather, lightPollution: has.lightPollution, aurora: !!layers.aurora, meteors: !!layers.meteorDensity && !!layers.meteors,
     // Radiants stay with the application, whose shower list is longer.
     labels: true, compass: labels.compass, constellations: layers.stars && layers.constellations, starNames: layers.stars && labels.stars,

@@ -7,6 +7,7 @@ import type { Share } from "../../domain/core/preview-report";
 
 export type InfoGroupId =
   | "buildings"
+  | "forest"
   | "global"
   | "sun"
   | "moon"

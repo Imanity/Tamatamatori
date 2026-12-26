@@ -82,6 +82,7 @@
 - **自定义传感器：**`camera.sensor` 可为 `custom`，此时必须带 `camera.sensorSize`（`width`、`height`，1—100 mm），预设传感器不得带该字段；2026-11-11 加入 v1。
 - **潮汐与极光：**`layers.tides`、`layers.aurora` 为可选布尔值，缺省关闭；2026-11-11 加入 v1。
 - **彩虹与晕：**`layers.rainbow`、`layers.halo` 为可选布尔值，缺省关闭；2026-12-25 加入 v1。在此之前的版本遇到这两个字段会报未知字段。
+- **树林：**`layers.forest` 为可选布尔值，2026-12-26 加入 v1。旧机位与旧链接缺省为关闭，画面与保存时一致；刷新恢复的会话则按首次打开的状态开启。
 - **天气模型：**可选 `best_match`、`gfs_seamless`、`icon_seamless`、`ecmwf_ifs`。2026-11-11 前的 `ecmwf_ifs025` 已退役，读取时改为 `ecmwf_ifs`，这是唯一会改写取值的退役项。
 - **当地时区：**`time.followLocalZone` 于 2026-11-10 加入 v1（见[工作区交互改版](workspace-redesign.md#第-2-轮时间轴)），缺省为 false，旧机位保持固定时区。为 true 时显示时区跟随机位：未写 `timeZone` 时按坐标求出，也可只写 `local` 加 `followLocalZone`；写了 `timeZone` 则按记录复现。
 - **文本：**名称最多 40 字，备注最多 500 字，只作纯文本显示；整段输入上限 16 KB。
@@ -90,7 +91,7 @@
 
 ### 分享字符串
 
-- **分享码：**`tmt1:` 加 base64url 编码的 UTF-8 JSON，单行、约 0.9–1.5 KB，导入时忽略空白与换行。
+- **分享码：**`tmt1:` 加 base64url 编码的 UTF-8 JSON，单行、约 0.9–1.6 KB，导入时忽略空白与换行。
 - **导入还接受：**
   - 纯 JSON，以及 Markdown 代码块包着的 JSON；
   - 带 `#shot=` 的链接，后接分享码或 `json:` 加 URL 编码的 JSON。

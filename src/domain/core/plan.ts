@@ -70,6 +70,8 @@ export interface ShootingPlan {
     tides?: boolean;
     /** Aurora chances from NOAA SWPC forecasts. */
     aurora?: boolean;
+    /** Illustrative trees where a satellite saw woodland; they hide the sky as buildings do. */
+    forest?: boolean;
     /** Where a rainbow would be, if there is one. */
     rainbow?: boolean;
     /** Where the 22° halo of the Sun, or of the Moon at night, would be, if there is one. */
@@ -111,6 +113,7 @@ export const initialPlan: ShootingPlan = {
   followLocalZone: true,
   layers: {
     buildings: true,
+    forest: true,
     sun: true,
     sunPath: false,
     moon: true,

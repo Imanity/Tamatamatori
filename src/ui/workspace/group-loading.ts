@@ -28,6 +28,7 @@ export function groupLoading({ layers, lightPollution, weather }: ShootingPlan, 
   return {
     global: share < 1 ? share : undefined,
     buildings: layers.buildings ? loading.buildings ?? unknown(waits(buildings)) : undefined,
+    forest: layers.forest ? loading.forest : undefined,
     stars: layers.stars ? loading.stars : undefined,
     milkyWay: layers.milkyWay ? loading.milkyWay : undefined,
     deepSky: layers.deepSky ? loading.deepSky : undefined,

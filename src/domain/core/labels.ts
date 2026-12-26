@@ -25,7 +25,7 @@ export const hasLabels = ({ labels, layers }: ShootingPlan) =>
   labelKeys.some((key) => labels[key]) || !!(layers.sunPath || layers.moonPath || layers.constellations || layers.rainbow || layers.halo);
 
 /** A layer switched on or off, with the lines that belong to it. */
-export function withLayer(plan: ShootingPlan, id: Exclude<LabelKey, "compass"> | "aurora" | "tides", on: boolean): ShootingPlan["layers"] {
+export function withLayer(plan: ShootingPlan, id: Exclude<LabelKey, "compass"> | "forest" | "aurora" | "tides", on: boolean): ShootingPlan["layers"] {
   const layers = { ...plan.layers, [id]: on };
   if (id in lines) layers[lines[id as keyof typeof lines]] = on && plan.labels[id as LabelKey];
   if (id === "meteors" && !on) layers.meteorDensity = false;
