@@ -52,7 +52,7 @@
 @media (max-width: 1099px) and (orientation: landscape) and (max-height: 520px) {
   .topbar { height: 44px; }
   .app-layout { padding-block: 6px; gap: 6px; }
-  /* The date, the zone and the clock share one line and the steps give way, for the picture's sake. */
+  /* The date, the zone and the clock share one line, and of the events only the steps stay, for the picture's sake. */
   .timeline { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
   .time-row { grid-column: 1; }
   .clock-row { grid-area: 1 / 2; gap: 4px; }
@@ -60,8 +60,10 @@
   .timeline > :is(.time-slider-field, .time-status) { grid-column: 1 / -1; }
   .timeline .timezone-picker { right: auto; left: 0; width: 280px; }
   .time-track { height: 34px; }
-  .sun-events { height: 19px; }
-  .weekday, .light-now, .time-markers, .event-steps, .time-steps, .time-missing, .sun-event:is([data-event="dusk"], [data-event="dawn"]) { display: none; }
+  .weekday, .light-now, .time-markers, .sun-events, .time-missing { display: none; }
+  .event-steps { grid-column: 1 / -1; margin-top: 3px; }
+  .time-event-step { min-height: 24px; }
+  .span-switch button { min-height: 20px; }
   .time-status { height: auto; margin: 0; }
   .map-stack > .real-map { min-height: 200px; }
 }

@@ -1,13 +1,11 @@
 // Aurora chances: the oval, the Kp products and the magnetic coordinates come from the
 // rendering library, which draws the preview with them; here they are in degrees, joined by
-// the OVATION nowcast, the times worth waiting for and the lines on the map.
+// the OVATION nowcast and the lines on the map.
 import { geographic, magneticLocalTime } from "keshiki-engine/core/aurora/geomagnetism";
-import { kpAt } from "keshiki-engine/core/aurora/kp";
-import type { KpKind, KpSpan } from "keshiki-engine/core/aurora/kp";
 import { auroraView as viewOf, ovalBoundary, viewArc, VISIBLE_ALTITUDE } from "keshiki-engine/core/aurora/oval";
 import type { AuroraKind } from "keshiki-engine/core/aurora/oval";
 import type { MapPoint } from "../core/map.ts";
-import { degrees, sunPosition } from "../core/ephemeris.ts";
+import { degrees } from "../core/ephemeris.ts";
 
 export { kpAt, kpLabel } from "keshiki-engine/core/aurora/kp";
 export type { KpKind, KpSpan } from "keshiki-engine/core/aurora/kp";
@@ -62,31 +60,7 @@ export function ovationAt(ovation: Ovation, point: MapPoint) {
 export const ovationApplies = (ovation: Ovation | null, time: number) =>
   !!ovation && Math.abs(time - ovation.forecast) <= 45 * 60_000;
 
-/* ---- Timeline and map -------------------------------------------------------------------- */
-
-export interface AuroraChance { from: number; to: number; best: AuroraView; kind: KpKind }
-/**
- * Runs inside the span where the sky is dark (Sun below −12°) and the aurora
- * could be seen, sampled every 30 minutes.
- */
-export function auroraChances(point: MapPoint, span: { start: string; end: string }, activity: KpSpan[]) {
-  const runs: AuroraChance[] = [];
-  let current: AuroraChance | null = null;
-  for (let time = Date.parse(span.start); time < Date.parse(span.end); time += 1_800_000) {
-    const expected = kpAt(activity, time), instant = new Date(time).toISOString();
-    const dark = sunPosition({ ...point, instant }).elevation < -12;
-    const view = expected && dark ? auroraView(point, instant, expected.kp) : null;
-    if (view && view.kind !== "none") {
-      if (!current) current = { from: time, to: time + 1_800_000, best: view, kind: expected!.kind };
-      else {
-        current.to = time + 1_800_000;
-        if (view.top > current.best.top) current.best = view;
-      }
-    } else if (current) { runs.push(current); current = null; }
-  }
-  if (current) runs.push(current);
-  return runs;
-}
+/* ---- Map --------------------------------------------------------------------------------- */
 
 /** Equatorward edge and the line where the top stands 5° above the horizon, both hemispheres, [lon, lat] lines. */
 export function auroraLines(instant: string, kp: number) {

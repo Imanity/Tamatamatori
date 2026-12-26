@@ -254,14 +254,9 @@ export function PreviewPanel({
       key={`time-${generation}`}
       plan={plan}
       update={update}
-      comets={plan.layers.comets ? cometFeed.catalog : null}
-      orbits={plan.layers.stations ? orbits.snapshot : null}
       forecast={plan.weather ? weatherFeed.forecast ?? null : null}
       tides={plan.layers.tides && tides?.phase === "ready" && tides.series && byTheSea(tides.series) ? tides.series : null}
-      aurora={activity ?? null}
       extraEvents={alignment?.events ?? noEvents}
-      showers={meteorLoad.module?.activeShowers ?? null}
-      passes={stationLoad.module?.visiblePasses ?? null}
     />
   );
   return (

@@ -244,17 +244,11 @@ test('本地存储不可用时说明无法保存、禁用保存，分享与仅�
   assert.equal(value('方位角'), 10); assert.equal(shotButton().textContent.trim(), '未保存的机位');
 });
 
-test('拍摄时间：微调按钮跨午夜，前后一天保留钟点，夏令时缺失钟点报错并保留原时刻', async t => {
+test('拍摄时间：前后一天保留钟点，夏令时缺失钟点报错并保留原时刻', async t => {
   await workspace(t); await readyPreview();
   const press = (label) => settle(() => document.querySelector(`[aria-label="${label}"]`).click());
-  await setShootingDateTime('2026-11-04T23:55');
-  await press('推后 10 分钟');
-  assert.equal(shootingDateTime(), '2026-11-05T00:05');
+  await setShootingDateTime('2026-11-05T00:06');
   await press('前一天');
-  assert.equal(shootingDateTime(), '2026-11-04T00:05');
-  await press('提前 1 小时');
-  assert.equal(shootingDateTime(), '2026-11-03T23:05');
-  await press('推后 1 分钟'); await press('推后 1 小时');
   assert.equal(shootingDateTime(), '2026-11-04T00:06');
   assert.equal(document.querySelector('.date-field .weekday').textContent, '周三');
   const slider = document.querySelector('input[aria-label="24 小时时间滑杆"]');
@@ -265,8 +259,7 @@ test('拍摄时间：微调按钮跨午夜，前后一天保留钟点，夏令�
   await press('后一天');
   assert.equal(shootingDateTime(), '2026-03-07T02:30', '02:30 does not exist on 8 March');
   assert.match(document.getElementById('time-error').textContent, /夏令时/);
-  await press('推后 1 小时');
-  assert.equal(shootingDateTime(), '2026-03-07T03:30');
+  await setShootingDateTime('2026-03-07T03:30');
   assert.equal(document.getElementById('time-error'), null);
 });
 

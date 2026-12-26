@@ -21,7 +21,7 @@ type LinePlan = Pick<ShootingPlan, "latitude" | "longitude" | "instant" | "timeZ
 /**
  * Azimuth lines for the map: Sun, Moon and Milky Way core at the shooting
  * instant, plus their rises and sets inside the same span as the timeline.
- * Each body follows its layer switch (the core follows the Milky Way, on a timeline over the night).
+ * Each body follows its layer switch (the core follows the Milky Way).
  */
 export function bodyLines(plan: LinePlan): BodyLine[] {
   const lines: BodyLine[] = [];
@@ -39,7 +39,7 @@ export function bodyLines(plan: LinePlan): BodyLine[] {
       if (!body || !plan.layers[body] || !event.instant) continue;
       lines.push({ body, kind: event.id.endsWith("rise") ? "rise" : "set", azimuth: at(event.instant)[body].azimuth, above: true, instant: event.instant });
     }
-  if (plan.layers.milkyWay && window.mode === "night") {
+  if (plan.layers.milkyWay) {
     const core = fixedHorizontal(plan, galacticCentre.ra, galacticCentre.dec, plan.instant);
     lines.push({ body: "core", kind: "now", azimuth: core.azimuth, above: apparentElevation(core.altitude, plan) > 0, instant: plan.instant });
     for (const { direction, time } of fixedRiseSet(plan, window, galacticCentre.ra, galacticCentre.dec)) {

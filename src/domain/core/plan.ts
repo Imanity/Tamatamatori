@@ -90,7 +90,7 @@ export interface ShootingPlan {
   whiteBalance: number | null;
   /** How the camera sees Hα red. */
   cameraResponse: "stock" | "ha-modified" | "narrowband";
-  /** Chosen when a plan is opened and by hand; never saved. Absent means a calendar day. */
+  /** Switched by hand and never saved: every plan opens on a calendar day, which absence means too. */
   timeSpan?: TimelineMode;
   lightPollution?: boolean;
   weather?: boolean;
@@ -268,15 +268,6 @@ export function instantFromLocal(local: string, timeZone: string) {
     .toZonedDateTime(timeZone, { disambiguation: "reject" })
     .toInstant()
     .toString();
-}
-
-/** Move the shooting instant by whole minutes; crosses local midnight and DST freely. */
-export function shiftInstant(instant: string, timeZone: string, minutes: number) {
-  if (!Number.isInteger(minutes)) throw new RangeError("时间偏移需为整数分钟");
-  const next = Temporal.Instant.from(instant).add({ minutes });
-  const year = next.toZonedDateTimeISO(timeZone).year;
-  if (year < 1900 || year > 2100) throw new RangeError("本原型支持 1900—2100 年");
-  return next.toString();
 }
 
 /** Same local clock time on the neighbouring local date; rejects DST-skipped or repeated times. */

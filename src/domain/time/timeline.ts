@@ -1,20 +1,12 @@
 import { Temporal } from "@js-temporal/polyfill";
-import { Body, DefineStar, Equator, HelioVector, Horizon, MakeTime, Observer, SearchAltitude } from "astronomy-engine";
+import { Body, DefineStar, Equator, Horizon, MakeTime, Observer, SearchAltitude } from "astronomy-engine";
 import type { ShootingPlan, TimelineMode } from "../core/plan.ts";
 import { instantFromLocal } from "../core/plan.ts";
 import { limbAltitude, sunMoonEvents } from "./day-events.ts";
 import { celestialBodies, sunPosition } from "../core/ephemeris.ts";
-import type { activeShowers } from "../sky/meteor-showers.ts";
 import { eclipsesInSpan, lunarKindNames, solarKindNames } from "../sun-moon/eclipses.ts";
 import { tideCovers, tideExtremes, tideHeight } from "../environment/tides.ts";
 import type { TideSeries } from "../environment/tides.ts";
-import { auroraChances, kpLabel } from "../environment/aurora.ts";
-import type { KpSpan } from "../environment/aurora.ts";
-import { cometScene } from "../comets/comets.ts";
-import { cometState } from "../comets/comet-orbit.ts";
-import type { CometCatalog } from "../comets/comet-catalog.ts";
-import type { OrbitSnapshot } from "../stations/orbit-data.ts";
-import type { visiblePasses } from "../stations/station-passes.ts";
 
 /**
  * The time slider covers one 24-hour span of local wall-clock time: the
@@ -22,17 +14,10 @@ import type { visiblePasses } from "../stations/station-passes.ts";
  * morning belongs to the previous night).
  */
 export type { TimelineMode };
-/** Civil twilight is over: the brightest stars are out. */
-const DARK_ELEVATION = -6;
-export const nightLayers = ["stars", "milkyWay", "deepSky", "meteors", "comets", "aurora"] as const;
+/** Layers of the dark sky: nightfall and dawn matter to them. */
+const nightLayers = ["stars", "milkyWay", "deepSky", "meteors", "comets", "aurora"] as const;
 
 export const timelineMode = (plan: Pick<ShootingPlan, "timeSpan">): TimelineMode => plan.timeSpan ?? "day";
-
-/** The span a plan opens on: the night when it is dark at its instant, otherwise the day. */
-export function withOpeningSpan(plan: ShootingPlan): ShootingPlan {
-  const dark = sunPosition(plan).elevation < DARK_ELEVATION;
-  return { ...plan, timeSpan: dark ? "night" : "day" };
-}
 
 export interface TimelineWindow {
   mode: TimelineMode;
@@ -84,8 +69,7 @@ export function elevationAcross(body: "sun" | "moon", plan: Pick<ShootingPlan, "
 
 export type TimelineEventKind =
   | "dawn" | "sunrise" | "sunset" | "dusk" | "moonrise" | "moonset"
-  | "core-rise" | "core-set" | "radiant-rise" | "radiant-set" | "comet-rise" | "comet-set" | "station-pass"
-  | "solar-eclipse" | "lunar-eclipse" | "tide-high" | "tide-low" | "aurora"
+  | "core-rise" | "core-set" | "solar-eclipse" | "lunar-eclipse" | "tide-high" | "tide-low"
   /** A listed instant of the "推算" mode (the Sun or Moon on its mark). */
   | "alignment";
 
@@ -105,7 +89,7 @@ export interface TimelineEvents {
   missing: string[];
 }
 
-export type EventPlan = Pick<ShootingPlan, "latitude" | "longitude" | "refraction" | "cameraHeight" | "layers">;
+export type EventPlan = Pick<ShootingPlan, "latitude" | "longitude" | "refraction" | "layers">;
 const horizonNote = (refraction: ShootingPlan["refraction"]) =>
   `${refraction === "standard" ? "海平面地平（标准折射）" : "几何地平（无折射）"}，不含地形遮挡`;
 const round = (time: number) => Temporal.Instant.fromEpochMilliseconds(Math.round(time / 1000) * 1000).toString();
@@ -154,41 +138,15 @@ export function fixedHorizontal(plan: Pick<ShootingPlan, "latitude" | "longitude
   return { azimuth: horizon.azimuth, altitude: horizon.altitude };
 }
 
-function raDec(vector: readonly [number, number, number]) {
-  const length = Math.hypot(...vector);
-  const ra = ((Math.atan2(vector[1], vector[0]) * 12) / Math.PI + 24) % 24;
-  return { ra, dec: (Math.asin(vector[2] / length) * 180) / Math.PI };
-}
-
-const stationLabel = (noradId: number) => (noradId === 25544 ? "ISS" : "天宫");
-
 /**
- * Events of the enabled layers inside the span. Rise and set use the sea-level
- * horizon and the plan's refraction like the Sun and Moon; the comet uses its
- * direction at the middle of the span.
+ * What the timeline marks inside the span: the Sun and the Moon with their
+ * eclipses, the Milky Way core and the tides, each with its layer. Rise and
+ * set use the sea-level horizon and the plan's refraction.
  */
-export function timelineEvents(
-  plan: EventPlan,
-  window: TimelineWindow,
-  inputs: {
-    comets?: CometCatalog | null; orbits?: OrbitSnapshot | null; tides?: TideSeries | null;
-    aurora?: KpSpan[] | null;
-    /**
-     * The meteor model (meteor-showers.ts) and the station passes
-     * (station-passes.ts), given once their modules are read; until then the
-     * layer adds no instants (docs/plan/lazy-loading.md).
-     */
-    showers?: typeof activeShowers | null;
-    passes?: typeof visiblePasses | null;
-  } = {},
-): TimelineEvents {
+export function timelineEvents(plan: EventPlan, window: TimelineWindow, tides: TideSeries | null = null): TimelineEvents {
   const events: TimelineEvent[] = [], missing: string[] = [];
   const start = Temporal.Instant.from(window.start), end = Temporal.Instant.from(window.end);
   const night = nightLayers.some((key) => plan.layers[key]);
-  // Rises and sets that matter in the dark alone would only crowd a calendar day.
-  const overnight = window.mode === "night";
-  const horizon = horizonNote(plan.refraction);
-  const allSpan = (found: { aboveAtStart: boolean }) => `（全程在地平线${found.aboveAtStart ? "上" : "下"}）`;
   if (plan.layers.sun || plan.layers.moon || night) {
     for (const event of sunMoonEvents(plan, start, end)) {
       const layerOn = event.id.startsWith("sun") ? plan.layers.sun
@@ -198,19 +156,6 @@ export function timelineEvents(
       else missing.push(event.label);
     }
   }
-  const pairs = (found: readonly { direction: 1 | -1; time: number }[], key: string, names: [string, string], detail: (rise: boolean) => string) => {
-    for (const { direction, time } of found) {
-      const rise = direction === 1;
-      events.push({
-        key: `${key}-${rise ? "rise" : "set"}-${time}`,
-        kind: `${key}-${rise ? "rise" : "set"}` as TimelineEventKind,
-        label: rise ? names[0] : names[1],
-        instant: round(time),
-        detail: detail(rise),
-      });
-    }
-    return found.length > 0;
-  };
   // Eclipse contacts follow the Sun and Moon layers. Penumbral contacts are
   // marked only for a penumbral eclipse; contacts below the horizon say so.
   if (plan.layers.sun || plan.layers.moon) {
@@ -233,50 +178,23 @@ export function timelineEvents(
       }
     }
   }
-  if (plan.layers.milkyWay && overnight) {
+  if (plan.layers.milkyWay) {
     const found = fixedRiseSet(plan, window, galacticCentre.ra, galacticCentre.dec);
-    if (!pairs(found, "core", ["银心升", "银心落"], (rise) => `银心${rise ? "升起" : "落下"}：${horizon}`)) missing.push(`银心升落${allSpan(found)}`);
-  }
-  const middle = new Date((Date.parse(window.start) + Date.parse(window.end)) / 2).toISOString();
-  if (plan.layers.meteors && overnight && inputs.showers) {
-    const strongest = inputs.showers({ latitude: plan.latitude, longitude: plan.longitude, instant: middle })
-      .filter((shower) => shower.zhr !== null)
-      .sort((a, b) => b.zhr! - a.zhr!)[0];
-    if (!strongest) missing.push("活动流星雨");
-    else {
-      const found = fixedRiseSet(plan, window, strongest.radiant[0] / 15, strongest.radiant[1]);
-      if (!pairs(found, "radiant", ["辐射点升", "辐射点落"], (rise) => `${strongest.shower.name}辐射点${rise ? "升起" : "落下"}：${horizon}`))
-        missing.push(`${strongest.shower.name}辐射点升落${allSpan(found)}`);
-    }
-  }
-  if (plan.layers.comets && overnight && inputs.comets) {
-    const brightest = cometScene({ latitude: plan.latitude, longitude: plan.longitude, instant: middle }, inputs.comets).views[0];
-    if (!brightest) missing.push("列表彗星");
-    else {
-      const time = MakeTime(new Date(middle)), earth = HelioVector(Body.Earth, time);
-      const comet = cometState(brightest.comet.orbit, 2451545 + time.tt).r;
-      const { ra, dec } = raDec([comet[0] - earth.x, comet[1] - earth.y, comet[2] - earth.z]);
-      const found = fixedRiseSet(plan, window, ra, dec);
-      if (!pairs(found, "comet", ["彗星升", "彗星落"], (rise) => `${brightest.comet.name}${rise ? "升起" : "落下"}（按时段中点位置近似）：${horizon}`))
-        missing.push(`${brightest.comet.name}升落${allSpan(found)}`);
-    }
-  }
-  if (plan.layers.stations && inputs.orbits && inputs.passes) {
-    const { passes, covered } = inputs.passes(plan, window, inputs.orbits);
-    if (!covered) missing.push("空间站过境（轨道数据不覆盖本时段）");
-    else if (!passes.length) missing.push("空间站可见过境");
-    for (const pass of passes)
+    for (const { direction, time } of found) {
+      const rise = direction === 1;
       events.push({
-        key: `pass-${pass.station.noradId}-${pass.from}`,
-        kind: "station-pass",
-        label: stationLabel(pass.station.noradId),
-        instant: round(pass.from),
-        detail: `${pass.station.name}可见过境，约 ${Math.round((pass.to - pass.from) / 60_000) + 1} 分钟，最高 ${Math.round(pass.peak)}°（高于 10°、受照且太阳低于 −6°）`,
+        key: `core-${rise ? "rise" : "set"}-${time}`,
+        kind: rise ? "core-rise" : "core-set",
+        label: rise ? "银心升" : "银心落",
+        instant: round(time),
+        detail: `银心${rise ? "升起" : "落下"}：${horizonNote(plan.refraction)}`,
       });
+    }
+    if (!found.length) missing.push(found.aboveAtStart ? "银心升落（全程在地平线上）" : "银心升落（全程在地平线下）");
   }
-  if (plan.layers.tides && inputs.tides) {
+  if (plan.layers.tides && tides) {
     const from = Date.parse(window.start), to = Date.parse(window.end);
-    const extremes = tideExtremes(inputs.tides, from, to);
+    const extremes = tideExtremes(tides, from, to);
     for (const extreme of extremes)
       events.push({
         key: `tide-${extreme.kind}-${extreme.time}`,
@@ -285,19 +203,7 @@ export function timelineEvents(
         instant: round(extreme.time),
         detail: `${extreme.kind === "high" ? "高潮" : "低潮"}约 ${tideHeight(extreme.height)}（相对平均海平面，按逐小时预报插值）`,
       });
-    if (!extremes.length) missing.push(tideCovers(inputs.tides, from, to) ? "高低潮" : "高低潮（潮位预报不覆盖本时段）");
-  }
-  if (plan.layers.aurora && inputs.aurora) {
-    const chances = auroraChances(plan, window, inputs.aurora);
-    for (const chance of chances)
-      events.push({
-        key: `aurora-${chance.from}`,
-        kind: "aurora",
-        label: "极光",
-        instant: round(chance.from),
-        detail: `可能看到极光约 ${Math.round((chance.to - chance.from) / 60_000)} 分钟（Kp ${kpLabel(chance.best.kp)}${chance.kind === "outlook" ? "，27 天展望" : ""}；太阳低于 −12°）`,
-      });
-    if (!chances.length && overnight) missing.push("极光机会");
+    if (!extremes.length) missing.push(tideCovers(tides, from, to) ? "高低潮" : "高低潮（潮位预报不覆盖本时段）");
   }
   events.sort((a, b) => Date.parse(a.instant) - Date.parse(b.instant) || a.key.localeCompare(b.key));
   return { events, missing };

@@ -13,7 +13,6 @@ import {
   instantOnDate,
   localClockTime,
   zoomFocalLength,
-  shiftInstant,
   shiftDate,
   cameraHeightSlider,
   focalSlider,
@@ -192,13 +191,7 @@ test("时间滑杆拒绝夏令时跳过和重复的钟点，其他钟点可以�
   );
 });
 
-test("时间微调按绝对分钟跨午夜与夏令时，前后一天保留当地钟点并拒绝不存在的钟点", () => {
-  assert.equal(shiftInstant("2026-11-04T14:55:00Z", "Asia/Tokyo", 10), "2026-11-04T15:05:00Z");
-  assert.equal(localDateTime(shiftInstant("2026-11-04T14:55:00Z", "Asia/Tokyo", 10), "Asia/Tokyo"), "2026-11-05T00:05");
-  // 01:30 EST + 1 h crosses the spring-forward gap to 03:30 EDT.
-  assert.equal(localDateTime(shiftInstant(instantFromLocal("2026-03-08T01:30", "America/New_York"), "America/New_York", 60), "America/New_York"), "2026-03-08T03:30");
-  assert.throws(() => shiftInstant("2100-12-31T23:30:00Z", "UTC", 60), /1900—2100/);
-  assert.throws(() => shiftInstant("2026-11-04T00:00:00Z", "UTC", 0.5), RangeError);
+test("前后一天保留当地钟点并拒绝不存在的钟点", () => {
   assert.equal(shiftDate("2026-11-04T08:00:12Z", "Asia/Tokyo", -1), "2026-11-03T08:00:12Z");
   assert.equal(localDateTime(shiftDate(instantFromLocal("2026-10-31T23:30", "Europe/Paris"), "Europe/Paris", 1), "Europe/Paris"), "2026-11-01T23:30");
   assert.throws(() => shiftDate(instantFromLocal("2026-03-07T02:30", "America/New_York"), "America/New_York", 1), RangeError);

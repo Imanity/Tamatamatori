@@ -1,6 +1,5 @@
 import { t, message, generated } from "../../domain/i18n/locale";
 import type { TideSeries } from "../../domain/environment/tides";
-import type { KpSpan } from "../../domain/environment/aurora";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Temporal } from "@js-temporal/polyfill";
@@ -10,7 +9,6 @@ import {
   localClockTime,
   localDateTime,
   shiftDate,
-  shiftInstant,
 } from "../../domain/core/plan";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { daylightPhase, solarPosition } from "../../domain/sun-moon/solar";
@@ -26,8 +24,6 @@ import {
 } from "../../domain/time/timeline";
 import type { LightPeriod, TimelineEvent, TimelineEventKind } from "../../domain/time/timeline";
 
-import type { CometCatalog } from "../../domain/comets/comet-catalog";
-import type { OrbitSnapshot } from "../../domain/stations/orbit-data";
 import type { WeatherForecast } from "../../domain/environment/weather";
 import { localTimeZone } from "../../domain/time/zone-lookup";
 import { zoneCity, zoneOffset } from "../../domain/time/time-zones";
@@ -40,24 +36,17 @@ const periodNames: Record<LightPeriod["kind"], string> = { golden: "黄金时刻
 type UpdatePlan = (patch: Partial<ShootingPlan>) => void;
 
 const weekdays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
-const timeSteps = [
-  { label: "−1时", minutes: -60, name: "提前 1 小时" },
-  { label: "−10分", minutes: -10, name: "提前 10 分钟" },
-  { label: "−1分", minutes: -1, name: "提前 1 分钟" },
-  { label: "+1分", minutes: 1, name: "推后 1 分钟" },
-  { label: "+10分", minutes: 10, name: "推后 10 分钟" },
-  { label: "+1时", minutes: 60, name: "推后 1 小时" },
-];
 const dstMessage = "该钟点因夏令时跳过或重复，已保留原时刻，请选择其他时间。";
-// Approximate width of one marker label character and the space kept between labels, px.
+// Approximate width of one marker label character, the space kept between labels,
+// and how far one may stand out over the end of the track (within the panel's padding), px.
 const LABEL_CHAR = 11;
-const LABEL_SPACE = 6;
+const LABEL_SPACE = 3;
+const LABEL_OVERHANG = 12;
 /** The Sun's own events stand under the track with their times. */
 const sunKinds: readonly TimelineEventKind[] = ["sunset", "dusk", "dawn", "sunrise"];
 /** Labels above the track are given out in this order while there is room; the rest stay ticks. */
 const labelOrder: readonly TimelineEventKind[] = [
-  "alignment", "solar-eclipse", "lunar-eclipse", "moonrise", "moonset", "core-rise", "core-set", "station-pass",
-  "aurora", "radiant-rise", "radiant-set", "comet-rise", "comet-set", "tide-high", "tide-low",
+  "alignment", "solar-eclipse", "lunar-eclipse", "moonrise", "moonset", "core-rise", "core-set", "tide-high", "tide-low",
 ];
 const spans = [
   { id: "day", name: "全天", note: "时间轴为当天 0 点到 24 点" },
@@ -66,36 +55,24 @@ const spans = [
 
 /**
  * Shooting time: date and zone, the clock with its light, the 24 h slider over
- * the sky's colours (a calendar day, or noon to noon) with the enabled layers'
- * events as ticks, event steps and nudges.
+ * the sky's colours (a calendar day, or noon to noon) with the Sun, the Moon,
+ * the Milky Way core and the tides as ticks, and steps from one to the next.
  */
 export function Timeline({
   plan,
   update,
-  comets = null,
-  orbits = null,
   forecast = null,
   tides = null,
-  aurora = null,
-  showers = null,
-  passes = null,
   extraEvents,
 }: {
   plan: ShootingPlan;
   update: UpdatePlan;
   /** Instants from outside the layers (the "推算" results); only those inside the span are marked. */
   extraEvents?: TimelineEvent[];
-  comets?: CometCatalog | null;
-  orbits?: OrbitSnapshot | null;
   /** Weather forecast while the weather effect is on; drawn as hourly cloud cover. */
   forecast?: WeatherForecast | null;
   /** Sea level while the tide layer is on; highs and lows become markers. */
   tides?: TideSeries | null;
-  /** Kp forecast and outlook while the aurora layer is on. */
-  aurora?: KpSpan[] | null;
-  /** The meteor model and the station passes, once their modules are read (timelineEvents). */
-  showers?: NonNullable<Parameters<typeof timelineEvents>[2]>["showers"];
-  passes?: NonNullable<Parameters<typeof timelineEvents>[2]>["passes"];
 }) {
   const dateId = useId();
   const [date, setDate] = useState(
@@ -108,7 +85,7 @@ export function Timeline({
     setTime(localClockTime(plan.instant, plan.timeZone));
     setError("");
   }, [plan.instant, plan.timeZone]);
-  const { latitude, longitude, timeZone, refraction, cameraHeight, layers } = plan;
+  const { latitude, longitude, timeZone, refraction, layers } = plan;
 
   // "Local time zone": the display zone follows the position. The instant is
   // kept, so the local clock changes; say so once.
@@ -155,11 +132,11 @@ export function Timeline({
   const moonAcross = useMemo(() => (layers.moon ? across("moon", 20) : []), [axis.start, axis.mode, latitude, longitude, timeZone, layers.moon]);
   const layerEvents = useMemo(() => {
     try {
-      return timelineEvents({ latitude, longitude, refraction, cameraHeight, layers }, axis, { comets, orbits, tides, aurora, showers, passes });
+      return timelineEvents({ latitude, longitude, refraction, layers }, axis, tides);
     } catch {
       return { events: [] as TimelineEvent[], missing: [] as string[] };
     }
-  }, [axis.start, axis.mode, latitude, longitude, refraction, cameraHeight, layerKey, comets, orbits, tides, aurora, showers, passes]);
+  }, [axis.start, axis.mode, latitude, longitude, refraction, layerKey, tides]);
   const { events, missing } = useMemo(() => {
     const start = Date.parse(axis.start), end = Date.parse(axis.end);
     const inside = (extraEvents ?? []).filter((event) => Date.parse(event.instant) >= start && Date.parse(event.instant) < end);
@@ -221,7 +198,7 @@ export function Timeline({
   for (const event of [...others].sort((a, b) => labelOrder.indexOf(a.kind) - labelOrder.indexOf(b.kind))) {
     const width = [...t(event.label)].length * LABEL_CHAR, x = position(event.instant) * trackWidth;
     const from = x - width / 2, to = x + width / 2;
-    if (from < -LABEL_SPACE || to > trackWidth + LABEL_SPACE || taken.some((other) => from < other.to + LABEL_SPACE && to > other.from - LABEL_SPACE)) continue;
+    if (from < -LABEL_OVERHANG || to > trackWidth + LABEL_OVERHANG || taken.some((other) => from < other.to + LABEL_SPACE && to > other.from - LABEL_SPACE)) continue;
     taken.push({ from, to });
     labelled.add(event.key);
   }
@@ -230,17 +207,6 @@ export function Timeline({
   const eventDetail = (event: TimelineEvent) => ["sunrise", "sunset", "moonrise", "moonset"].includes(event.kind)
     ? message("{0}上缘{1}{2}，不含地形遮挡", [t(event.kind.startsWith("sun") ? "太阳" : "月亮"), t(event.kind.endsWith("rise") ? "升至" : "降至"), t(refraction === "standard" ? "海平面地平（标准折射）" : "几何地平（无折射）")])
     : generated(event.detail);
-  const stepButton = (item: (typeof timeSteps)[number]) => (
-    <button
-      key={item.label}
-      type="button"
-      aria-label={t(item.name)}
-      title={t(item.name)}
-      onClick={() => attempt(() => shiftInstant(plan.instant, timeZone, item.minutes))}
-    >
-      {t(item.label)}
-    </button>
-  );
   const localDate = localDateTime(plan.instant, timeZone).slice(5, 10).replace("-", "/");
   const marker = (event: TimelineEvent, className: string, text: string) => (
     <button
@@ -394,9 +360,6 @@ export function Timeline({
           title={t(next ? `下一事件：${describe(next)}` : "本时段没有更晚的事件")}
           onClick={() => next && attempt(() => next.instant)}
         >{next ? describe(next) : t("无更晚事件")} ›</button>
-      </div>
-      <div className="time-steps" role="group" aria-label={t("微调拍摄时刻")}>
-        {t(timeSteps.map(stepButton))}
       </div>
       {/* One line for the input error, the zone change and missing events, in
           that order, so none of them pushes the layout. */}

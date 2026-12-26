@@ -3,7 +3,6 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { CSSProperties } from "react";
 import { initialPlan } from "./domain/core/plan";
 import { withLayer } from "./domain/core/labels";
-import { withOpeningSpan } from "./domain/time/timeline";
 import { currentMinute } from "./ui/common/clock";
 import type { ShootingPlan } from "./domain/core/plan";
 import { Icon } from "./ui/common/Icon";
@@ -63,7 +62,7 @@ export default function App() {
   // The last working state is restored after a reload (see shot-library).
   const [restored] = useState(() => readSession(browserStorage()));
   // A new session starts at the current minute (docs/plan/review.md §6).
-  const [plan, setPlan] = useState<ShootingPlan>(() => withOpeningSpan(restored?.plan ?? { ...initialPlan, instant: currentMinute() }));
+  const [plan, setPlan] = useState<ShootingPlan>(() => restored?.plan ?? { ...initialPlan, instant: currentMinute() });
   const [activeShotId, setActiveShotId] = useState<string | null>(
     restored?.activeId ?? null,
   );
@@ -210,8 +209,7 @@ export default function App() {
     };
   }, []);
   const replacePlan = (next: ShootingPlan, id: string | null) => {
-    // An undone plan comes back with the span it had.
-    setPlan(next.timeSpan ? next : withOpeningSpan(next));
+    setPlan(next);
     setActiveShotId(id);
     setPlanGeneration((value) => value + 1);
     setInfoQuery("");
@@ -246,7 +244,7 @@ export default function App() {
   // Called from the link dialog, which is part of the module.
   const loadSolve = (request: SolveRequest2) => {
     if (!solve) return;
-    const next = withOpeningSpan(solve.solvePlan2(request, plan));
+    const next = solve.solvePlan2(request, plan);
     setShotNotice({
       text: `已载入推算请求${request.name ? `「${request.name}」` : ""}`,
       undo: { plan, activeId: activeShotId, solveMode },

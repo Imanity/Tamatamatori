@@ -96,7 +96,7 @@ test("首屏静态引用不含推算的计算与界面、天体目录、星表�
     // The star catalogues (round 19): read when a sky layer is on or a search typed.
     || ["domain/sky/starfield.ts", "domain/sky/deep-sky.ts", "domain/sky/constellations.ts", "domain/sky/target-search.ts", "ui/sky/star-catalogs.ts"].includes(file)
     // Meteor showers, SGP4 and the light pollution index (round 20): read with their layer.
-    || ["domain/sky/meteor-showers.ts", "domain/stations/stations.ts", "domain/stations/station-passes.ts", "ui/sky/station-module.ts", "domain/environment/light-pollution.ts"].includes(file));
+    || ["domain/sky/meteor-showers.ts", "domain/stations/stations.ts", "ui/sky/station-module.ts", "domain/environment/light-pollution.ts"].includes(file));
   // satellite.js is imported (beyond its types) only from the files read later.
   const sgp4 = first.filter((file) => /^import\s+(?!type\b)[^;]*?from\s*["']satellite\.js["']/m.test(readFileSync(resolve(src, file), "utf8")));
   assert.deepEqual(sgp4, []);

@@ -1,4 +1,4 @@
-/* Shooting time: date and zone, the clock, the sky over 24 hours with its events, steps. */
+/* Shooting time: date and zone, the clock, the sky over 24 hours with its events. */
 .time-host { flex-shrink: 0; border-top: 1px solid var(--edge); }
 .timeline { padding: 11px 14px 10px; container: timeline / inline-size; }
 .time-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -30,8 +30,7 @@
 .time-marker::after { content: ""; width: 2px; height: 7px; border-radius: 1px; background: currentColor; opacity: 0.75; }
 .time-marker:is(:hover, :focus-visible) { z-index: 2; color: var(--ink); }
 .time-marker.is-current { color: var(--warm); }
-.time-marker[data-event^="core"], .time-marker[data-event^="radiant"], .time-marker[data-event^="comet"] { color: #b9a8e8; }
-.time-marker[data-event="station-pass"], .time-marker[data-event="aurora"] { color: #9ef0c8; }
+.time-marker[data-event^="core"] { color: #b9a8e8; }
 .time-marker[data-event^="tide-"] { color: #7db4ea; }
 .time-marker[data-event$="-eclipse"] { color: #f0b06a; font-weight: 600; }
 .time-marker[data-event="alignment"] { color: var(--warm); font-weight: 600; }
@@ -70,9 +69,6 @@
 .time-event-step { max-width: 100%; }
 .time-event-step:hover:not(:disabled) { background: var(--fill-hover); }
 .time-event-step:disabled { color: var(--ink-faint); background: none; }
-.time-steps { display: flex; gap: 3px; margin-top: 7px; }
-.time-steps button { flex: 1; min-width: 0; min-height: 26px; padding: 0 2px; border: 0; border-radius: 6px; background: var(--fill); color: var(--ink-dim); font-size: 11px; white-space: nowrap; }
-.time-steps button:hover { background: var(--fill-hover); color: var(--ink); }
 .span-switch button { min-height: 22px; padding: 0 7px; font-size: 11px; }
 /* The city and whether it follows the camera say more than its offset. */
 @container timeline (max-width: 345px) { .timezone-trigger small:not(.timezone-local) { display: none; } }

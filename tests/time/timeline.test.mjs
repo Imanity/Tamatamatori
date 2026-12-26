@@ -1,38 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { Temporal } from "@js-temporal/polyfill";
 import {
   fixedRiseSet,
   instantAtWindowMinute,
   neighbourEvent,
   elevationAcross,
-  withOpeningSpan,
   timelineEvents,
   timelineMode,
   timelineWindow,
   windowMinute,
 } from "../../src/domain/time/timeline.ts";
-import { visiblePasses } from "../../src/domain/stations/station-passes.ts";
-import { activeShowers } from "../../src/domain/sky/meteor-showers.ts";
 import { dayEvents, limbAltitude } from "../../src/domain/time/day-events.ts";
 import { localTimeZone } from "../../src/domain/time/zone-lookup.ts";
-import { stationPosition } from "../../src/domain/stations/stations.ts";
 import { sunPosition } from "../../src/domain/core/ephemeris.ts";
 import { initialPlan } from "../../src/domain/core/plan.ts";
 
-// A fixed snapshot: CI refreshes public/orbits/stations.json before the tests, which would move these passes.
-const orbits = JSON.parse(readFileSync(new URL("../fixtures/stations-timeline.json", import.meta.url), "utf8"));
-const comets = JSON.parse(readFileSync(new URL("../../public/comets/catalog.json", import.meta.url), "utf8"));
 const noLayers = { sun: false, moon: false, stars: false, milkyWay: false, constellations: false, deepSky: false, stations: false, meteors: false, comets: false };
-const plan = (latitude, longitude, layers) => ({ latitude, longitude, refraction: "standard", cameraHeight: 1.6, layers: { ...noLayers, ...layers } });
+const plan = (latitude, longitude, layers) => ({ latitude, longitude, refraction: "standard", layers: { ...noLayers, ...layers } });
 const rad = Math.PI / 180;
 
-test("时间轴范围：全天为当地日期 0—24 时，整夜为中午到次日中午，凌晨属前一晚；打开时按天色选定，与图层无关", () => {
+test("时间轴范围：全天为当地日期 0—24 时，整夜为中午到次日中午，凌晨属前一晚；没有手动切换就是全天", () => {
   assert.equal(timelineMode(initialPlan), "day"); assert.equal(timelineMode({ timeSpan: "night" }), "night");
-  const opened = (instant, layers = initialPlan.layers) => withOpeningSpan({ ...initialPlan, instant, layers }).timeSpan;
-  assert.equal(opened("2026-11-04T03:00:00Z"), "day", "noon in Tokyo"); assert.equal(opened("2026-11-04T08:00:00Z"), "day", "just after sunset");
-  assert.equal(opened("2026-11-04T09:00:00Z"), "night", "the first stars"); assert.equal(opened("2026-11-04T13:00:00Z", { ...noLayers, sun: true }), "night");
   const day = timelineWindow("2026-11-04T08:00:00Z", "Asia/Tokyo", "day");
   assert.deepEqual(day, { mode: "day", date: "2026-11-04", startHour: 0, start: "2026-11-03T15:00:00Z", end: "2026-11-04T15:00:00Z" });
   const evening = timelineWindow("2026-11-04T08:00:00Z", "Asia/Tokyo", "night");
@@ -141,69 +130,17 @@ test("银心出没与独立岁差、恒星时逐 15 秒采样相差不超过 1 �
   }
 });
 
-test("流星雨取时段中点 ZHR 最高的活动流星雨辐射点；拱极或没有活动流星雨时分别说明；流星雨模块未读到时不推断", () => {
-  const perseids = timelineWindow("2026-08-12T12:00:00Z", "Asia/Singapore", "night");
-  // The meteor model comes in once its module is read (docs/plan/lazy-loading.md).
-  const showers = { showers: activeShowers };
-  const unread = timelineEvents(plan(1.35, 103.82, { meteors: true }), perseids);
-  assert.equal(unread.events.some((event) => event.kind.startsWith("radiant")), false);
-  assert.deepEqual(unread.missing, []);
-  const result = timelineEvents(plan(1.35, 103.82, { meteors: true }), perseids, showers);
-  const radiant = result.events.filter((event) => event.kind.startsWith("radiant"));
-  assert.deepEqual(radiant.map((event) => event.kind).sort(), ["radiant-rise", "radiant-set"]);
-  // Over a calendar day, what only matters in the dark stays off the axis.
-  const calendarDay = timelineWindow("2026-08-12T12:00:00Z", "Asia/Singapore", "day");
-  assert.deepEqual(timelineEvents(plan(1.35, 103.82, { meteors: true, milkyWay: true, comets: true }), calendarDay, showers).events.map((event) => event.kind), ["dawn", "dusk"]);
-  assert.ok(radiant.every((event) => event.detail.startsWith("英仙座")), radiant.map((event) => event.detail).join());
-  // From Tokyo the Perseid radiant (Dec ≈ +58°) never sets.
-  const tokyo = timelineEvents(plan(35.68, 139.76, { meteors: true }), timelineWindow("2026-08-12T12:00:00Z", "Asia/Tokyo", "night"), showers);
-  assert.equal(tokyo.events.some((event) => event.kind.startsWith("radiant")), false);
-  assert.ok(tokyo.missing.some((item) => item.startsWith("英仙座") && item.endsWith("（全程在地平线上）")), tokyo.missing.join());
-  // The Milky Way core never rises from Svalbard.
-  const north = timelineEvents(plan(78.22, 15.65, { milkyWay: true }), timelineWindow("2026-12-15T11:00:00Z", "Arctic/Longyearbyen", "night"));
-  assert.ok(north.missing.includes("银心升落（全程在地平线下）"), north.missing.join());
-  const quiet = timelineEvents(plan(35.68, 139.76, { meteors: true }), timelineWindow("2026-03-01T12:00:00Z", "Asia/Tokyo", "night"), showers);
-  if (!quiet.events.some((event) => event.kind.startsWith("radiant"))) assert.ok(quiet.missing.some((item) => /流星雨|辐射点/.test(item)));
-});
-
-test("彗星取时段中点最亮的列表彗星，按中点位置近似出没；目录未读取时不推断", () => {
-  const window = timelineWindow("2024-10-15T12:00:00Z", "Asia/Tokyo", "night");
-  const subject = plan(35.68, 139.76, { comets: true });
-  const result = timelineEvents(subject, window, { comets });
-  const events = result.events.filter((event) => event.kind.startsWith("comet"));
-  assert.deepEqual(events.map((event) => event.kind), ["comet-set", "comet-rise"]);
-  assert.ok(events.every((event) => event.detail.startsWith("紫金山-阿特拉斯彗星") && /近似/.test(event.detail)));
-  // Evening comet that week: it sets after dusk begins and rises after dawn.
-  const dusk = result.events.find((event) => event.kind === "dusk");
-  assert.ok(Math.abs(Date.parse(events[0].instant) - Date.parse(dusk.instant)) < 3 * 3_600_000);
-  const unknown = timelineEvents(subject, window);
-  assert.equal(unknown.events.some((event) => event.kind.startsWith("comet")), false);
-  assert.equal(unknown.missing.length, 0);
-});
-
-test("空间站可见过境满足高于 10°、受照、太阳低于 −6°，轨道数据不覆盖时单独说明", () => {
-  const subject = plan(31.23, 121.47, { stations: true });
-  const window = timelineWindow("2026-11-09T12:00:00Z", "Asia/Shanghai", "night");
-  const { passes, covered } = visiblePasses(subject, window, orbits);
-  assert.equal(covered, true);
-  assert.ok(passes.length >= 2);
-  for (const pass of passes) {
-    const element = orbits.objects.find((entry) => entry.NORAD_CAT_ID === pass.station.noradId);
-    for (const time of [pass.from, pass.to]) {
-      const point = stationPosition({ ...initialPlan, latitude: 31.23, longitude: 121.47, instant: new Date(time).toISOString() }, element);
-      assert.ok(point.elevation >= 10 && point.shadow < 1, `${pass.station.name} ${new Date(time).toISOString()}`);
-      assert.ok(sunPosition({ latitude: 31.23, longitude: 121.47, instant: new Date(time).toISOString() }).elevation < -5.9);
-    }
-    assert.ok(pass.peak >= 10 && pass.to >= pass.from);
+test("只标日月、银心与潮汐：流星雨、彗星、空间站与极光的图层不添事件；银心在全天也有，全程不出没时说明", () => {
+  const others = { stars: true, constellations: true, deepSky: true, stations: true, meteors: true, comets: true, aurora: true };
+  for (const mode of ["day", "night"]) {
+    const window = timelineWindow("2026-08-12T12:00:00Z", "Asia/Singapore", mode);
+    const kinds = (layers) => timelineEvents(plan(1.35, 103.82, layers), window).events.map((event) => event.kind).sort();
+    assert.deepEqual(kinds(others), ["dawn", "dusk"], mode);
+    assert.deepEqual(kinds({ ...others, milkyWay: true }), ["core-rise", "core-set", "dawn", "dusk"], mode);
   }
-  const events = timelineEvents(subject, window, { orbits, passes: visiblePasses }).events;
-  assert.deepEqual(events.map((event) => event.kind), passes.map(() => "station-pass"));
-  assert.ok(events.every((event) => /^(ISS|天宫)$/.test(event.label) && /可见过境/.test(event.detail)));
-  const stale = timelineEvents(subject, timelineWindow("2026-10-01T12:00:00Z", "Asia/Shanghai", "night"), { orbits, passes: visiblePasses });
-  assert.deepEqual(stale.events, []);
-  assert.deepEqual(stale.missing, ["空间站过境（轨道数据不覆盖本时段）"]);
-  assert.deepEqual(timelineEvents(subject, window).missing, [], "orbits not loaded: nothing is claimed");
-  assert.deepEqual(timelineEvents(subject, window, { orbits }), { events: [], missing: [] }, "SGP4 not read: nothing is claimed");
+  // The Milky Way core never rises from Svalbard.
+  const north = timelineEvents(plan(78.22, 15.65, { milkyWay: true }), timelineWindow("2026-12-15T11:00:00Z", "Arctic/Longyearbyen", "day"));
+  assert.ok(north.missing.includes("银心升落（全程在地平线下）"), north.missing.join());
 });
 
 test("上一/下一事件严格早于或晚于当前时刻，时刻本身的事件不算", () => {
@@ -287,7 +224,7 @@ test("地图方位线：日月与银心此刻方位来自同一星历，出没�
   }
   assert.deepEqual([...new Set(lines.filter((line) => line.body === "sun").map((line) => line.kind))].sort(), ["now", "rise", "set"]);
   assert.deepEqual(bodyLines({ ...subject, layers: { ...noLayers } }), []);
-  assert.equal(bodyLines({ ...subject, timeSpan: "day" }).some((line) => line.body === "core"), false, "the core matters in the dark");
+  assert.equal(bodyLines({ ...subject, timeSpan: "day" }).filter((line) => line.body === "core").length, 3, "a calendar day has the core too");
   assert.deepEqual([...new Set(bodyLines({ ...subject, layers: { ...noLayers, moon: true } }).map((line) => line.body))], ["moon"]);
 });
 

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  auroraChances, auroraLines, auroraView, ovationApplies, ovationAt, ovationCells, parseOvation,
+  auroraLines, auroraView, ovationApplies, ovationAt, ovationCells, parseOvation,
 } from "../../src/domain/environment/aurora.ts";
 
 // The oval, the magnetic coordinates and the Kp products are checked in the rendering library.
@@ -43,14 +43,7 @@ test("OVATION 临近预报：网格取值、适用时窗与地图上的分档", 
   assert.deepEqual(cells.map((cell) => [cell.band, cell.ring[0][0], cell.ring[1][0]]), [[2, 17.5, 19.5], [3, -0.5, 0.5], [3, -1.5, -0.5]]);
 });
 
-test("时间轴极光时段与地图线：只在够暗且可见时出现；两个半球的边界与可见线经度连续", () => {
-  const kp = (value) => Array.from({ length: 16 }, (_, index) => ({ startMs: Date.UTC(2026, 10, 11, 12) + index * 3 * 3_600_000, endMs: Date.UTC(2026, 10, 11, 15) + index * 3 * 3_600_000, kp: value, kind: "predicted" }));
-  const span = { start: "2026-11-11T11:00:00Z", end: "2026-11-12T11:00:00Z" };
-  const edinburgh = auroraChances({ latitude: 55.95, longitude: -3.19 }, span, kp(6));
-  assert.equal(edinburgh.length, 1);
-  assert.ok(edinburgh[0].from >= Date.UTC(2026, 10, 11, 17) && edinburgh[0].to <= Date.UTC(2026, 10, 12, 7), JSON.stringify(edinburgh[0]));
-  assert.deepEqual(auroraChances({ latitude: 35.68, longitude: 139.77 }, span, kp(9)), []);
-  assert.deepEqual(auroraChances({ latitude: 55.95, longitude: -3.19 }, span, []), []);
+test("极光的地图线：两个半球的边界与可见线经度连续", () => {
   const lines = auroraLines("2026-11-11T22:00:00Z", 5);
   assert.deepEqual(lines.map((line) => line.kind), ["edge", "view", "edge", "view"]);
   for (const [index, line] of lines.entries()) {
