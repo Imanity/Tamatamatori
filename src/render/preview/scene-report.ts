@@ -1,13 +1,14 @@
 // The library's scene state as the page's readouts need it.
 import { isLookSettled } from "keshiki-engine/state/scene";
 import type { SceneState } from "keshiki-engine/state/scene";
+import { seasonDateAt } from "keshiki-engine/state/season";
 import { isSnowSettled } from "keshiki-engine/state/snow";
 import { wantsModels } from "keshiki-engine/state/buildings";
 import { freshSnowOf } from "keshiki-engine/state/weather";
 import { buildingKey } from "../../domain/buildings/buildings.ts";
 import type { BuildingStatus } from "../../domain/buildings/buildings.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
-import type { ImageStatus, PreviewLoading, PreviewReport, SnowReport } from "../../domain/core/preview-report.ts";
+import type { ImageStatus, PreviewLoading, PreviewReport, SeasonReport, SnowReport } from "../../domain/core/preview-report.ts";
 import { horizonKey } from "../../domain/core/visibility.ts";
 import type { Horizon } from "../../domain/core/visibility.ts";
 import { freshSnowIn } from "../../domain/environment/ground-weather.ts";
@@ -54,17 +55,25 @@ function snowIn({ layers, snow: { items } }: SceneState): SnowReport | null {
   return { share: currentShare, seen: pattern.kind === "unseen" ? null : toMs, past: source.past !== null };
 }
 
+function seasonIn({ layers, season: { items }, timeMs }: SceneState): SeasonReport | null {
+  if (!layers.ground || !items) return null;
+  const { daysMs } = items;
+  return { first: daysMs[0], last: daysMs[daysMs.length - 1], past: seasonDateAt(timeMs, Date.now()).isPast };
+}
+
 /** In steps of 4 %: the page is laid out again at every change. */
 const inSteps = (share: number) => Math.floor(share * 25) / 25;
 
 function loadingIn(state: SceneState): PreviewLoading {
-  const { terrain, water, sources, survey, downloads } = state;
+  const { terrain, water, season, sources, survey, layers, downloads } = state;
   const parts = [
     terrain.status === "loading" ? downloads.terrain ?? 0 : 1,
     sources.ground === "loading" ? 0 : downloads.imagery ?? 1,
     isSnowSettled(state) ? 1 : downloads.snow ?? 0,
     water.status === "loading" ? downloads.water ?? 0 : 1,
     downloads.roads ?? 1,
+    // Waits for the terrain, so it never starts without one.
+    season.status === "loading" && layers.ground && terrain.status !== "unavailable" ? downloads.season ?? 0 : 1,
   ];
   const ground = parts.reduce((sum, part) => sum + part, 0) / parts.length;
   // First the map's buildings, then the measured models where a city has them.
@@ -79,15 +88,17 @@ function loadingIn(state: SceneState): PreviewLoading {
   };
 }
 
-function noticeOf({ terrain, sources, water, snow, downloads }: SceneState): PreviewReport["notice"] {
+function noticeOf({ terrain, sources, water, snow, season, downloads }: SceneState): PreviewReport["notice"] {
   if (terrain.status === "unavailable") return { phase: "error", message: "地形数据加载失败，画面按平地显示，请重试。" };
   if (sources.stars === "unavailable") return { phase: "error", message: "星表加载失败，画面缺少恒星，请重试。" };
   if (terrain.status === "loading") return { phase: "loading", message: "正在加载地形…" };
   if (sources.ground === "loading") return { phase: "loading", message: "正在建立拍摄视角…" };
   if (water.status === "unavailable") return { phase: "error", message: "水体数据加载失败，画面可能缺少水面。" };
   if (snow.status === "unavailable") return { phase: "error", message: "积雪影像加载失败，画面未计积雪。" };
+  if (season.status === "unavailable") return { phase: "error", message: "当季的地表颜色加载失败，画面用 2020 年影像的颜色。" };
   if (downloads.imagery !== undefined || downloads.water !== undefined) return { phase: "loading", message: "视野内地形与水体正在细化…" };
   if (downloads.snow !== undefined) return { phase: "loading", message: "正在由卫星影像判断积雪…" };
+  if (downloads.season !== undefined) return { phase: "loading", message: "正在由卫星影像读取当季的地表颜色…" };
   return null;
 }
 
@@ -100,6 +111,7 @@ export function reportOf(state: SceneState, plan: ShootingPlan): PreviewReport {
     ...imagesIn(state),
     freshSnow: newSnowIn(state),
     snow: snowIn(state),
+    season: seasonIn(state),
     loading: loadingIn(state),
     notice: noticeOf(state),
     // A short move is drawn from the new place right away.

@@ -8,6 +8,7 @@ import type { Host, MeteorStack, ShotList } from "keshiki-engine/state/host";
 import { runLightPollution } from "keshiki-engine/state/light-pollution";
 import { initialScene, moveTo, plainTerrain } from "keshiki-engine/state/scene";
 import type { SceneState, SceneStore } from "keshiki-engine/state/scene";
+import { runSeason } from "keshiki-engine/state/season";
 import { runSnow } from "keshiki-engine/state/snow";
 import { runTerrain } from "keshiki-engine/state/terrain";
 import { runWater } from "keshiki-engine/state/water";
@@ -64,7 +65,7 @@ const isSamePosition = (a: Position, b: Position) => a.latitude === b.latitude &
 const rounded = (degrees: number) => Math.round(degrees * 1e6) / 1e6;
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const loaded = <T>(items: T) => ({ status: "ready" as const, items });
-const services = [runTerrain, runRoads, runSnow, runWater, runLightPollution];
+const services = [runTerrain, runRoads, runSnow, runSeason, runWater, runLightPollution];
 
 export class Preview {
   private readonly scene: SceneStore;

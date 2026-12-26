@@ -20,7 +20,7 @@ const items = { count: 120, guessed: 30, modelled: 4, farCount: 7, reachM: 2000,
 const loaded = {
   ...blank, outlook,
   terrain: { ...blank.terrain, status: "ready", place: blank.place, outlook, skyline, elevationM: 981, ground: {} },
-  buildings: { status: "ready", items }, water: { status: "ready", items: [] }, snow: { status: "ready", items: null },
+  buildings: { status: "ready", items }, water: { status: "ready", items: [] }, snow: { status: "ready", items: null }, season: { status: "ready", items: null },
   sources: { stars: "ready", milkyWay: "ready", ground: "ready" },
 };
 const report = (change = {}) => reportOf({ ...loaded, ...change }, plan);
@@ -63,6 +63,16 @@ test("四周的积雪：有雪深可推算、开着图层且真的有雪时才�
   assert.equal(report({ ...layers({ snow: false }), snow: { status: "ready", items: snowy } }).snow, null);
 });
 
+test("地表颜色：开着地面且找到影像时才报告，还没到的日期取往年同期", () => {
+  const items = { maps: [], windows: [], daysMs: [Date.UTC(2026, 9, 8), Date.UTC(2026, 9, 15), Date.UTC(2026, 9, 20)] };
+  const season = (change) => report({ season: { status: "ready", items }, timeMs: Date.UTC(2026, 9, 18), ...change }).season;
+  assert.deepEqual(season(), { first: items.daysMs[0], last: items.daysMs[2], past: false });
+  assert.equal(season({ timeMs: Date.now() + 200 * 86_400_000 }).past, true);
+  assert.equal(season({ season: { status: "ready", items: null } }), null); assert.equal(season(layers({ ground: false })), null);
+  assert.equal(report({ season: { status: "unavailable", items: null } }).notice.phase, "error");
+  assert.equal(report({ downloads: { season: 0.5 } }).notice.phase, "loading");
+});
+
 test("地形：载入中没有海拔，换机位时说明仍是上一处的画面，失败按平地显示且遮挡未知", () => {
   const loading = report(terrain({ status: "loading", skyline: null, ground: null }));
   assert.equal(loading.ground, null); assert.equal(loading.horizon.phase, "waiting"); assert.equal(loading.retained, false);
@@ -77,15 +87,17 @@ test("地形：载入中没有海拔，换机位时说明仍是上一处的画�
   assert.equal(report({ outlook: { ...outlook } }).horizon.phase, "waiting");
 });
 
-test("载入进度：地形、影像、积雪、水面与道路合为一项，载完、关闭或载不到时不再等待；其余各记各的", () => {
+test("载入进度：地形、影像、积雪、当季颜色、水面与道路合为一项，载完、关闭或载不到时不再等待；其余各记各的", () => {
   const share = (change) => report(change).loading;
   assert.deepEqual(share(), {});
   const blankLoading = reportOf({ ...blank, outlook, downloads: { terrain: 0.4, water: 0.8 } }, plan).loading;
-  assert.deepEqual(blankLoading, { ground: 0.44, stars: null, milkyWay: null });
+  assert.deepEqual(blankLoading, { ground: 0.36, stars: null, milkyWay: null });
   assert.deepEqual(share({ downloads: { imagery: 0.5 } }), { ground: 0.88 });
   assert.deepEqual(share({ snow: { status: "loading", items: null }, downloads: { snow: 0.2 } }), { ground: 0.84 });
   assert.deepEqual(share({ downloads: { roads: 0 } }), { ground: 0.8 });
-  assert.deepEqual(share({ ...terrain({ status: "unavailable" }), snow: { status: "loading", items: null } }), {});
+  const coloring = { season: { status: "loading", items: null }, downloads: { season: 0.5 } };
+  assert.deepEqual(share(coloring), { ground: 0.88 }); assert.deepEqual(share({ ...coloring, ...layers({ ground: false }) }), {});
+  assert.deepEqual(share({ ...terrain({ status: "unavailable" }), snow: { status: "loading", items: null }, season: { status: "loading", items: null } }), {});
   assert.deepEqual(share({ sources: { ...loaded.sources, milkyWay: "loading" }, downloads: { milkyWay: 0.25 } }), { milkyWay: 0.25 });
   // Japanese cities have measured models to follow; Paris has none.
   assert.deepEqual(share({ downloads: { buildings: 0.6 } }), { buildings: 0.28 });

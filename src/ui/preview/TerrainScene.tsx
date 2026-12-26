@@ -83,7 +83,7 @@ export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, me
   /** Something of this preview is on screen, even if its terrain is still that of the last place. */
   const drawn = !broken && (report.ground !== null || report.retained);
   return (
-    <div className="terrain-scene" aria-label={t("真实地形山体与水体预览，积雪、波浪、雨雪、云与极光的形状、灯光为推算或示意")}>
+    <div className="terrain-scene" aria-label={t("真实地形山体与水体预览，积雪、地表颜色、波浪、雨雪、云与极光的形状、灯光为推算或示意")}>
       <div className="terrain-canvas" ref={container} role="img" aria-label={t("山体与水体摄影预览")}
         data-ready={report.ground !== null && !broken} data-rendered={drawn} />
       {notice && (!loading || delayed) && (

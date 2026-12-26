@@ -16,6 +16,13 @@ export interface SnowReport {
   /** The day has no image yet: that of an earlier year stands in. */
   past: boolean;
 }
+/** The satellite images the colour of the ground follows, ms. */
+export interface SeasonReport {
+  first: number;
+  last: number;
+  /** The day has no image yet: those of an earlier year stand in. */
+  past: boolean;
+}
 /** How much of some data is here, 0–1; null while nobody can tell. */
 export type Share = number | null;
 /** What the picture is still waiting for; absent once it is there. */
@@ -39,6 +46,8 @@ export interface PreviewReport {
   freshSnow: FreshSnow | null;
   /** Null when there is none around, or its change since the image is unknown. */
   snow: SnowReport | null;
+  /** Null while the ground keeps the colours of its yearly mosaic. */
+  season: SeasonReport | null;
   loading: PreviewLoading;
   /** What is still loading or has failed; null when the picture is complete. */
   notice: { phase: "loading" | "error"; message: string } | null;
@@ -47,6 +56,6 @@ export interface PreviewReport {
 }
 export const emptyReport: PreviewReport = {
   ground: null, horizon: emptyHorizon, buildings: emptyBuildings,
-  milkyWay: { phase: "loading" }, deepSky: { phase: "loading" }, freshSnow: null, snow: null,
+  milkyWay: { phase: "loading" }, deepSky: { phase: "loading" }, freshSnow: null, snow: null, season: null,
   loading: { ground: 0, stars: null, milkyWay: null }, notice: null, retained: false,
 };

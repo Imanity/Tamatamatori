@@ -2,8 +2,8 @@ import { t } from "../../domain/i18n/locale";
 // The "光照与环境" group: lighting phase and moonlight, the light pollution and
 // weather settings with their readouts, and the framing values.
 import type { ShootingPlan } from "../../domain/core/plan";
-import type { FreshSnow, SnowReport } from "../../domain/core/preview-report";
-import { snowNote } from "../../domain/environment/ground-weather";
+import type { FreshSnow, SeasonReport, SnowReport } from "../../domain/core/preview-report";
+import { seasonNote, snowNote } from "../../domain/environment/ground-weather";
 import type { SunMoonElevations } from "../../domain/environment/sky-arcs";
 import { Detail, pollutionLevel } from "../common/readout";
 import { EnvironmentSettings } from "./EnvironmentSettings";
@@ -12,7 +12,7 @@ import { OpenMeteoUsage } from "./ApiUsage";
 import type { useLightPollution } from "./useLightPollution";
 import type { useWeather } from "./useWeather";
 
-export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon, elevations, pollution, weatherFeed, freshSnow, snow, fov }: {
+export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon, elevations, pollution, weatherFeed, freshSnow, snow, season, fov }: {
   plan: ShootingPlan;
   update: (patch: Partial<ShootingPlan>) => void;
   phase: string;
@@ -25,6 +25,7 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
   weatherFeed: ReturnType<typeof useWeather>;
   freshSnow: FreshSnow | null;
   snow: SnowReport | null;
+  season: SeasonReport | null;
   fov: { horizontal: number; vertical: number };
 }) {
   const artificialMcd = pollution.phase === "ready" ? pollution.sample?.artificialMcd : undefined;
@@ -77,6 +78,7 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
           })}
         </EnvironmentSettings>
         {snow && <p className="weather-source" data-snow>{t(snowNote(snow, plan.timeZone))}{t("；雪深来自 ")}<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>}
+        {season && <p className="weather-source" data-season>{t(seasonNote(season, plan.timeZone))}</p>}
         <OpenMeteoUsage active={!!plan.weather || !!plan.layers.tides} />
       </section>
       <section className="info-section info-detail-section">

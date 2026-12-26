@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { freshSnowDepths } from "keshiki-engine/core/weather/ground-history";
-import { freshSnowIn, freshSnowNote, parseGroundWeather, snowNote, wetGroundNote } from "../../src/domain/environment/ground-weather.ts";
+import { freshSnowIn, freshSnowNote, parseGroundWeather, seasonNote, snowNote, wetGroundNote } from "../../src/domain/environment/ground-weather.ts";
 import { WEATHER_TTL } from "../../src/domain/environment/weather.ts";
 import { loadGroundWeather } from "../../src/io/weather.ts";
 import { groundResponse } from "../fixtures/weather.mjs";
@@ -77,4 +77,11 @@ test("四周的积雪写明来自哪一天、哪一年，以及哪些是推算�
   assert.equal(note(), "四周约 42% 的地面有雪：卫星影像（01-09）之后的变化由雪深推算，是示意");
   assert.equal(note({ past: true }), "四周约 42% 的地面有雪：取自 2026 年同期，不是预报，其中一部分由雪深推算，是示意");
   assert.equal(note({ seen: null }), "四周约 42% 的地面有雪：近来的卫星影像都看不清地面，全由雪深推算，是示意");
+});
+
+test("地表颜色写明来自哪几天；借用往年的注明不是预报", () => {
+  const first = Date.UTC(2026, 9, 8), last = Date.UTC(2026, 9, 20), note = (change) => seasonNote({ first, last, past: false, ...change }, "Asia/Tokyo");
+  assert.equal(note(), "地表颜色按 10-08—10-20 的卫星影像修正");
+  assert.equal(note({ first: last }), "地表颜色按 10-20 的卫星影像修正");
+  assert.equal(note({ past: true }), "地表颜色取自 2026 年同期的卫星影像，不是预报");
 });

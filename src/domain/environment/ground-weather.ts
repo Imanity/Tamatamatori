@@ -2,7 +2,7 @@ import { FRESH_SNOW, freshSnowLine, GROUND_FIELDS, parseGroundHistory, wetnessAt
 import type { GroundHistory } from "keshiki-engine/core/weather/ground-history";
 import type { ForecastReply } from "keshiki-engine/core/weather/forecast";
 import { localDateTime } from "../core/plan.ts";
-import type { FreshSnow, SnowReport } from "../core/preview-report.ts";
+import type { FreshSnow, SeasonReport, SnowReport } from "../core/preview-report.ts";
 import { checkSeries, isHourly } from "./weather.ts";
 
 export type { GroundHistory };
@@ -46,6 +46,12 @@ export function snowNote({ share, seen, past }: SnowReport, timeZone: string) {
     : past ? `取自 ${day.slice(0, 4)} 年同期，不是预报，其中一部分由雪深推算`
     : `卫星影像（${day.slice(5, 10)}）之后的变化由雪深推算`;
   return `四周约 ${Math.round(share * 100)}% 的地面有雪：${source}，是示意`;
+}
+
+export function seasonNote({ first, last, past }: SeasonReport, timeZone: string) {
+  const [from, to] = [first, last].map((day) => localDateTime(new Date(day).toISOString(), timeZone).slice(0, 10));
+  if (past) return `地表颜色取自 ${to.slice(0, 4)} 年同期的卫星影像，不是预报`;
+  return `地表颜色按 ${from === to ? to.slice(5) : `${from.slice(5)}—${to.slice(5)}`} 的卫星影像修正`;
 }
 
 export function freshSnowNote({ since, line }: FreshSnow, timeZone: string) {
