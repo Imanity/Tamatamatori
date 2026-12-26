@@ -554,6 +554,85 @@
             "ecmwf_ifs"
           ],
           "default": "best_match"
+        },
+        "manualWeather": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "low",
+            "mid",
+            "high",
+            "cloudBase",
+            "cloudTop",
+            "rain",
+            "snow",
+            "visibility",
+            "windSpeed",
+            "windDirection"
+          ],
+          "description": "手动设置的天气，weather 开启时代替预报；缺省按预报",
+          "properties": {
+            "low": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "低云量，比例"
+            },
+            "mid": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "中云量，比例"
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "高云量，比例"
+            },
+            "cloudBase": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 8000,
+              "description": "低云底的海拔，米"
+            },
+            "cloudTop": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 8000,
+              "description": "低云顶的海拔，米，须高于 cloudBase；能见度低于 5 km 时为雾顶"
+            },
+            "rain": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 50,
+              "description": "降雨，毫米/小时"
+            },
+            "snow": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10,
+              "description": "降雪，厘米/小时"
+            },
+            "visibility": {
+              "type": "number",
+              "minimum": 50,
+              "maximum": 200000,
+              "description": "能见度，米；低于 5000 时画成雾"
+            },
+            "windSpeed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30,
+              "description": "风速，米/秒"
+            },
+            "windDirection": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360,
+              "description": "风的来向，度，由北向东"
+            }
+          }
         }
       }
     }

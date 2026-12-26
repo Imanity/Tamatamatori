@@ -414,6 +414,7 @@ export default function App() {
               update={updatePlan}
               infoHost={infoHost}
               infoQuery={infoQuery}
+              detailed={showDetails}
               timeHost={timeHost}
               timeInline={narrow}
               onSwap={narrow ? undefined : swapPanels}

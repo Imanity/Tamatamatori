@@ -13,7 +13,7 @@ import { OpenMeteoUsage } from "./ApiUsage";
 import type { useLightPollution } from "./useLightPollution";
 import type { useWeather } from "./useWeather";
 
-export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon, elevations, pollution, weatherFeed, freshSnow, snow, season, swell, fov }: {
+export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon, elevations, pollution, weatherFeed, freshSnow, snow, season, swell, fov, detailed }: {
   plan: ShootingPlan;
   update: (patch: Partial<ShootingPlan>) => void;
   phase: string;
@@ -29,6 +29,8 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
   season: SeasonReport | null;
   swell: SwellReport | null;
   fov: { horizontal: number; vertical: number };
+  /** "详细数值" is on. */
+  detailed: boolean;
 }) {
   const artificialMcd = pollution.phase === "ready" ? pollution.sample?.artificialMcd : undefined;
   return (
@@ -76,7 +78,7 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
                 )}
               </div>
             ),
-            weather: <WeatherReadout feed={weatherFeed} plan={plan} freshSnow={freshSnow} update={update} />,
+            weather: <WeatherReadout feed={weatherFeed} plan={plan} freshSnow={freshSnow} update={update} detailed={detailed} />,
           })}
         </EnvironmentSettings>
         {snow && <p className="weather-source" data-snow>{t(snowNote(snow, plan.timeZone))}{t("；雪深来自 ")}<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>}

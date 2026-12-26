@@ -43,6 +43,7 @@
 | `labels.*` | 布尔，画面上的名称与位置标注：`compass` 方位、`buildings` 地标、`sun` 太阳、`moon` 月亮、`stars` 恒星与行星、`milkyWay` 银心、`deepSky` 深空天体、`stations` 空间站、`meteors` 流星雨辐射点、`comets` 彗星 | 关闭 |
 | `environment.lightPollution` / `weather` | 布尔 | `false` / `false` |
 | `environment.weatherModel` | `"best_match"` / `"gfs_seamless"` / `"icon_seamless"` / `"ecmwf_ifs"` | `"best_match"` |
+| `environment.manualWeather` | 手动设置的天气，`weather` 开启时代替预报，各项必填：`low` 低云量，比例（0—1）、`mid` 中云量，比例（0—1）、`high` 高云量，比例（0—1）、`cloudBase` 低云底的海拔，米（0—8000）、`cloudTop` 低云顶的海拔，米，须高于 cloudBase；能见度低于 5 km 时为雾顶（0—8000）、`rain` 降雨，毫米/小时（0—50）、`snow` 降雪，厘米/小时（0—10）、`visibility` 能见度，米；低于 5000 时画成雾（50—200000）、`windSpeed` 风速，米/秒（0—30）、`windDirection` 风的来向，度，由北向东（0—360） | 不写，按预报 |
 
 ## 规则
 

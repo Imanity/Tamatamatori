@@ -68,6 +68,18 @@ small.info-detail { display: block; margin-top: 2px; font-size: 11px; font-weigh
 .weather-source { color: var(--ink-faint); font-size: 11px; }
 .weather-source a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 [data-thunder], .station-warning { color: var(--warn); }
+.weather-details { margin: 4px 0; }
+.weather-details summary { padding: 2px 0; color: var(--accent); cursor: pointer; }
+.weather-details > p { color: var(--ink-faint); }
+.weather-details > .subsetting-toggle { margin: 6px 0; }
+.weather-details > [data-rainless] { color: var(--warn); }
+.weather-details > button { margin-top: 6px; }
+.weather-manual { display: grid; gap: 6px; margin-bottom: 6px; }
+.weather-slider { display: grid; grid-template-columns: 50px minmax(0, 1fr) 70px; align-items: center; gap: 8px; }
+/* English names are longer. */
+:lang(en) .weather-slider { grid-template-columns: 74px minmax(0, 1fr) 62px; }
+.weather-slider input:disabled { opacity: 0.35; cursor: default; }
+.weather-slider output { color: var(--ink); text-align: right; white-space: nowrap; }
 
 /* One body or target: name, state and what can be done about it. */
 .celestial-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; }

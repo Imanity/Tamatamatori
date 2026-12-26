@@ -19,6 +19,7 @@ const varied = {
   labels: { compass: true, buildings: false, sun: false, moon: true, stars: true, milkyWay: false, deepSky: true, stations: false, meteors: true, comets: false },
   refraction: "none", viewing: "camera", exposure: { manual: true, compensation: -0.7, shutter: 1 / 250, aperture: 5.6, iso: 3200 }, whiteBalance: 4200,
   cameraResponse: "narrowband", lightPollution: true, weather: true, weatherModel: "ecmwf_ifs",
+  manualWeather: { low: 0.8, mid: 0.35, high: 0, cloudBase: 1200, cloudTop: 1750, rain: 1.7, snow: 0, visibility: 7500, windSpeed: 4.5, windDirection: 215 },
 };
 const minimal = (extra = {}) => ({ format: "tamatamatori.shot", version: 1, position: { latitude: 35, longitude: 139 }, view: { azimuth: 90 }, time: { instant: "2026-11-04T08:00:00Z" }, ...extra });
 const errorsOf = (value) => { const result = typeof value === "string" ? parseShotText(value) : parseShot(value); assert.equal(result.ok, false); return result.errors.join("\n"); };
@@ -39,7 +40,10 @@ test("机位覆盖全部拍摄计划字段，JSON、分享码与链接往返无�
     assert.deepEqual(parsed.defaults, []);
   }
   assert.ok(shareCode(shot).startsWith(SHARE_PREFIX)); assert.match(shareCode(shot), /^tmt1:[A-Za-z0-9_-]+$/);
-  assert.ok(shareCode(shot).length < 1600);
+  const { length } = shareCode(shotFromPlan({ ...varied, manualWeather: null }, shot.name, shot.note));
+  assert.ok(length < 1600, `${length}`);
+  // Weather set by hand adds its ten values.
+  assert.ok(shareCode(shot).length < length + 240, `${shareCode(shot).length}`);
   assert.equal(planSignature(varied), shotSignature(shot), "name and note do not count as picture changes");
   assert.notEqual(planSignature({ ...varied, azimuth: 123.45679 }), planSignature(varied));
   // Paths depend on their bodies, so they vary in a plan of their own.
@@ -135,6 +139,21 @@ test("机位校验一次列出全部问题并带字段路径，未知字段和�
   assert.match(errorsOf("{ broken"), /JSON 格式错误/);
   assert.match(errorsOf(" ".repeat(SHOT_TEXT_LIMIT + 1)), /超过 16 KB/);
   assert.match(errorsOf("[]"), /无法识别/);
+});
+
+test("手动天气：只在设置过时写出，各项必填，越界、颠倒与未知字段都报错", () => {
+  assert.equal("manualWeather" in shotFromPlan(initialPlan).environment, false);
+  // Shots without it follow the forecast, and it is not listed as a default that was filled in.
+  const plain = parseShot(minimal({ environment: { weather: true } }));
+  assert.equal(plain.plan.manualWeather, null); assert.ok(!plain.defaults.some((path) => path.includes("manualWeather")));
+  const { manualWeather } = varied, written = (change) => minimal({ environment: { weather: true, manualWeather: { ...manualWeather, ...change } } });
+  assert.deepEqual(parseShot(written({})).plan.manualWeather, manualWeather);
+  const { rain: _, ...dry } = manualWeather;
+  assert.match(errorsOf(minimal({ environment: { manualWeather: dry } })), /environment\.manualWeather\.rain：缺少该字段/);
+  const text = errorsOf(written({ low: 2, visibility: 10, snow: "大雪", cloudBase: 2000, cloudTop: 1500, fog: true }));
+  for (const path of ["low：应在 0～1", "visibility：应在 50～200000", "snow：应为数字", "cloudTop：应高于 cloudBase", "fog：未知字段"])
+    assert.ok(text.includes(`environment.manualWeather.${path}`), `${path}\n${text}`);
+  assert.match(errorsOf(minimal({ environment: { manualWeather: "sunny" } })), /environment\.manualWeather：应为对象/);
 });
 
 test("省略字段补默认值并列出，方位与经度取模归一，时区规范化", () => {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
+import { manualSample } from "../../domain/environment/manual-weather";
 import { sampleWeather, WEATHER_TTL, weatherLocationKey } from "../../domain/environment/weather";
 import type { WeatherForecast } from "../../domain/environment/weather";
 import { loadWeather, loadWeatherSource } from "../../io/weather";
@@ -21,7 +22,8 @@ export function useWeather(plan: ShootingPlan) {
   const [attempt, setAttempt] = useState(0);
   // Which model "自动匹配" uses, found by comparing hourly cloud cover.
   const [source, setSource] = useState<{ key: string; phase: "loading" | "ready" | "error"; series?: BestMatchSeries }>({ key: "", phase: "loading" });
-  const sourceWanted = enabled && model === "best_match";
+  const manual = enabled ? plan.manualWeather : null;
+  const sourceWanted = enabled && !manual && model === "best_match";
   const [clock, setClock] = useState(Date.now);
   const now = Math.max(clock, Date.now());
   const expired = !!state.forecast && (now < state.forecast.fetchedAt || now - state.forecast.fetchedAt >= WEATHER_TTL);
@@ -91,7 +93,9 @@ export function useWeather(plan: ShootingPlan) {
     [current.phase, expired, forecast, plan.instant]);
   const phase = (current.phase === "ready" || current.phase === "loading") && expired ? "stale"
     : current.phase === "ready" ? outside ? "outside" : sample ? "ready" : "missing" : current.phase;
-  return { phase, forecast, sample, message: current.message, autoSource, groundPhase: ground.phase,
+  const byHand = useMemo(() => (manual ? manualSample(manual, plan.instant) : null), [manual, plan.instant]);
+  // The forecast is still read while the weather is set by hand: the snow of the past days lies either way.
+  return { phase: manual ? "manual" as const : phase, forecast, sample: byHand ?? sample, forecasted: sample, message: current.message, autoSource, groundPhase: ground.phase,
     retry: () => { setClock(Date.now()); setAttempt(value => value + 1); } };
 }
 export type WeatherFeed = ReturnType<typeof useWeather>;

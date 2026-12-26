@@ -7,6 +7,7 @@ import { isFalling, lowCloudNotes, murkNote, visibilityNote } from "../../domain
 import { freshSnowNote, wetGroundNote } from "../../domain/environment/ground-weather";
 import { THUNDER_CAUTION, thunderSpan } from "../../domain/environment/thunder";
 import { airNotes } from "../../domain/environment/weather";
+import { WeatherDetails } from "./WeatherDetails";
 
 type Scene = NonNullable<NonNullable<WeatherFeed["forecast"]>["scene"]>;
 
@@ -17,6 +18,7 @@ export function weatherMessage(feed: WeatherFeed) {
   if (feed.phase === "outside") return "拍摄时间超出天气预报范围";
   if (feed.phase === "missing") return "拍摄时刻缺少有效天气数据";
   if (feed.phase === "error") return feed.message ?? "天气数据读取失败";
+  if (feed.phase === "manual") return "天气由手动设置，不是预报";
   return "天气已应用";
 }
 export function WeatherActions({ feed, update }: { feed: WeatherFeed; update: (patch: Partial<ShootingPlan>) => void }) {
@@ -44,15 +46,16 @@ function GroundNotes({ scene, phase, freshSnow, plan }: {
   </>;
 }
 
-export function WeatherReadout({ feed, plan, freshSnow, update }: {
-  feed: WeatherFeed; plan: ShootingPlan; freshSnow: FreshSnow | null; update: (patch: Partial<ShootingPlan>) => void;
+export function WeatherReadout({ feed, plan, freshSnow, update, detailed }: {
+  feed: WeatherFeed; plan: ShootingPlan; freshSnow: FreshSnow | null; update: (patch: Partial<ShootingPlan>) => void; detailed: boolean;
 }) {
-  const sample = feed.sample, scene = sample && feed.forecast?.scene, { eyeElevation } = plan;
+  const sample = feed.sample, manual = feed.phase === "manual", scene = sample && !manual && feed.forecast?.scene, { eyeElevation } = plan;
   // Conclusion first: sky cover in words, or the fog that hides it, and the chance of precipitation.
-  const summary = feed.phase === "ready" && sample
-    ? message("{0} · 降水概率 {1}%", [t(murkNote(sample, eyeElevation) ?? cloudLevel(sample.cloud)), (sample.probability * 100).toFixed(0)])
-    : t(weatherMessage(feed));
-  const lowCloud = sample && lowCloudNotes(sample, eyeElevation), air = sample && airNotes(sample.air);
+  const sky = sample && t(murkNote(sample, eyeElevation) ?? cloudLevel(sample.cloud));
+  const summary = manual ? message("手动设置 · {0}", [sky])
+    : feed.phase === "ready" && sample ? message("{0} · 降水概率 {1}%", [sky, (sample.probability * 100).toFixed(0)])
+      : t(weatherMessage(feed));
+  const lowCloud = sample && lowCloudNotes(sample, eyeElevation), air = sample && !manual ? airNotes(sample.air) : null;
   return <section className="weather-readout" aria-label={t("当地天气数据")} data-weather-phase={feed.phase}>
     <p role="status">{summary}</p>
     {scene && <Thunder scene={scene} plan={plan} />}
@@ -60,13 +63,14 @@ export function WeatherReadout({ feed, plan, freshSnow, update }: {
     {sample && isFalling(sample, eyeElevation) && <p data-falling>{t("雨滴与雪片的位置、大小是示意；雨丝很淡，多半看不出，天暗、曝光长时雪也会抹匀")}</p>}
     {air?.dust && <p data-dust>{t(air.dust)}</p>}
     {scene && <GroundNotes scene={scene} phase={feed.groundPhase} freshSnow={freshSnow} plan={plan} />}
-    {sample && <>
-      <p className="info-detail">{t("总云量 ")}{t((sample.cloud * 100).toFixed(0))}{t("% · 低 ")}{t((sample.low * 100).toFixed(0))}{t("% / 中 ")}{t((sample.mid * 100).toFixed(0))}{t("% / 高 ")}{t((sample.high * 100).toFixed(0))}%</p>
-      <p className="info-detail">{t("降水 ")}{t(sample.precipitation.toFixed(1))}{t(" mm/小时 · 概率 ")}{t((sample.probability * 100).toFixed(0))}{t("% · 能见度 ")}{t(visibilityNote(sample))}</p>
-      {lowCloud?.height && <p className="info-detail" data-cloud-height>{t(lowCloud.height)}</p>}
-      {air && <p className="info-detail" data-haze>{t(air.haze)}</p>}
-    </>}
-    {feed.phase !== "off" && <p className="weather-source">{t("天气数据来自 ")}<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+    {manual && freshSnow && <p data-ground="snow">{t(freshSnowNote(freshSnow, plan.timeZone))}</p>}
+    {feed.phase !== "off" && <WeatherDetails feed={feed} plan={plan} update={update} detailed={detailed}>{sample && <>
+      <p>{t("总云量 ")}{t((sample.cloud * 100).toFixed(0))}{t("% · 低 ")}{t((sample.low * 100).toFixed(0))}{t("% / 中 ")}{t((sample.mid * 100).toFixed(0))}{t("% / 高 ")}{t((sample.high * 100).toFixed(0))}%</p>
+      <p>{t("降水 ")}{t(sample.precipitation.toFixed(1))}{t(" mm/小时 · 概率 ")}{t((sample.probability * 100).toFixed(0))}{t("% · 能见度 ")}{t(visibilityNote(sample))}</p>
+      {lowCloud?.height && <p data-cloud-height>{t(lowCloud.height)}</p>}
+      {air && <p data-haze>{t(air.haze)}</p>}
+    </>}</WeatherDetails>}
+    {feed.phase !== "off" && (!manual || freshSnow) && <p className="weather-source">{t("天气数据来自 ")}<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
       {feed.autoSource?.label && message("，自动匹配此刻的云量来自{0}", [t(feed.autoSource.label)])}
     </p>}
     <WeatherActions feed={feed} update={update} />

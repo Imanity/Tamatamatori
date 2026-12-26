@@ -51,7 +51,8 @@ const imagesIn = ({ layers, sources, survey }: SceneState): { milkyWay: ImageSta
 });
 
 function newSnowIn(state: SceneState) {
-  const depths = freshSnowOf(state), { snow, terrain: { ground } } = state;
+  // What is set by hand falls on top of it, and is no forecast to tell about.
+  const depths = freshSnowOf({ ...state, manualWeather: null }), { snow, terrain: { ground } } = state;
   if (!depths || !snow.items || !ground) return null;
   return freshSnowIn(depths, snow.items.toMs, Math.max(...ground.levels.map(({ groundElevationM, highestM }) => groundElevationM + highestM)));
 }

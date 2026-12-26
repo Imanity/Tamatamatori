@@ -73,6 +73,7 @@ export function PreviewPanel({
   update,
   infoHost,
   infoQuery = "",
+  detailed = false,
   timeHost,
   timeInline = false,
   onSwap,
@@ -103,6 +104,8 @@ export function PreviewPanel({
   shotSaving?: ShotSaving;
   infoHost?: HTMLElement | null;
   infoQuery?: string;
+  /** "详细数值" is on. */
+  detailed?: boolean;
   /** Where the timeline goes, below the map; with `timeInline` it stays under the frame. */
   timeHost?: HTMLElement | null;
   timeInline?: boolean;
@@ -254,7 +257,7 @@ export function PreviewPanel({
       key={`time-${generation}`}
       plan={plan}
       update={update}
-      forecast={plan.weather ? weatherFeed.forecast ?? null : null}
+      forecast={plan.weather && !plan.manualWeather ? weatherFeed.forecast ?? null : null}
       tides={plan.layers.tides && tides?.phase === "ready" && tides.series && byTheSea(tides.series) ? tides.series : null}
       extraEvents={alignment?.events ?? noEvents}
     />
@@ -271,6 +274,7 @@ export function PreviewPanel({
           {composite && <span className="camera-response-fact">{t("窄带效果须后期合成")}</span>}
           {eclipseNote && <span className="eclipse-fact" data-eclipse-fact title={t(eclipseNote)}>{t(eclipseNote)}</span>}
           {meteorNote && <span className="meteor-fact" data-meteor-fact title={t(meteorNote)}>{t(meteorNote)}</span>}
+          {weatherFeed.phase === "manual" && <span data-weather-fact title={t(weatherMessage(weatherFeed))}>{t("手动天气")}</span>}
           {["outside", "missing"].includes(weatherFeed.phase) && (
             <span className="weather-fact" data-weather-fact title={t(weatherMessage(weatherFeed))}>{t("天气未应用 · ")}{t(weatherMessage(weatherFeed))}</span>
           )}
@@ -424,6 +428,8 @@ export function PreviewPanel({
                   "global",
                   "光照与环境",
                   <LightingGroup
+                    key={`lighting-${generation}`}
+                    detailed={detailed}
                     plan={view}
                     update={update}
                     phase={phase}

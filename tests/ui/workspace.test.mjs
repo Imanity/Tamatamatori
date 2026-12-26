@@ -371,7 +371,9 @@ test('天气按需开启，数据与环境联动，时间和镜头复用机位�
   assert.ok(preview.input.forecast.hours.every((hour) => hour.low === 1));
   // Conclusion first (sky cover in words, chance of rain); exact values follow as details.
   assert.match(document.querySelector('.weather-readout [role="status"]').textContent, /^(晴朗|少云|多云|阴天) · 降水概率 \d+%$/);
-  assert.ok([...document.querySelectorAll('.weather-readout .info-detail')].some((p) => /总云量/.test(p.textContent)));
+  // The numbers and the switch for setting them by hand wait behind "天气详情".
+  const details = document.querySelector('.weather-details');
+  assert.equal(details.open, false); assert.match(details.textContent, /总云量/); assert.equal(details.querySelector('.weather-manual'), null);
   assert.match(document.querySelector('.weather-readout').textContent, /总云量.*降水.*Open-Meteo/s);
   for (const debug of [/起报批次/, /点位云量/, /云高与形态/, /模型 /, /获取 /, /预报 /])
     assert.doesNotMatch(document.querySelector('.weather-readout').textContent, debug);
@@ -387,6 +389,35 @@ test('天气按需开启，数据与环境联动，时间和镜头复用机位�
   assert.equal(Date.parse(preview.plan.instant), Date.parse('2026-11-04T09:30Z'));
   await settle(() => button.click());
   assert.equal(preview.input.forecast, undefined); assert.equal(currentPreview(), preview);
+});
+
+test('手动天气：展开并勾选后才有滑杆，代替预报且不再请求，取消后回到预报', async t => {
+  await workspace(t); const preview = await readyPreview();
+  await settle(() => document.querySelector('[aria-label="天气效果"]').click());
+  await waitUntil(() => document.querySelector('[data-weather-phase="ready"]'));
+  const readout = () => document.querySelector('.weather-readout'), toggle = () => document.querySelector('[aria-label="手动设置天气"]');
+  const slider = (label) => document.querySelector(`.weather-manual [aria-label="${label}"]`);
+  assert.equal(document.querySelector('.weather-details').open, false); assert.equal(toggle().checked, false);
+  assert.equal(readout().querySelectorAll('input[type="range"]').length, 0); assert.ok(!preview.plan.manualWeather);
+  await settle(() => toggle().click()); await waitUntil(() => document.querySelector('[data-weather-phase="manual"]'));
+  // It starts from the forecast in the picture.
+  assert.deepEqual([preview.plan.manualWeather.low, preview.plan.manualWeather.mid, preview.plan.manualWeather.visibility], [0.4, 0.25, 10_000]);
+  assert.match(readout().querySelector('[role="status"]').textContent, /^手动设置 · /);
+  assert.doesNotMatch(readout().textContent, /降水概率|总云量/); assert.match(document.querySelector('[data-weather-fact]').textContent, /手动天气/);
+  const requests = weatherRequests.length;
+  for (const [label, value] of [['低云', 0], ['中云', 0], ['降雨', 6]]) await settle(() => setControl(slider(label), value));
+  assert.equal(preview.plan.manualWeather.rain, 5); assert.ok(readout().querySelector('[data-rainless]'));
+  assert.equal(slider('云底海拔'), null, 'no low clouds, no height to set');
+  await settle(() => setControl(slider('能见度'), 2));
+  assert.match(readout().querySelector('[role="status"]').textContent, /雾，能见度 0\.2 km/);
+  assert.equal(slider('低云').disabled, true); assert.ok(slider('雾顶海拔'));
+  await setShootingDateTime('2030-01-01T01:00');
+  assert.equal(document.querySelector('.weather-readout').dataset.weatherPhase, 'manual', 'good for any date');
+  assert.equal(weatherRequests.length, requests);
+  const set = preview.plan.manualWeather;
+  await settle(() => toggle().click());
+  assert.equal(preview.plan.manualWeather, null); assert.equal(readout().dataset.weatherPhase, 'outside');
+  await settle(() => toggle().click()); assert.deepEqual(preview.plan.manualWeather, set);
 });
 
 test('天气机位请求取消、错误重试、超范围与缺值分别反馈，迟到数据不覆盖', async t => {

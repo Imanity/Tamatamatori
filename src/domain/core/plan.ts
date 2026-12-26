@@ -1,4 +1,5 @@
 import { Temporal } from "@js-temporal/polyfill";
+import type { ManualWeather } from "../environment/manual-weather.ts";
 import type { WeatherModel } from "../environment/weather.ts";
 import { initialExposure } from "./exposure.ts";
 import type { Exposure } from "./exposure.ts";
@@ -95,6 +96,8 @@ export interface ShootingPlan {
   lightPollution?: boolean;
   weather?: boolean;
   weatherModel?: WeatherModel;
+  /** Set by hand: replaces the forecast while `weather` is on. */
+  manualWeather?: ManualWeather | null;
 }
 
 export const initialPlan: ShootingPlan = {
@@ -140,6 +143,7 @@ export const initialPlan: ShootingPlan = {
   cameraResponse: "stock",
   lightPollution: true,
   weather: true,
+  manualWeather: null,
 };
 
 export function normalizeLongitude(longitude: number) {

@@ -4,6 +4,8 @@ import type { Exposure } from "../core/exposure.ts";
 import { aspectRatios, cameraHeightLimits, customSensorLimits, initialPlan, labelKeys, noLabels, sensorSize, sensors } from "../core/plan.ts";
 import type { LabelKey, PlanLabels, SensorSize } from "../core/plan.ts";
 import type { ShootingPlan } from "../core/plan.ts";
+import { manualWeatherKeys, manualWeatherLimits } from "../environment/manual-weather.ts";
+import type { ManualWeather } from "../environment/manual-weather.ts";
 import { retiredWeatherModels, weatherModels } from "../environment/weather.ts";
 import { localTimeZone } from "../time/zone-lookup.ts";
 import type { WeatherModel } from "../environment/weather.ts";
@@ -134,7 +136,13 @@ export interface Shot {
   };
   layers: Record<LayerKey, boolean>;
   labels: PlanLabels;
-  environment: { lightPollution: boolean; weather: boolean; weatherModel: WeatherModel };
+  environment: {
+    lightPollution: boolean;
+    weather: boolean;
+    weatherModel: WeatherModel;
+    /** Present exactly when the weather is set by hand instead of forecast. */
+    manualWeather?: ManualWeather;
+  };
 }
 
 export type ShotParse =
@@ -200,6 +208,7 @@ export function shotFromPlan(plan: ShootingPlan, name = "", note = ""): Shot {
       lightPollution: !!plan.lightPollution,
       weather: !!plan.weather,
       weatherModel: plan.weatherModel ?? "best_match",
+      ...(plan.manualWeather ? { manualWeather: { ...plan.manualWeather } } : {}),
     },
   };
 }
@@ -231,6 +240,7 @@ export function planFromShot(shot: Shot): ShootingPlan {
     lightPollution: shot.environment.lightPollution,
     weather: shot.environment.weather,
     weatherModel: shot.environment.weatherModel,
+    manualWeather: shot.environment.manualWeather ? { ...shot.environment.manualWeather } : null,
   } satisfies Required<Omit<ShootingPlan, "eyeElevation" | "timeSpan">>;
   return plan;
 }
@@ -320,7 +330,7 @@ const groupKeys: Record<string, readonly string[]> = {
   layers: shotLayerKeys,
   labels: labelKeys,
   sky: [],
-  environment: ["lightPollution", "weather", "weatherModel"],
+  environment: ["lightPollution", "weather", "weatherModel", "manualWeather"],
 };
 // Accepted and ignored, so that older shots still load: the Milky Way contrast set by hand
 // (until 2026-12-26) and the meteor shooting hours of an unreleased development build (2026-11-09).
@@ -532,6 +542,17 @@ export function parseShot(value: unknown): ShotParse {
   const weatherModel = typeof writtenModel === "string" && Object.hasOwn(retiredWeatherModels, writtenModel)
     ? retiredWeatherModels[writtenModel]
     : choice(environment, "environment.weatherModel", Object.keys(weatherModels) as WeatherModel[], "best_match");
+  // Every value is written out: half a sky set by hand would leave the rest to guesswork.
+  let manualWeather: ManualWeather | undefined;
+  if (environment.manualWeather !== undefined && !isObject(environment.manualWeather))
+    errors.push(`environment.manualWeather：应为对象，收到 ${shown(environment.manualWeather)}`);
+  else if (environment.manualWeather !== undefined) {
+    const written = environment.manualWeather;
+    for (const field of Object.keys(written)) if (!Object.hasOwn(manualWeatherLimits, field)) errors.push(`environment.manualWeather.${field}：未知字段`);
+    manualWeather = Object.fromEntries(manualWeatherKeys.map((key) =>
+      [key, number(written, `environment.manualWeather.${key}`, undefined, manualWeatherLimits[key])])) as unknown as ManualWeather;
+    if (manualWeather.cloudTop <= manualWeather.cloudBase) errors.push("environment.manualWeather.cloudTop：应高于 cloudBase");
+  }
 
   if (errors.length) return { ok: false, errors };
   const shot: Shot = {
@@ -545,7 +566,7 @@ export function parseShot(value: unknown): ShotParse {
     time: { instant: resolvedInstant, local: shotLocalTime(resolvedInstant, timeZone), timeZone, followLocalZone, refraction },
     layers: layerValues,
     labels,
-    environment: { lightPollution, weather, weatherModel },
+    environment: { lightPollution, weather, weatherModel, ...(manualWeather ? { manualWeather } : {}) },
   };
   return { ok: true, shot, plan: planFromShot(shot), defaults };
 }

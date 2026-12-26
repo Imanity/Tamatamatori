@@ -19,6 +19,7 @@ import { PUBLIC_SITE, SHOT_SCHEMA_FILE, SOLVE_SCHEMA_FILE } from '../src/domain/
 import { aspectRatios, customSensorLimits, initialPlan, labelKeys, sensors } from '../src/domain/core/plan.ts';
 import { exposureLimits, initialExposure } from '../src/domain/core/exposure.ts';
 import { lensOf } from '../src/domain/solve/composition.ts';
+import { manualWeatherKeys, manualWeatherLimits } from '../src/domain/environment/manual-weather.ts';
 import { weatherModels } from '../src/domain/environment/weather.ts';
 import { skyConditions, skyConditionNames } from '../src/domain/solve/alignment.ts';
 import { landmarks } from '../src/domain/buildings/landmarks.ts';
@@ -32,6 +33,12 @@ const shotSchemaUrl = PUBLIC_SITE + SHOT_SCHEMA_FILE;
 const solveSchemaUrl = PUBLIC_SITE + SOLVE_SCHEMA_FILE;
 const list = (values) => values.map((value) => `\`${JSON.stringify(value)}\``).join(' / ');
 const range = ([low, high], unit = '') => `${low}—${high}${unit}`;
+const manualWeatherNames = {
+  low: '低云量，比例', mid: '中云量，比例', high: '高云量，比例',
+  cloudBase: '低云底的海拔，米', cloudTop: '低云顶的海拔，米，须高于 cloudBase；能见度低于 5 km 时为雾顶',
+  rain: '降雨，毫米/小时', snow: '降雪，厘米/小时', visibility: '能见度，米；低于 5000 时画成雾',
+  windSpeed: '风速，米/秒', windDirection: '风的来向，度，由北向东',
+};
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 // ---- Examples: written as a person or an AI would, then read back by the app's own parser.
@@ -191,6 +198,10 @@ const shotSchema = {
         lightPollution: { type: 'boolean', default: shotDefaults.lightPollution },
         weather: { type: 'boolean', default: shotDefaults.weather },
         weatherModel: { enum: Object.keys(weatherModels), default: 'best_match' },
+        manualWeather: {
+          type: 'object', additionalProperties: false, required: manualWeatherKeys, description: '手动设置的天气，weather 开启时代替预报；缺省按预报',
+          properties: Object.fromEntries(manualWeatherKeys.map((key) => [key, { type: 'number', minimum: manualWeatherLimits[key][0], maximum: manualWeatherLimits[key][1], description: manualWeatherNames[key] }])),
+        },
       },
     },
   },
@@ -343,6 +354,7 @@ const shotMarkdown = `# Tamatamatori 机位格式 v${SHOT_VERSION}
 | \`labels.*\` | 布尔，画面上的名称与位置标注：${labelKeys.map((key) => `\`${key}\` ${shotLabelNames[key]}`).join('、')} | 关闭 |
 | \`environment.lightPollution\` / \`weather\` | 布尔 | \`${shotDefaults.lightPollution}\` / \`${shotDefaults.weather}\` |
 | \`environment.weatherModel\` | ${list(Object.keys(weatherModels))} | \`"best_match"\` |
+| \`environment.manualWeather\` | 手动设置的天气，\`weather\` 开启时代替预报，各项必填：${manualWeatherKeys.map((key) => `\`${key}\` ${manualWeatherNames[key]}（${range(manualWeatherLimits[key])}）`).join('、')} | 不写，按预报 |
 
 ## 规则
 

@@ -6,6 +6,7 @@ import { parseGroundWeather } from "../../src/domain/environment/ground-weather.
 import { parseWeather } from "../../src/domain/environment/weather.ts";
 import { groundResponse, weatherResponse } from "../fixtures/weather.mjs";
 import { initialScene } from "keshiki-engine/state/scene";
+import { airFrom, startingWeather } from "../../src/domain/environment/manual-weather.ts";
 import { initialPlan } from "../../src/domain/core/plan.ts";
 import { buildingKey } from "../../src/domain/buildings/buildings.ts";
 import { horizonKey } from "../../src/domain/core/visibility.ts";
@@ -49,6 +50,8 @@ test("影像之后的新雪：开着天气、有近来的雨雪与今年的影�
   assert.equal(freshSnow.since, toMs); assert.ok(freshSnow.line >= 0 && freshSnow.line < 800, `${freshSnow.line}`);
   for (const without of [layers({ weather: false }), { forecast: forecast(null) }, { snow: snow(true) }, { snow: { status: "ready", items: null } }, { timeMs: toMs }, terrain({ ground: null })])
     assert.equal(report({ ...change, ...without }).freshSnow, null, Object.keys(without)[0]);
+  // Snow set by hand falls on top of it, and is not told as if it were forecast.
+  assert.deepEqual(report({ ...change, manualWeather: airFrom({ ...startingWeather(null), low: 1, snow: 8 }) }).freshSnow, freshSnow);
   assert.equal(isSameReport(report(change), report(change)), true);
   assert.equal(isSameReport(report(change), report({ ...change, snow: snow(true) })), false);
 });

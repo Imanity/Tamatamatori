@@ -262,3 +262,7 @@
 **验收**：466 项检查中 465 项通过、1 项跳过（只适用于其他平台），Pages 子路径构建成功。用 Chrome 看过上述林缘，脚边的草地不再是白的，与卫星影像一致。
 
 **没有测过**：手机真机、Firefox 与 Safari。
+
+## 升级到 v0.21.0（2026-12-27）
+
+与 HoshizoraMieru 同步。库可以不看预报，改按应用给出的云量、低云高度、雨雪、能见度与风来画，[手动天气](manual-weather.md)由此而来；换算方式见库的说明中的[云与天气](https://github.com/Imanity/KeshikiEngine/blob/main/docs/rendering.md#云与天气开关)。按预报画的画面没有变化。验收见[手动天气](manual-weather.md#验收)。

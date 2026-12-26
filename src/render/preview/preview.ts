@@ -22,6 +22,7 @@ import type { ShootingPlan } from "../../domain/core/plan.ts";
 import type { PreviewReport } from "../../domain/core/preview-report.ts";
 import type { Stride } from "../../domain/core/walk.ts";
 import type { KpSpan } from "../../domain/environment/aurora.ts";
+import { airFrom } from "../../domain/environment/manual-weather.ts";
 import type { WeatherForecast } from "../../domain/environment/weather.ts";
 import { t } from "../../domain/i18n/locale.ts";
 import type { Locale } from "../../domain/i18n/locale.ts";
@@ -38,7 +39,7 @@ export interface PreviewInput {
   language: Locale;
   /** Zenith brightness from light pollution, mcd/m²; undefined when it is off or unknown. */
   artificialMcd?: number;
-  /** Only while it covers the shooting instant. */
+  /** Only while it covers the shooting instant. Weather set by hand is in the plan and comes first. */
   forecast?: WeatherForecast;
   comets?: CometScene;
   orbits?: OrbitSnapshot;
@@ -88,6 +89,7 @@ export class Preview {
   private standing: Position;
   private readonly stroll: Stroll;
 
+  private readonly air = memoize(airFrom);
   private readonly stations = memoize((snapshot: OrbitSnapshot) => sceneStations(snapshot.objects));
   private readonly comets = memoize((comets: CometScene, _language: Locale) => comets.views.map((view) => sceneComet(view, t(view.comet.name))));
   private readonly stack = memoize((streaks: readonly MeteorStreak[], showers: readonly ActiveShower[]): MeteorStack =>
@@ -163,14 +165,15 @@ export class Preview {
   /** What the current input asks of the scene, apart from the place. */
   private change(state: SceneState): Partial<SceneState> {
     const { plan, language, artificialMcd, forecast, comets, orbits, meteors, aurora } = this.input;
-    const outlook = outlookOf(plan);
+    const outlook = outlookOf(plan), manualWeather = plan.weather && plan.manualWeather ? this.air(plan.manualWeather) : null;
     this.meteors = meteors ? this.stack(meteors.streaks, meteors.showers) : null;
     return {
       ...sceneOf(plan, language, artificialMcd),
       // The library waits for the horizon whenever this is another object.
       outlook: equal(outlook, state.outlook) ? state.outlook : outlook,
-      layers: { ...state.layers, ...layersOf(plan, { weather: !!forecast, lightPollution: artificialMcd !== undefined }) },
+      layers: { ...state.layers, ...layersOf(plan, { weather: !!forecast || !!manualWeather, lightPollution: artificialMcd !== undefined }) },
       forecast: forecastFor(forecast?.scene ?? null, state.forecast),
+      manualWeather,
       kpForecast: loaded(aurora ?? []),
       stations: loaded(orbits ? this.stations(orbits) : []),
       comets: loaded(comets ? this.comets(comets, language) : []),
