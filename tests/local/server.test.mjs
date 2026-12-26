@@ -99,7 +99,11 @@ test('本地聊天完整替身链路：工具读取计划、提出机位、流�
 
 test('本地聊天取消会传到 Agent，未完成对话不会误报完成', async (t) => {
   let aborted = false;
-  const app = await fixture(t, { turnTimeout: 50, agent: async ({ signal }) => new Promise((_, no) => signal.addEventListener('abort', () => { aborted = true; no(new Error('cancel')); }, { once: true })) });
+  const app = await fixture(t, { turnTimeout: 50, agent: async ({ signal }) => new Promise((_, no) => {
+    const stop = () => { aborted = true; no(new Error('cancel')); };
+    // On a busy disk the turn can time out before the agent starts.
+    if (signal.aborted) stop(); else signal.addEventListener('abort', stop, { once: true });
+  }) });
   const text = await (await app.request('/api/chat', { provider: 'codex', message: '测试停止', plan: shot() })).text();
   assert.ok(aborted); assert.match(text, /已停止/); assert.doesNotMatch(text, /"type":"done"/);
 });
