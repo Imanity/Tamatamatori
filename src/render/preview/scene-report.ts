@@ -7,7 +7,7 @@ import { freshSnowOf } from "keshiki-engine/state/weather";
 import { buildingKey } from "../../domain/buildings/buildings.ts";
 import type { BuildingStatus } from "../../domain/buildings/buildings.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
-import type { ImageStatus, PreviewLoading, PreviewReport } from "../../domain/core/preview-report.ts";
+import type { ImageStatus, PreviewLoading, PreviewReport, SnowReport } from "../../domain/core/preview-report.ts";
 import { horizonKey } from "../../domain/core/visibility.ts";
 import type { Horizon } from "../../domain/core/visibility.ts";
 import { freshSnowIn } from "../../domain/environment/ground-weather.ts";
@@ -44,6 +44,14 @@ function newSnowIn(state: SceneState) {
   const depths = freshSnowOf(state), { snow, terrain: { ground } } = state;
   if (!depths || !snow.items || !ground) return null;
   return freshSnowIn(depths, snow.items.toMs, Math.max(...ground.levels.map(({ groundElevationM, highestM }) => groundElevationM + highestM)));
+}
+
+function snowIn({ layers, snow: { items } }: SceneState): SnowReport | null {
+  if (!layers.snow || !items) return null;
+  const { currentShare, pattern, toMs, source } = items;
+  // Less than one percent reads as none.
+  if (currentShare === null || currentShare < 0.005) return null;
+  return { share: currentShare, seen: pattern.kind === "unseen" ? null : toMs, past: source.past !== null };
 }
 
 /** In steps of 4 %: the page is laid out again at every change. */
@@ -91,6 +99,7 @@ export function reportOf(state: SceneState, plan: ShootingPlan): PreviewReport {
     buildings: buildingsIn(state, buildingKey(plan)),
     ...imagesIn(state),
     freshSnow: newSnowIn(state),
+    snow: snowIn(state),
     loading: loadingIn(state),
     notice: noticeOf(state),
     // A short move is drawn from the new place right away.

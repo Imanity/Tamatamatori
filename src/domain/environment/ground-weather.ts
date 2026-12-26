@@ -2,7 +2,7 @@ import { FRESH_SNOW, freshSnowLine, GROUND_FIELDS, parseGroundHistory, wetnessAt
 import type { GroundHistory } from "keshiki-engine/core/weather/ground-history";
 import type { ForecastReply } from "keshiki-engine/core/weather/forecast";
 import { localDateTime } from "../core/plan.ts";
-import type { FreshSnow } from "../core/preview-report.ts";
+import type { FreshSnow, SnowReport } from "../core/preview-report.ts";
 import { checkSeries, isHourly } from "./weather.ts";
 
 export type { GroundHistory };
@@ -38,6 +38,14 @@ export function freshSnowIn(depthsCm: number[], sinceMs: number, highestM: numbe
   if (!onGround.some((depth) => depth > 0)) return null;
   const line = freshSnowLine(onGround);
   return { since: sinceMs, line: line === null || line > highestM ? null : Math.round(line / 50) * 50 };
+}
+
+export function snowNote({ share, seen, past }: SnowReport, timeZone: string) {
+  const day = seen === null ? "" : localDateTime(new Date(seen).toISOString(), timeZone);
+  const source = seen === null ? "近来的卫星影像都看不清地面，全由雪深推算"
+    : past ? `取自 ${day.slice(0, 4)} 年同期，不是预报，其中一部分由雪深推算`
+    : `卫星影像（${day.slice(5, 10)}）之后的变化由雪深推算`;
+  return `四周约 ${Math.round(share * 100)}% 的地面有雪：${source}，是示意`;
 }
 
 export function freshSnowNote({ since, line }: FreshSnow, timeZone: string) {

@@ -433,6 +433,7 @@ export function PreviewPanel({
                     pollution={pollution}
                     weatherFeed={weatherFeed}
                     freshSnow={report.freshSnow}
+                    snow={report.snow}
                     fov={fov}
                   />,
                 ))}

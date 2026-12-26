@@ -42,7 +42,7 @@ test("影像之后的新雪：开着天气、有近来的雨雪与今年的影�
   const start = Date.UTC(2026, 9, 4), hour = 3_600_000, toMs = start + 800 * hour, raw = groundResponse(start);
   raw.hourly.snowfall.fill(0.7, 805, 815); raw.hourly.temperature_2m.fill(-5); raw.hourly.freezing_level_height.fill(0);
   const forecast = (ground) => ({ status: "ready", items: { ...parseWeather(weatherResponse(start + 744 * hour), start).scene, ground } });
-  const snow = (past) => ({ status: "ready", items: { toMs, source: { past } } });
+  const snow = (past) => ({ status: "ready", items: { toMs, currentShare: null, source: { past } } });
   const land = (highestM) => terrain({ ground: { levels: [{ groundElevationM: 981, highestM: 400 }, { groundElevationM: 981, highestM }] } });
   const change = { ...layers({ weather: true }), ...land(2795), timeMs: start + 820 * hour, forecast: forecast(parseGroundWeather(raw)), snow: snow(false) };
   const { freshSnow } = report(change);
@@ -51,6 +51,16 @@ test("影像之后的新雪：开着天气、有近来的雨雪与今年的影�
     assert.equal(report({ ...change, ...without }).freshSnow, null, Object.keys(without)[0]);
   assert.equal(isSameReport(report(change), report(change)), true);
   assert.equal(isSameReport(report(change), report({ ...change, snow: snow(true) })), false);
+});
+
+test("四周的积雪：有雪深可推算、开着图层且真的有雪时才报告", () => {
+  const toMs = Date.UTC(2026, 0, 9), snowy = { currentShare: 0.42, pattern: { kind: "line" }, toMs, source: { past: null } };
+  const snow = (change) => report({ ...layers({ snow: true }), snow: { status: "ready", items: { ...snowy, ...change } } }).snow;
+  assert.deepEqual(snow(), { share: 0.42, seen: toMs, past: false });
+  assert.deepEqual(snow({ pattern: { kind: "unseen" } }), { share: 0.42, seen: null, past: false });
+  assert.equal(snow({ source: { past: { years: 3, lines: null } } }).past, true);
+  assert.equal(snow({ currentShare: null }), null); assert.equal(snow({ currentShare: 0.004 }), null);
+  assert.equal(report({ ...layers({ snow: false }), snow: { status: "ready", items: snowy } }).snow, null);
 });
 
 test("地形：载入中没有海拔，换机位时说明仍是上一处的画面，失败按平地显示且遮挡未知", () => {
