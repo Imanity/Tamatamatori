@@ -57,6 +57,20 @@
   .time-row { grid-column: 1; }
   .clock-row { grid-area: 1 / 2; gap: 4px; }
   .clock-row input.clock { min-height: 30px; margin: 0; font-size: 19px; }
+  /* What gives way as the line gets shorter: the calendar icon (a tap on the date opens the
+     calendar anyway) and the offset, the note that the zone is local, the steps by a day. */
+  .date-field { flex: none; }
+  @container timeline (max-width: 470px) {
+    .date-stepper input[type="date"] { width: 84px; }
+    .date-stepper input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
+    .timezone-trigger small:not(.timezone-local) { display: none; }
+  }
+  @container timeline (max-width: 420px) { .timezone-trigger .timezone-local { display: none; } }
+  @container timeline (max-width: 380px) {
+    .clock-row input.clock { padding: 0 2px; font-size: 17px; }
+    .timezone-trigger > svg { display: none; }
+  }
+  @container timeline (max-width: 320px) { .date-stepper button { display: none; } }
   .timeline > :is(.time-slider-field, .time-status) { grid-column: 1 / -1; }
   .timeline .timezone-picker { right: auto; left: 0; width: 280px; }
   .time-track { height: 34px; }
