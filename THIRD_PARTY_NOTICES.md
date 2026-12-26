@@ -8,6 +8,8 @@
 
 应用对云量进行时间插值，降水按累计区间采样。点位低中高云量用于控制程序云层，云块方位、光学透过、配色与降水粒子属于显示近似。预报抓取时间与有效时段在全局信息中展示，实际预测误差随地区和时效变化。
 
+天空的颜色与通透度读取 Open-Meteo Air Quality API 的气溶胶光学厚度、沙尘与 PM2.5，contains Copernicus Atmosphere Monitoring Service information；沙尘的份额由近地面的浓度推算。预览中的涌浪读取 Open-Meteo Marine API 的涌浪波高、周期与方向，generated using E.U. Copernicus Marine Service Information（[doi:10.48670/moi-00017](https://doi.org/10.48670/moi-00017)），波形为示意。
+
 ## 潮位（Open-Meteo Marine · Copernicus Marine）
 
 潮汐图层读取 Open-Meteo Marine API 的 `sea_level_height_msl`：MeteoFrance SMOC 海流与潮汐模型，generated using E.U. Copernicus Marine Service Information（[SMOC](https://doi.org/10.48670/moi-00016)）。约 8 km 网格、逐小时，相对全球平均海平面，不是海图基准面，近岸与海湾精度有限，不可用于航行。Open-Meteo 免密钥免费服务仅限非商业用途。[Marine API](https://open-meteo.com/en/docs/marine-weather-api)、[服务条件](https://open-meteo.com/en/terms)

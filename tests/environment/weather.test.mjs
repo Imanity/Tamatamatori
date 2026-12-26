@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { weatherResponse } from "../fixtures/weather.mjs";
+import { onForecast, weatherResponse } from "../fixtures/weather.mjs";
 import { parseWeather, sampleWeather, weatherLocationKey, WEATHER_TTL } from "../../src/domain/environment/weather.ts";
 import { loadWeather } from "../../src/io/weather.ts";
 import { cloudTransmission, isFalling, lowCloudNotes } from "../../src/domain/environment/clouds.ts";
@@ -41,7 +41,7 @@ test("天气缺测独立于真实零值，无效单位、乱序和异常数值�
 
 test("天气七天请求、半小时缓存、四机位驻留和过期更新保持有界", async t => {
   const urls = [];
-  t.mock.method(globalThis, "fetch", async url => { urls.push(String(url)); return Response.json(weatherResponse()); });
+  t.mock.method(globalThis, "fetch", onForecast(async url => { urls.push(String(url)); return Response.json(weatherResponse()); }));
   const signal = new AbortController().signal, point = { latitude: 34, longitude: 130 };
   const first = await loadWeather(point, signal, start);
   assert.equal(await loadWeather(point, signal, start + WEATHER_TTL - 1), first);
@@ -62,13 +62,13 @@ test("天气七天请求、半小时缓存、四机位驻留和过期更新保�
 test("天气取消后不写入缓存，失败和限流可以重试", async t => {
   const point = { latitude: 32, longitude: 120 }, controller = new AbortController();
   let finish, count = 0;
-  t.mock.method(globalThis, "fetch", async () => { count++; return await new Promise(resolve => { finish = resolve; }); });
+  t.mock.method(globalThis, "fetch", onForecast(async () => { count++; return await new Promise(resolve => { finish = resolve; }); }));
   const request = loadWeather(point, controller.signal, start);
   controller.abort(); finish(Response.json(weatherResponse()));
   await assert.rejects(request, { name: "AbortError" });
-  t.mock.method(globalThis, "fetch", async () => { count++; return new Response("", { status: 429 }); });
+  t.mock.method(globalThis, "fetch", onForecast(async () => { count++; return new Response("", { status: 429 }); }));
   await assert.rejects(loadWeather(point, new AbortController().signal, start), /Open-Meteo 限流：同一 IP 用量已满/);
-  t.mock.method(globalThis, "fetch", async () => { count++; return Response.json(weatherResponse()); });
+  t.mock.method(globalThis, "fetch", onForecast(async () => { count++; return Response.json(weatherResponse()); }));
   await loadWeather(point, new AbortController().signal, start); assert.equal(count, 3);
 });
 
@@ -96,7 +96,7 @@ test("云层平均透过率：晴空全透，云量越多越少，斜看更少�
 
 test("预报模型隔离缓存，缺失能见度单独表达且仍应用有效云雨", async t => {
   const urls = [], point = { latitude: 31, longitude: 121 }, signal = new AbortController().signal;
-  t.mock.method(globalThis, "fetch", async url => { urls.push(new URL(url)); return Response.json(weatherResponse()); });
+  t.mock.method(globalThis, "fetch", onForecast(async url => { urls.push(new URL(url)); return Response.json(weatherResponse()); }));
   const auto = await loadWeather(point, signal, start);
   const gfs = await loadWeather(point, signal, start, "gfs_seamless");
   assert.notEqual(auto, gfs);

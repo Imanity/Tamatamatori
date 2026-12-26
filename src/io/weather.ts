@@ -1,4 +1,4 @@
-import { parseWeather, requestedVariables, weatherLocationKey, weatherModels, WEATHER_TTL } from "../domain/environment/weather.ts";
+import { airVariables, parseAir, parseWeather, requestedVariables, weatherLocationKey, weatherModels, WEATHER_TTL } from "../domain/environment/weather.ts";
 import type { WeatherModel } from "../domain/environment/weather.ts";
 import type { WeatherForecast } from "../domain/environment/weather.ts";
 import { GROUND_PAST_DAYS, groundVariables, parseGroundWeather } from "../domain/environment/ground-weather.ts";
@@ -56,6 +56,22 @@ async function weatherJson(url: string, signal: AbortSignal, cost: number, {
   }
 }
 
+/** Without it the sky is drawn through a standard atmosphere, so it gets one short try. */
+async function loadAir(point: MapPoint, signal: AbortSignal) {
+  const parameters = new URLSearchParams({
+    latitude: String(point.latitude), longitude: String(point.longitude),
+    hourly: airVariables.join(","), forecast_days: "7", timezone: "GMT", timeformat: "unixtime",
+  });
+  try {
+    return parseAir(await weatherJson(`https://air-quality-api.open-meteo.com/v1/air-quality?${parameters}`, signal,
+      estimateOpenMeteoCost({ variables: airVariables.length, days: 7 }), { attempts: 1, timeout: 10_000 }));
+  } catch (cause) {
+    signal.throwIfAborted();
+    console.warn("空气质量未能读取，天空按标准大气画", cause);
+    return null;
+  }
+}
+
 export async function loadWeather(point: MapPoint, signal: AbortSignal, now = Date.now(), model: WeatherModel = "best_match", onRetry?: (attempt: number) => void) {
   signal.throwIfAborted();
   if (!Object.hasOwn(weatherModels, model)) throw new RangeError("未知天气预报模型");
@@ -73,9 +89,12 @@ export async function loadWeather(point: MapPoint, signal: AbortSignal, now = Da
     timezone: "GMT", timeformat: "unixtime", wind_speed_unit: "ms",
     models: model,
   });
-  const value = await weatherJson(`https://api.open-meteo.com/v1/forecast?${parameters}`, signal,
-    estimateOpenMeteoCost({ variables: requestedVariables.length, days: 7 }), { onRetry });
-  const data = parseWeather(value, now);
+  const [value, air] = await Promise.all([
+    weatherJson(`https://api.open-meteo.com/v1/forecast?${parameters}`, signal,
+      estimateOpenMeteoCost({ variables: requestedVariables.length, days: 7 }), { onRetry }),
+    loadAir(point, signal),
+  ]);
+  const data = parseWeather(value, now, air);
   signal.throwIfAborted();
   cache.delete(key);
   cache.set(key, data);

@@ -23,6 +23,13 @@ export interface SeasonReport {
   /** The day has no image yet: those of an earlier year stand in. */
   past: boolean;
 }
+/** The swell from far away in the picture, as forecast for the open sea nearby. */
+export interface SwellReport {
+  height: number;
+  period: number;
+  /** Where it comes from, degrees. */
+  from: number;
+}
 /** How much of some data is here, 0–1; null while nobody can tell. */
 export type Share = number | null;
 /** What the picture is still waiting for; absent once it is there. */
@@ -48,6 +55,8 @@ export interface PreviewReport {
   snow: SnowReport | null;
   /** Null while the ground keeps the colours of its yearly mosaic. */
   season: SeasonReport | null;
+  /** Null away from the sea, without a forecast and on a flat sea. */
+  swell: SwellReport | null;
   loading: PreviewLoading;
   /** What is still loading or has failed; null when the picture is complete. */
   notice: { phase: "loading" | "error"; message: string } | null;
@@ -56,6 +65,6 @@ export interface PreviewReport {
 }
 export const emptyReport: PreviewReport = {
   ground: null, horizon: emptyHorizon, buildings: emptyBuildings,
-  milkyWay: { phase: "loading" }, deepSky: { phase: "loading" }, freshSnow: null, snow: null, season: null,
+  milkyWay: { phase: "loading" }, deepSky: { phase: "loading" }, freshSnow: null, snow: null, season: null, swell: null,
   loading: { ground: 0, stars: null, milkyWay: null }, notice: null, retained: false,
 };

@@ -104,7 +104,7 @@ export function AboutSources() {
       <section aria-labelledby="about-weather-title">
         <h3 id="about-weather-title">{t("天气预报")}</h3>
         <p>{t("天气数据由 Open-Meteo 提供，汇集各国气象机构的数值预报，数据采用 CC BY 4.0。当前使用免密钥免费服务，仅限非商业用途。")}</p>
-        <p>{t("按机位读取七天逐小时序列。云量、雨雪与能见度来自预报，低云的高度由各高度上的云量推算，地面的干湿与卫星影像之后的新雪由前 31 天至后 7 天的雨雪、气温与蒸发推算；云的形状与雨滴、雪片的位置是示意。实际预报精度随地区、时效与气象条件变化。")}</p>
+        <p>{t("按机位读取七天逐小时序列。云量、雨雪与能见度来自预报，天空的颜色与通透度取自 Copernicus Atmosphere Monitoring Service 的气溶胶预报，其中沙尘的份额由近地面的浓度推算；低云的高度由各高度上的云量推算，地面的干湿与卫星影像之后的新雪由前 31 天至后 7 天的雨雪、气温与蒸发推算；云的形状与雨滴、雪片的位置是示意。实际预报精度随地区、时效与气象条件变化。")}</p>
         <div className="about-downloads">
           <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
           <a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">{t("变量与来源模式")}</a>

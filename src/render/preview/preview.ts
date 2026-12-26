@@ -10,6 +10,8 @@ import { initialScene, moveTo, plainTerrain } from "keshiki-engine/state/scene";
 import type { SceneState, SceneStore } from "keshiki-engine/state/scene";
 import { runSeason } from "keshiki-engine/state/season";
 import { runSnow } from "keshiki-engine/state/snow";
+import { runSolarFlux } from "keshiki-engine/state/solar-flux";
+import { runSwell } from "keshiki-engine/state/swell";
 import { runTerrain } from "keshiki-engine/state/terrain";
 import { runWater } from "keshiki-engine/state/water";
 import { runRoads } from "keshiki-engine/state/roads";
@@ -65,7 +67,10 @@ const isSamePosition = (a: Position, b: Position) => a.latitude === b.latitude &
 const rounded = (degrees: number) => Math.round(degrees * 1e6) / 1e6;
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const loaded = <T>(items: T) => ({ status: "ready" as const, items });
-const services = [runTerrain, runRoads, runSnow, runSeason, runWater, runLightPollution];
+/** The library asks for the swell once for each forecast, so the same one has to stay the same object. */
+const forecastFor = (items: SceneState["forecast"]["items"], current: SceneState["forecast"]): SceneState["forecast"] =>
+  items === current.items ? current : items ? loaded(items) : { status: "loading", items: null };
+const services = [runTerrain, runRoads, runSnow, runSeason, runWater, runSwell, runSolarFlux, runLightPollution];
 
 export class Preview {
   private readonly scene: SceneStore;
@@ -164,7 +169,7 @@ export class Preview {
       // The library waits for the horizon whenever this is another object.
       outlook: equal(outlook, state.outlook) ? state.outlook : outlook,
       layers: { ...state.layers, ...layersOf(plan, { weather: !!forecast, lightPollution: artificialMcd !== undefined }) },
-      forecast: loaded(forecast?.scene ?? null),
+      forecast: forecastFor(forecast?.scene ?? null, state.forecast),
       kpForecast: loaded(aurora ?? []),
       stations: loaded(orbits ? this.stations(orbits) : []),
       comets: loaded(comets ? this.comets(comets, language) : []),

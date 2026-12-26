@@ -1,8 +1,9 @@
-import { t } from "../../domain/i18n/locale";
+import { message, t } from "../../domain/i18n/locale";
 // The "光照与环境" group: lighting phase and moonlight, the light pollution and
 // weather settings with their readouts, and the framing values.
+import { compassDirection } from "../../domain/core/plan";
 import type { ShootingPlan } from "../../domain/core/plan";
-import type { FreshSnow, SeasonReport, SnowReport } from "../../domain/core/preview-report";
+import type { FreshSnow, SeasonReport, SnowReport, SwellReport } from "../../domain/core/preview-report";
 import { seasonNote, snowNote } from "../../domain/environment/ground-weather";
 import type { SunMoonElevations } from "../../domain/environment/sky-arcs";
 import { Detail, pollutionLevel } from "../common/readout";
@@ -12,7 +13,7 @@ import { OpenMeteoUsage } from "./ApiUsage";
 import type { useLightPollution } from "./useLightPollution";
 import type { useWeather } from "./useWeather";
 
-export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon, elevations, pollution, weatherFeed, freshSnow, snow, season, fov }: {
+export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon, elevations, pollution, weatherFeed, freshSnow, snow, season, swell, fov }: {
   plan: ShootingPlan;
   update: (patch: Partial<ShootingPlan>) => void;
   phase: string;
@@ -26,6 +27,7 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
   freshSnow: FreshSnow | null;
   snow: SnowReport | null;
   season: SeasonReport | null;
+  swell: SwellReport | null;
   fov: { horizontal: number; vertical: number };
 }) {
   const artificialMcd = pollution.phase === "ready" ? pollution.sample?.artificialMcd : undefined;
@@ -79,6 +81,7 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
         </EnvironmentSettings>
         {snow && <p className="weather-source" data-snow>{t(snowNote(snow, plan.timeZone))}{t("；雪深来自 ")}<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>}
         {season && <p className="weather-source" data-season>{t(seasonNote(season, plan.timeZone))}</p>}
+        {swell && <p className="weather-source" data-swell>{message("涌浪高 {0} m，周期 {1} 秒，从{2}方传来，取自外海的预报，港湾之内会小得多；波浪与白沫的形状是示意，不可据此判断岸边是否安全", [swell.height.toFixed(1), swell.period, t(compassDirection(swell.from))])}{t("；数据来自 ")}<a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noreferrer">Open-Meteo · E.U. Copernicus Marine Service</a></p>}
         <OpenMeteoUsage active={!!plan.weather || !!plan.layers.tides} />
       </section>
       <section className="info-section info-detail-section">

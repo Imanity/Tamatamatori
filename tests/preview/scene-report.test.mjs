@@ -87,6 +87,16 @@ test("地形：载入中没有海拔，换机位时说明仍是上一处的画�
   assert.equal(report({ outlook: { ...outlook } }).horizon.phase, "waiting");
 });
 
+test("涌浪：开着天气且近海有预报时才报告，方向为来向；读不到时说明", () => {
+  const start = Date.UTC(2026, 11, 27), hours = Array(24).fill({ heightM: 1.8, periodS: 10, toward: Math.PI / 4 });
+  const sea = { ...layers({ weather: true }), timeMs: start + 3_600_000, swell: { status: "ready", items: { startMs: start, hours } } };
+  assert.deepEqual(report(sea).swell, { height: 1.8, period: 10, from: 230 });
+  assert.equal(report({ ...sea, ...layers({ weather: false }) }).swell, null);
+  assert.equal(report({ ...sea, swell: { status: "ready", items: null } }).swell, null);
+  const failed = { ...sea, swell: { status: "unavailable", items: null } };
+  assert.equal(report(failed).notice.phase, "error"); assert.equal(report({ ...failed, ...layers({ weather: false }) }).notice, null);
+});
+
 test("载入进度：地形、影像、积雪、当季颜色、水面与道路合为一项，载完、关闭或载不到时不再等待；其余各记各的", () => {
   const share = (change) => report(change).loading;
   assert.deepEqual(share(), {});

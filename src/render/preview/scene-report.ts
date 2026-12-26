@@ -3,12 +3,13 @@ import { isLookSettled } from "keshiki-engine/state/scene";
 import type { SceneState } from "keshiki-engine/state/scene";
 import { seasonDateAt } from "keshiki-engine/state/season";
 import { isSnowSettled } from "keshiki-engine/state/snow";
+import { swellOf } from "keshiki-engine/state/swell";
 import { wantsModels } from "keshiki-engine/state/buildings";
 import { freshSnowOf } from "keshiki-engine/state/weather";
 import { buildingKey } from "../../domain/buildings/buildings.ts";
 import type { BuildingStatus } from "../../domain/buildings/buildings.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
-import type { ImageStatus, PreviewLoading, PreviewReport, SeasonReport, SnowReport } from "../../domain/core/preview-report.ts";
+import type { ImageStatus, PreviewLoading, PreviewReport, SeasonReport, SnowReport, SwellReport } from "../../domain/core/preview-report.ts";
 import { horizonKey } from "../../domain/core/visibility.ts";
 import type { Horizon } from "../../domain/core/visibility.ts";
 import { freshSnowIn } from "../../domain/environment/ground-weather.ts";
@@ -61,6 +62,12 @@ function seasonIn({ layers, season: { items }, timeMs }: SceneState): SeasonRepo
   return { first: daysMs[0], last: daysMs[daysMs.length - 1], past: seasonDateAt(timeMs, Date.now()).isPast };
 }
 
+function swellIn(state: SceneState): SwellReport | null {
+  const swell = swellOf(state);
+  if (!swell?.heightM) return null;
+  return { height: swell.heightM, period: swell.periodS, from: Math.round((swell.toward * 180) / Math.PI + 180) % 360 };
+}
+
 /** In steps of 4 %: the page is laid out again at every change. */
 const inSteps = (share: number) => Math.floor(share * 25) / 25;
 
@@ -88,7 +95,7 @@ function loadingIn(state: SceneState): PreviewLoading {
   };
 }
 
-function noticeOf({ terrain, sources, water, snow, season, downloads }: SceneState): PreviewReport["notice"] {
+function noticeOf({ terrain, sources, water, snow, season, swell, layers, downloads }: SceneState): PreviewReport["notice"] {
   if (terrain.status === "unavailable") return { phase: "error", message: "地形数据加载失败，画面按平地显示，请重试。" };
   if (sources.stars === "unavailable") return { phase: "error", message: "星表加载失败，画面缺少恒星，请重试。" };
   if (terrain.status === "loading") return { phase: "loading", message: "正在加载地形…" };
@@ -96,6 +103,7 @@ function noticeOf({ terrain, sources, water, snow, season, downloads }: SceneSta
   if (water.status === "unavailable") return { phase: "error", message: "水体数据加载失败，画面可能缺少水面。" };
   if (snow.status === "unavailable") return { phase: "error", message: "积雪影像加载失败，画面未计积雪。" };
   if (season.status === "unavailable") return { phase: "error", message: "当季的地表颜色加载失败，画面用 2020 年影像的颜色。" };
+  if (layers.weather && swell.status === "unavailable") return { phase: "error", message: "海浪预报加载失败，海面只有当地的风浪。" };
   if (downloads.imagery !== undefined || downloads.water !== undefined) return { phase: "loading", message: "视野内地形与水体正在细化…" };
   if (downloads.snow !== undefined) return { phase: "loading", message: "正在由卫星影像判断积雪…" };
   if (downloads.season !== undefined) return { phase: "loading", message: "正在由卫星影像读取当季的地表颜色…" };
@@ -112,6 +120,7 @@ export function reportOf(state: SceneState, plan: ShootingPlan): PreviewReport {
     freshSnow: newSnowIn(state),
     snow: snowIn(state),
     season: seasonIn(state),
+    swell: swellIn(state),
     loading: loadingIn(state),
     notice: noticeOf(state),
     // A short move is drawn from the new place right away.

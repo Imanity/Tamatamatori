@@ -1,4 +1,4 @@
-import { COVER_FIELDS, HEIGHT_FIELDS, parseForecast, weatherAt, WIND_LEVELS } from "keshiki-engine/core/weather/forecast";
+import { AIR_FIELDS, COVER_FIELDS, HEIGHT_FIELDS, parseForecast, weatherAt, WIND_LEVELS } from "keshiki-engine/core/weather/forecast";
 import type { Forecast, ForecastReply, Weather } from "keshiki-engine/core/weather/forecast";
 import type { MapPoint } from "../core/map.ts";
 
@@ -40,6 +40,9 @@ const sceneUnits: Record<string, string> = Object.fromEntries([
   ...HEIGHT_FIELDS.map((variable) => [variable, variable.startsWith("geopotential_height") ? "m" : "%"]),
 ]);
 export const requestedVariables = [...Object.values(weatherVariables), ...Object.keys(sceneUnits)];
+/** The haze of the air and what it is made of, from a forecast of its own. */
+const airUnits: Record<string, string> = { aerosol_optical_depth: "", dust: "μg/m³", pm2_5: "μg/m³" };
+export const airVariables = AIR_FIELDS;
 type WeatherValues = Record<WeatherField, number>;
 export type WeatherHour = { time: number } & Record<WeatherField, number | null>;
 export interface WeatherForecast {
@@ -81,7 +84,7 @@ export function checkSeries(hourly: Record<string, unknown[]>, given: Record<str
  * The reply as the rendering library reads it. Without wind aloft (ECMWF IFS
  * 9 km) every layer of clouds drifts with the wind at the ground instead.
  */
-function sceneForecast({ elevation, hourly }: ForecastReply, fetchedAt: number): Forecast | null {
+function sceneForecast({ elevation, hourly }: ForecastReply, air: ForecastReply | null, fetchedAt: number): Forecast | null {
   // The library interpolates between two hours at least.
   if (COVER_FIELDS.some((variable) => hourly[variable][0] === null || hourly[variable][1] === null)) return null;
   const filled = { ...hourly };
@@ -90,10 +93,29 @@ function sceneForecast({ elevation, hourly }: ForecastReply, fetchedAt: number):
     if (names.every((name) => hourly[name].every((entry) => entry === null)))
       [filled[names[0]], filled[names[1]]] = [hourly.wind_speed_10m, hourly.wind_direction_10m];
   }
-  return parseForecast({ elevation, hourly: filled }, null, fetchedAt);
+  return parseForecast({ elevation, hourly: filled }, air, fetchedAt);
 }
 
-export function parseWeather(value: unknown, fetchedAt: number): WeatherForecast {
+export function parseAir(value: unknown): ForecastReply {
+  const reply = value as (ForecastReply & { hourly_units?: Record<string, string> }) | null;
+  if (!reply?.hourly || !isHourly(reply.hourly.time)) throw new Error("空气质量的时间序列无效");
+  checkSeries(reply.hourly, reply.hourly_units, airUnits);
+  return reply;
+}
+
+/** Below this optical depth of dust the colour of the sky hardly changes. */
+const SLIGHT_DUST = 0.05;
+/** What the haze did to the picture. Its share of dust is inferred, and says so. */
+export function airNotes({ aerosolDepth, dustShare }: Weather) {
+  if (aerosolDepth === null) return { haze: "此刻没有气溶胶预报，天空按标准大气画", dust: null };
+  return {
+    haze: `气溶胶光学厚度 ${aerosolDepth.toFixed(2)}，已计入天空的颜色与通透度`,
+    dust: aerosolDepth * dustShare > SLIGHT_DUST
+      ? `气溶胶中约 ${Math.round(dustShare * 100)}% 是沙尘，天空发黄、日轮变暗；份额由近地面的浓度推算，误差约三成` : null,
+  };
+}
+
+export function parseWeather(value: unknown, fetchedAt: number, air: ForecastReply | null = null): WeatherForecast {
   const data = value as {
     latitude: number; longitude: number; elevation?: number; utc_offset_seconds: number;
     hourly?: Record<string, unknown[]>; hourly_units?: Record<string, string>;
@@ -127,7 +149,7 @@ export function parseWeather(value: unknown, fetchedAt: number): WeatherForecast
     }
     return hour;
   });
-  const scene = sceneForecast({ elevation: data.elevation, hourly: data.hourly as { time: number[] } & Record<string, Series> }, fetchedAt);
+  const scene = sceneForecast({ elevation: data.elevation, hourly: data.hourly as { time: number[] } & Record<string, Series> }, air, fetchedAt);
   return { latitude: data.latitude, longitude: data.longitude, fetchedAt, hours, scene };
 }
 

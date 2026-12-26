@@ -14,6 +14,15 @@ export function weatherResponse(start = Date.UTC(2026, 10, 4), length = 168) {
   return reply(values, start, length);
 }
 
+/** Haze of which a third is dust. */
+export function airResponse(start = Date.UTC(2026, 10, 4), length = 168) {
+  return reply({ aerosol_optical_depth: [0.6, ""], dust: [50, "μg/m³"], pm2_5: [55, "μg/m³"] }, start, length);
+}
+
+/** The air quality answers by itself, so `handler` sees only the forecast requests. */
+export const onForecast = (handler) => async (url, options) =>
+  String(url).includes("air-quality") ? Response.json(airResponse()) : handler(url, options);
+
 /** Dry and mild for the 38 days from `start`. */
 export function groundResponse(start = Date.UTC(2026, 9, 4), length = 912) {
   return reply({ rain: [0, "mm"], showers: [0, "mm"], snowfall: [0, "cm"], temperature_2m: [10, "°C"],

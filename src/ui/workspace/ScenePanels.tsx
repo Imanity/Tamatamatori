@@ -436,6 +436,7 @@ export function PreviewPanel({
                     freshSnow={report.freshSnow}
                     snow={report.snow}
                     season={report.season}
+                    swell={report.swell}
                     fov={fov}
                   />,
                 ))}
