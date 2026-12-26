@@ -154,7 +154,7 @@ export function AboutSources() {
 
       <section aria-labelledby="about-landmarks-title">
         <h3 id="about-landmarks-title">{t("地标模型")}</h3>
-        <p>{t("地标模型由 Tamatamatori 在 Blender 中制作，按 CC BY 4.0 提供，随渲染库 KeshikiEngine 发布。模型画出后替换占地范围内的地图建筑。位置与朝向为近似值，颜色与夜间灯光为示意：灯光在日落后点亮，午夜熄灭，不是当天的实际灯光。")}</p>
+        <p>{t("地标模型由 Tamatamatori 与渲染库 KeshikiEngine 在 Blender 中制作，按 CC BY 4.0 提供，随库发布；其中的礁石与灯台取自静冈县 VIRTUAL SHIZUOKA 与新西兰 Toitū Te Whenua LINZ 的数据，同为 CC BY 4.0。模型画出后替换占地范围内的地图建筑。位置与朝向为近似值，颜色与夜间灯光为示意：灯光在日落后点亮，午夜熄灭，不是当天的实际灯光。")}</p>
         <p>{t("各座的尺寸、定位与参考资料：")}</p>
         <div className="about-downloads">
           {landmarks.map(({ id, name }) => (

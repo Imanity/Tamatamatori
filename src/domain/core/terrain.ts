@@ -42,6 +42,16 @@ export function decodeTerrarium(
   return value;
 }
 
+/** Every height of a tile, NaN where a pixel is missing. */
+export function heightsOf({ pixels }: ElevationTile) {
+  const heights = new Float32Array(pixels.length / 4);
+  for (let index = 0; index < heights.length; index++) {
+    const at = index * 4;
+    heights[index] = pixels[at + 3] === 0 ? Number.NaN : decodeTerrarium(pixels[at], pixels[at + 1], pixels[at + 2]);
+  }
+  return heights;
+}
+
 /** Heights as Terrarium pixels, the reverse of `decodeTerrarium`; NaN becomes a transparent (missing) pixel. */
 export function encodeTerrarium(heights: Float32Array) {
   const pixels = new Uint8ClampedArray(heights.length * 4);

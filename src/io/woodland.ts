@@ -1,5 +1,6 @@
 import { COVER_TILE_SIZE, landCover, TREE_CLASSES } from "keshiki-engine/data/forest-tiles";
 import type { Coordinate, Woodland } from "../domain/solve/feasibility.ts";
+import { clearedOn } from "./landmark-grounds.ts";
 
 /**
  * Where there is woodland, from the same ESA WorldCover 2021 map the preview
@@ -13,7 +14,13 @@ const cache = new Map<string, Promise<Uint8Array | null>>();
 /** Whether each cell of a tile is woodland, 1 or 0; null at sea, where the map has no tile. */
 async function decode(zoom: number, x: number, y: number) {
   const pixels = await landCover(zoom)(x, y);
-  return pixels && Uint8Array.from({ length: COVER_TILE_SIZE ** 2 }, (_, index) => Number(TREE_CLASSES.includes(pixels[4 * index])));
+  return pixels && woodlandOf(pixels, zoom, x, y);
+}
+export function woodlandOf(pixels: ArrayLike<number>, zoom: number, x: number, y: number) {
+  const isCleared = clearedOn(zoom, x, y);
+  const share = (cell: number) => (cell + 0.5) / COVER_TILE_SIZE;
+  return Uint8Array.from({ length: COVER_TILE_SIZE ** 2 }, (_, index) => Number(TREE_CLASSES.includes(pixels[4 * index])
+    && !isCleared(share(index % COVER_TILE_SIZE), share(Math.floor(index / COVER_TILE_SIZE)))));
 }
 function tile(zoom: number, x: number, y: number) {
   const key = `${zoom}/${x}/${y}`;

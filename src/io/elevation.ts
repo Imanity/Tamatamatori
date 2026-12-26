@@ -2,6 +2,7 @@ import { terrainTile, tileSampler, TERRAIN_ZOOM } from "../domain/core/terrain.t
 import type { ElevationTile } from "../domain/core/terrain.ts";
 import type { MapPoint } from "../domain/core/map.ts";
 import { groundDistance } from "../domain/solve/position-alignment.ts";
+import { settleLandmarks } from "./landmark-grounds.ts";
 import { raiseSummits } from "./summits.ts";
 
 interface Metadata {
@@ -197,6 +198,7 @@ export async function elevationTiles(
   await Promise.all([worker(), worker(), worker(), worker()]);
   const raised = targets.length ? await raiseSummits(loaded, targets) : 0;
   checkAbort(signal);
+  settleLandmarks(loaded);
   // The tiles travel with the sampler so a worker can rebuild it (structured clone).
   return Object.assign(tileSampler(loaded, info.bounds), { tiles: loaded as ReadonlyMap<string, ElevationTile>, bounds: info.bounds, zoom, zooms, raised });
 }

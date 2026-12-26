@@ -3,7 +3,7 @@ import type { Peak } from "keshiki-engine/core/terrain/elevation-grid";
 import { loadPeakTile } from "keshiki-engine/data/peaks";
 import { degrees } from "../domain/core/ephemeris.ts";
 import type { MapPoint } from "../domain/core/map.ts";
-import { decodeTerrarium, encodeTerrarium, terrainTile, tileKey } from "../domain/core/terrain.ts";
+import { encodeTerrarium, heightsOf, terrainTile, tileKey } from "../domain/core/terrain.ts";
 import type { ElevationTile } from "../domain/core/terrain.ts";
 import { groundDistance, SKYLINE_RADIUS, travel } from "../domain/solve/position-alignment.ts";
 
@@ -29,15 +29,6 @@ async function summitsNear(targets: readonly MapPoint[]): Promise<Peak[]> {
     groundDistance(target, { latitude: peak.latitude / degrees, longitude: peak.longitude / degrees }) <= SKYLINE_RADIUS));
 }
 
-const elevationsOf = ({ pixels }: ElevationTile) => {
-  const heights = new Float32Array(pixels.length / 4);
-  for (let index = 0; index < heights.length; index++) {
-    const at = index * 4;
-    heights[index] = pixels[at + 3] === 0 ? Number.NaN : decodeTerrarium(pixels[at], pixels[at + 1], pixels[at + 2]);
-  }
-  return heights;
-};
-
 /**
  * Raises the summits near the targets in the loaded tiles, replacing the
  * changed ones (the originals stay as read). Returns how many were raised, or
@@ -57,7 +48,7 @@ export async function raiseSummits(tiles: Map<string, ElevationTile>, targets: r
     for (const [key, { x, y }] of tilesAround(targets, SKYLINE_RADIUS + LIFT_REACH, zoom)) {
       const tile = tiles.get(key);
       if (!tile) continue;
-      const own = elevationsOf(tile);
+      const own = heightsOf(tile);
       heights.set(key, own);
       await grid.load(x, y, async () => own);
     }
