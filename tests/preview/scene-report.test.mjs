@@ -19,7 +19,7 @@ const blank = initialScene(placeOf(plan));
 const items = { count: 120, guessed: 30, modelled: 4, farCount: 7, reachM: 2000, landmarks: [{ id: "tokyo-tower", elevationM: 18 }] };
 const loaded = {
   ...blank, outlook,
-  terrain: { ...blank.terrain, status: "ready", outlook, skyline, elevationM: 981, ground: {} },
+  terrain: { ...blank.terrain, status: "ready", place: blank.place, outlook, skyline, elevationM: 981, ground: {} },
   buildings: { status: "ready", items }, water: { status: "ready", items: [] }, snow: { status: "ready", items: null },
   sources: { stars: "ready", milkyWay: "ready", ground: "ready" },
 };
@@ -57,7 +57,9 @@ test("地形：载入中没有海拔，换机位时说明仍是上一处的画�
   const loading = report(terrain({ status: "loading", skyline: null, ground: null }));
   assert.equal(loading.ground, null); assert.equal(loading.horizon.phase, "waiting"); assert.equal(loading.retained, false);
   assert.deepEqual(loading.notice.phase, "loading");
-  assert.equal(report(terrain({ status: "loading" })).retained, true);
+  assert.equal(report(terrain({ status: "loading", place: { ...blank.place } })).retained, true);
+  // A short move is drawn from the new place already, while its surroundings load.
+  assert.equal(report(terrain({ status: "loading" })).retained, false);
   const failed = report(terrain({ status: "unavailable" }));
   assert.equal(failed.ground, null); assert.equal(failed.horizon.phase, "error"); assert.equal(failed.buildings.phase, "error");
   assert.match(failed.notice.message, /按平地显示/); assert.equal(failed.notice.phase, "error");

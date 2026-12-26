@@ -10,6 +10,7 @@ import type { SceneState, SceneStore } from "keshiki-engine/state/scene";
 import { runSnow } from "keshiki-engine/state/snow";
 import { runTerrain } from "keshiki-engine/state/terrain";
 import { runWater } from "keshiki-engine/state/water";
+import { runRoads } from "keshiki-engine/state/roads";
 import type { CometScene } from "../../domain/comets/comets.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
 import type { PreviewReport } from "../../domain/core/preview-report.ts";
@@ -50,7 +51,7 @@ function memoize<Input extends unknown[], Output>(compute: (...input: Input) => 
 }
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const loaded = <T>(items: T) => ({ status: "ready" as const, items });
-const services = [runTerrain, runSnow, runWater, runLightPollution];
+const services = [runTerrain, runRoads, runSnow, runWater, runLightPollution];
 
 export class Preview {
   private readonly scene: SceneStore;

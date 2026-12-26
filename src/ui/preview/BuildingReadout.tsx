@@ -56,5 +56,6 @@ export function BuildingReadout({ status, retry, plan, update, cameraGround }: {
     </section>}
 
     {enabled && <p className="building-note info-detail">{t("建筑来自 OpenStreetMap 等开放地图，部分地区缺失；没有高度的按类别与占地估计，外墙、窗户与灯光为示意。日本部分城市采用国土交通省 PLATEAU 的实测模型。")}</p>}
+    {enabled && <p className="building-note info-detail">{t("道路与桥随建筑一同显示：中心线来自 OpenStreetMap，路宽、标线、桥的高度与桥塔、缆索为推算。")}</p>}
   </div>;
 }

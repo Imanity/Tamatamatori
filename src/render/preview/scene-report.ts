@@ -65,7 +65,8 @@ export function reportOf(state: SceneState, plan: ShootingPlan): PreviewReport {
     ...imagesIn(state),
     freshSnow: newSnowIn(state),
     notice: noticeOf(state),
-    retained: terrain.status === "loading" && terrain.ground !== null,
+    // A short move is drawn from the new place right away.
+    retained: terrain.status === "loading" && terrain.ground !== null && terrain.place !== state.place,
   };
 }
 

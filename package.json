@@ -30,7 +30,7 @@
     "@mapbox/vector-tile": "3.0.0",
     "@photostructure/tz-lookup": "11.7.0",
     "astronomy-engine": "2.1.19",
-    "keshiki-engine": "https://github.com/Imanity/KeshikiEngine/releases/download/v0.12.1/keshiki-engine-0.12.1.tgz",
+    "keshiki-engine": "https://github.com/Imanity/KeshikiEngine/releases/download/v0.13.0/keshiki-engine-0.13.0.tgz",
     "maplibre-gl": "6.16.0",
     "pbf": "5.1.2",
     "react": "^19.3.1",
