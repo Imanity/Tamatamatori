@@ -11,9 +11,8 @@ export interface MapTarget {
   detail: string;
   latitude: number;
   longitude: number;
+  /** South, north, west, east. */
   bounds?: [number, number, number, number] | null;
-  /** Device position accuracy, metres. */
-  accuracy?: number;
 }
 
 type SearchState =

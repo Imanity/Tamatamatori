@@ -19,6 +19,7 @@ import { BASE_MAP_URL, dressBaseMap, renameBaseMap } from "./base-map";
 import type { SavedShot } from "../../domain/shots/shot-library";
 import { shotLensText, shotTimeText } from "../shots/shot-text";
 import { useSavedShotMarkers } from "./useSavedShotMarkers";
+import { devicePosition, NO_POSITION } from "../../io/device-position";
 import type { MarkerFactory } from "./useSavedShotMarkers";
 import { useLocale } from "../common/Language";
 
@@ -165,43 +166,30 @@ export function MapPanel({
     if (bounds && bounds[1] - bounds[0] < 20 && bounds[3] - bounds[2] < 20)
       map.fitBounds([[bounds[2], bounds[0]], [bounds[3], bounds[1]]], { padding: 48, maxZoom: 15, duration: 600 });
     else map.easeTo({ center: [target.longitude, target.latitude], zoom: Math.max(map.getZoom(), 13), duration: 600 });
-  }, [target, locale]);
+    // The marker belongs to the map: one placed before the map was there, or before a retry, has to be placed again.
+  }, [target, locale, available]);
 
-  const locate = () => {
+  const locate = async () => {
     setNotice("");
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setNotice("此浏览器不支持定位。");
-      return;
-    }
-    if (typeof window !== "undefined" && window.isSecureContext === false) {
-      setNotice("定位需要通过 HTTPS 访问本页面。");
-      return;
-    }
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocating(false);
-        setSearchOpen(false);
-        const { latitude, longitude, accuracy } = position.coords;
-        setTarget({
-          kind: "device",
-          name: "我的位置",
-          detail: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}${Number.isFinite(accuracy) ? ` · 精度约 ${Math.round(accuracy)} m` : ""}`,
-          latitude,
-          longitude,
-          accuracy,
-        });
-      },
-      (error) => {
-        setLocating(false);
-        setNotice(
-          error.code === 1 ? "未获得定位权限，可在浏览器设置中允许本站定位。"
-            : error.code === 3 ? "定位超时，请稍后重试。"
-              : "无法获得当前位置。",
-        );
-      },
-      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
-    );
+    try {
+      const { latitude, longitude, accuracy } = await devicePosition(), here = { latitude, longitude };
+      const at = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`, side = (bearing: number) => destination(here, bearing, accuracy);
+      setSearchOpen(false);
+      setTarget({
+        kind: "device",
+        name: "我的位置",
+        // The accuracy comes first: a narrow map cuts the end off.
+        detail: accuracy < 1000 ? `精度约 ${Math.round(accuracy)} m · ${at}` : `精度约 ${Math.round(accuracy / 1000)} km · ${at}`,
+        ...here,
+        // A rough position shows the whole area it may be in.
+        bounds: accuracy < 1000 ? null : [side(180).latitude, side(0).latitude, side(270).longitude, side(90).longitude],
+      });
+    } catch (error) {
+      setNotice((error as Error).message);
+    } finally {
+      setLocating(false);
+    }
   };
 
   useEffect(() => {
@@ -599,7 +587,10 @@ export function MapPanel({
           aria-label={t("搜索地点")}
           aria-pressed={searchOpen}
           title={t("搜索地点")}
-          onClick={() => setSearchOpen((open) => !open)}
+          onClick={() => {
+            setSearchOpen((open) => !open);
+            setNotice("");
+          }}
         >
           <Icon name="search" size={17} />
         </button>
@@ -608,7 +599,7 @@ export function MapPanel({
           aria-label={t("我的位置")}
           title={t("我的位置（只在本机使用）")}
           disabled={locating}
-          onClick={locate}
+          onClick={() => void locate()}
         >
           <Icon name="locate" size={17} />
         </button>
@@ -669,7 +660,19 @@ export function MapPanel({
         {!coverage && (
           <p className="map-coverage-warning">{t("当前机位超出底图 ±85.05° 的纬度范围，已保留原始坐标；地图不显示该机位及视场，可继续在下方机位条编辑。")}</p>
         )}
-        {notice && <p className="map-coverage-warning">{t(notice)}</p>}
+        {notice && (
+          <div className="map-coverage-warning">
+            {t(notice)}
+            {notice === NO_POSITION && (
+              <button
+                onClick={() => {
+                  setNotice("");
+                  setSearchOpen(true);
+                }}
+              >{t("搜索地点")}</button>
+            )}
+          </div>
+        )}
         {placingTarget && (
           <p className="map-interaction-hint" role="status">{t("单击放置推算目标 · Escape 取消")}</p>
         )}

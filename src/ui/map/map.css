@@ -50,7 +50,7 @@
   border-color: var(--edge-strong);
   background: var(--fill);
 }
-.map-status button {
+:is(.map-status, .map-coverage-warning) button {
   display: block;
   margin-top: 6px;
   border: 1px solid rgb(255 170 130 / 40%);

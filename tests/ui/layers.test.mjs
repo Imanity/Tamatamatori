@@ -11,7 +11,7 @@ import { validateCometCatalog } from "../../src/domain/comets/comet-catalog.ts";
 import { parseWeather } from "../../src/domain/environment/weather.ts";
 import { parseGroundWeather } from "../../src/domain/environment/ground-weather.ts";
 import { groundResponse, weatherResponse } from "../fixtures/weather.mjs";
-import { appModule, stubs, TestMarker, server, dom, groundRequests, installGlobal, settle, showSpan, workspace, input, chooseTimeZone, shootingDateTime, setShootingDateTime, value, setControl, waitUntil, currentPreview, readyPreview, cometCatalogAt } from "./harness.mjs";
+import { appModule, stubs, TestMap, TestMarker, server, dom, groundRequests, installGlobal, settle, showSpan, workspace, input, chooseTimeZone, shootingDateTime, setShootingDateTime, value, setControl, waitUntil, currentPreview, readyPreview, cometCatalogAt } from "./harness.mjs";
 
 test('太阳、月亮分组各有运行轨迹开关：从属于天体图层，开启后预览画出轨迹', async t => {
   await workspace(t); const preview = await readyPreview();
@@ -333,12 +333,12 @@ test('地点搜索只在提交时查询，坐标直接定位不发请求；选�
   await waitUntil(() => /503/.test(document.querySelector('.map-search-error')?.textContent ?? ''));
 });
 
-test('我的位置：成功时放置本机标记且不改计划，权限拒绝与不支持分别提示', async t => {
+test('我的位置：成功时放置本机标记且不改计划，拿不到精确位置时改取粗略的，仍没有时可改为搜索，权限拒绝与不支持分别提示', async t => {
   const original = Object.getOwnPropertyDescriptor(dom.window.navigator, 'geolocation');
   let respond;
   Object.defineProperty(dom.window.navigator, 'geolocation', {
     configurable: true,
-    value: { getCurrentPosition: (success, failure) => { respond = { success, failure }; } },
+    value: { getCurrentPosition: (success, failure, options) => { respond = { success, failure, options }; } },
   });
   t.after(() => {
     if (original) Object.defineProperty(dom.window.navigator, 'geolocation', original);
@@ -352,9 +352,26 @@ test('我的位置：成功时放置本机标记且不改计划，权限拒绝�
   assert.match(document.querySelector('.map-feedback').textContent, /正在获取当前位置/);
   await settle(() => respond.success({ coords: { latitude: 31.2304, longitude: 121.4737, accuracy: 35 } }));
   assert.equal(locate().disabled, false);
-  assert.match(document.querySelector('.map-target-card').textContent, /我的位置.*31\.23040, 121\.47370 · 精度约 35 m/);
+  assert.match(document.querySelector('.map-target-card').textContent, /我的位置.*精度约 35 m · 31\.23040, 121\.47370/);
   assert.ok(TestMarker.instances.find((marker) => marker.getElement().classList.contains('map-target-device')));
   assert.deepEqual({ latitude: value('纬度'), longitude: value('经度') }, before);
+  await settle(() => locate().click());
+  assert.equal(respond.options.enableHighAccuracy, true);
+  await settle(() => respond.failure({ code: 3 }));
+  assert.equal(respond.options.enableHighAccuracy, false);
+  assert.equal(locate().disabled, true);
+  await settle(() => respond.success({ coords: { latitude: 31.2, longitude: 121.5, accuracy: 20_000 } }));
+  assert.match(document.querySelector('.map-target-card').textContent, /精度约 20 km · 31\.20000, 121\.50000/);
+  const { bounds: [[west, south], [east, north]] } = TestMap.instances.at(-1).transitions.at(-1);
+  assert.ok(Math.abs((north - south) * 111.2 - 40) < 0.5 && Math.abs((west + east) / 2 - 121.5) < 1e-6, 'a rough position shows the area it may be in');
+  await settle(() => locate().click());
+  await settle(() => respond.failure({ code: 3 }));
+  await settle(() => respond.failure({ code: 2 }));
+  assert.equal(locate().disabled, false);
+  assert.match(document.querySelector('.map-feedback').textContent, /浏览器没有给出位置/);
+  await settle(() => document.querySelector('.map-feedback button').click());
+  assert.ok(document.querySelector('.map-search'));
+  assert.doesNotMatch(document.querySelector('.map-feedback').textContent, /没有给出位置/);
   await settle(() => locate().click());
   await settle(() => respond.failure({ code: 1 }));
   assert.match(document.querySelector('.map-feedback').textContent, /未获得定位权限/);
