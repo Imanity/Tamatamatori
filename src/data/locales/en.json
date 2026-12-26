@@ -1900,7 +1900,7 @@
   "选择{0}": "Select {0}",
   "选择地标": "Select landmark",
   "选择已接入地标…": "Select connected landmark...",
-  "道路与桥随建筑一同显示：中心线来自 OpenStreetMap，路宽、标线、桥的高度与桥塔、缆索为推算。": "Roads and bridges appear with the buildings: their centre lines come from OpenStreetMap, while road widths, markings, bridge heights, towers and cables are inferred.",
+  "道路与桥随建筑一同显示：中心线来自 OpenStreetMap，路宽、标线、桥的高度与桥塔、缆索为推算；路灯的位置由道路推算，大桥与楼顶的灯是示意。": "Roads and bridges appear with the buildings: their centre lines come from OpenStreetMap, while road widths, markings, bridge heights, towers and cables are inferred. Street lamps are placed by inference from the roads; the lights on bridges and rooftops are illustrative.",
   "遮挡只看地形，不含建筑、树木与天气。": "Occlusion uses terrain only, excluding buildings, trees and weather.",
   "遮挡待测": "Checking occlusion",
   "遮挡未知": "Occlusion unknown",
