@@ -4,14 +4,14 @@ import type { ShootingPlan } from "../../domain/core/plan";
 import { compassDirection, localDateTime } from "../../domain/core/plan";
 import { sunPosition } from "../../domain/core/ephemeris";
 import { auroraView, kpAt, kpLabel, ovationApplies, ovationAt } from "../../domain/environment/aurora";
-import type { AuroraView, KpBlock, KpKind, Ovation } from "../../domain/environment/aurora";
+import type { AuroraView, KpKind, KpSpan, Ovation } from "../../domain/environment/aurora";
 import { loadKp, loadOvation } from "../../io/aurora";
 import { Detail } from "../common/readout";
 
 export interface AuroraFeed {
   phase: "off" | "loading" | "ready" | "error";
-  kp?: KpBlock[];
-  outlook?: KpBlock[];
+  /** The forecast, then the outlook. */
+  kp?: KpSpan[];
   ovation?: Ovation | null;
   ovationPhase: "off" | "loading" | "ready" | "error";
   message?: string;
@@ -22,7 +22,7 @@ export interface AuroraFeed {
 export function useAurora(plan: ShootingPlan): AuroraFeed {
   const enabled = !!plan.layers.aurora;
   const nearNow = Math.abs(Date.parse(plan.instant) - Date.now()) < 3 * 3_600_000;
-  const [state, setState] = useState<{ phase: AuroraFeed["phase"]; kp?: KpBlock[]; outlook?: KpBlock[]; message?: string }>({ phase: "off" });
+  const [state, setState] = useState<{ phase: AuroraFeed["phase"]; kp?: KpSpan[]; message?: string }>({ phase: "off" });
   const [ovation, setOvation] = useState<{ phase: AuroraFeed["ovationPhase"]; value?: Ovation }>({ phase: "off" });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -31,16 +31,14 @@ export function useAurora(plan: ShootingPlan): AuroraFeed {
     let disposed = false;
     // A refresh keeps showing the previous answer until the new one arrives.
     setState((previous) => previous.kp ? previous : { ...previous, phase: "loading" });
-    const timeout = setTimeout(() => controller.abort(), 20_000);
     void loadKp(controller.signal)
-      .then(({ kp, outlook }) => { if (!disposed) setState({ phase: "ready", kp, outlook }); })
+      .then((kp) => { if (!disposed) setState({ phase: "ready", kp }); })
       .catch((cause: unknown) => {
-        if (!disposed) setState({ phase: "error", message: cause instanceof Error && cause.name !== "AbortError" ? cause.message : "极光预报读取超时" });
-      })
-      .finally(() => clearTimeout(timeout));
+        if (!disposed) setState({ phase: "error", message: cause instanceof Error && cause.name !== "TimeoutError" ? cause.message : "极光预报读取超时" });
+      });
     // Kp forecasts are reissued every few hours; refresh while the page stays open.
     const refresh = setInterval(() => setAttempt((value) => value + 1), 30 * 60_000);
-    return () => { disposed = true; clearTimeout(timeout); clearInterval(refresh); controller.abort(); };
+    return () => { disposed = true; clearInterval(refresh); controller.abort(); };
   }, [enabled, attempt]);
   useEffect(() => {
     if (!enabled || !nearNow) return;
@@ -65,7 +63,7 @@ const kindNames: Record<KpKind, string> = { observed: "观测", estimated: "估�
 /** The verdict for the shooting instant, or why there is none. */
 export function auroraVerdict(plan: ShootingPlan, feed: AuroraFeed) {
   if (feed.phase !== "ready") return null;
-  const time = Date.parse(plan.instant), block = kpAt(time, feed.kp ?? null, feed.outlook ?? null);
+  const time = Date.parse(plan.instant), block = kpAt(feed.kp ?? [], time);
   if (!block) return { block: null, view: null, nowcast: null } as const;
   const point = { latitude: plan.latitude, longitude: plan.longitude };
   const view = auroraView(point, plan.instant, block.kp);
@@ -109,6 +107,7 @@ export function AuroraReadout({ plan, feed }: { plan: ShootingPlan; feed: Aurora
       {t(view.neededKp === 0 ? "本地常年处在极光带附近" : view.neededKp === null ? "本地即使 Kp 9 也难以看到" : `本地需 Kp ≥ ${kpLabel(view.neededKp)}`)}
     </p>
     {t(sun >= -6 ? <p className="aurora-dark">{t("天太亮，看不到极光")}</p> : sun >= -12 ? <p className="aurora-dark">{t("天色偏亮，只有强极光可见")}</p> : null)}
+    {view.kind !== "none" && sun < -6 && <p className="aurora-need">{t("预览按 Kp 的平均亮度画出极光，弧与褶皱的形状是示意")}</p>}
     <Detail>{t("地磁纬度 ")}{t(view.magneticLatitude.toFixed(1))}{t("°（IGRF-14 偏心偶极）· 磁地方时 ")}{t(view.mlt.toFixed(1))}{t(" 时 · 极光带赤道侧边界约地磁纬度 ")}{t(view.boundary.toFixed(1))}{t("°（Carbary 2005）· 可见按 200 km 高的极光顶部高出地平线 5° 计 · NOAA SWPC")}</Detail>
   </div>;
 }

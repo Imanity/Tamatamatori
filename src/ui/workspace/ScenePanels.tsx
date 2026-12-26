@@ -198,7 +198,7 @@ export function PreviewPanel({
   const moonLight = celestialScene.bodies?.moon.brightness ?? 1;
   const umbral = celestialScene.bodies ? moonInUmbra(celestialScene.bodies.moon) : false;
   const eclipseNote = eclipseFact(obscuration, moonLight, umbral);
-  const auroraInputs = useMemo(() => aurora ? { kp: aurora.kp ?? null, outlook: aurora.outlook ?? null } : null, [aurora?.kp, aurora?.outlook]);
+  const activity = plan.layers.aurora && aurora?.phase === "ready" ? aurora.kp : undefined;
   const tideNote = plan.layers.tides && tides ? tideFact(tides, plan.instant) : "";
   const auroraNote = plan.layers.aurora && aurora ? auroraFact(plan, aurora) : "";
   const pollution = useLightPollution(plan);
@@ -254,7 +254,7 @@ export function PreviewPanel({
       orbits={plan.layers.stations ? orbits.snapshot : null}
       forecast={plan.weather ? weatherFeed.forecast ?? null : null}
       tides={plan.layers.tides && tides?.phase === "ready" && tides.series && byTheSea(tides.series) ? tides.series : null}
-      aurora={plan.layers.aurora && aurora?.phase === "ready" ? auroraInputs : null}
+      aurora={activity ?? null}
       extraEvents={alignment?.events ?? noEvents}
       showers={meteorLoad.module?.activeShowers ?? null}
       passes={stationLoad.module?.visiblePasses ?? null}
@@ -355,6 +355,7 @@ export function PreviewPanel({
             orbits={plan.layers.stations ? orbits.snapshot ?? undefined : undefined}
             comets={comets.scene ?? undefined}
             meteors={meteorScene.drawn}
+            aurora={activity}
             onReport={setReport}
             buildingAttempt={buildingAttempt}
             stride={stride}

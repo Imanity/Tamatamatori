@@ -1,6 +1,6 @@
 import { t, message, generated } from "../../domain/i18n/locale";
 import type { TideSeries } from "../../domain/environment/tides";
-import type { KpBlock } from "../../domain/environment/aurora";
+import type { KpSpan } from "../../domain/environment/aurora";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Temporal } from "@js-temporal/polyfill";
@@ -92,7 +92,7 @@ export function Timeline({
   /** Sea level while the tide layer is on; highs and lows become markers. */
   tides?: TideSeries | null;
   /** Kp forecast and outlook while the aurora layer is on. */
-  aurora?: { kp: KpBlock[] | null; outlook: KpBlock[] | null } | null;
+  aurora?: KpSpan[] | null;
   /** The meteor model and the station passes, once their modules are read (timelineEvents). */
   showers?: NonNullable<Parameters<typeof timelineEvents>[2]>["showers"];
   passes?: NonNullable<Parameters<typeof timelineEvents>[2]>["passes"];

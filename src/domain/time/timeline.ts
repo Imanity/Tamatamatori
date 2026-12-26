@@ -9,7 +9,7 @@ import { eclipsesInSpan, lunarKindNames, solarKindNames } from "../sun-moon/ecli
 import { tideCovers, tideExtremes, tideHeight } from "../environment/tides.ts";
 import type { TideSeries } from "../environment/tides.ts";
 import { auroraChances, kpLabel } from "../environment/aurora.ts";
-import type { KpBlock } from "../environment/aurora.ts";
+import type { KpSpan } from "../environment/aurora.ts";
 import { cometScene } from "../comets/comets.ts";
 import { cometState } from "../comets/comet-orbit.ts";
 import type { CometCatalog } from "../comets/comet-catalog.ts";
@@ -172,7 +172,7 @@ export function timelineEvents(
   window: TimelineWindow,
   inputs: {
     comets?: CometCatalog | null; orbits?: OrbitSnapshot | null; tides?: TideSeries | null;
-    aurora?: { kp: KpBlock[] | null; outlook: KpBlock[] | null } | null;
+    aurora?: KpSpan[] | null;
     /**
      * The meteor model (meteor-showers.ts) and the station passes
      * (station-passes.ts), given once their modules are read; until then the
@@ -288,7 +288,7 @@ export function timelineEvents(
     if (!extremes.length) missing.push(tideCovers(inputs.tides, from, to) ? "高低潮" : "高低潮（潮位预报不覆盖本时段）");
   }
   if (plan.layers.aurora && inputs.aurora) {
-    const chances = auroraChances(plan, window, inputs.aurora.kp, inputs.aurora.outlook);
+    const chances = auroraChances(plan, window, inputs.aurora);
     for (const chance of chances)
       events.push({
         key: `aurora-${chance.from}`,

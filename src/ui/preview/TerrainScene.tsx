@@ -12,7 +12,7 @@ import { useLocale } from "../common/Language";
 const NOTICE_AFTER = 800;
 
 /** The photographic preview. The renderer is read once the page is up (docs/plan/lazy-loading.md). */
-export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, meteors, onReport, buildingAttempt = 0, stride = null, onWalked }: Omit<PreviewInput, "language"> & {
+export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, meteors, aurora, onReport, buildingAttempt = 0, stride = null, onWalked }: Omit<PreviewInput, "language"> & {
   onReport?: (report: PreviewReport) => void;
   /** Which way to walk, null to stand still. */
   stride?: Stride | null;
@@ -27,7 +27,7 @@ export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, me
   const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState("");
   const [report, setReport] = useState(emptyReport);
-  const input: PreviewInput = { plan, language, artificialMcd, forecast, comets, orbits, meteors };
+  const input: PreviewInput = { plan, language, artificialMcd, forecast, comets, orbits, meteors, aurora };
   const latest = useRef(input);
   latest.current = input;
   const arrive = useRef(onWalked);
@@ -60,7 +60,7 @@ export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, me
   }, [attempt, covered]);
 
   useEffect(() => preview.current?.update(latest.current),
-    [plan, language, artificialMcd, forecast, comets, orbits, meteors]);
+    [plan, language, artificialMcd, forecast, comets, orbits, meteors, aurora]);
   useEffect(() => preview.current?.walk(stride), [stride]);
   useEffect(() => { if (buildingAttempt) preview.current?.reloadBuildings(); }, [buildingAttempt]);
 
@@ -83,7 +83,7 @@ export function TerrainScene({ plan, artificialMcd, forecast, comets, orbits, me
   /** Something of this preview is on screen, even if its terrain is still that of the last place. */
   const drawn = !broken && (report.ground !== null || report.retained);
   return (
-    <div className="terrain-scene" aria-label={t("真实地形山体与水体预览，积雪、波浪、雨雪、云的形状与灯光为推算或示意")}>
+    <div className="terrain-scene" aria-label={t("真实地形山体与水体预览，积雪、波浪、雨雪、云与极光的形状、灯光为推算或示意")}>
       <div className="terrain-canvas" ref={container} role="img" aria-label={t("山体与水体摄影预览")}
         data-ready={report.ground !== null && !broken} data-rendered={drawn} />
       {notice && (!loading || delayed) && (

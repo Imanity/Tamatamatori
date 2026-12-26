@@ -51,7 +51,7 @@ export function useMapOverlays(plan: ShootingPlan, tides: TideFeed | undefined, 
   // shooting instant's Kp, and the OVATION nowcast when it applies.
   const tideCell = layers.tides && tides?.series && tides.phase === "ready" && byTheSea(tides.series) ? tides.series.cell : null;
   const auroraKp = layers.aurora && aurora?.phase === "ready"
-    ? kpAt(Date.parse(plan.instant), aurora.kp ?? null, aurora.outlook ?? null)?.kp ?? null : null;
+    ? kpAt(aurora.kp ?? [], Date.parse(plan.instant))?.kp ?? null : null;
   const nowcast = layers.aurora && aurora?.ovation && ovationApplies(aurora.ovation, Date.parse(plan.instant)) ? aurora.ovation : null;
   const environment = useMemo<GeoJSON.FeatureCollection>(() => {
     const features: GeoJSON.Feature[] = [];

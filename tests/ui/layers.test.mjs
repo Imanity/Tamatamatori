@@ -627,9 +627,9 @@ test('潮汐图层：读取最近海洋格点，右栏给出潮位与涨落，�
 test('极光图层：按拍摄时刻选 Kp 口径，给出能否看到与方向，时间轴标出可能时段，地图画边界与可见线', async t => {
   const { map } = await workspace(t); await readyPreview();
   const start = Date.UTC(2026, 10, 10, 0);
-  const kp = Array.from({ length: 40 }, (_, index) => ({ start: start + index * 3 * 3_600_000, end: start + (index + 1) * 3 * 3_600_000, kp: 6, kind: 'predicted' }));
-  const outlook = [{ start: Date.UTC(2026, 10, 20), end: Date.UTC(2026, 10, 21), kp: 3, kind: 'outlook' }];
-  installGlobal('__testKpLoader', async () => ({ kp, outlook, fetchedAt: Date.now() }));
+  const activity = Array.from({ length: 40 }, (_, index) => ({ startMs: start + index * 3 * 3_600_000, endMs: start + (index + 1) * 3 * 3_600_000, kp: 6, kind: 'predicted' }));
+  activity.push({ startMs: Date.UTC(2026, 10, 20), endMs: Date.UTC(2026, 10, 21), kp: 3, kind: 'outlook' });
+  installGlobal('__testKpLoader', async () => activity);
   t.after(() => { delete globalThis.__testKpLoader; });
   await settle(() => setControl(input('纬度'), 55.95));
   await settle(() => setControl(input('经度'), -3.19));
@@ -660,7 +660,7 @@ test('极光图层：按拍摄时刻选 Kp 口径，给出能否看到与方向�
   await settle(() => document.querySelector('[aria-label="显示极光"]').click());
   await settle(() => document.querySelector('[aria-label="显示极光"]').click());
   await waitUntil(() => document.querySelector('.aurora-status button'));
-  installGlobal('__testKpLoader', async () => ({ kp, outlook, fetchedAt: Date.now() }));
+  installGlobal('__testKpLoader', async () => activity);
   await setShootingDateTime('2026-11-11T23:00');
   await settle(() => document.querySelector('.aurora-status button').click());
   await waitUntil(() => document.querySelector('.aurora-verdict'));

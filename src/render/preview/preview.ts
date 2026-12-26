@@ -17,6 +17,7 @@ import { normalizeLongitude } from "../../domain/core/plan.ts";
 import type { ShootingPlan } from "../../domain/core/plan.ts";
 import type { PreviewReport } from "../../domain/core/preview-report.ts";
 import type { Stride } from "../../domain/core/walk.ts";
+import type { KpSpan } from "../../domain/environment/aurora.ts";
 import type { WeatherForecast } from "../../domain/environment/weather.ts";
 import { t } from "../../domain/i18n/locale.ts";
 import type { Locale } from "../../domain/i18n/locale.ts";
@@ -38,6 +39,8 @@ export interface PreviewInput {
   comets?: CometScene;
   orbits?: OrbitSnapshot;
   meteors?: { streaks: readonly MeteorStreak[]; showers: readonly ActiveShower[] };
+  /** Geomagnetic activity while the layer is on. */
+  aurora?: KpSpan[];
 }
 export type Position = Pick<ShootingPlan, "latitude" | "longitude">;
 export interface PreviewEvents {
@@ -152,7 +155,7 @@ export class Preview {
 
   /** What the current input asks of the scene, apart from the place. */
   private change(state: SceneState): Partial<SceneState> {
-    const { plan, language, artificialMcd, forecast, comets, orbits, meteors } = this.input;
+    const { plan, language, artificialMcd, forecast, comets, orbits, meteors, aurora } = this.input;
     const outlook = outlookOf(plan);
     this.meteors = meteors ? this.stack(meteors.streaks, meteors.showers) : null;
     return {
@@ -161,6 +164,7 @@ export class Preview {
       outlook: equal(outlook, state.outlook) ? state.outlook : outlook,
       layers: { ...state.layers, ...layersOf(plan, { weather: !!forecast, lightPollution: artificialMcd !== undefined }) },
       forecast: loaded(forecast?.scene ?? null),
+      kpForecast: loaded(aurora ?? []),
       stations: loaded(orbits ? this.stations(orbits) : []),
       comets: loaded(comets ? this.comets(comets, language) : []),
     };

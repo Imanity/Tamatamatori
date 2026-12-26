@@ -188,7 +188,7 @@ test('About 汇集所有署名与下载，开关图层和弹窗不重建地图�
   // Everything the rendering library reads for the preview is credited, with its terms. Data the
   // application reads itself instead is credited in the section of that data.
   const previewSection = dialog.querySelector('[aria-labelledby="about-preview-title"]');
-  const own = ['彗星轨道根数', '空间站的轨道根数', '流星雨参数', '天气预报与往年云量', '潮汐'];
+  const own = ['彗星轨道根数', '空间站的轨道根数', '流星雨参数', '天气预报与往年云量', '潮汐', '地磁活动预报'];
   const credits = CREDITS.flatMap((group) => group.credits);
   for (const use of own) assert.ok(credits.some((credit) => credit.use === use), use);
   for (const { use, name, url, terms, statement } of credits.filter((credit) => !own.includes(credit.use))) {

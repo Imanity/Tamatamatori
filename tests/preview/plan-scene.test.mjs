@@ -61,6 +61,13 @@ test("曝光与白平衡只交给相机；肉眼自行适应", () => {
   assert.deepEqual([eye.viewing, eye.exposureEv, eye.whiteBalanceK], ["eye", 0, null]);
 });
 
+test("极光：只在图层打开时交给渲染库，旧机位没有这一项时关闭", () => {
+  const has = { weather: false, lightPollution: false }, { aurora: _, ...others } = initialPlan.layers;
+  assert.equal(layersOf(initialPlan, has).aurora, true);
+  assert.equal(layersOf({ ...initialPlan, layers: { ...others, aurora: false } }, has).aurora, false);
+  assert.equal(layersOf({ ...initialPlan, layers: others }, has).aurora, false);
+});
+
 test("标注开关：每一类名称各自交给渲染库，画面本身不变", () => {
   const has = { weather: true, lightPollution: true }, all = { ...initialPlan, ...withAllLabels(initialPlan, true) };
   const bare = layersOf(initialPlan, has), named = layersOf(all, has);

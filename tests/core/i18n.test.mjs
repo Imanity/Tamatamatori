@@ -27,8 +27,8 @@ test('三语词典完整且保留相同变量，英语没有残留中文', () =>
 });
 
 test('预览画面的数据来源来自渲染库，每一条说明都有英日译文', () => {
-  // Comets, stations, meteors, forecast and tides come from the application's own feeds, credited in its own words.
-  const own = ['彗星轨道根数', '空间站的轨道根数', '流星雨参数', '天气预报与往年云量', '潮汐'];
+  // Comets, stations, meteors, forecast, tides and geomagnetic activity come from the application's own feeds, credited in its own words.
+  const own = ['彗星轨道根数', '空间站的轨道根数', '流星雨参数', '天气预报与往年云量', '潮汐', '地磁活动预报'];
   const texts = CREDITS.flatMap(({ title, credits }) => [title, ...credits.filter(({ use }) => !own.includes(use)).flatMap(({ use, name, terms, changes }) => [use, name, terms, changes])]);
   const chinese = texts.filter(text => text && /\p{Script=Han}/u.test(text));
   assert.ok(chinese.length > 30, `${chinese.length}`);

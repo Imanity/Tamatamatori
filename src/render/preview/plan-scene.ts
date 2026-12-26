@@ -39,7 +39,7 @@ export function layersOf(plan: ShootingPlan, has: { weather: boolean; lightPollu
   return {
     sun: layers.sun, moon: layers.moon, stars: layers.stars, milkyWay: layers.milkyWay,
     survey: layers.deepSky, comets, buildings, models: buildings,
-    weather: has.weather, lightPollution: has.lightPollution, meteors: !!layers.meteorDensity && !!layers.meteors,
+    weather: has.weather, lightPollution: has.lightPollution, aurora: !!layers.aurora, meteors: !!layers.meteorDensity && !!layers.meteors,
     // Radiants stay with the application, whose shower list is longer.
     labels: true, compass: labels.compass, constellations: layers.stars && layers.constellations, starNames: layers.stars && labels.stars,
     solarSystem: true, sunPath: layers.sun && !!layers.sunPath, moonPath: layers.moon && !!layers.moonPath,

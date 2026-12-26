@@ -12,7 +12,7 @@ import lightPollutionUrl from "../../data/light-pollution.json?url";
 import { lightPollutionAtlas } from "../../domain/environment/light-pollution";
 
 // The library's data the preview does without: this application reads its own, credited further down.
-const ownData = new Set(["彗星轨道根数", "空间站的轨道根数", "流星雨参数", "天气预报与往年云量", "潮汐"]);
+const ownData = new Set(["彗星轨道根数", "空间站的轨道根数", "流星雨参数", "天气预报与往年云量", "潮汐", "地磁活动预报"]);
 const previewSources = CREDITS.map(({ title, credits }) => ({ title, credits: credits.filter(({ use }) => !ownData.has(use)) }))
   .filter(({ credits }) => credits.length > 0);
 
@@ -127,7 +127,8 @@ export function AboutSources() {
       <section aria-labelledby="about-aurora-title">
         <h3 id="about-aurora-title">{t("极光")}</h3>
         <p>{t("极光预报来自 NOAA 空间天气预报中心（SWPC）：OVATION Prime 临近预报（拍摄时刻接近现在时）、3 小时 Kp 预报与 27 天展望。NOAA 数据可自由使用，本应用与 NOAA 无关联。")}</p>
-        <p>{t("地磁坐标用 IGRF-14（2025.0）一、二阶系数的偏心偶极近似；极光带赤道侧边界按 Carbary（2005）的 Kp 线性模型，系数取自 MIT 许可的 carbary-auroral-model 转录。能否看到按 200 km 高的极光顶部是否高出地平线 5° 判断，偏向相机长曝光。均为近似，Kp 预报本身超过一天后可靠性较低；不含云量与月光，预览中不画极光。")}</p>
+        <p>{t("地磁坐标用 IGRF-14（2025.0）一、二阶系数的偏心偶极近似；极光带赤道侧边界按 Carbary（2005）的 Kp 线性模型，系数取自 MIT 许可的 carbary-auroral-model 转录。能否看到按 200 km 高的极光顶部是否高出地平线 5° 判断，偏向相机长曝光。均为近似，Kp 预报本身超过一天后可靠性较低；不含云量与月光。")}</p>
+        <p>{t("预览中的极光由渲染库按同一份 Kp 画出：位置、高度与平均亮度有实测可依，亮度取中位数，爆发时会亮得多；弧与褶皱的形状是示意。")}</p>
         <div className="about-downloads">
           <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" target="_blank" rel="noreferrer">{t("SWPC 极光临近预报")}</a>
           <a href="https://www.swpc.noaa.gov/products/3-day-forecast" target="_blank" rel="noreferrer">{t("Kp 预报")}</a>
