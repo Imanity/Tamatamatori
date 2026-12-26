@@ -12,7 +12,6 @@ import type { ShootingPlan } from "../../domain/core/plan";
 import { DEFAULT_TERRAIN_URL } from "../../domain/core/terrain";
 import type { TimelineEvent } from "../../domain/time/timeline";
 import type { SolveRequest2 } from "../../domain/solve/solve";
-import type { CheckTarget } from "../../domain/solve/feasibility";
 import type { ChatSolve } from "../../domain/solve/chat-results";
 import { lazyModule } from "../common/lazy-module";
 import { MINUTE, iso, km } from "./composition-format";
@@ -25,6 +24,8 @@ type UpdatePlan = (patch: Partial<ShootingPlan>) => void;
 const terrainUrl = import.meta.env.VITE_TERRAIN_TILEJSON_URL?.trim() || DEFAULT_TERRAIN_URL;
 /** “移到附近最高点” looks this far around the point, metres. */
 const SNAP_RADIUS = 500;
+/** One empty list, so that what depends on the results does not run again on every render. */
+const noItems: ResultItem[] = [];
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 interface Run {
   id: number;
@@ -250,7 +251,7 @@ export function useComposition(plan: ShootingPlan, update: UpdatePlan, active: b
   };
 
   // ------------------------------------------------------------ 试看
-  const items = done?.items ?? [];
+  const items = done?.items ?? noItems;
   const time = Date.parse(plan.instant);
   const sameCamera = (camera: { latitude: number; longitude: number }) => Math.abs(camera.latitude - plan.latitude) < 1e-6 && Math.abs(camera.longitude - plan.longitude) < 1e-6;
   const current = items.find((item) => (item.points
@@ -283,17 +284,6 @@ export function useComposition(plan: ShootingPlan, update: UpdatePlan, active: b
     const spot = { x: clamp01(frame.x), y: clamp01(frame.y) };
     updateTarget(id, { frame: spot });
   };
-
-  /** Camera places to check for water and buildings: each row's try-out camera. */
-  const checkTargets: CheckTarget[] = items.map((item) => {
-    const point = item.points?.find((entry) => entry.time === item.best);
-    return {
-      key: item.key, latitude: item.camera.latitude, longitude: item.camera.longitude, ...(point ? { ground: point.cameraGround } : {}),
-      cameraHeight: plan.cameraHeight,
-      azimuth: point ? point.azimuth : item.aim?.azimuth ?? plan.azimuth,
-      elevation: point ? point.elevation : item.aim?.pitch ?? plan.pitch,
-    };
-  });
 
   const load = (request: SolveRequest2, opened: ShootingPlan) => {
     controller.current?.abort();
@@ -333,7 +323,7 @@ export function useComposition(plan: ShootingPlan, update: UpdatePlan, active: b
     setCamera: (camera: CameraRange) => change((state) => ({ ...state, camera })),
     setTime: (time: TimeRange) => change((state) => ({ ...state, time })),
     setFilters: (filters: FilterSpec[]) => change((state) => ({ ...state, filters })),
-    run, stale, running, search, cancel, items, current, tryOut, restore, canRestore: !!before, events, checkTargets, load, loadResults, request,
+    run, stale, running, search, cancel, items, current, tryOut, restore, canRestore: !!before, events, load, loadResults, request,
     placeTarget: (longitude: number, latitude: number) => setGroundPlace({ latitude, longitude: normalizeLongitude(longitude), name: "地图上选的点" }),
   };
 }

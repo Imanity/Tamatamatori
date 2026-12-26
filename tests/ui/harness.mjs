@@ -353,6 +353,9 @@ before(async () => {
             return "export const elevationTiles = (...args) => (globalThis.__testElevationTiles ?? (async (points, url, signal, progress) => { progress?.(1, 1); return Object.assign(() => 0, { raised: 0 }); }))(...args);";
           if (id.replaceAll("\\", "/").endsWith("/src/io/feasibility.ts"))
             return "export const loadFeatures = (...args) => (globalThis.__testFeatures ?? (async () => ({ features: { water: [], buildings: [] }, tiles: 0, fetched: 0 })))(...args);";
+          if (id.replaceAll("\\", "/").endsWith("/src/io/woodland.ts"))
+            // No woodland anywhere unless a test installs another.
+            return "export const loadWoodland = (...args) => (globalThis.__testWoodland ?? (async () => () => false))(...args);";
           // The page clock: the default plan's instant unless a test sets another.
           if (id.replaceAll("\\", "/").endsWith("/src/ui/common/clock.ts"))
             return "export const currentMinute = () => globalThis.__testNow ?? '2026-11-04T08:00:00Z';";

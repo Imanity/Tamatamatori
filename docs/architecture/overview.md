@@ -82,7 +82,7 @@ flowchart TD
 
 固定方向天体（第八轮）由 `src/domain/sky/sky-targets.ts` 从星表与深空目录生成并登记到 `sky-coordinates.ts`；求解器只经后者把天体换成 astronomy-engine 的自定义恒星，因此两者都找的 Worker 不带目录，由规划消息登记所需天体。天暗判断用 `Date` 计算的太阳高度，避免 Worker 引入 Temporal。
 
-“检查机位”（第七轮）按需运行：`src/domain/solve/feasibility.ts` 只做几何判断（点在带洞多边形内、射线与轮廓求交、含曲率视线高度、按瓦片上限截取对象），`src/io/feasibility.ts` 读取与预览同源的 OpenFreeMap z14 矢量瓦片，只解码 `water` 与 `building` 并按页面缓存。建筑基底取推算用的 DEM 采样器。检查结果由推算面板持有，按列出的机位与离地高度判定是否仍然有效，不进入拍摄计划、导出或地图。
+“检查机位”在每次搜索后自动运行：`src/domain/solve/feasibility.ts` 只做几何判断（视线与林冠的高差、点在带洞多边形内、射线与轮廓求交、含曲率视线高度、按瓦片上限截取对象），`src/io/feasibility.ts` 读取与预览同源的 OpenFreeMap z14 矢量瓦片，只解码 `water` 与 `building` 并按页面缓存；`src/io/woodland.ts` 经渲染库读取与预览相同的林地图。建筑基底取推算用的 DEM 采样器。检查结果由推算面板持有，按列出的机位与离地高度判定是否仍然有效，不进入拍摄计划、导出或地图。
 
 当地光污染开关属于拍摄计划，固定图集按经纬度异步采样，数据状态与天文几何分开；采样结果同时用于读数与预览的天空亮度。静态数据与许可见[光污染首步](../plan/light-pollution.md)。
 

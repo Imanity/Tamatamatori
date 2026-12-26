@@ -1,13 +1,15 @@
+import { TYPICAL_HEIGHT_M } from "keshiki-engine/core/forest/canopy";
 import { travel } from "./position-alignment.ts";
+import type { ResultItem } from "./composition.ts";
 
 /**
  * "检查机位": is a solved camera position on water, inside a building
- * outline, or looking into a building within the first stretch of its sight
- * line? Pure geometry over decoded vector features and a DEM sampler.
+ * outline, or looking into woodland or a building within the first stretch of
+ * its sight line? Pure geometry over decoded maps and a DEM sampler.
  */
 export const CHECK_RADIUS = 2000;
-/** Positions and vector tiles read by one check. */
-export const CHECK_LIMIT = 60;
+/** Positions checked against buildings, and vector tiles read, by one check. */
+export const CHECK_LIMIT = 300;
 export const CHECK_TILE_LIMIT = 40;
 export const CHECK_ZOOM = 14;
 const EARTH = 6_371_008.8;
@@ -31,6 +33,8 @@ export interface Features {
 }
 export interface CheckTarget {
   key: string;
+  /** The minute the camera stands there. */
+  time: number;
   latitude: number;
   longitude: number;
   /** DEM ground under the camera when the solver knows it; sampled otherwise. */
@@ -160,25 +164,119 @@ export function checkPlace(target: CheckTarget, features: Indexed, ground: (lati
   return { water, inside, blocked, unknown: cameraGround === null };
 }
 
+/** Is there woodland at a place? Null where the map was not read. */
+export type Woodland = (latitude: number, longitude: number) => boolean | null;
+export interface TreesAhead {
+  distance: number;
+  /** How far the crowns rise above the sight line, metres. */
+  above: number;
+}
+/** What was found for a result. */
+export interface ResultCheck {
+  /** The minute whose camera was judged: the one to try out. */
+  time: number;
+  /** Null where the woodland leaves the view open; undefined when its map could not be read. */
+  trees: TreesAhead | null | undefined;
+  /** Water and buildings; null when only the woodland was looked at. */
+  place: PlaceCheck | null;
+}
+/** A result with the camera places it offers, the one nearest its middle first. */
+export interface CheckItem {
+  key: string;
+  day: string;
+  places: CheckTarget[];
+}
+
+export function checkItems(items: readonly ResultItem[], camera: { cameraHeight: number; azimuth: number; pitch: number }): CheckItem[] {
+  const { cameraHeight } = camera;
+  return items.map(({ key, day, best, points, camera: at, aim }) => {
+    if (!points) return { key, day, places: [{ key, time: best, latitude: at.latitude, longitude: at.longitude, cameraHeight, azimuth: aim?.azimuth ?? camera.azimuth, elevation: aim?.pitch ?? camera.pitch }] };
+    const places = [...points].sort((a, b) => Math.abs(a.time - best) - Math.abs(b.time - best))
+      .map(({ time, latitude, longitude, cameraGround, azimuth, elevation }) => ({ key, time, latitude, longitude, ground: cameraGround, cameraHeight, azimuth, elevation }));
+    return { key, day, places };
+  });
+}
+
+// Trees matter most close by: steps of a map cell there, wider further out.
+const TREE_STEPS: number[] = [];
+for (let distance = 10; distance <= CHECK_RADIUS; distance += Math.max(10, distance / 20)) TREE_STEPS.push(distance);
+/**
+ * The nearest woodland whose crowns rise above the sight line. How high they
+ * stand is not in the map, so a common height is taken: a hint, not a verdict.
+ */
+export function treesAhead(target: CheckTarget, woodland: Woodland, ground: (latitude: number, longitude: number) => number | null): TreesAhead | null {
+  const cameraGround = target.ground ?? ground(target.latitude, target.longitude);
+  if (cameraGround === null) return null;
+  const north = Math.cos(target.azimuth * degrees) / (EARTH * degrees);
+  const east = Math.sin(target.azimuth * degrees) / (EARTH * degrees * Math.cos(target.latitude * degrees));
+  for (const distance of TREE_STEPS) {
+    const latitude = target.latitude + north * distance, longitude = target.longitude + east * distance;
+    if (!woodland(latitude, longitude)) continue;
+    const top = (ground(latitude, longitude) ?? cameraGround) + TYPICAL_HEIGHT_M;
+    const above = top - sightHeight(cameraGround + target.cameraHeight, distance, target.elevation);
+    if (above > 0) return { distance: Math.round(distance), above: Math.round(above) };
+  }
+  return null;
+}
+
+export interface PlacePick {
+  key: string;
+  day: string;
+  place: CheckTarget;
+  trees: ResultCheck["trees"];
+}
+/** For each result the place to try out: the one nearest its middle that the woodland leaves open. */
+export function pickPlaces(items: readonly CheckItem[], woodland: Woodland | null, ground: (latitude: number, longitude: number) => number | null): PlacePick[] {
+  return items.map(({ key, day, places }) => {
+    if (!woodland) return { key, day, place: places[0], trees: undefined };
+    const trees = treesAhead(places[0], woodland, ground);
+    const open = trees && places.slice(1).find((place) => !treesAhead(place, woodland, ground));
+    return open ? { key, day, place: open, trees: null } : { key, day, place: places[0], trees };
+  });
+}
+/** Whose buildings to read first, as not all may fit: one open view of every day, then a second one, and so on. */
+export function buildingOrder(picks: readonly PlacePick[]) {
+  const seen = new Map<string, number>();
+  return picks.filter((pick) => !pick.trees)
+    .map(({ day, place }) => {
+      const rank = seen.get(day) ?? 0;
+      seen.set(day, rank + 1);
+      return { rank, place };
+    })
+    .sort((a, b) => a.rank - b.rank).map(({ place }) => place);
+}
+
+/** 0: an open view; 1: not known; 2: something in the way. The list goes by it. */
+export function obstruction(check: ResultCheck | null) {
+  if (check?.trees) return 2;
+  if (!check?.place || check.place.unknown) return 1;
+  return check.place.water || check.place.inside || check.place.blocked ? 2 : 0;
+}
+
 /** Short label for a result row. */
-export function checkLabel(check: PlaceCheck) {
+export function checkLabel({ trees, place: check }: ResultCheck) {
+  // One or two cells of the map away: in the wood, or at its edge.
+  if (trees) return trees.distance <= 20 ? "在林中或紧挨树林，可能被树挡住" : `可能被 ${trees.distance} m 外的树挡住`;
+  if (!check) return "未见树遮挡，水面与建筑未查";
   const parts: string[] = [];
   if (check.water) parts.push("机位在水面");
   if (check.inside) parts.push("机位在建筑轮廓内");
   if (check.unknown) parts.push("机位处地形数据不全，未查遮挡");
   else if (check.blocked) parts.push(`${check.blocked.distance < 1 ? "紧邻的" : `${check.blocked.distance} m 处`}建筑高出视线 ${Math.max(1, check.blocked.above)} m`);
-  else parts.push(`${CHECK_RADIUS / 1000} km 内无建筑遮挡`);
+  else parts.push(`${CHECK_RADIUS / 1000} km 内未见${trees === null ? "树与" : ""}建筑遮挡`);
   return parts.join(" · ");
 }
 
-/** Targets, in list order, that fit one check: at most CHECK_LIMIT positions and CHECK_TILE_LIMIT z14 tiles. */
+/** Targets that fit one check, the first ones first: at most CHECK_LIMIT positions and CHECK_TILE_LIMIT z14 tiles. */
 export function fitTargets(targets: readonly CheckTarget[], tileOf: (point: Coordinate) => string) {
   const chosen: CheckTarget[] = [];
   const tiles = new Set<string>();
-  for (const target of targets.slice(0, CHECK_LIMIT)) {
+  for (const target of targets) {
+    if (chosen.length === CHECK_LIMIT) break;
     const own = new Set(checkPoints(target).map(tileOf));
     const added = [...own].filter((key) => !tiles.has(key));
-    if (tiles.size + added.length > CHECK_TILE_LIMIT) break;
+    // A later one may still lie on tiles already chosen.
+    if (tiles.size + added.length > CHECK_TILE_LIMIT) continue;
     for (const key of added) tiles.add(key);
     chosen.push(target);
   }

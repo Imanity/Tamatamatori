@@ -1,6 +1,6 @@
 import { t, message, generated } from "../../domain/i18n/locale";
 // The 推算 results: rows grouped by day, try-out, sight profile and the place list.
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Temporal } from "@js-temporal/polyfill";
 import { dayLabel, daySpans, groundTarget, groupByDay } from "../../domain/solve/composition";
 import type { ResultItem } from "../../domain/solve/composition";
@@ -12,7 +12,9 @@ import type { ShootingPlan } from "../../domain/core/plan";
 import { TERRAIN_ZOOM, tilePixel } from "../../domain/core/terrain";
 import { occlusionText } from "../../domain/core/visibility";
 import type { Occlusion } from "../../domain/core/visibility";
-import { CheckControls, CheckTag, useFeasibility } from "./Feasibility";
+import { obstruction } from "../../domain/solve/feasibility";
+import { CheckControls, CheckTag } from "./Feasibility";
+import type { Feasibility } from "./Feasibility";
 import { MINUTE, clock, km, percent, dayWords } from "./composition-format";
 import type { CompositionState } from "./useComposition";
 
@@ -67,12 +69,17 @@ export function ResultsSection({ state, plan, occlusion, check }: {
   state: CompositionState;
   plan: ShootingPlan;
   occlusion: { state: string; occlusion: Occlusion } | null;
-  check: ReturnType<typeof useFeasibility>;
+  check: Feasibility;
 }) {
   const { run, current } = state;
   // Camera places for two ground points are listed on their own, not by day.
   const places = run?.phase === "done" && run.shape === "places";
-  const groups = useMemo(() => groupByDay(run?.phase === "done" && run.shape !== "places" ? run.items : []), [run]);
+  // What can be photographed comes first, also within a day; otherwise the order stays.
+  const standing = (item: ResultItem) => obstruction(check.result(item.key));
+  const inOrder = (items: readonly ResultItem[]) => [...items].sort((a, b) => standing(a) - standing(b));
+  const groups = useMemo(() => groupByDay(run?.phase === "done" && run.shape !== "places" ? run.items : [])
+    .map(({ day, items }) => ({ day, items: inOrder(items), shut: items.every((item) => standing(item) === 2) })), [run, check]);
+  const tryOut = (item: ResultItem) => state.tryOut(item, check.result(item.key)?.time);
   const single = groups.length === 1;
   const [open, setOpen] = useState<Set<string>>(new Set());
   const ground = run?.basis.ground ?? null;
@@ -135,8 +142,8 @@ export function ResultsSection({ state, plan, occlusion, check }: {
         <button type="button" disabled={!state.canRestore} onClick={state.restore}>{t("返回推算前")}</button>
       </div>}
       {places && run.items.length > 0 && <ol className="position-list composition-places">
-        {run.items.map((item, index) => {
-          const facts = item.place!;
+        {inOrder(run.items).map((item) => {
+          const index = run.items.indexOf(item), facts = item.place!;
           const pair = run.strategy.kind === "grounds" ? run.strategy : null;
           const size = facts.reach.longest >= 4_999 ? "容差内范围超过 5 km" : `容差内约 ${Math.round(facts.reach.shortest * 2)}×${Math.round(facts.reach.longest * 2)} m`;
           return (
@@ -147,18 +154,21 @@ export function ResultsSection({ state, plan, occlusion, check }: {
                 <small>{message("{0}{1}{2}{3}", [t(size), t(facts.moved >= 1 ? ` · 正中的视线被地形挡住，已移 ${Math.round(facts.moved)} m` : ""), t(item.deviation >= 0.001 ? ` · 偏差 ${(item.deviation * 100).toFixed(1)}%` : ""), t(facts.unknown ? " · 部分地形数据不全" : "")])}</small>
                 <CheckTag check={check.result(item.key)} />
               </span>
-              <button type="button" aria-label={message("试看 机位 {0}", [t(index + 1)])} aria-pressed={item === current} onClick={() => state.tryOut(item)}>{t("试看")}</button>
+              <button type="button" aria-label={message("试看 机位 {0}", [t(index + 1)])} aria-pressed={item === current} onClick={() => tryOut(item)}>{t("试看")}</button>
             </li>
           );
         })}
       </ol>}
-      {groups.length > 0 && <ol className="composition-days">
-        {groups.map((group) => {
+      {[groups.filter(({ shut }) => !shut), groups.filter(({ shut }) => shut)].map((days, shut) => days.length > 0 && <Fragment key={shut}>
+      {shut > 0 && <p className="alignment-hint composition-shut">{t(`以下 ${days.length} 天每一段都可能被挡住：`)}</p>}
+      <ol className="composition-days">
+        {days.map((group) => {
           const expanded = single || open.has(group.day);
           const near = group.items.flatMap((item) => (item.near === null ? [] : [item.near])), far = group.items.flatMap((item) => (item.far === null ? [] : [item.far]));
           const skies = [...new Set(group.items.map((item) => skyConditionNames[item.sky]))].join("、");
           const moonDown = group.items.every((item) => item.moonElevation < 0);
-          const best = group.items.reduce((pick, item) => (item.deviation < pick.deviation ? item : pick), group.items[0]);
+          const best = group.items.reduce((pick, item) => (standing(item) === standing(pick) && item.deviation < pick.deviation ? item : pick), group.items[0]);
+          const clear = group.items.filter((item) => standing(item) === 0).length;
           const isCurrent = group.items.includes(current!);
           return (
             <li key={group.day} className={isCurrent ? "is-current" : undefined} data-day={group.day}>
@@ -166,9 +176,9 @@ export function ResultsSection({ state, plan, occlusion, check }: {
                 <button type="button" className="composition-day-name" aria-expanded={expanded} disabled={single}
                   onClick={() => setOpen((set) => { const next = new Set(set); if (next.has(group.day)) next.delete(group.day); else next.add(group.day); return next; })}>
                   <strong>{t(words(group.day))}{t(run.night ? "夜" : "")} {t(daySpans(group.items).map((span) => `${clock(span.start, run.timeZone)}–${clock(span.end, run.timeZone)}`).join("、"))}</strong>
-                  <small>{t(group.items.length)}{t(" 段")}{t(near.length ? ` · 距 ${km(Math.min(...near))}—${km(Math.max(...far))} km` : "")} · {generated(skies)}{moonTarget ? "" : ` · ${t(moonDown ? "月亮在地平线下" : "月亮在天上")}`}</small>
+                  <small>{t(group.items.length)}{t(" 段")}{t(clear > 0 && clear < group.items.length ? `，${clear} 段未见遮挡` : "")}{t(near.length ? ` · 距 ${km(Math.min(...near))}—${km(Math.max(...far))} km` : "")} · {generated(skies)}{moonTarget ? "" : ` · ${t(moonDown ? "月亮在地平线下" : "月亮在天上")}`}</small>
                 </button>
-                <button type="button" aria-label={message("试看 {0}", [t(words(group.day))])} aria-pressed={isCurrent} onClick={() => state.tryOut(best)}>{t("试看")}</button>
+                <button type="button" aria-label={message("试看 {0}", [t(words(group.day))])} aria-pressed={isCurrent} onClick={() => tryOut(best)}>{t("试看")}</button>
               </div>
               {expanded && <ol className="position-list">
                 {group.items.map((item) => {
@@ -181,7 +191,7 @@ export function ResultsSection({ state, plan, occlusion, check }: {
                         <CheckTag check={check.result(item.key)} />
                       </span>
                       <span className="alignment-facts">{generated(line.sky)}</span>
-                      <button type="button" aria-label={message("试看 {0} {1}", [t(words(item.day)), t(line.span)])} aria-pressed={item === current} onClick={() => state.tryOut(item)}>{t("试看")}</button>
+                      <button type="button" aria-label={message("试看 {0} {1}", [t(words(item.day)), t(line.span)])} aria-pressed={item === current} onClick={() => tryOut(item)}>{t("试看")}</button>
                     </li>
                   );
                 })}
@@ -189,9 +199,9 @@ export function ResultsSection({ state, plan, occlusion, check }: {
             </li>
           );
         })}
-      </ol>}
+      </ol></Fragment>)}
       {done && <p className="alignment-note"
-        title={message("机位眼睛高度为地面加离地 {0} m，天体按{1}与海平面地平计算{2}。", [t(plan.cameraHeight), t(plan.refraction === "standard" ? "标准折射" : "无折射"), t(run.worker ? "；在后台线程计算" : "")])}>{t("遮挡只看地形，不含建筑、树木与天气。")}</p>}
+        title={message("机位眼睛高度为地面加离地 {0} m，天体按{1}与海平面地平计算{2}。", [t(plan.cameraHeight), t(plan.refraction === "standard" ? "标准折射" : "无折射"), t(run.worker ? "；在后台线程计算" : "")])}>{t("搜索只看地形的遮挡；树林、建筑随后粗查，天气未计。")}</p>}
     </div>
   );
 }

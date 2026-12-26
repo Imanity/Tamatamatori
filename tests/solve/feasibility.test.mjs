@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { PbfWriter } from "pbf";
 import {
-  CHECK_LIMIT, CHECK_TILE_LIMIT, checkLabel, checkPlace, checkPoints, fitTargets, indexFeatures, insideRings, projector, rayCrossings, sightHeight,
+  buildingOrder, CHECK_LIMIT, CHECK_TILE_LIMIT, checkItems, checkLabel, checkPlace, checkPoints, fitTargets, indexFeatures, insideRings, obstruction, pickPlaces, projector, rayCrossings, sightHeight, treesAhead,
 } from "../../src/domain/solve/feasibility.ts";
 import { travel } from "../../src/domain/solve/position-alignment.ts";
 import { terrainTile } from "../../src/domain/core/terrain.ts";
@@ -19,7 +19,7 @@ function block(distance, bearing, size) {
   });
   return [corners];
 }
-const target = (overrides = {}) => ({ key: "a", ...camera, ground: 0, cameraHeight: 1.6, azimuth: 90, elevation: 1, ...overrides });
+const target = (overrides = {}) => ({ key: "a", time: 0, ...camera, ground: 0, cameraHeight: 1.6, azimuth: 90, elevation: 1, ...overrides });
 const flat = () => 0;
 
 test("几何：带洞多边形的内外、射线与轮廓的交点（穿过、截断、起点在内、平行）、含曲率的视线高度", () => {
@@ -61,13 +61,49 @@ test("机位检查：前方高于视线的建筑挡住、略低的不挡；身�
   // No ground for the camera: the line cannot be placed.
   const unknown = checkPlace(target({ ground: undefined }), indexFeatures({ water: [], buildings: [{ rings: block(500, 90, 20), height: 300, base: 0 }] }), () => null);
   assert.deepEqual({ unknown: unknown.unknown, blocked: unknown.blocked }, { unknown: true, blocked: null });
-  assert.equal(checkLabel(unknown), "机位处地形数据不全，未查遮挡");
-  assert.equal(checkLabel(tall), `490 m 处建筑高出视线 ${tall.blocked.above} m`);
-  assert.equal(checkLabel({ water: true, inside: false, blocked: null, unknown: false }), "机位在水面 · 2 km 内无建筑遮挡");
-  assert.equal(checkLabel({ water: false, inside: false, blocked: { distance: 0, above: 6, height: 20 }, unknown: false }), "紧邻的建筑高出视线 6 m");
+  const result = (place, trees = null) => ({ time: 0, trees, place });
+  const label = (place, trees) => checkLabel(result(place, trees));
+  assert.equal(label(unknown), "机位处地形数据不全，未查遮挡");
+  assert.equal(label(tall), `490 m 处建筑高出视线 ${tall.blocked.above} m`);
+  const open = { water: false, inside: false, blocked: null, unknown: false };
+  assert.equal(label({ ...open, water: true }), "机位在水面 · 2 km 内未见树与建筑遮挡");
+  assert.equal(label({ ...open, blocked: { distance: 0, above: 6, height: 20 } }), "紧邻的建筑高出视线 6 m");
+  assert.equal(checkLabel({ time: 0, trees: undefined, place: open }), "2 km 内未见建筑遮挡", "without the woodland map");
+  assert.equal(label(null), "未见树遮挡，水面与建筑未查");
+  assert.equal(label(null, { distance: 120, above: 8 }), "可能被 120 m 外的树挡住");
+  assert.equal(label(null, { distance: 10, above: 18 }), "在林中或紧挨树林，可能被树挡住");
+  assert.deepEqual([null, result(open), result(null), result(unknown), result(tall), result({ ...open, water: true }), result(open, { distance: 10, above: 9 })].map(obstruction), [1, 0, 1, 1, 2, 2, 2]);
 });
 
-test("检查范围：每个机位读取机位与视线 2 km 内的瓦片；最多 60 个机位、40 块瓦片，按列表顺序截断", () => {
+test("树林：高出视线的林冠才挡，仰角够高或在身后的不挡；坡上的树更高；每段换到看得见的一分钟，建筑先查每天的第一段", () => {
+  // Woodland east of the camera from `from` metres on.
+  const eastOf = (from, to = Infinity) => (_, longitude) => {
+    const east = (longitude - camera.longitude) * 111_195 * Math.cos((camera.latitude * Math.PI) / 180);
+    return east >= from && east <= to;
+  };
+  // Crowns of 20 m stand above a line of 10° up to 104 m away.
+  const steep = target({ elevation: 10 });
+  assert.equal(treesAhead(steep, eastOf(59), flat).distance, 60);
+  assert.equal(treesAhead(steep, eastOf(115), flat), null);
+  assert.equal(treesAhead(target({ elevation: 10, azimuth: 270 }), eastOf(20), flat), null, "behind the camera");
+  assert.ok(treesAhead(steep, eastOf(115), (_, longitude) => (longitude > camera.longitude ? 60 : 0)), "on a slope they reach higher");
+  assert.equal(treesAhead(target({ ground: undefined }), eastOf(10), () => null), null);
+
+  const minute = (time, east) => ({ time, ...travel(camera, 90, east), cameraGround: 0, azimuth: 90, elevation: 10 });
+  const row = (key, day, ...places) => ({ key, day, best: 1, camera, aim: null, points: places.map((east, time) => minute(time, east)) });
+  const rows = [row("wood", "a", 0, 50, 100), row("edge", "a", 0, 50, 400), row("open", "a", 500, 500, 500), row("next", "b", 600, 600)];
+  const items = checkItems(rows, { cameraHeight: 1.6, azimuth: 0, pitch: 0 });
+  assert.deepEqual(items[0].places.map(({ time }) => time), [1, 0, 2], "the middle first");
+  const picks = pickPlaces(items, eastOf(60, 300), flat);
+  assert.deepEqual(picks.map(({ place, trees }) => [place.time, !!trees]), [[1, true], [2, false], [1, false], [1, false]]);
+  assert.deepEqual(buildingOrder(picks).map(({ key }) => key), ["edge", "next", "open"], "one of every day before a second");
+  assert.ok(pickPlaces(items, null, flat).every(({ trees }) => trees === undefined));
+  // A still camera looks where the plan does.
+  assert.deepEqual(checkItems([{ key: "still", day: "a", best: 7, points: null, camera, aim: null }], { cameraHeight: 2, azimuth: 30, pitch: 5 })[0].places,
+    [{ key: "still", time: 7, ...camera, cameraHeight: 2, azimuth: 30, elevation: 5 }]);
+});
+
+test("检查范围：每个机位读取机位与视线 2 km 内的瓦片；最多 300 个机位、40 块瓦片，前面的优先，后面的只取已在其中的", () => {
   const points = checkPoints(target());
   assert.equal(points.length, 9);
   assert.ok(Math.abs(points.at(-1).longitude - travel(camera, 90, 2000).longitude) < 1e-12);
@@ -79,6 +115,9 @@ test("检查范围：每个机位读取机位与视线 2 km 内的瓦片；最�
   const fitted = fitTargets(spread, tileOf);
   assert.ok(fitted.targets.length < spread.length && fitted.tiles <= CHECK_TILE_LIMIT);
   assert.deepEqual(fitted.targets.map((item) => item.key), spread.slice(0, fitted.targets.length).map((item) => item.key));
+  const again = fitTargets([...spread, target({ key: "near the first" })], tileOf);
+  assert.equal(again.targets.at(-1).key, "near the first");
+  assert.equal(again.tiles, fitted.tiles);
   assert.equal(featureTiles(points).size, new Set(points.map(tileOf)).size);
 });
 

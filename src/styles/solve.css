@@ -95,6 +95,7 @@
 .solve-changes li + li { margin-top: 2px; }
 .feasibility { display: grid; gap: 4px; margin: 6px 0 4px; }
 .feasibility-summary { margin: 0; color: var(--ink); font-size: 12px; line-height: 1.6; }
+.feasibility-summary small { display: block; color: var(--ink-dim); font-size: 11px; }
 .feasibility-tag { display: block; margin-top: 2px; font-size: 11px; line-height: 1.5; }
 .feasibility-tag.is-clear { color: var(--ink-dim); }
 .feasibility-tag.is-problem { color: var(--warn); }
@@ -133,6 +134,7 @@
 .composition-days { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
 .composition-days > li { border-top: 1px solid var(--edge); padding-top: 4px; }
 .composition-days > li.is-current > .composition-day { background: var(--fill-active); }
+.composition-shut { margin-top: 16px; }
 .composition-day { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 7px; }
 .alignment-panel .composition-day-name { flex: 1; display: grid; gap: 1px; border: 0; background: none; padding: 0; text-align: left; color: inherit; }
 .alignment-panel .composition-day-name:disabled { opacity: 1; }

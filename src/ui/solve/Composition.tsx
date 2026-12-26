@@ -18,7 +18,7 @@ export function CompositionPanel({ state, plan, occlusion, saving }: {
   saving?: ShotSaving;
   occlusion: { state: string; occlusion: Occlusion } | null;
 }) {
-  const check = useFeasibility(state.checkTargets, plan.cameraHeight);
+  const check = useFeasibility(state.items, state.run?.sampler ?? null, plan, state.run?.phase === "done" && !state.stale);
   const { solvability } = state;
   return (
     <section className="alignment-panel composition-panel" aria-label={t("推算")}>

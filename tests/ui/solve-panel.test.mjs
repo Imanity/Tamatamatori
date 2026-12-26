@@ -184,8 +184,8 @@ test('推算·地面点与天体（机位线）：地标与太阳各在画面位
   await settle(() => setControl(document.querySelector('select[aria-label="跨度"]'), 1));
   await searchNow();
   await waitUntil(() => /当天 1 天、\d+ 段，共 \d+ 分钟/.test(resultStatus()));
-  // The target's own ground first (for the altitude pre-filter), then the corridor once.
-  assert.ok(tiles.length === 2 && tiles[0] === 1 && tiles[1] > 100, `the terrain corridor is read once before solving: ${tiles}`);
+  // The target's own ground first (for the altitude pre-filter), then the corridor once; the check that follows reads only around the cameras.
+  assert.ok(tiles[0] === 1 && tiles[1] > 100 && tiles.slice(2).every((count) => count < 100), `the terrain corridor is read once before solving: ${tiles}`);
   assert.doesNotMatch(panel().textContent, /DEM|通视/);
   const kinds = new Set(features().map((feature) => feature.properties.kind));
   assert.ok(['target', 'ring', 'segment', 'label'].every((kind) => kinds.has(kind)), [...kinds].join());
@@ -254,7 +254,7 @@ test('推算·底部位置定主体大小：“月亮落在塔尖”模板，多
   await settle(() => setControl(document.querySelector('select[aria-label="跨度"]'), 7));
   await searchNow();
   await waitUntil(() => /7 天内 \d+ 天、\d+ 段/.test(resultStatus()));
-  assert.equal(loads.filter((count) => count > 1).length, 1, 'the terrain corridor is read once for all days');
+  assert.equal(loads.filter((count) => count > 1000).length, 1, 'the terrain corridor is read once for all days');
   assert.ok(['target', 'ring', 'sector', 'segment', 'label'].every((kind) => kinds().has(kind)), [...kinds()].join());
   assert.ok(dayRows().length >= 5);
   // Expand a day: every stretch keeps the tower's share within ±3% of 35%.
@@ -594,50 +594,60 @@ test('推算结果落地：试看后一键存为机位并成为当前机位，�
   assert.match(status(), /已导出 2 个事件/);
 });
 
-test('检查机位：按需读取水体与建筑，每段的试看机位标出水面与建筑遮挡并汇总；机位或离地高度改变后清空；失败可重试', async t => {
+test('检查机位：搜索后自动检查树林、水面与建筑，拍得到的排在前面；离地高度改变后清空；失败可重试', async t => {
   await workspace(t); await readyPreview();
   installGlobal('__testElevationTiles', async (points, url, signal, progress) => { progress?.(2, 2); return () => 0; });
   const requests = [];
-  // Water around the first listed position; a 500 m building 250 m along the second one's sight line.
   const around = (point, size) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([east, north]) => travel(travel(point, 90, east * size / 2), 0, north * size / 2));
+  let wooded = false;
+  installGlobal('__testWoodland', async (points, signal, progress) => { progress?.(1, 1); return () => wooded; });
+  // Water around the first camera; a 500 m building 250 m along the second one's sight line.
   installGlobal('__testFeatures', async (points, url, signal, progress) => {
     requests.push(points.length);
     progress?.(3, 3);
     return { features: { water: [{ rings: [around(points[0], 60)] }], buildings: [{ rings: [around(points[10], 40)], height: 500, base: 0 }] }, tiles: 3, fetched: 3 };
   });
-  t.after(() => { delete globalThis.__testElevationTiles; delete globalThis.__testFeatures; });
+  t.after(() => { delete globalThis.__testElevationTiles; delete globalThis.__testFeatures; delete globalThis.__testWoodland; });
   await enterSolve();
   await settle(() => button('+ 地面点').click());
   await settle(() => setControl(document.querySelector('.composition-pending select[aria-label="选择地标"]'), 'tokyo-skytree'));
   await settle(() => button('+ 天体').click());
   await settle(() => targetRow('月亮').querySelector('input[value="sun"]').click());
   await settle(() => setControl(document.querySelector('select[aria-label="跨度"]'), 1));
+  const summary = () => document.querySelector('.feasibility-summary')?.textContent ?? '';
+  const tags = () => rowItems().map((row) => row.querySelector('.feasibility-tag')?.textContent ?? '');
+  // Open country: water and buildings decide, and what is in the way goes last.
   await searchNow(); await searched();
-  assert.ok(rowItems().length >= 2);
-  assert.equal(document.querySelectorAll('.feasibility-tag').length, 0, 'nothing is read before asking');
-  assert.equal(requests.length, 0);
-  await settle(() => button('检查机位（水面、建筑）').click());
-  await waitUntil(() => document.querySelector('.feasibility-summary'));
+  await waitUntil(() => /未见遮挡/.test(summary()));
+  const listed = rowItems().length;
+  assert.ok(listed > 2);
+  assert.deepEqual(requests, [9 * listed], 'the camera and eight points along each sight line');
+  assert.ok(tags().slice(0, -2).every((tag) => tag === '2 km 内未见树与建筑遮挡'), tags().join());
+  assert.equal(tags().filter((tag) => /^机位在水面/.test(tag)).length, 1);
+  assert.equal(tags().filter((tag) => /^2\d\d m 处建筑高出视线 \d+ m$/.test(tag)).length, 1);
+  assert.ok(rowItems().slice(-2).every((row) => row.querySelector('.feasibility-tag').classList.contains('is-problem')));
+  assert.match(summary(), new RegExp(`^未见遮挡 ${listed - 2} · 被建筑挡住 1 · 在水面或建筑内 1树的位置与高度是估计`));
+  // Woodland everywhere: every row says so, and no building is read for it.
+  wooded = true;
+  await settle(() => button('重新检查机位').click());
+  await waitUntil(() => /可能被树挡住/.test(summary()));
   assert.equal(requests.length, 1);
-  const listed = rowItems().length, checked = listed;
-  assert.equal(requests[0], 9 * checked, 'the camera and eight points along each sight line');
-  const tags = rowItems().map((row) => row.querySelector('.feasibility-tag')?.textContent ?? '');
-  assert.match(tags[0], /^机位在水面 · 2 km 内无建筑遮挡$/);
-  assert.ok(rowItems()[0].querySelector('.feasibility-tag').classList.contains('is-problem'));
-  assert.match(tags[1], /^2\d\d m 处建筑高出视线 \d+ m$/);
-  assert.ok(tags.slice(2).every((tag) => tag === '2 km 内无建筑遮挡'));
-  assert.match(document.querySelector('.feasibility-summary').textContent,
-    new RegExp(`检查了 ${checked}/${listed} 个机位：水面 1、建筑轮廓内 0、2 km 内被建筑挡住 1、未发现问题 ${checked - 2}。读取 3 块矢量瓦片（新下载 3 块）。$`));
-  // Moving a mark marks the search stale but leaves the listed positions and their tags.
-  await settle(() => document.querySelector('[data-composition-marks] .alignment-handle').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })));
-  assert.ok(document.querySelector('.feasibility-summary'));
+  assert.match(summary(), new RegExp(`^可能被树挡住 ${listed}树`));
+  assert.ok(tags().every((tag) => tag === '在林中或紧挨树林，可能被树挡住'));
+  assert.match(document.querySelector('.composition-shut').textContent, /^以下 1 天每一段都可能被挡住/);
   // A higher camera moves every position: the old tags go at once.
   await settle(() => setControl(input('离地高度'), 20));
   assert.equal(document.querySelector('.feasibility-summary') === null, true);
   assert.equal(document.querySelectorAll('.feasibility-tag').length, 0);
+  // Without the woodland map the rest is still checked, and says what is missing.
+  installGlobal('__testWoodland', async () => { throw new Error('503'); });
+  t.mock.method(console, 'warn', () => {});
+  await settle(() => button('检查机位（树林、水面、建筑）').click());
+  await waitUntil(() => /林地未能读取/.test(summary()));
+  assert.ok(tags().includes('2 km 内未见建筑遮挡'));
   // A failure says so and can be retried.
   installGlobal('__testFeatures', async () => { throw new Error('矢量瓦片请求失败（503）'); });
-  await settle(() => button('检查机位（水面、建筑）').click());
+  await settle(() => button('重新检查机位').click());
   await waitUntil(() => /检查失败：矢量瓦片请求失败（503）/.test(document.querySelector('.feasibility .field-error')?.textContent ?? ''));
   assert.ok(button('重试检查'));
 });
