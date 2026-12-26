@@ -266,3 +266,11 @@
 ## 升级到 v0.21.0（2026-12-27）
 
 与 HoshizoraMieru 同步。库可以不看预报，改按应用给出的云量、低云高度、雨雪、能见度与风来画，[手动天气](manual-weather.md)由此而来；换算方式见库的说明中的[云与天气](https://github.com/Imanity/KeshikiEngine/blob/main/docs/rendering.md#云与天气开关)。按预报画的画面没有变化。验收见[手动天气](manual-weather.md#验收)。
+
+## 升级到 v0.21.1（2026-12-27）
+
+与 HoshizoraMieru 同步。阴天又无风时，水面左右两侧各有一道淡淡的亮边：倒影在画面边缘渐变成整个天空的平均亮度，而贴近地平线的云比它暗。库改为倒影一直用到画面边缘，依据见库的说明中的[水面](https://github.com/Imanity/KeshikiEngine/blob/main/docs/rendering.md#水面开关)。应用的代码没有改动。
+
+**验收**：474 项检查中 473 项通过、1 项跳过（只适用于其他平台），Pages 子路径构建成功。用 Chrome 在山中湖把同一片水面分别放在画面边缘与中央比较，阴天、多云时两者一致，晴天与升级前相同；又看过有风的水面与夜间的东京湾。
+
+**没有测过**：手机真机、Firefox 与 Safari。
