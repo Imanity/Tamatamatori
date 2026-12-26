@@ -84,6 +84,7 @@ function loadingIn(state: SceneState): PreviewLoading {
   const parts = [
     terrain.status === "loading" ? downloads.terrain ?? 0 : 1,
     sources.ground === "loading" ? 0 : downloads.imagery ?? 1,
+    sources.groundDetail === "loading" ? 0 : 1,
     isSnowSettled(state) ? 1 : downloads.snow ?? 0,
     water.status === "loading" ? downloads.water ?? 0 : 1,
     downloads.roads ?? 1,
@@ -119,6 +120,7 @@ function noticeOf({ terrain, sources, water, forest, snow, season, swell, layers
   if (downloads.forest !== undefined) return { phase: "loading", message: "正在种上四周的树林…" };
   if (downloads.snow !== undefined) return { phase: "loading", message: "正在由卫星影像判断积雪…" };
   if (downloads.season !== undefined) return { phase: "loading", message: "正在由卫星影像读取当季的地表颜色…" };
+  if (sources.groundDetail === "loading") return { phase: "loading", message: "正在准备水中的倒影，山脊稍后更平滑…" };
   return null;
 }
 

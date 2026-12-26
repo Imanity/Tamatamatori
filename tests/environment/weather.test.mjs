@@ -180,3 +180,24 @@ test("低云说明：给出推算的云底云顶与机位是否在云中或云�
   assert.equal(isFalling(air({ cover: [0.4, 0, 0] }), 2400), false);
   assert.equal(isFalling(air({ rainMmH: 0, snowCmH: 0 }), 900), false);
 });
+
+test("雾写进一句话的结论；干燥无尘却只有 0.2 km 的能见度不采用", async () => {
+  const { murkNote, visibilityNote } = await import("../../src/domain/environment/clouds.ts");
+  const at = (visibility, humidity, rain = 0) => {
+    const response = weatherResponse();
+    response.hourly.visibility.fill(visibility); response.hourly.relative_humidity_2m.fill(humidity);
+    response.hourly.rain.fill(rain); response.hourly.showers.fill(0);
+    return sampleWeather(parseWeather(response, start), new Date(start + 1_800_000).toISOString());
+  };
+  // The forecast ground stands at 800 m; the fog reaches up from there.
+  const fog = at(210, 96);
+  assert.equal(murkNote(fog, 805), "雾，能见度 0.2 km");
+  assert.equal(murkNote(fog, 3000), null);
+  assert.equal(visibilityNote(fog), "0.2 km");
+  const contradictory = at(210, 60);
+  assert.equal(contradictory.air.visibilityM, null);
+  assert.equal(murkNote(contradictory, 805), null);
+  assert.match(visibilityNote(contradictory), /^0\.2 km（.*未采用）$/);
+  assert.equal(murkNote(at(600, 80, 4), 805), "能见度 0.6 km");
+  assert.equal(murkNote(at(10000, 96), 805), null);
+});

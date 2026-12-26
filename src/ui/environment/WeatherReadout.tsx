@@ -3,7 +3,7 @@ import type { ShootingPlan } from "../../domain/core/plan";
 import type { FreshSnow } from "../../domain/core/preview-report";
 import type { WeatherFeed } from "./useWeather";
 import { cloudLevel } from "../common/readout";
-import { isFalling, lowCloudNotes } from "../../domain/environment/clouds";
+import { isFalling, lowCloudNotes, murkNote, visibilityNote } from "../../domain/environment/clouds";
 import { freshSnowNote, wetGroundNote } from "../../domain/environment/ground-weather";
 import { THUNDER_CAUTION, thunderSpan } from "../../domain/environment/thunder";
 import { airNotes } from "../../domain/environment/weather";
@@ -48,9 +48,9 @@ export function WeatherReadout({ feed, plan, freshSnow, update }: {
   feed: WeatherFeed; plan: ShootingPlan; freshSnow: FreshSnow | null; update: (patch: Partial<ShootingPlan>) => void;
 }) {
   const sample = feed.sample, scene = sample && feed.forecast?.scene, { eyeElevation } = plan;
-  // Conclusion first: sky cover in words and the chance of precipitation.
+  // Conclusion first: sky cover in words, or the fog that hides it, and the chance of precipitation.
   const summary = feed.phase === "ready" && sample
-    ? message("{0} · 降水概率 {1}%", [t(cloudLevel(sample.cloud)), (sample.probability * 100).toFixed(0)])
+    ? message("{0} · 降水概率 {1}%", [t(murkNote(sample, eyeElevation) ?? cloudLevel(sample.cloud)), (sample.probability * 100).toFixed(0)])
     : t(weatherMessage(feed));
   const lowCloud = sample && lowCloudNotes(sample, eyeElevation), air = sample && airNotes(sample.air);
   return <section className="weather-readout" aria-label={t("当地天气数据")} data-weather-phase={feed.phase}>
@@ -62,7 +62,7 @@ export function WeatherReadout({ feed, plan, freshSnow, update }: {
     {scene && <GroundNotes scene={scene} phase={feed.groundPhase} freshSnow={freshSnow} plan={plan} />}
     {sample && <>
       <p className="info-detail">{t("总云量 ")}{t((sample.cloud * 100).toFixed(0))}{t("% · 低 ")}{t((sample.low * 100).toFixed(0))}{t("% / 中 ")}{t((sample.mid * 100).toFixed(0))}{t("% / 高 ")}{t((sample.high * 100).toFixed(0))}%</p>
-      <p className="info-detail">{t("降水 ")}{t(sample.precipitation.toFixed(1))}{t(" mm/小时 · 概率 ")}{t((sample.probability * 100).toFixed(0))}{t("% · 能见度 ")}{t(sample.visibility === null ? "模型未提供" : `${(sample.visibility / 1000).toFixed(1)} km`)}</p>
+      <p className="info-detail">{t("降水 ")}{t(sample.precipitation.toFixed(1))}{t(" mm/小时 · 概率 ")}{t((sample.probability * 100).toFixed(0))}{t("% · 能见度 ")}{t(visibilityNote(sample))}</p>
       {lowCloud?.height && <p className="info-detail" data-cloud-height>{t(lowCloud.height)}</p>}
       {air && <p className="info-detail" data-haze>{t(air.haze)}</p>}
     </>}

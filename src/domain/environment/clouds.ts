@@ -1,7 +1,7 @@
 import { beamThroughClouds } from "keshiki-engine/core/photometry/clouds";
 import { cloudsFrom, weatherAround } from "keshiki-engine/core/weather/cloud-layers";
 import { downfall, isHeightUnknown } from "keshiki-engine/core/weather/forecast";
-import { standingOf } from "keshiki-engine/core/weather/low-cloud";
+import { FOG_HUMIDITY, FOG_VISIBILITY_M, standingOf } from "keshiki-engine/core/weather/low-cloud";
 import type { Vector3 } from "../core/ephemeris.ts";
 import type { WeatherSample } from "./weather.ts";
 
@@ -36,6 +36,23 @@ export function lowCloudNotes({ air }: WeatherSample, eyeElevation?: number | nu
     : `云底约 ${rounded(baseM)} m，云顶约 ${rounded(topM)} m（推算，可差数百米）`;
   // Until the terrain is there, nobody knows how high the camera stands.
   return { standing: typeof eyeElevation === "number" ? standings[standingOf(air.lowCloud, eyeElevation)] : null, height };
+}
+
+/** Kilometres, down to the 10 m that tell thick fog apart. */
+const visibilityText = (metres: number) => `${(metres / 1000).toFixed(metres < 100 ? 2 : 1)} km`;
+/** The forecast's visibility for the readout, and whether the picture follows it. */
+export function visibilityNote({ visibility, air }: WeatherSample) {
+  if (visibility === null) return "模型未提供";
+  return air.visibilityM === null ? `${visibilityText(visibility)}（与湿度、雨雪和颗粒物矛盾，未采用）` : visibilityText(visibility);
+}
+/**
+ * Less than 1 km to see at the camera, whatever the sky cover: that decides the
+ * shot, so it belongs in the one-line summary. Null above the low clouds.
+ */
+export function murkNote({ air: { visibilityM, humidity, lowCloud } }: WeatherSample, eyeElevation: number | null = 0) {
+  if (visibilityM === null || visibilityM >= FOG_VISIBILITY_M) return null;
+  if (lowCloud && standingOf(lowCloud, eyeElevation ?? 0) === "above") return null;
+  return `${humidity !== null && humidity >= FOG_HUMIDITY ? "雾，" : ""}能见度 ${visibilityText(visibilityM)}`;
 }
 
 /** Less than this, 0–1, and the picture hardly shows it. */

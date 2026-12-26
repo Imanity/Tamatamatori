@@ -2239,5 +2239,9 @@
   "与地面高程相减，推算林冠的高度": "Canopy height inferred by subtracting the ground elevation",
   "针叶树与阔叶树的比例": "Share of conifers and broadleaved trees",
   "MODIS 地表覆盖 MCD12Q1，NASA；经 NASA GIBS 提供": "MODIS land cover MCD12Q1, NASA; served by NASA GIBS",
-  "开放数据，须致谢": "Open data, acknowledgement required"
+  "开放数据，须致谢": "Open data, acknowledgement required",
+  "{0}（与湿度、雨雪和颗粒物矛盾，未采用）": "{0} (not used: at odds with the humidity, precipitation and particles)",
+  "雾，能见度 {0}": "Fog, visibility {0}",
+  "能见度 {0}": "Visibility {0}",
+  "正在准备水中的倒影，山脊稍后更平滑…": "Preparing the reflections in the water; ridges will be smoother in a moment…"
 }

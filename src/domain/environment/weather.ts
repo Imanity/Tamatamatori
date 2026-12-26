@@ -53,7 +53,11 @@ export interface WeatherForecast {
   /** The same reply as the picture draws it; null when it starts without clouds. */
   scene: Forecast | null;
 }
-/** `air` is what the picture shows at that instant, so the readouts can follow it. */
+/**
+ * `air` is what the picture shows at that instant, so the readouts can follow
+ * it. Its visibility is null where the forecast contradicts itself (0.2 km in
+ * dry, clean air); `visibility` is what the forecast said.
+ */
 export type WeatherSample = Omit<WeatherValues, "visibility"> & { time: number; visibility: number | null; air: Weather };
 const fractionFields = new Set<WeatherField>(["cloud", "low", "mid", "high", "probability"]);
 const continuousFields: WeatherField[] = ["cloud", "low", "mid", "high", "visibility", "windSpeed"];

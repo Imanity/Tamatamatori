@@ -21,7 +21,7 @@ const loaded = {
   ...blank, outlook,
   terrain: { ...blank.terrain, status: "ready", place: blank.place, outlook, skyline, elevationM: 981, ground: {} },
   buildings: { status: "ready", items }, water: { status: "ready", items: [] }, snow: { status: "ready", items: null }, season: { status: "ready", items: null }, forest: { status: "ready", items: null },
-  sources: { stars: "ready", milkyWay: "ready", ground: "ready" },
+  sources: { stars: "ready", milkyWay: "ready", ground: "ready", groundDetail: "ready" },
 };
 const report = (change = {}) => reportOf({ ...loaded, ...change }, plan);
 const terrain = (change) => ({ terrain: { ...loaded.terrain, ...change } });
@@ -114,12 +114,13 @@ test("载入进度：地形、影像、积雪、当季颜色、水面与道路�
   const share = (change) => report(change).loading;
   assert.deepEqual(share(), {});
   const blankLoading = reportOf({ ...blank, outlook, downloads: { terrain: 0.4, water: 0.8 } }, plan).loading;
-  assert.deepEqual(blankLoading, { ground: 0.36, forest: null, stars: null, milkyWay: null });
-  assert.deepEqual(share({ downloads: { imagery: 0.5 } }), { ground: 0.88 });
-  assert.deepEqual(share({ snow: { status: "loading", items: null }, downloads: { snow: 0.2 } }), { ground: 0.84 });
-  assert.deepEqual(share({ downloads: { roads: 0 } }), { ground: 0.8 });
+  assert.deepEqual(blankLoading, { ground: 0.28, forest: null, stars: null, milkyWay: null });
+  assert.deepEqual(share({ downloads: { imagery: 0.5 } }), { ground: 0.92 });
+  assert.deepEqual(share({ sources: { ...loaded.sources, groundDetail: "loading" } }), { ground: 0.84 });
+  assert.deepEqual(share({ snow: { status: "loading", items: null }, downloads: { snow: 0.2 } }), { ground: 0.88 });
+  assert.deepEqual(share({ downloads: { roads: 0 } }), { ground: 0.84 });
   const coloring = { season: { status: "loading", items: null }, downloads: { season: 0.5 } };
-  assert.deepEqual(share(coloring), { ground: 0.88 }); assert.deepEqual(share({ ...coloring, ...layers({ ground: false }) }), {});
+  assert.deepEqual(share(coloring), { ground: 0.92 }); assert.deepEqual(share({ ...coloring, ...layers({ ground: false }) }), {});
   assert.deepEqual(share({ ...terrain({ status: "unavailable" }), snow: { status: "loading", items: null }, season: { status: "loading", items: null } }), {});
   assert.deepEqual(share({ sources: { ...loaded.sources, milkyWay: "loading" }, downloads: { milkyWay: 0.25 } }), { milkyWay: 0.25 });
   // Japanese cities have measured models to follow; Paris has none.

@@ -49,6 +49,7 @@ import { CameraBar } from "../preview/CameraBar";
 import { ViewingSwitch } from "../preview/ExposureRow";
 import { LandmarkLabels } from "../preview/LandmarkLabels";
 import { cloudLevel, where } from "../common/readout";
+import { murkNote } from "../../domain/environment/clouds";
 import { Timeline } from "./Timeline";
 import { layerGroups } from "../common/layers";
 import type { LayerGroupId } from "../common/layers";
@@ -230,7 +231,7 @@ export function PreviewPanel({
   const coreRay = core?.ray, inFrame = starScene.deep.filter(({ state }) => state === "画面内").length;
   const comet = plan.layers.comets ? comets.scene?.views[0] : undefined;
   const summaries: Partial<Record<InfoGroupId, string>> = {
-    global: [phase, weather && cloudLevel(weather.cloud)].filter(Boolean).map((part) => t(part!)).join(" · "),
+    global: [phase, weather && (murkNote(weather, observerAltitude) ?? cloudLevel(weather.cloud))].filter(Boolean).map((part) => t(part!)).join(" · "),
     buildings: buildingStatus.phase === "loading" ? "读取中…" : landmarks ? `${landmarks} 座精细地标` : buildingStatus.phase === "ready" ? `${buildingStatus.count} 栋` : "",
     forest: report.forest.height === null ? "" : message("约 {0} m 高", [Math.round(report.forest.height)]),
     sun: bodySummary(sunView),
