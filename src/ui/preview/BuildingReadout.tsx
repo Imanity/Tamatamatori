@@ -51,7 +51,7 @@ export function BuildingReadout({ status, retry, plan, update, cameraGround }: {
             <button type="button" aria-label={message("朝向{0}", [t(target.name)])} onClick={() => aim(target, item?.ground)}>{t("朝向")}</button>
           </div>;
         })}
-        <p className="building-note info-detail">{t("精模的位置与朝向为近似，颜色与夜间灯光为示意：日落后点亮，午夜熄灭，不是当天的实际灯光。")}</p>
+        <p className="building-note info-detail">{t("精模的位置与朝向为近似，颜色与夜间灯光为示意：日落后点亮，午夜熄灭，灯塔亮到日出，不是当天的实际灯光。")}</p>
       </>}
     </section>}
 

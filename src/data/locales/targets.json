@@ -51,6 +51,10 @@
     "Tokyo Tower",
     "東京タワー"
   ],
+  "东京门大桥": [
+    "Tokyo Gate Bridge",
+    "東京ゲートブリッジ"
+  ],
   "东方明珠": [
     "Oriental Pearl Tower",
     "東方明珠塔"
@@ -78,6 +82,10 @@
   "二见夫妇岩": [
     "Meoto Iwa, Futami",
     "二見浦 夫婦岩"
+  ],
+  "云见牛着岩": [
+    "Ushitsuki-iwa, Kumomi",
+    "雲見 牛着岩"
   ],
   "五帝座一": [
     "Denebola",
@@ -131,6 +139,10 @@
     "Chrysler Building",
     "クライスラービル"
   ],
+  "八坂之塔": [
+    "Yasaka Pagoda (Hokan-ji)",
+    "八坂の塔（法観寺）"
+  ],
   "六分仪座": [
     "Sextans",
     "六分儀ホルダー"
@@ -150,6 +162,10 @@
   "凤凰座流星雨": [
     "Phoenicids",
     "フェニキッド流星群"
+  ],
+  "出云日御碕灯台": [
+    "Izumo Hinomisaki Lighthouse",
+    "出雲日御碕灯台"
   ],
   "剑鱼座": [
     "Dorado",
@@ -330,6 +346,10 @@
   "台北101": [
     "Taipei 101",
     "台北 101"
+  ],
+  "名古屋电视塔": [
+    "Nagoya TV Tower (MIRAI TOWER)",
+    "名古屋テレビ塔（MIRAI TOWER）"
   ],
   "后发座": [
     "Coma Berenices",
@@ -727,6 +747,10 @@
     "Nunki",
     "使用しない"
   ],
+  "新仓山忠灵塔": [
+    "Chureito Pagoda, Arakurayama",
+    "新倉山 忠霊塔"
+  ],
   "时钟座": [
     "Horologium",
     "時計スタンド"
@@ -762,6 +786,10 @@
   "梗河一": [
     "Izar",
     "ゲンヘイ"
+  ],
+  "樱井二见浦": [
+    "Futamigaura, Sakurai",
+    "桜井二見ヶ浦"
   ],
   "武仙座": [
     "Hercules",
@@ -826,6 +854,10 @@
   "牧夫座": [
     "Boötes",
     "うしかい座"
+  ],
+  "犬吠埼灯台": [
+    "Inubosaki Lighthouse",
+    "犬吠埼灯台"
   ],
   "狐狸座": [
     "Vulpecula",
@@ -910,6 +942,14 @@
   "神户港塔": [
     "Kobe Port Tower",
     "神戸ポートタワー"
+  ],
+  "秋谷立石": [
+    "Tateishi, Akiya",
+    "秋谷 立石"
+  ],
+  "第一只见川桥梁": [
+    "No. 1 Tadami River Bridge",
+    "第一只見川橋梁"
   ],
   "策": [
     "Cih",
@@ -999,6 +1039,10 @@
     "Spica",
     "スピカ"
   ],
+  "角岛灯台": [
+    "Tsunoshima Lighthouse",
+    "角島灯台"
+  ],
   "象限仪座流星雨": [
     "Quadrantids",
     "しぶんぎ座流星群"
@@ -1031,9 +1075,17 @@
     "σ-Hydrids",
     "シグマ・ヒドレイズ流星群"
   ],
+  "隐岐蜡烛岛": [
+    "Rosoku-jima, Oki",
+    "隠岐 ローソク島"
+  ],
   "雕具座": [
     "Caelum",
     "彫刻スタンド"
+  ],
+  "青岸渡寺三重塔": [
+    "Three-storied Pagoda of Seiganto-ji",
+    "青岸渡寺 三重塔"
   ],
   "飞马座": [
     "Pegasus",

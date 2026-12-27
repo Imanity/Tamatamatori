@@ -105,7 +105,7 @@ test('建筑分组显示加载进度、范围与精模朝向，不显示缓存�
     landmarks:[{id:'tokyo-skytree',ground:5}]}}));
   const text=readout().textContent;
   assert.equal(readout().querySelector('progress'),null);
-  assert.match(text,/约 3\.2 km 内 12,500 栋，其中 300 栋的高度为估计/);assert.match(text,/更远处的高楼：120 栋/);assert.match(text,/实测城市模型（PLATEAU）：80 栋/);assert.match(text,/已加载 1 \/ 2/);
+  assert.match(text,/约 3\.2 km 内 12,500 栋，其中 300 栋的高度为估计/);assert.match(text,/更远处的高楼：120 栋/);assert.match(text,/实测城市模型（PLATEAU）：80 栋/);assert.match(text,/已加载 1 \/ 4/);
   assert.match(readout().querySelector('[data-landmark-id="tokyo-skytree"]').textContent,/已加载/);
   assert.match(readout().querySelector('[data-landmark-id="tokyo-tower"]').textContent,/未画出：模型读取失败/);
   for(const debug of [/已读取瓦片/,/三角面/,/来源版本/,/本次载入/,/分块体块/,/test-fixture/])assert.doesNotMatch(text,debug);
