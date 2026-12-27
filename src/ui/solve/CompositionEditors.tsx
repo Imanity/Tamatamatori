@@ -95,7 +95,7 @@ function GroundEditor({ state, target }: { state: CompositionState; target: Grou
         title={message("照片里的“山顶”随机位方向而变（从东北看富士山，剑峰被更高的火口缘挡住）：从每个机位看 {0} m 内的地形轮廓，取比最高处低不到 {1} m 的平台的中点对准", [t(SKYLINE_RADIUS), t(SKYLINE_DROP)])}>
         <input type="checkbox" checked={!!target.skyline} onChange={(event) => state.updateTarget(target.id, { skyline: event.target.checked })} />{t("对准看得见的山顶（轮廓平台的中点）")}</label>}
       <SnapButton state={state} target={target} />
-      {target.base !== null && <p className="alignment-hint" title={t("在预览中拖动底部短横调整")}>{t("底部自上 ")}{t(percent(target.base))}{t("，主体约 ")}{t(percent(target.base - target.frame.y))}。</p>}
+      {target.base !== null && <p className="alignment-hint" title={t("在预览中拖动底部短横调整")}>{message("底部自上 {0}，主体约 {1}。", [percent(target.base), percent(target.base - target.frame.y)])}</p>}
       <SpotFields spot={target.frame} label={targetLabel(target, target.name)} onChange={(frame) => state.moveTarget(target.id, frame)} />
       <ToleranceField value={target.tolerance} onChange={(tolerance) => state.updateTarget(target.id, { tolerance })} />
     </div>
@@ -245,7 +245,7 @@ export function RangeSection({ state, plan }: { state: CompositionState; plan: S
           </select>
         </label>
       </div> : <p className="alignment-hint">
-        {t(localDateTime(time.instant, plan.timeZone).replace("T", " ").slice(0, 16))}（{t(plan.timeZone)}）
+        {t(localDateTime(time.instant, plan.timeZone).replace("T", " ").slice(0, 16))}{message("（{0}）", [t(plan.timeZone)])}
         {time.instant !== plan.instant && <button type="button" onClick={() => state.setTime({ mode: "instant", instant: plan.instant })}>{t("改用当前时刻")}</button>}
       </p>}
     </div>

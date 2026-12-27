@@ -81,7 +81,7 @@ export function LightingGroup({ plan, update, phase, skyNote, sunElevation, moon
             weather: <WeatherReadout feed={weatherFeed} plan={plan} freshSnow={freshSnow} update={update} detailed={detailed} />,
           })}
         </EnvironmentSettings>
-        {snow && <p className="weather-source" data-snow>{t(snowNote(snow, plan.timeZone))}{t("；雪深来自 ")}<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>}
+        {snow && <p className="weather-source" data-snow>{t(snowNote(snow, plan.timeZone))}{t("；雪深来自")}{" "}<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>}
         {season && <p className="weather-source" data-season>{t(seasonNote(season, plan.timeZone))}</p>}
         {swell && <p className="weather-source" data-swell>{message("涌浪高 {0} m，周期 {1} 秒，从{2}方传来，取自外海的预报，港湾之内会小得多；波浪与白沫的形状是示意，不可据此判断岸边是否安全", [swell.height.toFixed(1), swell.period, t(compassDirection(swell.from))])}{t("；数据来自 ")}<a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noreferrer">Open-Meteo · E.U. Copernicus Marine Service</a></p>}
         <OpenMeteoUsage active={!!plan.weather || !!plan.layers.tides} />

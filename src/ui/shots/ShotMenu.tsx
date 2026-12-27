@@ -307,7 +307,7 @@ export function ShotMenu({
               <p className="shot-empty">{t("还没有保存的机位。保存后可随时切回同样的位置、方向、镜头、时间与图层。")}</p>
             )}
             {library.broken.map((entry) => (
-              <p className="shot-warning" key={entry.id}>{t("1 个机位无法读取（")}{t(entry.reason)}）
+              <p className="shot-warning" key={entry.id}>{message("1 个机位无法读取（{0}）", [t(entry.reason)])}
                 <button type="button" onClick={() => shots.removeBroken(entry.id)}>{t("删除")}</button>
               </p>
             ))}

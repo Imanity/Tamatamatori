@@ -1,84 +1,87 @@
 # Tamatamatori
 
-摄影规划 Web App。先在地图上选机位，再调整镜头、方向与时间，预览山体、建筑和天空的构图；也可以先指定想要的画面，反过来搜索拍摄机位与时刻。
+**English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-**[在线使用](https://imanity.github.io/Tamatamatori/)** · [使用方法](#如何使用) · [本地运行](#本地运行) · [当前状况](#当前状况) · [项目文档](#项目文档)
+A web app for planning photographs. Pick a spot on the map, set the lens, direction and time, and preview how mountains, buildings and sky fit together. Or start from the picture you want and search for the places and times that give it.
 
-无需注册即可使用在线版。预览基于地理与天文数据生成，用于判断构图关系，属于模拟画面。
+**[Open the app](https://imanity.github.io/Tamatamatori/)** · [How to use it](#how-to-use-it) · [Run it locally](#run-it-locally) · [Current status](#current-status) · [Licence](#licence)
 
-界面支持**简体中文、English、日本語**，可在页头切换。首次按浏览器语言选择，手动选择会保存在当前浏览器；切换保留拍摄计划、机位名称与推算结果。
+The online version needs no account. The preview is a simulation drawn from geographic and astronomical data, meant for judging composition.
 
-<!-- 工作区与推算截图于 2026-12-26 截取自 Pages 子路径构建。 -->
-![桌面工作区：地图上的机位与拍摄方向、山体和水面预览、镜头参数与时间轴](docs/images/workspace.jpg)
+The interface is available in **English, 简体中文 and 日本語**, switched in the header. It follows the browser language at first and remembers your choice in that browser. Switching keeps your shooting plan, saved names and search results.
 
-## 主要功能
+Apart from this page, the documentation is in Chinese.
 
-| 功能 | 可以做什么 |
+![The desktop workspace: camera position and direction on the map, a preview of mountains and water, lens settings and the timeline](docs/images/workspace.jpg)
+
+## Features
+
+| Feature | What it does |
 | --- | --- |
-| 地图与摄影相机 | 搜索地点、输入坐标、定位和放置机位；调整方位、俯仰、离地高度、焦距、传感器和横竖画幅，地图同步显示水平视场与方位线。 |
-| 地面构图 | 预览真实高程生成的山体、水面、推算的积雪、附近的建筑（日本部分城市为实测模型）、示意的树林和已收录的 45 处地标精模，查看地形、已加载建筑与树林的遮挡。 |
-| 时间与日月 | 拖动时间轴观察昼夜、暮光和月光变化；查看日月位置、角尺寸、月相、运行轨迹、黄金与蓝调时刻，以及日月食信息。 |
-| 肉眼与相机 | 预览可在肉眼所见与相机照片之间切换；相机支持自动曝光加补偿，或手动设置快门、光圈、ISO 与白平衡。 |
-| 星空构图 | 亮星、金星与木星、88 星座、银河与银拱、15 个深空目标；支持目标搜索、一键朝向和普通、改机、窄带三种相机类型的外观对比。 |
-| 环境与天象 | 天气预报（也可手动设置）与雷暴提示、云海与雨雪、雨后的湿地面与新雪、彩虹与日月晕的位置、当地光污染、流星雨辐射点与整晚数量估算、彗星及彗尾、ISS 与天宫轨迹、极光和潮汐信息。 |
-| 构图推算 | 指定最多 4 个地面或天体目标在画面中的位置，按机位、日期、月相、天空条件和星空可见性搜索；搜索后自动检查树林、水面与建筑，未见遮挡的排在前面；可试看、保存和导出日历。 |
-| 机位管理 | 保存与切换拍摄计划，在地图上查看已保存机位，分享链接或分享码，导入／导出机位库，刷新后恢复上次工作状态。 |
-| AI 与工具 | 本地版可通过 Codex 或 Claude Code 对话规划；另提供与网页共用求解器的命令行和 MCP 工具。 |
+| Map and camera | Search for a place, enter coordinates, use your location or place the camera by hand. Set heading, tilt, height above ground, focal length, sensor and orientation; the map shows the horizontal field of view and bearing lines. |
+| Ground composition | Preview mountains from real elevation data, water, estimated snow cover, nearby buildings (surveyed models in some Japanese cities), indicative forests and 45 detailed landmark models, and see what terrain, loaded buildings and trees block. |
+| Time, Sun and Moon | Drag the timeline through day, twilight and moonlight. See positions, angular sizes, Moon phase, paths, golden and blue hour, and solar and lunar eclipses. |
+| Eye and camera | Switch the preview between what the eye sees and what a camera records, with automatic exposure plus compensation, or manual shutter, aperture, ISO and white balance. |
+| Night sky | Bright stars, Venus and Jupiter, 88 constellations, the Milky Way and its arch, and 15 deep-sky objects. Search for a target, aim at it in one click, and compare stock, modified and narrowband cameras. |
+| Conditions and events | Weather forecast (or set by hand) with thunderstorm warnings, seas of cloud, rain and snow, wet ground and fresh snow, where rainbows and halos appear, local light pollution, meteor shower radiants and nightly estimates, comets and their tails, ISS and Tiangong passes, aurora and tides. |
+| Composition search | Place up to 4 ground or sky targets in the frame and search by location, date, Moon phase, sky condition and darkness. Trees, water and buildings are checked afterwards, and results with no obstruction found come first. Preview, save or export results to a calendar. |
+| Saved shots | Save and switch shooting plans, see them on the map, share them as links or codes, import and export the library, and pick up where you left off after a reload. |
+| AI and tools | The local version lets you plan by chatting with Codex or Claude Code. A command line and an MCP server use the same solver as the web page. |
 
-## 如何使用
+## How to use it
 
-### 1. 选择机位，调整构图
+### 1. Choose a spot and compose
 
-1. 打开[在线版](https://imanity.github.io/Tamatamatori/)，在地图上浏览目的地。搜索地点后点击“设为机位”，或点击“放置机位”后在地图上选点；也可在地图下方输入坐标。
-2. 点击“定朝向”后在地图上选目标，拖动方向把手，或直接拖动预览调整方位与俯仰。平移、缩放、旋转地图只改变地图浏览状态。
-3. 设置焦距、传感器、画幅比例和横竖幅。焦距范围为 **8—1000 mm**，离地高度为 **0.1—200 m**；预览滚轮或双指捏合也可调焦。
-4. 设置日期、时间和显示时区，拖动时间轴看光线变化。点击刻度可跳到日月出没、天黑天亮、日月食、银心升落与高低潮，也可用“上一事件 / 下一事件”逐个跳；时间轴默认为全天，切到“整夜”则为中午到次日中午，方便看一整晚。
-5. 画面默认只有渲染结果。点预览右上的标签按钮可显示全部标注，也可在右栏逐类开关“标注”与“显示”，或搜索天体、星座和地标并点击“朝向”。“详细数值”可展开精确读数，About 提供模型说明、数据来源与许可。
-6. 在预览左上切换“肉眼”与“相机”；选“相机”后，可在预览下方调整曝光、白平衡与相机类型。
+1. Open the [online version](https://imanity.github.io/Tamatamatori/) and browse the map. Search for a place and click "Use this location", or click "Place camera" and pick a point. You can also type coordinates below the map.
+2. Click "Set direction" and pick a target on the map, drag the direction handle, or drag the preview itself to change heading and tilt. Panning, zooming and rotating the map only changes how you browse it.
+3. Set the focal length, sensor, aspect ratio and orientation. Focal length ranges from **8 to 1000 mm** and height above ground from **0.1 to 200 m**. Scrolling or pinching the preview also zooms.
+4. Set the date, time and time zone, and drag the timeline to watch the light change. Click a mark to jump to sunrise, sunset, moonrise, moonset, nightfall, dawn, eclipses, the galactic centre or high and low tide, or step through them with the previous and next event buttons. The timeline shows the whole day by default; "Night" runs from noon to noon.
+5. The preview starts with the picture only. The label button at its top right shows every label, and each group in the right column has its own "Labels" and "Show" switches. You can also search for an object, constellation or landmark and click "Aim". "Details" shows exact values, and About explains the models, data sources and licences.
+6. Switch between "Eye" and "Camera" at the top left of the preview. With "Camera", exposure, white balance and camera type are set below it.
 
-桌面可拖动地图和预览间的分隔条调整宽度，或点击“对调”。手机竖屏使用底部“预览 / 地图 / 相机 / 图层”标签，默认显示预览与时间轴。
+On a desktop, drag the divider between the map and the preview to resize them, or swap the two. On a phone held upright, use the "Preview / Map / Camera / Layers" tabs at the bottom; the preview and timeline are shown first.
 
-想在机位附近走动找角度时，桌面把指针放在预览上按 W、A、S、D（按住 Shift 加速）；触屏按住预览左下角的圆钮往要去的方向拖，拖得越远走得越快，松手停下，另一根手指可以同时转动画面。
+To walk around looking for an angle, put the pointer over the preview and press W, A, S and D (hold Shift to go faster). On a touch screen, drag the round button at the lower left of the preview: the further you drag, the faster you move, and you stop when you let go. A second finger can turn the view at the same time.
 
-### 2. 从想要的画面搜索机位与时间
+### 2. Search from the picture you want
 
-点击页头“推算”。第一次可先试“钻石富士”“月亮落在塔尖”或“深空天体在山顶上方”模板，再修改条件：
+Click "Plan" in the header. To begin, try the "Diamond Fuji", "Moon on a tower tip" or "Deep-sky object above a summit" template and then change its conditions:
 
-1. **设目标**：添加地面点或天体，在预览中拖动目标标记，指定位置与容差。地面点可在地图上点选或选用已收录地标，高度按距地表或海拔填写；山顶可选择“对准看得见的山顶”。
-2. **定范围**：机位可固定、限定在当前机位周围，或围绕地面目标搜索，最远支持 100 km；时间可固定或指定日期范围。固定机位时还可固定朝向。
-3. **加筛选并搜索**：按需设置天空条件、月亮亮面、月亮在地平线下或星空可见性，然后点击“搜索”。
-4. **挑选与试看**：查看按日期或夜间分组的结果、地图对齐线与地形剖面，点击“试看”；区间内可沿机位线调整时刻和位置。“返回推算前”恢复试看改动的字段。
-5. **保存与导出**：满意后“存为机位”，或导出 `.ics` 日历、复制结果及推算请求链接。每次搜索后会自动检查各机位是否在水面或建筑内、是否被近处的树林或建筑挡住；树的位置与高度是估计，标为“可能被树挡住”。
+1. **Set targets.** Add ground points or sky objects and drag their markers in the preview to set position and tolerance. Pick ground points on the map or from the landmark list, with height given above ground or above sea level. For a summit you can aim at the top that is actually visible.
+2. **Set the range.** The location can be fixed, near the current one, or anywhere around the ground target up to 100 km away. The time can be fixed or a range of dates. With a fixed location you can also fix the direction.
+3. **Add filters and search.** Choose sky condition, Moon illumination, Moon below the horizon or dark-sky quality as needed, then click "Search".
+4. **Compare and preview.** Results are grouped by date or night, with alignment lines on the map and a terrain profile. Click "Try" on one, and slide along the line to adjust time and place. "Back to my plan" restores what trying it changed.
+5. **Save and export.** Use "Save as shot", export an `.ics` calendar, or copy the results or a link to the search. After each search, every location is checked for standing in water or inside a building and for nearby trees or buildings in the way. Tree positions and heights are estimates, so these are marked "Possibly behind trees".
 
-一个地面点与一个天体通常得到随时刻变化的机位线；固定机位时得到可拍时段；两个天体可搜索相对构图；两个地面点可搜索与时间无关的机位。界面会说明当前组合是否可解，条件改变后需重新搜索。推算天体支持日月、银心、收录的有名亮星与深空目标。
+One ground point and one sky object usually give a line of locations that moves with time, or shooting times if the location is fixed. Two sky objects give their relative composition, and two ground points give locations that do not depend on time. The panel tells you whether a combination can be solved, and you need to search again after changing a condition. The search supports the Sun, the Moon, the galactic centre, and the named bright stars and deep-sky objects in the app.
 
-![钻石富士推算：地图对齐线、太阳落在山顶的长焦试看画面，以及结果列表与地形剖面](docs/images/composition-search.jpg)
+![A Diamond Fuji search: alignment lines on the map, a telephoto preview of the Sun on the summit, the result list and the terrain profile](docs/images/composition-search.jpg)
 
-推算先按星历与地形搜索，天气不参与求解。水面与建筑检查为额外操作，建筑遮挡只检查视线前 2 km；结果仍需结合道路、开放时间与现场情况选择。详细规则见[构图约束搜索](docs/plan/composition-search.md)。
+The search itself uses ephemerides and terrain, not weather. The water and building check is a separate step and only looks at the first 2 km of the line of sight. You still need to consider roads, opening hours and conditions on site. The full rules are in [Composition search](docs/plan/composition-search.md).
 
-### 3. 保存、分享与迁移
+### 3. Save, share and move
 
-页头“机位”菜单提供保存、另存、切换、重命名、分享和导入。一个机位包含位置、方向、镜头、时间、时区、图层与环境设置；天气、轨道等外部数据可能随更新变化。
+The shot menu in the header saves, duplicates, switches, renames, shares and imports shots. A shot holds the position, direction, lens, time, time zone, layers and environment settings. Outside data such as weather and orbits may change as it is updated.
 
-- **分享机位**：复制 `#shot=` 链接或 `tmt1:` 分享码。接收者打开后先预览，确认才应用。
-- **分享推算条件**：复制 `#solve=` 链接。接收者先确认条件，再在自己的浏览器中搜索。
-- **备份和迁移**：使用“导出机位库 / 导入机位库”。导入先预览并合并，保留已有相同 id 的机位。在线版机位保存在当前浏览器，换浏览器或清除站点数据前应导出备份。
+- **Share a shot**: copy a `#shot=` link or a `tmt1:` code. The recipient sees a preview first, and it is applied only when they confirm.
+- **Share a search**: copy a `#solve=` link. The recipient confirms the conditions and runs the search in their own browser.
+- **Back up and move**: use "Export shot library" and "Import shot library". Importing shows a preview and merges, keeping existing shots with the same id. The online version stores shots in the current browser, so export a backup before changing browsers or clearing site data.
 
-## 在线版与本地版
+## Online and local versions
 
-| | 在线版（GitHub Pages） | 本地版 |
+| | Online (GitHub Pages) | Local |
 | --- | --- | --- |
-| 启动 | 直接打开网页 | `npm run local` |
-| 摄影预览与构图推算 | 支持，在浏览器中计算 | 支持，在浏览器中计算；AI 调用的工具在本机后端计算 |
-| 已保存机位 | 当前浏览器的 localStorage | 本机文件库 |
-| 页面内 AI 对话 | 无 | 调用用户安装并登录的 Codex／Claude Code |
-| 服务 | 纯静态前端，无本站后端 | 仅监听 `127.0.0.1` 的 Node 服务 |
+| Start | Open the page | `npm run local` |
+| Preview and composition search | Yes, computed in the browser | Yes, computed in the browser; tools called by the AI run on the local backend |
+| Saved shots | localStorage of the browser | Files on your computer |
+| AI chat in the page | No | Uses the Codex or Claude Code you installed and signed in to |
+| Service | Static front end, no backend | A Node server listening on `127.0.0.1` only |
 
-两版均需要联网获取地图、高程及按需使用的天气等数据。本地运行不等于离线运行；未保存的工作状态与界面偏好仍保存在浏览器中。两版机位库通过导入／导出手动迁移。
+Both versions need the internet for maps, elevation and, when used, weather and other data: running locally does not mean offline. The unsaved working state and interface preferences stay in the browser. Move shots between the two libraries by exporting and importing.
 
-## 本地运行
+## Run it locally
 
-需要 **Node.js 22.18.0 或更新版本**及 npm。首次安装与启动：
+You need **Node.js 22.18.0 or later** and npm. To install and start:
 
 ```sh
 git clone https://github.com/Imanity/Tamatamatori.git
@@ -87,52 +90,52 @@ npm ci
 npm run local
 ```
 
-打开 [http://127.0.0.1:8787/](http://127.0.0.1:8787/)，保持终端运行，按 Ctrl+C 关闭。`npm run local` 会先构建本地版到 `dist-local/`，再启动服务。可指定端口与数据目录：
+Open [http://127.0.0.1:8787/](http://127.0.0.1:8787/) and keep the terminal running; press Ctrl+C to stop. `npm run local` first builds the local version into `dist-local/`, then starts the server. You can set the port and data directory:
 
 ```sh
 npm run local -- --port 8788 --data-dir "D:/Tamatamatori-data"
 ```
 
-默认数据目录：Windows 为 `%LOCALAPPDATA%/Tamatamatori/`；其他系统为 `$XDG_DATA_HOME/tamatamatori/`，未设置时为 `~/.local/share/tamatamatori/`。`shots.json` 保存机位，`shots.json.bak` 保留上次有效写入，`chats/` 保存对话。数据默认位于仓库外；后端故障时页面会报错，不会静默切换另一份浏览器机位库。
+The default data directory is `%LOCALAPPDATA%/Tamatamatori/` on Windows, and `$XDG_DATA_HOME/tamatamatori/` elsewhere, or `~/.local/share/tamatamatori/` if that is not set. `shots.json` holds the shots, `shots.json.bak` the last valid write, and `chats/` the conversations. The data lives outside the repository. If the backend fails, the page reports an error and does not silently switch to the library in the browser.
 
-### 本地 AI 对话
+### AI chat in the local version
 
-先安装并登录需要的官方程序：Codex 使用 `codex login`，Claude Code 使用 `claude auth login`。启动本地版后，点击页头“对话”选择提供方，描述目标、日期、地点与镜头要求。无需使用 AI 也能完成其他摄影规划操作。
+First install and sign in to the official program you want: `codex login` for Codex, `claude auth login` for Claude Code. Start the local version, click "Chat" in the header, choose a provider, and describe your subject, date, place and lens. Everything else works without AI.
 
-助手通过摄影工具读取当前计划、提出机位或运行同一套数值求解器。单机位可应用与保存，多个独立机位可选择后批量保存，区间结果可选点并载入地图和时间轴；候选经用户操作才应用或写入机位库。对话支持流式回复、停止和恢复。
+The assistant uses photography tools to read the current plan, propose shots or run the same numerical solver. You can apply or save a single shot, select and save several at once, or pick a point within a range and load it into the map and timeline. Nothing is applied or saved until you do it. Replies are streamed, and conversations can be stopped and resumed.
 
-![本地版摄影助手：Codex 返回月亮对准晴空塔的机位区间，可在区间内选点、应用或保存](docs/plan/chat-results-evidence/codex-intervals.jpg)
+![The photography assistant in the local version: Codex returns ranges of locations that line the Moon up with Tokyo Skytree, where a point can be chosen, applied or saved](docs/plan/chat-results-evidence/codex-intervals.jpg)
 
-上图来自 2026-11-18 的 Codex 真实调用验收，展示区间结果交互。
+This picture is from an acceptance run with the real Codex on 2026-11-18.
 
-- **兼容性**：Codex 需支持 `app-server` 与命名权限配置，已验收版本为 `0.169.0-alpha.11.1`。Claude Code 适配要求支持 `--restricted`（2.1.248+），原生链路尚未实测。
-- **程序路径**：可用 `TMT_CODEX_PATH`、`TMT_CLAUDE_PATH` 指定可执行文件绝对路径；Windows 使用原生 `.exe`，不通过 shell 执行 `.cmd` 包装器。
-- **登录与用量**：网页不索取账号密码或 API 密钥，官方程序沿用自己的登录和计费配置。ChatGPT 登录使用相应 Codex 计划额度；继承 API 配置时可能按 API 计费。对话与被使用的机位会发送给所选模型服务。
+- **Compatibility**: Codex must support `app-server` and named permission profiles; the version tested is `0.169.0-alpha.11.1`. Claude Code must support `--restricted` (2.1.248+); that path has not been tested with the real program.
+- **Program paths**: set `TMT_CODEX_PATH` or `TMT_CLAUDE_PATH` to an absolute path. On Windows use a native `.exe`; `.cmd` wrappers are not run through a shell.
+- **Sign-in and usage**: the page never asks for passwords or API keys. The official programs use their own sign-in and billing. A ChatGPT sign-in uses your Codex plan, and an inherited API configuration may be billed as API usage. Conversations and the shots they use are sent to the model service you choose.
 
-部署方式、工具权限与验收范围见[本地部署](docs/plan/local-deployment.md)。
+Deployment, tool permissions and what was tested are described in [Local deployment](docs/plan/local-deployment.md).
 
-## 命令行与 MCP
+## Command line and MCP
 
-供脚本或 AI 助手调用，与网页共用构图求解器，需要在安装好依赖的仓库中运行。
+For scripts and AI assistants. Both use the same solver as the web page and run inside a repository with its dependencies installed.
 
-从[推算请求格式](public/solve-format.md)复制一个 JSON 示例，保存为 `request.json`：
+Copy a JSON example from the [search request format](public/solve-format.md) and save it as `request.json`:
 
 ```sh
 npm run solve -- request.json
 npm run solve -- request.json --format markdown
 ```
 
-也接受 `#solve=` 链接，或用 `-` 从标准输入读取。JSON 输出包含请求、采用的缺省值、结果与计数，每个结果附有 `#shot=` 试看链接。`--shot` 可提供当前计划，`--site` 可指定结果链接的站点。未提供计划时，缺省为 24 mm、全画幅、3:2 横幅、离地 1.6 m、标准折射和今天；时区取请求中的值，未指定则为 UTC。
+It also accepts a `#solve=` link, or `-` for standard input. The JSON output holds the request, the defaults used, the results and their counts, and each result has a `#shot=` link to preview it. `--shot` supplies the current plan and `--site` sets the site used in links. Without a plan, the defaults are 24 mm, full frame, 3:2 landscape, 1.6 m above ground, standard refraction and today. The time zone comes from the request, or UTC if none is given.
 
-MCP 服务器使用 stdio，提供三个工具：
+The MCP server uses stdio and offers three tools:
 
-| 工具 | 用途 |
+| Tool | Purpose |
 | --- | --- |
-| `describe_format` | 读取机位或推算请求说明、JSON Schema。 |
-| `validate_request` | 校验请求并判断能否搜索，不联网。 |
-| `solve` | 执行搜索，缺省返回前 20 个结果，另报总数；可用 `maxResults` 调整。 |
+| `describe_format` | Read the description and JSON Schema of shots or search requests. |
+| `validate_request` | Check a request and whether it can be searched, without the network. |
+| `solve` | Run the search. Returns the first 20 results and the total by default; change this with `maxResults`. |
 
-根目录 [`.mcp.json`](.mcp.json) 已登记仓库内的服务器。其他支持 stdio MCP 的客户端可采用以下配置，将路径改成实际仓库绝对路径：
+[`.mcp.json`](.mcp.json) in the root registers the server for this repository. Other clients that support stdio MCP can use the following, with the absolute path of your repository:
 
 ```json
 {
@@ -149,70 +152,85 @@ MCP 服务器使用 stdio，提供三个工具：
 }
 ```
 
-客户端应直接调用 `node`；`npm run mcp` 仅用于手动试运行，npm 的额外标准输出会干扰协议。命令行和 MCP 会联网读取地形，不读天气，也不执行水面与建筑检查。详见[推算工具](docs/plan/solver-tool.md)。
+Clients should call `node` directly. `npm run mcp` is only for trying it by hand, since npm's extra output breaks the protocol. The command line and MCP read terrain from the internet; they do not read weather or run the water and building check. See [Solver tool](docs/plan/solver-tool.md).
 
-公开格式：[机位说明](public/shot-format.md) · [机位 Schema](public/shot.schema.json) · [推算说明](public/solve-format.md) · [推算 Schema](public/solve.schema.json) · [llms.txt](public/llms.txt)。推算请求当前为 v2，仍兼容 v1 链接；机位格式为 v1。
+Public formats: [shot format](public/shot-format.md) · [shot schema](public/shot.schema.json) · [search request format](public/solve-format.md) · [search request schema](public/solve.schema.json) · [llms.txt](public/llms.txt). Search requests are at v2 and v1 links still work; shots are at v1.
 
-## 当前状况
+## Current status
 
-截至 2026-12-24，核心摄影规划流程已实现，GitHub Pages 已上线；本地文件机位库、页面内聊天和命令行／MCP 求解器已接入。拍摄预览改由渲染库 [KeshikiEngine](https://github.com/Imanity/KeshikiEngine) 绘制，与 [HoshizoraMieru](https://github.com/Imanity/HoshizoraMieru) 共用，见[记录](docs/plan/keshiki-engine.md)。当前应用版本为 `0.1.0`。
+As of 2026-12-24 the core planning workflow is complete and GitHub Pages is live. The local shot library, the chat in the page and the command line and MCP solver are in place. The preview is now drawn by the rendering library [KeshikiEngine](https://github.com/Imanity/KeshikiEngine), shared with [HoshizoraMieru](https://github.com/Imanity/HoshizoraMieru); see the [record](docs/plan/keshiki-engine.md). The app version is `0.1.0`.
 
-- **已有验证**：地形、摄影相机、日月与星空经过自动数值检查和部分真实 Chrome GPU 场景核对。构图推算与钻石富士实拍及公开时刻做过对照，参考样本的时刻中位差约 1.1 分钟，适用范围见[实景对照记录](docs/plan/alignment-validation.md)。
-- **AI 状态**：2026-11-18 已完成 Codex（ChatGPT 登录）的单机位、多独立机位、区间结果及原生会话恢复验收；Claude 仅完成协议替身检查，尚未完成真实登录与模型往返验收。见[本地部署验收](docs/plan/local-deployment.md#10-三类聊天结果与-codex-真实验收2026-11-18)。
-- **自动检查**：最近一次功能验收记录为 472 项检查中 471 项通过、1 项跳过。CI 配置在 Node.js 22.18.0 与 24 上执行测试、Pages 子路径构建和本地构建；自动检查不代替真实浏览器画面验收。
-- **尚未覆盖**：实体手机、Firefox 与 Safari 未完成系统验收；手机布局已有浏览器窄屏检查。模拟精度与各类数据的限制仍按对应验收文档保留。
+- **Verified**: terrain, camera, Sun, Moon and stars have automated numerical checks and some checks in Chrome on a real GPU. The composition search was compared with real Diamond Fuji photographs and published times, with a median difference of about 1.1 minutes. See the [comparison](docs/plan/alignment-validation.md) for where this applies.
+- **AI**: Codex (ChatGPT sign-in) was accepted on 2026-11-18 for single shots, several independent shots, ranges and resuming a conversation. Claude has only been checked against a protocol stand-in, not with a real sign-in and model. See [Local deployment](docs/plan/local-deployment.md#10-三类聊天结果与-codex-真实验收2026-11-18).
+- **Automated checks**: in the last recorded acceptance, 471 of 472 checks passed and 1 was skipped. CI runs the tests, the Pages subpath build and the local build on Node.js 22.18.0 and 24. These do not replace looking at the picture in a real browser.
+- **Not covered**: physical phones, Firefox and Safari have not been tested systematically. The phone layout was checked in narrow browser windows.
 
-使用时需要了解以下边界：
+Limits to keep in mind:
 
-- **构图与成像**：天空与地面按物理亮度计算、自动曝光，云的形状、雨滴与雪片的位置、波浪、流星与窗户灯光是示意；不模拟具体相机的曝光或最终成片。
-- **地形与遮挡**：高程基准尚未统一核定，近景与长焦细节受源数据分辨率限制。水面高度按地形近似，不显示真实水位；潮汐是独立读数。建筑加载范围有限，没有高度资料的按占地估计；树林按 2021 年的卫星影像种出，每棵的位置是示意，树高误差约 6 m；单棵的行道树、缺失建筑与道路可达性不在遮挡判断内。地标精模没有纹理，部分地标按部位设色，不模拟夜间照明。集成显卡上显示大城市的建筑时不够流畅，可以先关闭建筑。
-- **覆盖与时效**：地图和地形预览约限于南北纬 85.05°；光污染采用历史图集。天气受预报时段限制，空间站与彗星依赖已发布快照。CI 配置每 3 小时检查更新；网络失败会沿用有效数据，页面会提示过期或暂停状态。
+- **Picture**: sky and ground are computed in physical brightness and exposed automatically. Cloud shapes, raindrops and snowflakes, waves, meteors and window lights are indicative. No specific camera's exposure or final image is simulated.
+- **Terrain and obstruction**: the vertical datum has not been verified everywhere, and detail in the foreground and at long focal lengths is limited by the source data. Water level is approximated from terrain and does not show the real level; tides are a separate reading. Buildings load within a limited range, and heights are estimated from the footprint where unknown. Forests are planted from 2021 satellite data: each tree's position is indicative and heights are off by about 6 m. Single street trees, missing buildings and whether a road is accessible are not considered. Landmark models have no textures, some are coloured by part, and their night lighting is indicative. Integrated graphics may struggle with buildings in large cities; turn buildings off if so.
+- **Coverage and freshness**: maps and terrain reach about 85.05° north and south. Light pollution comes from a historical atlas. Weather is limited to the forecast period, and space stations and comets depend on published snapshots, which CI checks every 3 hours. If the network fails, valid data stays in use and the page says when it is outdated or paused.
 
-## 开发与部署
+## Development and deployment
 
-技术栈为 **React + TypeScript + Vite + Astronomy Engine**，地图用 MapLibre GL JS，拍摄预览用 [KeshikiEngine](https://github.com/Imanity/KeshikiEngine)，空间站轨道使用 satellite.js；本地版后端使用 Node.js。
+Built with **React + TypeScript + Vite + Astronomy Engine**. The map uses MapLibre GL JS, the preview uses [KeshikiEngine](https://github.com/Imanity/KeshikiEngine), and satellite orbits use satellite.js. The local backend runs on Node.js.
 
 ```sh
-npm run dev          # 静态前端开发，默认 http://127.0.0.1:5173/
-npm test             # 自动检查
-npm run build        # 类型、词典与公开格式检查，构建纯前端到 dist/
-npm run preview      # 预览静态构建
-npm run build:local  # 构建本地前端到 dist-local/
+npm run dev          # static front end, http://127.0.0.1:5173/ by default
+npm test             # automated checks
+npm run build        # check types, dictionaries and public formats, then build the front end into dist/
+npm run preview      # preview the static build
+npm run build:local  # build the local front end into dist-local/
 ```
 
-已构建本地版可用 `node --experimental-strip-types server/local.mjs` 直接启动。`npm run dev` 用于静态前端调试；文件机位库和页面聊天使用 `npm run local`。
+Once built, the local version can be started directly with `node --experimental-strip-types server/local.mjs`. `npm run dev` is for the static front end; use `npm run local` for the file library and chat.
 
-源码按职责分层：`src/domain/` 为数值与业务模型，`src/io/` 为数据读取，`src/render/` 把计划交给渲染库，`src/ui/` 为 React 界面；`server/` 为本地服务，`scripts/` 为数据与工具脚本，`tests/` 为自动检查。结构说明见[代码整理记录](docs/plan/code-structure.md)。
+The source is layered: `src/domain/` holds the numerical and domain models, `src/io/` reads data, `src/render/` passes the plan to the rendering library, and `src/ui/` is the React interface. `server/` is the local service, `scripts/` holds data and tool scripts, and `tests/` the automated checks. See the [structure notes](docs/plan/code-structure.md).
 
-三语词典位于 `src/data/locales/`。新增文案同步补齐中文、英语和日语的词条及占位符，目录名称修改后运行 `npm run locales` 更新搜索别名；`npm run locales:verify` 在构建时检查三语一致性和别名漂移。用户名称、聊天原文、JSON 字段与原始版权文本保持原文，详见[三语界面](docs/plan/i18n.md)。
+The dictionaries are in `src/data/locales/`. New text needs entries with matching placeholders in Chinese, English and Japanese. After changing catalogue names, run `npm run locales` to update the search aliases; `npm run locales:verify` checks both during the build. User names, chat text, JSON fields and original copyright text stay as written. See [Three languages](docs/plan/i18n.md).
 
-可参考 [`.env.example`](.env.example) 替换兼容的地图、高程和水体数据源；其中高程与水体只影响推算，预览的数据由渲染库读取。`VITE_` 配置会公开到浏览器，不应放保密凭据。
+[`.env.example`](.env.example) shows how to replace the map, elevation and water sources with compatible ones. Elevation and water only affect the search there; the preview's data is read by the rendering library. `VITE_` settings are exposed to the browser and must not hold secrets.
 
-GitHub Pages 仅发布 `dist/`，不发布本地后端、聊天或文件机位库。当前仓库推送 `main` 后，在 CI 通过且仓库变量 `PAGES_ENABLED=true` 时自动部署。自行部署到仓库子路径时可使用：
+GitHub Pages publishes `dist/` only, without the backend, chat or file library. This repository deploys on a push to `main` once CI passes and the repository variable `PAGES_ENABLED` is `true`. To deploy your own copy under a subpath:
 
 ```sh
 npm run build -- --base /Tamatamatori/
 ```
 
-完整流程见 [GitHub Actions 配置](.github/workflows/ci.yml)。
+See the [GitHub Actions workflow](.github/workflows/ci.yml) for the full process.
 
-## 数据来源与许可
+## Licence
 
-底图与建筑来自 OpenFreeMap／OpenStreetMap，高程来自 Mapterhorn，天气与潮汐来自 Open-Meteo，光污染来自 World Atlas 2015；星表、地标模型及其他天象资料各有独立来源与许可。预览画面另外读取的地表影像、星空影像与城市模型由渲染库登记，在 About 的“预览画面”中列出。
+The source is public, but **commercial use is not permitted**. The code is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE), with the attribution terms in [NOTICE](NOTICE):
 
-45 处地标在 Blender 中制作，22 处来自 Tamatamatori，23 处来自渲染库，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供，随库发布；其中千贯门、牛着岩、爪木埼灯台与 Archway Islands 另含静冈县 VIRTUAL SHIZUOKA 与新西兰 LINZ 的数据，东京门大桥两岸的位置取自东京都的点云（同为 CC BY 4.0），八坂之塔的位置取自国土交通省 PLATEAU，库中制作的日本其余各座参照国土地理院的航空照片、地图与高程。About 列出各座的登记文件。材质颜色与夜间灯光为示意。
+- **Noncommercial use only.** You may use, modify and redistribute it for noncommercial purposes, such as personal projects, study and research, and in charities, schools and public institutions. Selling it, building it into a paid product or service, or any other commercial use is not allowed.
+- **Give credit.** Pass on `LICENSE` and `NOTICE` with every copy, keep the copyright notices, and show this in your app, for example on its About page:
 
-**部分数据和免费服务仅限非商业用途**，包括现用光污染图集、COBS 彗星衍生数据、预览使用的 DSS 星空影像与地表影像，以及 Open-Meteo 免费服务。再分发或更换数据源时需遵守相应许可、署名和服务条件。
+  > Based on [Tamatamatori](https://github.com/Imanity/Tamatamatori), Copyright (C) 2026 Imanity, PolyForm Noncommercial 1.0.0
 
-完整作者、许可、修改说明与衍生资源下载位于应用 About 和[第三方许可清单](THIRD_PARTY_NOTICES.md)。
+- **Mark your changes.** A modified version must say that it differs from the original.
 
-## 项目文档
+This is a summary; the licence text is what counts.
 
-| 入口 | 内容 |
+### Data sources
+
+**The code licence does not cover the data, and some data and free services are for non-commercial use only.** These include the light pollution atlas, the comet data derived from COBS, the DSS sky images and ground imagery used by the preview, and the free Open-Meteo service. If you redistribute the app or replace a source, follow the licence, attribution and service terms that apply.
+
+The base map and buildings come from OpenFreeMap and OpenStreetMap, elevation from Mapterhorn, weather and tides from Open-Meteo, and light pollution from World Atlas 2015. Star catalogues, landmark models and other astronomical data have their own sources and licences. The ground imagery, sky images and city models read by the preview are registered by the rendering library and listed under "Preview picture" in About.
+
+The 45 landmarks were made in Blender, 22 for Tamatamatori and 23 in the rendering library, and are released with it under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Senganmon, Ushitsukiiwa, Tsumekizaki Lighthouse and Archway Islands also contain data from VIRTUAL SHIZUOKA (Shizuoka Prefecture) and LINZ (New Zealand), and the position of both ends of Tokyo Gate Bridge comes from the point cloud of the Tokyo Metropolitan Government, all under CC BY 4.0. The position of Yasaka Pagoda comes from PLATEAU (MLIT). The other Japanese landmarks made in the library refer to aerial photographs, maps and elevation of the Geospatial Information Authority of Japan. About links to the record of each model. Material colours and night lighting are indicative.
+
+Full authors, licences, modifications and downloads of derived data are in the app's About and in the [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Project documents
+
+These are in Chinese.
+
+| Document | Content |
 | --- | --- |
-| [全局规划](docs/plan/overview.md) · [全局设计](docs/design/overview.md) · [全局架构](docs/architecture/overview.md) | 项目目标、工作区交互与技术约定。 |
-| [构图约束搜索](docs/plan/composition-search.md) · [推算工具](docs/plan/solver-tool.md) | 搜索规则、实现、命令行与 MCP。 |
-| [本地部署](docs/plan/local-deployment.md) · [机位保存与分享](docs/plan/shot-presets.md) | 两种部署方式、AI 链路、数据存储与迁移。 |
-| [拍摄预览](docs/architecture/preview.md) · [换用渲染库](docs/plan/keshiki-engine.md) · [推算实景对照](docs/plan/alignment-validation.md) | 预览的分工、换用过程、数值检查与精度边界。 |
-| [地标精模](docs/architecture/landmark-pipeline.md) · [地标批量验收](docs/plan/landmark-batch.md) | 模型在渲染库中的位置、实拍复核与历次画面验收。 |
-| [整体评估与后续方向](docs/plan/review.md) · [协作规则](AGENTS.md) | 已记录的改进方向与项目维护约定。 |
+| [Plan](docs/plan/overview.md) · [Design](docs/design/overview.md) · [Architecture](docs/architecture/overview.md) | Goals, interaction and technical conventions. |
+| [Composition search](docs/plan/composition-search.md) · [Solver tool](docs/plan/solver-tool.md) | Search rules, implementation, command line and MCP. |
+| [Local deployment](docs/plan/local-deployment.md) · [Saving and sharing shots](docs/plan/shot-presets.md) | The two versions, the AI path, storage and migration. |
+| [Preview](docs/architecture/preview.md) · [Changing the rendering library](docs/plan/keshiki-engine.md) · [Comparison with real photographs](docs/plan/alignment-validation.md) | How the preview is divided up, how it was replaced, numerical checks and accuracy. |
+| [Landmark models](docs/architecture/landmark-pipeline.md) · [Landmark acceptance](docs/plan/landmark-batch.md) | Where the models live in the library, comparison with photographs, and past checks. |
+| [Review and next steps](docs/plan/review.md) · [Working rules](AGENTS.md) | Recorded improvements and project conventions. |

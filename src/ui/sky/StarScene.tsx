@@ -1,4 +1,4 @@
-import { t, message } from "../../domain/i18n/locale";
+import { generated, t, message } from "../../domain/i18n/locale";
 import { useEffect, useMemo, useState } from "react";
 import { Detail, where } from "../common/readout";
 import { compassDirection } from "../../domain/core/plan";
@@ -275,7 +275,7 @@ export function StarReadout({
               <span>{t("银拱")}<small>{t("拍摄中心")}</small>
               </span>
               <span>
-                {t(arch.flat
+                {generated(arch.flat
                   ? "银河贴近地平线"
                   : `最高 ${Math.round(arch.apex.elevation)}° · 两端${compassDirection(arch.ends[0])}、${compassDirection(arch.ends[1])}`)}
               </span>

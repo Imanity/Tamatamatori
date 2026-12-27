@@ -1,4 +1,4 @@
-import { t, message } from "../../domain/i18n/locale";
+import { generated, t, message } from "../../domain/i18n/locale";
 import { useMemo } from "react";
 import { Detail, where } from "../common/readout";
 import type { ShootingPlan } from "../../domain/core/plan";
@@ -50,7 +50,7 @@ export function CometReadout({ plan, comets, horizon, update }: {
       {comets.on && !catalog && phase !== "error" && <p className="info-empty" role="status">{t("彗星目录读取中…")}</p>}
       {comets.on && phase === "error" && (
         <p className="celestial-error" role="status" data-comet-feed="error">
-          {t(catalog ? `彗星目录刷新失败，沿用 ${fresh!.updated} 的目录 · ${error}` : `彗星目录读取失败 · ${error}`)}
+          {generated(catalog ? `彗星目录刷新失败，沿用 ${fresh!.updated} 的目录 · ${error}` : `彗星目录读取失败 · ${error}`)}
           <button type="button" onClick={retry}>{t("重试")}</button>
         </p>
       )}
@@ -65,7 +65,7 @@ export function CometReadout({ plan, comets, horizon, update }: {
         <p className="info-empty">{t("拍摄时刻没有收录的彗星处于回归期")}</p>
       )}
       {scene && scene.inWindow > 0 && !scene.views.length && (
-        <p className="info-empty">{t("处于回归期的 ")}{t(scene.inWindow)}{t(" 颗彗星此时都暗于 ")}{t(COMET_LIST_LIMIT)}{t(" 等")}</p>
+        <p className="info-empty">{message("处于回归期的 {0} 颗彗星此时都暗于 {1} 等", [scene.inWindow, COMET_LIST_LIMIT])}</p>
       )}
       {scene && scene.views.length > 0 && scene.visibleShare < 1 && (
         <p className="comet-sky" data-comet-sky>
@@ -81,7 +81,7 @@ export function CometReadout({ plan, comets, horizon, update }: {
           <div key={view.comet.key} className="celestial-row comet-row" data-comet-status={view.comet.id}>
             <span className="celestial-name">{t(view.comet.name)} <small>{t(designation(view))}</small></span>
             <span className="celestial-state">{t(state.state === "画面内" ? occlusionText(state.occlusion, plan) : state.state)}</span>
-            <span className="celestial-coordinates">{t(where(view.point.azimuth, elevation))} · {t(magnitudeText(view))}（{t(brightness(view.magnitude))}）<Detail>{t(view.point.azimuth.toFixed(1))}{t("° / 视 ")}{t(elevation.toFixed(1))}°</Detail></span>
+            <span className="celestial-coordinates">{t(where(view.point.azimuth, elevation))} · {t(magnitudeText(view))}{message("（{0}）", [t(brightness(view.magnitude))])}<Detail>{t(view.point.azimuth.toFixed(1))}{t("° / 视 ")}{t(elevation.toFixed(1))}°</Detail></span>
             <span data-comet-tail>
               {t(scene.visibleShare <= 0
                 ? `彗尾不显示 · 暗夜离子尾 ${degreesText(view.ionDegrees)} / 尘埃尾 ${degreesText(view.dustDegrees)}`

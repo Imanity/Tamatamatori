@@ -1,4 +1,4 @@
-import { t, message } from "../../domain/i18n/locale";
+import { generated, t, message } from "../../domain/i18n/locale";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -272,11 +272,11 @@ export function PreviewPanel({
             {message("{0} {1}° · 俯仰 {2}° · 视场 {3}°×{4}°", [t(compassDirection(plan.azimuth)), plan.azimuth.toFixed(1), plan.pitch.toFixed(1), fov.horizontal.toFixed(0), fov.vertical.toFixed(0)])}
           </span>
           {composite && <span className="camera-response-fact">{t("窄带效果须后期合成")}</span>}
-          {eclipseNote && <span className="eclipse-fact" data-eclipse-fact title={t(eclipseNote)}>{t(eclipseNote)}</span>}
-          {meteorNote && <span className="meteor-fact" data-meteor-fact title={t(meteorNote)}>{t(meteorNote)}</span>}
-          {weatherFeed.phase === "manual" && <span data-weather-fact title={t(weatherMessage(weatherFeed))}>{t("手动天气")}</span>}
+          {eclipseNote && <span className="eclipse-fact" data-eclipse-fact title={generated(eclipseNote)}>{generated(eclipseNote)}</span>}
+          {meteorNote && <span className="meteor-fact" data-meteor-fact title={generated(meteorNote)}>{generated(meteorNote)}</span>}
+          {weatherFeed.phase === "manual" && <span data-weather-fact title={generated(weatherMessage(weatherFeed))}>{t("手动天气")}</span>}
           {["outside", "missing"].includes(weatherFeed.phase) && (
-            <span className="weather-fact" data-weather-fact title={t(weatherMessage(weatherFeed))}>{t("天气未应用 · ")}{t(weatherMessage(weatherFeed))}</span>
+            <span className="weather-fact" data-weather-fact title={generated(weatherMessage(weatherFeed))}>{t("天气未应用 · ")}{generated(weatherMessage(weatherFeed))}</span>
           )}
         </div>
         <div className="preview-tools" role="group" aria-label={t("预览显示设置")}>
@@ -332,7 +332,7 @@ export function PreviewPanel({
             </div>
           )}
         {["error", "stale"].includes(weatherFeed.phase) && (
-          <div className="weather-status" role="status">{t("天气未应用 · ")}{t(weatherMessage(weatherFeed))}
+          <div className="weather-status" role="status">{t("天气未应用 · ")}{generated(weatherMessage(weatherFeed))}
             <WeatherActions feed={weatherFeed} update={update} />
           </div>
         )}

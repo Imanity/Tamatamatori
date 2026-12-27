@@ -65,7 +65,7 @@ export function ChatResults({ result, ...actions }: { result: ChatResult } & Res
     {result.kind === "shots" && shown > 1 && actions.onSaveMany && <div className="local-result-actions">
       <button type="button" onClick={() => setSelected(new Set(result.shots.map((_, index) => index)))}>{t("全选")}</button>
       <button type="button" onClick={() => setSelected(new Set())}>{t("取消全选")}</button>
-      <button type="button" disabled={busy || !selected.size} onClick={() => void save(result.shots.filter((_, index) => selected.has(index)))}>{t("保存所选（")}{t(selected.size)}）</button>
+      <button type="button" disabled={busy || !selected.size} onClick={() => void save(result.shots.filter((_, index) => selected.has(index)))}>{message("保存所选（{0}）", [selected.size])}</button>
     </div>}
     {result.kind === "shots" ? result.shots.slice(page * size, (page + 1) * size).map((shot, offset) => {
       const index = page * size + offset;

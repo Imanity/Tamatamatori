@@ -88,6 +88,9 @@ export function t<T>(value: T): T {
   return (typeof value === "string" ? translate(value) : Array.isArray(value) ? value.map(t) : value) as T;
 }
 
+const separator = (value: string) => locale === "en" ? value.replace(/、|，/g, ", ").replace(/；/g, "; ")
+  : value.replace(/，/g, "、").replace(/；/g, "。").replace(/\s*·\s*/g, "・");
+
 /** Composite labels produced by the app (never user names or model replies). */
 export function generated(value: string, depth = 0): string {
   if (locale === "zh-CN" || !value) return value;
@@ -109,7 +112,13 @@ export function generated(value: string, depth = 0): string {
   }
   if (target === undefined) {
     const parts = source.split(/(\s*[·、；，\n]\s*)/);
-    if (parts.length > 1) target = parts.map((part, index) => index % 2 ? (locale === "en" ? part.replace(/、|，/g, ", ").replace(/；/g, "; ") : part) : generated(part, depth + 1)).join("");
+    if (parts.length > 1) target = parts.map((part, index) => index % 2 ? separator(part) : generated(part, depth + 1)).join("");
+    else {
+      // A known word beside a value or in brackets, e.g. "初亏 05:20:11（12.3°）".
+      const words = source.split(/(\s+|[（）—])/);
+      if (words.length > 1 && words.every(word => !/\p{Script=Han}/u.test(word) || dictionary[word] !== undefined))
+        target = words.map(word => dictionary[word] ?? (locale === "en" ? word.replace("（", " (").replace("）", ")") : word)).join("");
+    }
   }
   const translated = target === undefined ? t(value) : value.slice(0, value.indexOf(source)) + target + value.slice(value.indexOf(source) + source.length);
   if (generatedCache.size >= 2000) generatedCache.clear();

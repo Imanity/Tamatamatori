@@ -1,4 +1,4 @@
-import { t } from "../../domain/i18n/locale";
+import { generated, t } from "../../domain/i18n/locale";
 import { useMemo } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { localClockTime, localDateTime } from "../../domain/core/plan";
@@ -66,7 +66,7 @@ function Contacts({ eclipse, zone }: { eclipse: LocalEclipse; zone: string }) {
     {shown.map((entry) => <span key={entry.id} className={entry.above ? "" : "is-below"} title={t(entry.above ? undefined : "地平线下，不可见")}>
       {t(entry.label)} {t(time(entry, zone))}
     </span>)}
-    <Detail>{t(eclipse.contacts.map((entry) => `${entry.label} ${localClockTime(entry.instant, zone)}（${entry.elevation.toFixed(1)}°）`).join(" · "))}</Detail>
+    <Detail>{generated(eclipse.contacts.map((entry) => `${entry.label} ${localClockTime(entry.instant, zone)}（${entry.elevation.toFixed(1)}°）`).join(" · "))}</Detail>
   </p>;
 }
 

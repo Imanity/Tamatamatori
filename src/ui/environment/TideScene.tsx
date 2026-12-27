@@ -1,4 +1,4 @@
-import { t, message } from "../../domain/i18n/locale";
+import { generated, t, message } from "../../domain/i18n/locale";
 import { useEffect, useMemo, useState } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { localClockTime, localDateTime } from "../../domain/core/plan";
@@ -81,7 +81,7 @@ function TideChart({ series, span, instant, zone }: { series: TideSeries; span: 
   }
   const extremes = tideExtremes(series, from, to), at = x(Date.parse(instant));
   return <svg className="tide-chart" viewBox="0 0 100 60" preserveAspectRatio="none" role="img"
-    aria-label={message("时间轴时段内的潮位：{0}", [t(extremes.map((entry) => `${entry.kind === "high" ? "高潮" : "低潮"} ${localClockTime(new Date(entry.time).toISOString(), zone).slice(0, 5)} ${tideHeight(entry.height)}`).join("，") || "无高低潮")])}>
+    aria-label={message("时间轴时段内的潮位：{0}", [generated(extremes.map((entry) => `${entry.kind === "high" ? "高潮" : "低潮"} ${localClockTime(new Date(entry.time).toISOString(), zone).slice(0, 5)} ${tideHeight(entry.height)}`).join("，") || "无高低潮")])}>
     <line className="tide-msl" x1="0" x2="100" y1={y(0)} y2={y(0)} />
     <path className="tide-curve" d={path} vectorEffect="non-scaling-stroke" />
     {extremes.map((entry) => <circle key={entry.time} className={`tide-extreme tide-${entry.kind}`} cx={x(entry.time)} cy={y(entry.height)} r="1.6" />)}
@@ -92,7 +92,7 @@ function TideChart({ series, span, instant, zone }: { series: TideSeries; span: 
 export function TideReadout({ plan, feed }: { plan: ShootingPlan; feed: TideFeed }) {
   if (!plan.layers.tides) return <p className="info-empty">{t("潮汐已关闭")}</p>;
   if (feed.phase === "loading" || feed.phase === "off") return <p className="tide-status" role="status">{t("正在读取潮位…")}</p>;
-  if (feed.phase === "error") return <p className="tide-status" role="status">{t(feed.message)}<button type="button" onClick={feed.retry}>{t("重试潮位")}</button></p>;
+  if (feed.phase === "error") return <p className="tide-status" role="status">{generated(feed.message ?? "")}<button type="button" onClick={feed.retry}>{t("重试潮位")}</button></p>;
   if (feed.phase === "range" || feed.phase === "nosea") return <p className="tide-status" role="status">{t(feed.message)}</p>;
   const series = feed.series!, zone = plan.timeZone, now = tideNow(series, plan.instant);
   const when = (time: number) => {

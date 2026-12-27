@@ -1,4 +1,4 @@
-import { t } from "../../domain/i18n/locale";
+import { generated, t } from "../../domain/i18n/locale";
 import { useEffect, useState } from "react";
 import type { ShootingPlan } from "../../domain/core/plan";
 import { compassDirection, localDateTime } from "../../domain/core/plan";
@@ -90,7 +90,7 @@ export function auroraFact(plan: ShootingPlan, feed: AuroraFeed) {
 export function AuroraReadout({ plan, feed }: { plan: ShootingPlan; feed: AuroraFeed }) {
   if (!plan.layers.aurora) return <p className="info-empty">{t("极光已关闭")}</p>;
   if (feed.phase === "loading" || feed.phase === "off") return <p className="aurora-status" role="status">{t("正在读取极光预报…")}</p>;
-  if (feed.phase === "error") return <p className="aurora-status" role="status">{t(feed.message)}<button type="button" onClick={feed.retry}>{t("重试极光预报")}</button></p>;
+  if (feed.phase === "error") return <p className="aurora-status" role="status">{generated(feed.message ?? "")}<button type="button" onClick={feed.retry}>{t("重试极光预报")}</button></p>;
   const verdict = auroraVerdict(plan, feed)!;
   if (!verdict.view) return <p className="aurora-status" role="status">{t("超出预报时效：Kp 预报约 3 天，展望 27 天")}</p>;
   const { block, view, nowcast } = verdict, sun = sunPosition(plan).elevation;

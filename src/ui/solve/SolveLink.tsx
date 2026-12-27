@@ -128,7 +128,7 @@ function placeOf(state: CompositionState, plan: ShootingPlan) {
 function calendarEvents(state: CompositionState, plan: ShootingPlan, place: string) {
   const run = state.run;
   if (!run || run.phase !== "done") return null;
-  const names = run.basis.bodies.map(body => t(bodyName(body))).join("、");
+  const names = run.basis.bodies.map(body => t(bodyName(body))).join(t("、"));
   return resultEvents(run.items, { plan, body: run.basis.bodies[0] ?? "sun", place, site: site(), basis: run.basis, names })
     .map(event => ({ ...event, description: event.description.split("\n").map(line => generated(line)).join("\n") }));
 }

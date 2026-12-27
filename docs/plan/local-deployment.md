@@ -162,7 +162,7 @@ Agent 的结果应返回结构化机位／请求和结果标识，后端重新�
 
 ### 使用与部署
 
-- `npm run local` 先构建本地前端，再启动 `server/local.mjs`；打开 `http://127.0.0.1:8787/`。可传 `--port`、`--data-dir`，详见 [README](../../README.md#本地运行)。不新增 npm 依赖。
+- `npm run local` 先构建本地前端，再启动 `server/local.mjs`；打开 `http://127.0.0.1:8787/`。可传 `--port`、`--data-dir`，详见 [README](../../README.zh-CN.md#本地运行)。不新增 npm 依赖。
 - 默认 `npm run build` 和 Pages CI 继续发布 `dist/`；本地模式用 `desktop`（Vite 保留 `local` 为环境文件后缀）输出 `dist-local/`。构建守卫拒绝静态产物包含聊天模块，CI 另检查本地构建但不发布它。Pages 不探测本机端口。
 - Windows 数据默认在 `%LOCALAPPDATA%/Tamatamatori/`，包含 `shots.json`、`.bak`、`chats/` 和专用 `agent-workspace/`。未保存计划、偏好仍留浏览器。机位菜单增加整库 JSON 导出与预览合并导入；同 id 保留现有条目，导入内的重复 id 只取一次，不自动同步两个 origin。
 

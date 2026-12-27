@@ -1,4 +1,4 @@
-import { message, t } from "../../domain/i18n/locale";
+import { generated, message, t } from "../../domain/i18n/locale";
 import type { ShootingPlan } from "../../domain/core/plan";
 import type { FreshSnow } from "../../domain/core/preview-report";
 import type { WeatherFeed } from "./useWeather";
@@ -54,7 +54,7 @@ export function WeatherReadout({ feed, plan, freshSnow, update, detailed }: {
   const sky = sample && t(murkNote(sample, eyeElevation) ?? cloudLevel(sample.cloud));
   const summary = manual ? message("手动设置 · {0}", [sky])
     : feed.phase === "ready" && sample ? message("{0} · 降水概率 {1}%", [sky, (sample.probability * 100).toFixed(0)])
-      : t(weatherMessage(feed));
+      : generated(weatherMessage(feed));
   const lowCloud = sample && lowCloudNotes(sample, eyeElevation), air = sample && !manual ? airNotes(sample.air) : null;
   return <section className="weather-readout" aria-label={t("当地天气数据")} data-weather-phase={feed.phase}>
     <p role="status">{summary}</p>

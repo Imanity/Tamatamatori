@@ -1,4 +1,4 @@
-import { t, message, getLocale } from "../../domain/i18n/locale";
+import { formatDate, generated, t, message, getLocale } from "../../domain/i18n/locale";
 import { useMemo } from "react";
 import { Detail, where } from "../common/readout";
 import { Temporal } from "@js-temporal/polyfill";
@@ -32,7 +32,7 @@ const hours = (value: number) => Number(value.toFixed(1));
 function darkRange(dark: { from: number; to: number }, timeZone: string) {
   const [from, to] = [dark.from, dark.to].map((ms) => Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone));
   const clock = (t: Temporal.ZonedDateTime) => `${String(t.hour).padStart(2, "0")}:${String(t.minute).padStart(2, "0")}`;
-  const day = (t: Temporal.ZonedDateTime) => `${t.month}月${t.day}日`;
+  const day = (t: Temporal.ZonedDateTime) => formatDate(new Date(t.epochMilliseconds), { month: "short", day: "numeric", timeZone });
   const sameDay = Temporal.PlainDate.compare(from.toPlainDate(), to.toPlainDate()) === 0;
   return `${day(from)} ${clock(from)}—${sameDay ? "" : `${day(to)} `}${clock(to)}`;
 }
@@ -106,8 +106,8 @@ export function MeteorReadout({ plan, scene, horizon, update }: {
             : !estimate.dark ? <p>{t("拍摄时刻所在的夜晚太阳始终高于 −18°，不计流星")}</p>
             : <>
               <p><strong>{t("整晚画面内约 ")}{t(count(estimate.expected))}{t(" 颗")}</strong></p>
-              <p data-meteor-night>{t("暗夜 ")}{t(darkRange(estimate.dark, plan.timeZone))} · {t(hours(estimate.darkHours))}{t(" 小时")}</p>
-              {estimate.byShower.length > 0 && <p>{t(breakdown(estimate.byShower))}</p>}
+              <p data-meteor-night>{t("暗夜 ")}{darkRange(estimate.dark, plan.timeZone)} · {t(hours(estimate.darkHours))}{t(" 小时")}</p>
+              {estimate.byShower.length > 0 && <p>{generated(breakdown(estimate.byShower))}</p>}
               <p className="meteor-basis info-detail">{t("亮于约 +")}{t(scene.load.module.meteorModel.cameraLimit)}{t(" 等 · 固定机位整晚连拍，按拍摄时刻星空对齐叠加 · 已计月光 · ")}{t(scene.pollution.note)}
                 {t(estimate.thinning < 1 ? ` · 示意轨迹按 ${Math.round(estimate.thinning * 100)}% 抽样` : "")}
               </p>
@@ -127,8 +127,8 @@ export function MeteorReadout({ plan, scene, horizon, update }: {
             <span className="celestial-state">{t(state.state === "画面内" ? occlusionText(state.occlusion, plan) : state.state)}</span>
             <span className="celestial-coordinates">{t("辐射点 ")}{t(where(active.point.azimuth, elevation))}<Detail>{t("辐射点 ")}{t(active.point.azimuth.toFixed(1))}{t("° / 视 ")}{t(elevation.toFixed(1))}°</Detail></span>
             <span>
-              {t(active.zhr === null ? "ZHR 不定，不估算"
-                : `ZHR 约 ${count(active.zhr)}${active.shower.zhr !== null && days !== null ? `（峰值 ${active.shower.zhr}，${Math.abs(days) < 0.5 ? "极大前后" : days < 0 ? `极大前 ${Math.round(-days)} 天` : `极大后 ${Math.round(days)} 天`}）` : ""}`)}
+              {active.zhr === null ? t("ZHR 不定，不估算")
+                : message("ZHR 约 {0}{1}", [count(active.zhr), active.shower.zhr !== null && days !== null ? generated(`（峰值 ${active.shower.zhr}，${Math.abs(days) < 0.5 ? "极大前后" : days < 0 ? `极大前 ${Math.round(-days)} 天` : `极大后 ${Math.round(days)} 天`}）`) : ""])}
               <Detail>{t(" · ")}{t(active.shower.velocity)}{t(" ")}km/s</Detail>
             </span>
             <button aria-label={message("朝向{0}辐射点", [t(active.shower.name)])} disabled={state.state === "地平线下"}

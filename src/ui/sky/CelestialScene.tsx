@@ -1,4 +1,4 @@
-import { t, message } from "../../domain/i18n/locale";
+import { generated, t, message } from "../../domain/i18n/locale";
 import { useMemo } from "react";
 import { Detail, where } from "../common/readout";
 import type { PlanLabels, ShootingPlan } from "../../domain/core/plan";
@@ -71,7 +71,7 @@ export function PathToggle({ scene, plan, update, bodyId }: {
         onChange={() => update({ layers: { ...plan.layers, [key]: !on } })} />
     </label>
     {on && !scene.error && <p className="path-status" data-path-status={bodyId}>
-      {t(!view ? "轨迹计算失败" : !view.pass ? `前后 ${PATH_SEARCH_HOURS} 小时均在地平线下`
+      {generated(!view ? "轨迹计算失败" : !view.pass ? `前后 ${PATH_SEARCH_HOURS} 小时均在地平线下`
         : `${passNames[view.pass]} · ${view.state === "画面内" ? "经过画面" : "在视场外"}`)}
     </p>}
   </>;
@@ -86,7 +86,7 @@ export function CelestialReadout({ scene, plan, update, bodyId, weather }: {
       <span className="celestial-name">{t(name(body.id))}</span>
       <span className="celestial-state">{t(!enabled ? "已关闭" : state === "画面内" ? occlusionText(occlusion,plan) : state)}</span>
       {enabled && <>
-        <span className="celestial-coordinates">{t(where(body.azimuth, visualElevation))}<Detail>{t(body.azimuth.toFixed(1))}{t("° / 视 ")}{t(visualElevation.toFixed(2))}{t("°（几何 ")}{t(body.elevation.toFixed(2))}°）</Detail></span>
+        <span className="celestial-coordinates">{t(where(body.azimuth, visualElevation))}<Detail>{t(body.azimuth.toFixed(1))}{t("° / 视 ")}{t(visualElevation.toFixed(2))}{t("°（几何 ")}{t(body.elevation.toFixed(2))}{t("°）")}</Detail></span>
         {body.id === "moon" && <span>{t(moonPhaseLabel(body.phaseAngle))}{t(" · 亮面 ")}{t((body.illuminatedFraction * 100).toFixed(0))}%</span>}
         {weather && <span>{t("云层平均透过约 ")}{t((cloudTransmission(weather, refractDirection(body.direction, plan), plan.eyeElevation) * 100).toFixed(0))}%</span>}
         <button aria-label={message("朝向{0}", [t(name(body.id))])} disabled={state === "地平线下"}

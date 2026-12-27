@@ -329,7 +329,7 @@ export function Timeline({
             max={1439}
             step={1}
             value={minute}
-            aria-valuetext={message("{0}{1} {2}{3}", [t(mode === "night" ? `${localDate} ` : ""), t(time), t(timeZone), t(elevation === null ? "" : ` · ${daylightPhase(elevation)}`)])}
+            aria-valuetext={message("{0}{1} {2}{3}", [t(mode === "night" ? `${localDate} ` : ""), t(time), t(timeZone), generated(elevation === null ? "" : ` · ${daylightPhase(elevation)}`)])}
             aria-invalid={!!error}
             aria-describedby={describedBy}
             onChange={(event) =>

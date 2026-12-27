@@ -76,6 +76,9 @@ test('文本插值保留用户原文与标记，不改变机位编码或数值',
   assert.equal(t('constructor'), 'constructor');
   assert.doesNotMatch(generated('7 天内 7 天、79 段，共 707 分钟'), /\p{Script=Han}/u);
   assert.doesNotMatch(generated('白天、黄金 · 月亮在天上'), /\p{Script=Han}/u);
+  assert.equal(generated('初亏 05:20:11（12.3°） · 食甚 06:10:00（22.3°）'), 'Partial begins 05:20:11 (12.3°) · Maximum eclipse 06:10:00 (22.3°)');
+  assert.equal(generated('高潮 05:20 +0.4 m，低潮 11:20 -0.3 m'), 'High tide 05:20 +0.4 m, Low tide 11:20 -0.3 m');
+  assert.equal(generated('最高 78° · 两端东南、西北'), 'Highest 78° · ends at SE and NW');
   assert.doesNotMatch(generated('另有 136 分钟视线被地形挡住，102 段几乎重合的已合并'), /\p{Script=Han}/u);
   assert.equal(JSON.stringify(initialPlan), snapshot);
   assert.equal(shareCode(shotFromPlan(initialPlan, '地图')), encoded);
@@ -101,7 +104,7 @@ test('中英日天体搜索指向同一目录 id，导出翻译保留自定义�
   await setLocale('en');
   const request = { name: '地图', targets: [{ type: 'ground' }] };
   assert.equal(displaySolveValue({ label: '名称', value: '地图' }, request, generated), '地图');
-  assert.equal(displaySolveValue({ label: '目标 1', value: '地图 · 画面中心' }, request, generated), '地图 · Center of the screen');
+  assert.equal(displaySolveValue({ label: '目标 1', value: '地图 · 画面中心' }, request, generated), '地图 · Centre of the frame');
   const full = { format: 'tamatamatori.solve', version: 2, name: '地图', targets: [{ type: 'ground', name: '地图', latitude: 35, longitude: 138, reference: 'ground', height: 0, base: null, frame: { x: .5, y: .5 }, tolerance: .03 }],
     camera: { mode: 'free', maxDistance: 30000 }, time: { mode: 'range', date: '2027-01-01', days: 1 }, filters: [] };
   const report = solveReport({ request: full, link: 'https://example.com/#solve=example', timeZone: 'Asia/Tokyo', basis: '标准折射', status: '没有结果。', header: [], rows: [], localize: generated });

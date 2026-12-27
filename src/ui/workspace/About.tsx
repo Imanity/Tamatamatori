@@ -50,6 +50,13 @@ export function About() {
         </header>
         <div className="about-body">
           <p id="about-description">{t("Tamatamatori 是基于地理与天文数据的摄影构图模拟工具。以下汇集应用使用的数据、影像与开源软件来源。")}</p>
+          <p id="about-licence">
+            <a href="https://github.com/Imanity/Tamatamatori" target="_blank" rel="noreferrer">© 2026 Imanity · {t("源代码")}</a>
+            {" · "}
+            <a href="https://github.com/Imanity/Tamatamatori/blob/main/LICENSE" target="_blank" rel="noreferrer">PolyForm Noncommercial 1.0.0</a>
+            {" · "}
+            {t("仅限非商业使用，须署名；不附带任何担保。数据各依原许可证。")}
+          </p>
           {opened && (sources.module ? <sources.module.AboutSources /> : <ModuleStatus load={sources} name={t("来源列表")} />)}
         </div>
       </dialog>

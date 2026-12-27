@@ -115,10 +115,10 @@ export function ResultsSection({ state, plan, occlusion, check }: {
     <div className="alignment-section alignment-results" aria-label={t("推算结果")}>
       <h3>{t("结果")}</h3>
       {run.phase === "running" && <p className="alignment-status" role="status">{generated(run.stage)}</p>}
-      {run.phase === "error" && <p className="alignment-status is-error" role="status">{t(run.message === "已取消" ? "已取消。" : `搜索失败：${run.message}`)}</p>}
+      {run.phase === "error" && <p className="alignment-status is-error" role="status">{generated(run.message === "已取消" ? "已取消。" : `搜索失败：${run.message}`)}</p>}
       {done && (run.items.length
-        ? <p className="alignment-status" role="status">{generated(places ? `${run.items.length} 个机位` : `${label} ${groups.length} 天、${run.items.length} 段，共 ${minutes} 分钟`)}{hidden && `；${generated(hidden)}`}</p>
-        : <p className="alignment-status is-empty" role="status">{generated(run.note || "没有结果。")}{hidden && `（${generated(hidden)}）`}</p>)}
+        ? <p className="alignment-status" role="status">{generated(places ? `${run.items.length} 个机位` : `${label} ${groups.length} 天、${run.items.length} 段，共 ${minutes} 分钟`)}{hidden && message("；{0}", [generated(hidden)])}</p>
+        : <p className="alignment-status is-empty" role="status">{generated(run.note || "没有结果。")}{hidden && message("（{0}）", [generated(hidden)])}</p>)}
       {done && run.items.length > 0 && run.note && <p className="alignment-hint is-warning">{generated(run.note)}</p>}
       {done && ground && <CoarseNote sampler={run.sampler} latitude={ground.latitude} />}
       {done && run.items.length > 0 && <CheckControls check={check} />}
@@ -131,7 +131,7 @@ export function ResultsSection({ state, plan, occlusion, check }: {
           {occlusion && generated(` · ${occlusion.state === "画面内" ? occlusionText(occlusion.occlusion, plan) : occlusion.state}`)}
         </p>
         {slider && slider.values.length > 1 && <label className="field alignment-scrub">
-          <span className="field-label">{t("在这段内移动（")}{t(current.points ? "机位与时刻一起" : "时刻")}）</span>
+          <span className="field-label">{message("在这段内移动（{0}）", [t(current.points ? "机位与时刻一起" : "时刻")])}</span>
           <input type="range" min={0} max={slider.values.length - 1} step={1} value={Math.max(0, slider.index)} aria-label={t("在这段内移动")}
             aria-valuetext={t(clock(slider.values[Math.max(0, slider.index)], plan.timeZone))}
             onChange={(event) => state.tryOut(current, slider.values[Number(event.target.value)])} />
@@ -175,7 +175,7 @@ export function ResultsSection({ state, plan, occlusion, check }: {
               <div className="composition-day">
                 <button type="button" className="composition-day-name" aria-expanded={expanded} disabled={single}
                   onClick={() => setOpen((set) => { const next = new Set(set); if (next.has(group.day)) next.delete(group.day); else next.add(group.day); return next; })}>
-                  <strong>{t(words(group.day))}{t(run.night ? "夜" : "")} {t(daySpans(group.items).map((span) => `${clock(span.start, run.timeZone)}–${clock(span.end, run.timeZone)}`).join("、"))}</strong>
+                  <strong>{t(words(group.day))}{t(run.night ? "夜" : "")} {daySpans(group.items).map((span) => `${clock(span.start, run.timeZone)}–${clock(span.end, run.timeZone)}`).join(t("、"))}</strong>
                   <small>{t(group.items.length)}{t(" 段")}{t(clear > 0 && clear < group.items.length ? `，${clear} 段未见遮挡` : "")}{t(near.length ? ` · 距 ${km(Math.min(...near))}—${km(Math.max(...far))} km` : "")} · {generated(skies)}{moonTarget ? "" : ` · ${t(moonDown ? "月亮在地平线下" : "月亮在天上")}`}</small>
                 </button>
                 <button type="button" aria-label={message("试看 {0}", [t(words(group.day))])} aria-pressed={isCurrent} onClick={() => tryOut(best)}>{t("试看")}</button>
