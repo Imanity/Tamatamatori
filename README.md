@@ -234,3 +234,7 @@ These are in Chinese.
 | [Preview](docs/architecture/preview.md) · [Changing the rendering library](docs/plan/keshiki-engine.md) · [Comparison with real photographs](docs/plan/alignment-validation.md) | How the preview is divided up, how it was replaced, numerical checks and accuracy. |
 | [Landmark models](docs/architecture/landmark-pipeline.md) · [Landmark acceptance](docs/plan/landmark-batch.md) | Where the models live in the library, comparison with photographs, and past checks. |
 | [Review and next steps](docs/plan/review.md) · [Working rules](AGENTS.md) | Recorded improvements and project conventions. |
+
+## Support
+
+If Tamatamatori helps you, you can [sponsor it on GitHub](https://github.com/sponsors/Imanity). Sponsorship is voluntary: it brings no perks or paid features, and it does not change the licence, so commercial use is still not allowed.

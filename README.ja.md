@@ -234,3 +234,7 @@ npm run build -- --base /Tamatamatori/
 | [プレビュー](docs/architecture/preview.md) · [描画ライブラリへの移行](docs/plan/keshiki-engine.md) · [実際の写真との比較](docs/plan/alignment-validation.md) | プレビューの分担、移行の経緯、数値検査と精度の範囲。 |
 | [ランドマークモデル](docs/architecture/landmark-pipeline.md) · [ランドマークの確認記録](docs/plan/landmark-batch.md) | ライブラリ内のモデルの場所、写真との照合、過去の画面確認。 |
 | [全体の評価と今後](docs/plan/review.md) · [作業規則](AGENTS.md) | 記録済みの改善案と、プロジェクト運営の約束。 |
+
+## プロジェクトを支援する
+
+Tamatamatori が役に立ったら、[GitHub で支援](https://github.com/sponsors/Imanity)していただけます。支援は任意で、特典や有料機能はありません。ライセンスも変わらず、商用利用は引き続きできません。

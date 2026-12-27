@@ -57,6 +57,11 @@ export function About() {
             {" · "}
             {t("仅限非商业使用，须署名；不附带任何担保。数据各依原许可证。")}
           </p>
+          <p id="about-sponsor">
+            <a href="https://github.com/sponsors/Imanity" target="_blank" rel="noreferrer">{t("在 GitHub 上赞助本项目")}</a>
+            {" · "}
+            {t("自愿赞助，不附带回报，也不改变许可证。")}
+          </p>
           {opened && (sources.module ? <sources.module.AboutSources /> : <ModuleStatus load={sources} name={t("来源列表")} />)}
         </div>
       </dialog>

@@ -231,3 +231,7 @@ npm run build -- --base /Tamatamatori/
 | [拍摄预览](docs/architecture/preview.md) · [换用渲染库](docs/plan/keshiki-engine.md) · [推算实景对照](docs/plan/alignment-validation.md) | 预览的分工、换用过程、数值检查与精度边界。 |
 | [地标精模](docs/architecture/landmark-pipeline.md) · [地标批量验收](docs/plan/landmark-batch.md) | 模型在渲染库中的位置、实拍复核与历次画面验收。 |
 | [整体评估与后续方向](docs/plan/review.md) · [协作规则](AGENTS.md) | 已记录的改进方向与项目维护约定。 |
+
+## 支持项目
+
+如果 Tamatamatori 对你有帮助，可以[在 GitHub 上赞助](https://github.com/sponsors/Imanity)。赞助完全自愿，不附带回报或付费功能，也不改变许可证：仍然不允许商业使用。
