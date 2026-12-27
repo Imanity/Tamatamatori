@@ -20,7 +20,7 @@ const libraries = [
   { name: "React / React DOM", license: "MIT", url: "https://github.com/facebook/react" },
   { name: "MapLibre GL JS", license: "BSD-3-Clause", url: "https://github.com/maplibre/maplibre-gl-js" },
   { name: "Astronomy Engine", license: "MIT", url: "https://github.com/cosinekitty/astronomy" },
-  { name: "KeshikiEngine", license: "MIT", url: "https://github.com/Imanity/KeshikiEngine" },
+  { name: "KeshikiEngine", license: "PolyForm Noncommercial 1.0.0", url: "https://github.com/Imanity/KeshikiEngine" },
   { name: "three.js", license: "MIT", url: "https://github.com/mrdoob/three.js" },
   { name: "Temporal polyfill", license: "ISC", url: "https://github.com/js-temporal/temporal-polyfill" },
   { name: "satellite.js 7.1.0", license: "MIT", url: "https://github.com/shashwatak/satellite-js" },
@@ -154,7 +154,7 @@ export function AboutSources() {
 
       <section aria-labelledby="about-landmarks-title">
         <h3 id="about-landmarks-title">{t("地标模型")}</h3>
-        <p>{t("地标模型由 Tamatamatori 与渲染库 KeshikiEngine 在 Blender 中制作，按 CC BY 4.0 提供，随库发布；其中千贯门、牛着岩、爪木埼灯台与 Archway Islands 取自静冈县 VIRTUAL SHIZUOKA 与新西兰 Toitū Te Whenua LINZ 的数据，东京门大桥两岸的位置取自东京都的点云，同为 CC BY 4.0；八坂之塔的位置取自国土交通省 PLATEAU；库中制作的日本其余各座参照国土地理院的航空照片、地图与高程。模型画出后替换占地范围内的地图建筑。位置与朝向为近似值，颜色与夜间灯光为示意：灯光在日落后点亮，午夜熄灭，灯塔亮到日出，不是当天的实际灯光。")}</p>
+        <p>{t("地标模型由 Tamatamatori 与渲染库 KeshikiEngine 在 Blender 中制作，按 CC BY 4.0 提供，随库发布；其中千贯门、牛着岩、爪木埼灯台与 Archway Islands 取自静冈县 VIRTUAL SHIZUOKA 与新西兰 Toitū Te Whenua LINZ 的数据，东京门大桥两岸的位置取自东京都的点云，同为 CC BY 4.0；八坂之塔的位置取自国土交通省 PLATEAU；库中制作的日本其余各座参照国土地理院的航空照片、地图与高程。幣舞桥四尊铜像「道东的四季」的原作者为舟越保武、佐藤忠良、柳原義達与本郷新，原作仍受著作权保护，不在此许可之内。模型画出后替换占地范围内的地图建筑。位置与朝向为近似值，颜色与夜间灯光为示意：灯光在日落后点亮，午夜熄灭，灯塔亮到日出，不是当天的实际灯光。")}</p>
         <p>{t("各座的尺寸、定位与参考资料：")}</p>
         <div className="about-downloads">
           {landmarks.map(({ id, name }) => (

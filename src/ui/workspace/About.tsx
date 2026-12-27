@@ -57,6 +57,11 @@ export function About() {
             {" · "}
             {t("仅限非商业使用，须署名；不附带任何担保。数据各依原许可证。")}
           </p>
+          {/* The notice KeshikiEngine's licence requires, word for word (its NOTICE). */}
+          <p id="about-engine" lang="en">
+            Powered by <a href="https://github.com/Imanity/KeshikiEngine" target="_blank" rel="noreferrer">KeshikiEngine</a>, Copyright (C) 2026 Imanity,{" "}
+            <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noreferrer">PolyForm Noncommercial 1.0.0</a>
+          </p>
           <p id="about-sponsor">
             <a href="https://github.com/sponsors/Imanity" target="_blank" rel="noreferrer">{t("在 GitHub 上赞助本项目")}</a>
             {" · "}

@@ -90,7 +90,7 @@ David Nash / Astronexus 的亮星目录，使用 [CC BY-SA 4.0](https://creative
 
 ## KeshikiEngine
 
-拍摄预览由 [KeshikiEngine](https://github.com/Imanity/KeshikiEngine) 绘制，MIT 许可；它依赖 [three.js](https://github.com/mrdoob/three.js)（MIT）。它读取的地形、影像、星表与城市模型各有许可，部分仅限非商业使用，完整清单随库的 `CREDITS` 提供，并在 About 的“预览画面”中显示。
+拍摄预览由 [KeshikiEngine](https://github.com/Imanity/KeshikiEngine) 绘制，许可证为 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)（v0.24.0 及更早为 MIT），禁止商用，其 NOTICE 要求的署名显示在 About 顶部；它依赖 [three.js](https://github.com/mrdoob/three.js)（MIT）。它读取的地形、影像、星表与城市模型各有许可，部分仅限非商业使用，完整清单随库的 `CREDITS` 提供，并在 About 的“预览画面”中显示。
 
 ## MapLibre GL JS 6.16.0
 

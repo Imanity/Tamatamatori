@@ -1,4 +1,6 @@
-The preview is drawn by KeshikiEngine (MIT), https://github.com/Imanity/KeshikiEngine
+The preview is drawn by KeshikiEngine, https://github.com/Imanity/KeshikiEngine
+Required Notice: Powered by KeshikiEngine (https://github.com/Imanity/KeshikiEngine), Copyright (C) 2026 Imanity, PolyForm Noncommercial 1.0.0
+https://polyformproject.org/licenses/noncommercial/1.0.0
 The data it reads, with licences and changes, are listed in About under the preview.
 Licence texts of the software bundled with this application: licenses.txt
 Draco decoder, distributed with three.js: Apache License 2.0
@@ -373,6 +375,9 @@ Made by Tamatamatori in Blender and shipped with KeshikiEngine under
 CC BY 4.0. Dimensions, positioning and references of every model are in
 https://github.com/Imanity/KeshikiEngine/tree/main/landmarks
 Material colours and night lighting are illustrative.
+The bronzes "Four Seasons of Eastern Hokkaido" on Nusamai Bridge are works by
+Yasutake Funakoshi, Churyo Sato, Yoshitatsu Yanagihara and Shin Hongo, still
+under copyright; CC BY 4.0 does not extend to them.
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 Legal text: https://creativecommons.org/licenses/by/4.0/legalcode
 Anchor/outline references: © OpenStreetMap contributors (ODbL).

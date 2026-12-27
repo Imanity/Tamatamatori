@@ -312,3 +312,18 @@
 **局限**：摩天轮不转，大钟总是显示 21:00；会换色的灯光都取一种颜色作静态示意。分享的机位没有写明光污染时按无光害计算，城市夜景在自动曝光下会过曝；在界面中保存的机位默认计入，不受影响。
 
 **没有测过**：另外 12 座只在建模时或 HoshizoraMieru 中看过；礁石上的离地高度没有在本应用中重看；手机真机、Firefox 与 Safari；没有到现场核对。
+
+## 升级到 v0.25.0（2026-12-28）
+
+与 HoshizoraMieru 同步。库新增釧路的幣舞桥，桥墩上的四尊铜像「道东的四季」逐尊按照片塑形。来历、与照片的偏差和局限见库的[地标精模](https://github.com/Imanity/KeshikiEngine/blob/main/docs/landmarks.md)与[登记](https://github.com/Imanity/KeshikiEngine/blob/main/landmarks/nusamai-bridge.json)。
+
+- **许可证**：渲染库由 MIT 改为 PolyForm Noncommercial 1.0.0，与本应用相同。它的 NOTICE 要求界面中显示「Powered by KeshikiEngine」一行，加在 About 顶部，原文不翻译；`THIRD_PARTY_NOTICES.md` 与 `public/third-party-notices.txt` 一并改正。
+- **著作权**：四尊铜像的作者为舟越保武、佐藤忠良、柳原義達与本郷新，原作仍受保护，模型的 CC BY 4.0 不包括原作，About 与许可说明中已写明。
+- **画面**：只有几 lx 的微弱灯光不再偏成黄绿色。
+- **界面**：地标列表、推算请求的格式与 About 随目录更新，补上三种语言的名称与署名。
+
+**验收**：479 项检查中 478 项通过、1 项跳过（只适用于其他平台），Pages 子路径构建成功。在内置浏览器中打开桥上的「春」（2026-06-21 10:00，35 mm，离地 6.65 m）与 About，模型、署名与登记链接都正常。
+
+**局限**：桥上的离地高度从水面算起，站在桥面上约为 6.65 m，默认的 1.6 m 会落到桥下。桥身每月换色的彩灯没有画；桥边的 MOO、EGG 等仍是地图推算的方块。
+
+**没有测过**：另外三尊与夜景只在 HoshizoraMieru 或建模时看过；手机真机、Firefox 与 Safari；没有到现场核对。
