@@ -9,7 +9,10 @@ import { landmarkDistance, landmarks, landmarksInRange } from "../../src/domain/
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url));
 
 /** Made in the library, which keeps their photo evidence too (landmarks/photos). */
-const CHECKED_IN_LIBRARY = ["senganmon", "tsumekizaki-lighthouse", "wharariki"];
+const CHECKED_IN_LIBRARY = [
+  "engetsu-island", "hashigui-iwa", "itsukushima-torii", "meoto-iwa", "oarai-torii",
+  "senganmon", "shirahige-torii", "tsumekizaki-lighthouse", "wharariki",
+];
 
 test("实拍复核记录对应渲染库现在的模型与坐标", () => {
   const checked = landmarks.filter(({ id }) => !CHECKED_IN_LIBRARY.includes(id));

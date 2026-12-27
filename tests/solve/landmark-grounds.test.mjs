@@ -35,6 +35,17 @@ test("灯台脚下抹平的小丘抬到实测的 23.2 m，粗一级的瓦片也�
   }
 });
 
+test("二见浦的步道取实测的海拔，不照抹到岸边的山坡", () => {
+  const rocks = placeOf("meoto-iwa"), tiles = tilesUnder(rocks, 40);
+  settleLandmarks(tiles);
+  const ground = tileSampler(tiles);
+  assert.equal(ground(...near(rocks)), 0);
+  // Surveyed at 2–4 m; the sampler blends pixels tens of metres apart.
+  const promenade = ground(...near(rocks, -55, -55));
+  assert.ok(promenade > 1 && promenade < 6, `${promenade}`);
+  assert.equal(ground(...near(rocks, 0, 1000)), 40);
+});
+
 test("没有登记占地的地标不改动瓦片", () => {
   const tiles = tilesUnder(placeOf("tokyo-tower"), 25), before = new Map(tiles);
   settleLandmarks(tiles);
