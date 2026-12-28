@@ -10,9 +10,9 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url));
 
 /** Made in the library, which keeps their photo evidence too (landmarks/photos). */
 const CHECKED_IN_LIBRARY = [
-  "akiya-tateishi", "chureito-pagoda", "cosmo-clock-21", "engetsu-island", "hashigui-iwa",
+  "akiya-tateishi", "cape-reinga-lighthouse", "chureito-pagoda", "cosmo-clock-21", "engetsu-island", "hashigui-iwa",
   "hinomisaki-lighthouse", "inubosaki-lighthouse", "itsukushima-torii", "meoto-iwa", "nagoya-tv-tower",
-  "nusamai-bridge",
+  "nugget-point-lighthouse", "nugget-point-rocks", "nusamai-bridge",
   "oarai-torii", "rosoku-jima", "sakurai-futamigaura", "seigantoji-pagoda", "senganmon",
   "shirahige-torii", "tadami-daiichi-bridge", "tokyo-gate-bridge", "tsumekizaki-lighthouse",
   "tsunoshima-lighthouse", "ushitsuki-iwa", "wharariki", "yasaka-pagoda",
