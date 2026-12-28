@@ -154,7 +154,7 @@ export function AboutSources() {
 
       <section aria-labelledby="about-landmarks-title">
         <h3 id="about-landmarks-title">{t("地标模型")}</h3>
-        <p>{t("地标模型由 Tamatamatori 与渲染库 KeshikiEngine 在 Blender 中制作，按 CC BY 4.0 提供，随库发布；其中千贯门、牛着岩、爪木埼灯台、Archway Islands、雷因格角灯塔、纳盖特角灯塔与群礁取自静冈县 VIRTUAL SHIZUOKA 与新西兰 Toitū Te Whenua LINZ 的数据，东京门大桥两岸的位置取自东京都的点云，同为 CC BY 4.0；八坂之塔的位置取自国土交通省 PLATEAU；库中制作的日本其余各座参照国土地理院的航空照片、地图与高程。幣舞桥四尊铜像「道东的四季」的原作者为舟越保武、佐藤忠良、柳原義達与本郷新，原作仍受著作权保护，不在此许可之内。模型画出后替换占地范围内的地图建筑。位置与朝向为近似值，颜色与夜间灯光为示意：灯光在日落后点亮，午夜熄灭，灯塔亮到日出，不是当天的实际灯光。")}</p>
+        <p>{t("地标模型由 Tamatamatori 与渲染库 KeshikiEngine 在 Blender 中制作，按 CC BY 4.0 提供，随库发布；其中千贯门、牛着岩、爪木埼灯台与新西兰的各座取自静冈县 VIRTUAL SHIZUOKA 与新西兰 Toitū Te Whenua LINZ 的数据，东京门大桥两岸的位置取自东京都的点云，同为 CC BY 4.0；八坂之塔的位置取自国土交通省 PLATEAU，はるにれの木的参照 OpenStreetMap；库中制作的日本其余各座参照国土地理院的航空照片、地图与高程。幣舞桥四尊铜像「道东的四季」的原作者为舟越保武、佐藤忠良、柳原義達与本郷新，原作仍受著作权保护，不在此许可之内。模型画出后替换占地范围内的地图建筑。位置与朝向为近似值，颜色与夜间灯光为示意：灯光在日落后点亮，午夜熄灭，灯塔亮到日出，不是当天的实际灯光。はるにれの木的叶子按推算的日期长出、变黄、落尽，不是当年的实况。")}</p>
         <p>{t("各座的尺寸、定位与参考资料：")}</p>
         <div className="about-downloads">
           {landmarks.map(({ id, name }) => (

@@ -10,12 +10,14 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url));
 
 /** Made in the library, which keeps their photo evidence too (landmarks/photos). */
 const CHECKED_IN_LIBRARY = [
-  "akiya-tateishi", "cape-reinga-lighthouse", "chureito-pagoda", "cosmo-clock-21", "engetsu-island", "hashigui-iwa",
-  "hinomisaki-lighthouse", "inubosaki-lighthouse", "itsukushima-torii", "meoto-iwa", "nagoya-tv-tower",
-  "nugget-point-lighthouse", "nugget-point-rocks", "nusamai-bridge",
-  "oarai-torii", "rosoku-jima", "sakurai-futamigaura", "seigantoji-pagoda", "senganmon",
-  "shirahige-torii", "tadami-daiichi-bridge", "tokyo-gate-bridge", "tsumekizaki-lighthouse",
-  "tsunoshima-lighthouse", "ushitsuki-iwa", "wharariki", "yasaka-pagoda",
+  "akiya-tateishi", "cape-egmont-lighthouse", "cape-palliser-bluff", "cape-palliser-lighthouse",
+  "cape-reinga-lighthouse", "castlepoint-lighthouse", "castlepoint-reef", "chureito-pagoda", "cosmo-clock-21",
+  "east-cape-lighthouse", "engetsu-island", "hashigui-iwa", "hinomisaki-lighthouse", "inubosaki-lighthouse",
+  "itsukushima-torii", "meoto-iwa", "nagoya-tv-tower", "nugget-point-lighthouse", "nugget-point-rocks",
+  "nusamai-bridge", "oarai-torii", "rosoku-jima", "sakurai-futamigaura", "seigantoji-pagoda", "senganmon",
+  "shirahige-torii", "split-apple-rock", "tadami-daiichi-bridge", "tokyo-gate-bridge", "toyokoro-harunire",
+  "tsumekizaki-lighthouse", "tsunoshima-lighthouse", "ushitsuki-iwa", "waipapa-point-lighthouse", "wharariki",
+  "yasaka-pagoda",
 ];
 
 test("实拍复核记录对应渲染库现在的模型与坐标", () => {
