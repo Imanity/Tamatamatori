@@ -7,6 +7,18 @@
     "Harunire (Japanese Elm of Toyokoro)",
     "はるにれの木"
   ],
+  "クリスマスツリーの木": [
+    "Christmas Tree of Biei",
+    "クリスマスツリーの木"
+  ],
+  "ケンとメリーの木": [
+    "Ken and Mary Tree (Biei)",
+    "ケンとメリーの木"
+  ],
+  "セブンスターの木": [
+    "Seven Stars Tree (Biei)",
+    "セブンスターの木"
+  ],
   "七姊妹星团": [
     "Seven Sisters Cluster",
     "プレアデス星団（すばる）"
@@ -579,9 +591,17 @@
     "Draconids",
     "りゅう座流星群"
   ],
+  "奇跡の一本松": [
+    "Miracle Pine (Rikuzentakata)",
+    "奇跡の一本松"
+  ],
   "奎宿九": [
     "Mirach",
     "ミラク"
+  ],
+  "好牧羊人教堂": [
+    "Church of the Good Shepherd (Lake Tekapo)",
+    "善き羊飼いの教会（テカポ湖）"
   ],
   "威利斯大厦": [
     "Willis Tower",
@@ -951,6 +971,10 @@
     "Rosette Nebula",
     "ばら星雲"
   ],
+  "瓦纳卡孤树": [
+    "That Wānaka Tree",
+    "ワナカ・ツリー"
+  ],
   "白天六分仪座流星雨": [
     "Dayt. Sextantids",
     "昼間ろくぶんぎ座流星群"
@@ -1054,6 +1078,10 @@
   "英仙座流星雨": [
     "Perseids",
     "ペルセウス座流星群"
+  ],
+  "莫埃拉基圆石": [
+    "Moeraki Boulders",
+    "モエラキ・ボルダー"
   ],
   "萁宿三": [
     "Kaus Australis",
